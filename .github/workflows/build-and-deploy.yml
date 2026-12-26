@@ -72,13 +72,17 @@ jobs:
           pip install -r .work/zephyr/doc/requirements.txt
           test -d .work/.west || west init -l .work/zephyr
 
-      - name: Preserve other already-published versions from site branch
+      - name: Preserve other already-published versions and PDF from site branch
         if: ${{ inputs.publish_site_branch }}
         run: |
           mkdir -p dist
           if git ls-remote --exit-code --heads origin site >/dev/null 2>&1; then
             git fetch --depth 1 origin site
             git archive origin/site | tar -x -C dist
+            if [ -f "dist/${{ inputs.version }}/zephyr.pdf" ]; then
+              mkdir -p .work/preserved
+              cp "dist/${{ inputs.version }}/zephyr.pdf" ".work/preserved/zephyr.pdf"
+            fi
             rm -rf "dist/${{ inputs.version }}"
           fi
 
@@ -86,12 +90,17 @@ jobs:
         env:
           ZEPHYR_ZH_ICP: ${{ vars.ZEPHYR_ZH_ICP }}
         run: |
+          PDF_ARGS=""
+          if [ -f ".work/preserved/zephyr.pdf" ]; then
+            PDF_ARGS="--pdf-file .work/preserved/zephyr.pdf"
+          fi
           python scripts/build_docs.py \
             --zephyr-dir .work/zephyr \
             --version "${{ inputs.version }}" \
             --mode "${{ inputs.build_mode }}" \
             --repo-root . \
             --out-dir dist \
+            ${PDF_ARGS} \
             ${{ inputs.publish_site_branch && '--check-edgeone-limits' || '' }}
 
       - name: Publish dist/ to site branch (for EdgeOne Pages)

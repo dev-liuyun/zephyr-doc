@@ -101,7 +101,7 @@ html_context.update(
             "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
             "术语表": f"/{_zh_version}/glossary.html",
             **(
-                {"代码示例": f"/{_zh_version}/samples/index.html"}
+                {}
                 if _zh_include_samples and not _skip_ext_tag
                 else {"代码示例 ↗": f"{_upstream_ver_base}/samples/index.html"}
             ),

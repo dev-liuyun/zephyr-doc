@@ -105,6 +105,11 @@ def main() -> None:
     parser.add_argument("--out-dir", default="dist", help="Output multi-version site root")
     parser.add_argument("--skip-pagefind", action="store_true", help="Skip Pagefind index generation")
     parser.add_argument(
+        "--pdf-file",
+        default="",
+        help="Optional pre-built PDF file to bundle at /<version>/zephyr.pdf",
+    )
+    parser.add_argument(
         "--check-edgeone-limits",
         action="store_true",
         help="Fail build if dist exceeds EdgeOne Pages limits (20,000 files / 25 MiB per file)",
@@ -260,6 +265,16 @@ def main() -> None:
         encoding="utf-8",
     )
     shutil.copy2(repo_root / "versions.json", out_root / "versions.json")
+
+    if args.pdf_file:
+        pdf_src = Path(args.pdf_file).resolve()
+        if pdf_src.is_file():
+            shutil.copy2(pdf_src, version_out / "zephyr.pdf")
+            print(
+                f"Bundled site-hosted PDF: {version_out / 'zephyr.pdf'} "
+                f"({pdf_src.stat().st_size / (1024 * 1024):.2f} MiB)",
+                flush=True,
+            )
 
     audit_dist(out_root, enforce_edgeone=(args.check_edgeone_limits or args.mode == "core"))
 

@@ -211,6 +211,73 @@ def _degrade_skipped_boards(app: Sphinx, env, node: addnodes.pending_xref, contn
     return None
 
 
+class _LocalizeZephyrDomainUI(SphinxPostTransform):
+    """Localize hardcoded English UI strings injected by zephyr.domain transforms."""
+
+    default_priority = 20
+
+    def run(self, **kwargs) -> None:
+        for raw_node in self.document.findall(nodes.raw):
+            if raw_node.get("format") != "html" or not raw_node.children:
+                continue
+            html = raw_node.astext()
+            updated = (
+                html.replace(
+                    'placeholder="Filter code samples..."',
+                    'placeholder="筛选代码示例..."',
+                ).replace(
+                    "Browse source code on GitHub",
+                    "在 GitHub 浏览源代码",
+                )
+            )
+            if updated != html:
+                raw_node.children = [nodes.Text(updated)]
+
+        for sec in self.document.findall(nodes.section):
+            if "see-also" in sec.get("ids", []):
+                for child in sec.children:
+                    if isinstance(child, nodes.title) and child.astext().strip() == "See also":
+                        child.children = [nodes.Text("另请参阅")]
+                        break
+
+
+def _sync_translated_sample_categories(app: Sphinx, env) -> None:
+    """Sync Sphinx i18n translated document titles back into zephyr.domain sample categories."""
+    zdata = env.domaindata.get("zephyr")
+    if not zdata:
+        return
+
+    updated = 0
+    categories = zdata.get("code-samples-categories") or {}
+    for cat in categories.values():
+        docname = cat.get("docname")
+        title_node = env.titles.get(docname) if docname else None
+        if title_node:
+            zh_title = title_node.astext().strip()
+            if zh_title and zh_title != cat.get("name"):
+                cat["name"] = zh_title
+                updated += 1
+
+    # Also walk category tree nodes in case any node holds a separate dict copy
+    tree = zdata.get("code-samples-categories-tree")
+    if tree is not None:
+        stack = [tree]
+        while stack:
+            cur = stack.pop()
+            cat = getattr(cur, "category", None)
+            if isinstance(cat, dict):
+                docname = cat.get("docname")
+                title_node = env.titles.get(docname) if docname else None
+                if title_node:
+                    zh_title = title_node.astext().strip()
+                    if zh_title:
+                        cat["name"] = zh_title
+            stack.extend(getattr(cur, "children", ()))
+
+    if updated:
+        logger.info(f"zh_upstream_xref: synced {updated} translated sample category titles into zephyr domain")
+
+
 def _on_builder_inited(app: Sphinx) -> None:
     upstream_base = os.environ.get("ZEPHYR_ZH_UPSTREAM_BASE", "https://docs.zephyrproject.org/4.5.0")
     inv_path_str = os.environ.get("ZEPHYR_ZH_OBJECTS_INV", "").strip()
@@ -226,9 +293,11 @@ def _on_builder_inited(app: Sphinx) -> None:
 
 def setup(app: Sphinx) -> dict:
     app.connect("builder-inited", _on_builder_inited)
+    app.connect("env-updated", _sync_translated_sample_categories, priority=600)
     app.connect("missing-reference", _resolve_missing_reference, priority=100)
     app.connect("missing-reference", _degrade_skipped_boards, priority=500)
     app.add_post_transform(_UpstreamCReferences)
+    app.add_post_transform(_LocalizeZephyrDomainUI)
     return {
         "version": "0.1",
         "parallel_read_safe": True,
