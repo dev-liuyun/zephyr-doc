@@ -433,6 +433,41 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def wrap_oversized_tex_lines(tex_file: Path, threshold: int = 40_000) -> None:
+    """Break mega-long generated TeX lines (e.g. DT_TURBO_MODE dummy bindings labels)
+    using '%\\n' so XeLaTeX never exceeds TeX's input buf_size."""
+    lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
+    wrapped_count = 0
+    max_before = 0
+    max_after = 0
+    new_lines: list[str] = []
+    for ln in lines:
+        b_len = len(ln.encode("utf-8"))
+        if b_len > max_before:
+            max_before = b_len
+        if b_len > threshold:
+            broken = re.sub(
+                r"(?<!^)(\\(?:label|index)\{|\\phantomsection\b)",
+                r"%\n\1",
+                ln,
+            )
+            if broken != ln:
+                wrapped_count += 1
+                ln = broken
+        for sub in ln.splitlines(keepends=True):
+            sub_len = len(sub.encode("utf-8"))
+            if sub_len > max_after:
+                max_after = sub_len
+            new_lines.append(sub)
+    if wrapped_count:
+        tex_file.write_text("".join(new_lines), encoding="utf-8")
+        print(
+            f"Wrapped {wrapped_count} oversized TeX line(s) in {tex_file.name} "
+            f"(max line bytes: {max_before} -> {max_after}).",
+            flush=True,
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--zephyr-dir", required=True, help="Path to cloned Zephyr repo")
@@ -503,9 +538,13 @@ def main() -> None:
     if not tex_file.is_file():
         raise RuntimeError(f"Expected generated LaTeX file not found: {tex_file}")
 
+    wrap_oversized_tex_lines(tex_file)
+
     # Run latexmk with halt-on-error + nonstopmode + file-line-error + idle/total watchdog
     make_env = env.copy()
     make_env["LATEXMKOPTS"] = "-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape"
+    make_env["buf_size"] = "2000000"
+    make_env["save_size"] = "200000"
     rc, timed_out, timeout_reason, hint_line = run_with_idle_watchdog(
         ["make", "all-pdf"],
         cwd=latex_dir,
