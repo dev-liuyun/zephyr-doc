@@ -360,14 +360,24 @@ def main() -> None:
     # Write root redirect config (EdgeOne HTTP 302), fallback index.html & versions.json
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
     default_ver = versions_cfg.get("default", args.version)
-    edgeone_cfg = {
-        "redirects": [
-            {"source": "/", "destination": f"/{default_ver}/", "statusCode": 302},
-            {"source": "/index.html", "destination": f"/{default_ver}/", "statusCode": 302},
-            {"source": "/latest", "destination": f"/{default_ver}/", "statusCode": 302},
-            {"source": "/latest/", "destination": f"/{default_ver}/", "statusCode": 302},
-        ]
-    }
+    redirects = [
+        {"source": "/", "destination": f"/{default_ver}/", "statusCode": 302},
+        {"source": "/index.html", "destination": f"/{default_ver}/", "statusCode": 302},
+        {"source": "/latest", "destination": f"/{default_ver}/", "statusCode": 302},
+        {"source": "/latest/", "destination": f"/{default_ver}/", "statusCode": 302},
+    ]
+    for item in versions_cfg.get("versions", []):
+        ver = item.get("version")
+        pdf_url = (item.get("pdf_url") or "").strip()
+        if ver and pdf_url.startswith(("http://", "https://")):
+            redirects.append(
+                {
+                    "source": f"/{ver}/zephyr.pdf",
+                    "destination": pdf_url,
+                    "statusCode": 302,
+                }
+            )
+    edgeone_cfg = {"redirects": redirects}
     (out_root / "edgeone.json").write_text(
         json.dumps(edgeone_cfg, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

@@ -115,9 +115,13 @@ if not _stable_versions:
 html_context = globals().get("html_context", {})
 _upstream_ver_base = f"{_upstream_url}/{_zh_version}"
 _zh_repo_url = os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/lyiot/zephyr-docs-zh").rstrip("/")
+_ver_item = next(
+    (item for item in _versions_cfg.get("versions", []) if item.get("version") == _zh_version),
+    {},
+)
 _zh_pdf_url = os.environ.get(
     "ZEPHYR_ZH_PDF_URL",
-    f"/{_zh_version}/zephyr.pdf",
+    _ver_item.get("pdf_url") or f"/{_zh_version}/zephyr.pdf",
 )
 
 if not _has_partial_build and _zh_compact:
