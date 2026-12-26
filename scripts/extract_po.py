@@ -78,6 +78,8 @@ def main() -> None:
     env["ZEPHYR_BASE"] = str(zephyr_dir)
     env["ZEPHYR_ZH_REPO"] = str(repo_root)
     env["ZEPHYR_ZH_VERSION"] = args.version
+    env["ZEPHYR_ZH_INCLUDE_SAMPLES"] = "1"
+    env["ZEPHYR_ZH_SKIP_BOARDS"] = "1"
 
     # 1. Configure Zephyr doc CMake in fast/minimal mode to prepare DOCS_SRC_DIR
     run(
@@ -90,7 +92,7 @@ def main() -> None:
             "-DDT_TURBO_MODE=1",
             "-DHW_FEATURES_TURBO_MODE=1",
             "-DSPHINXOPTS=-j auto --keep-going -T",
-            "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig -t skip_external_content",
+            "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig",
         ],
         cwd=doc_dir,
         env=env,
@@ -109,7 +111,7 @@ def main() -> None:
     if pot_dir.exists():
         shutil.rmtree(pot_dir)
 
-    # 3. Extract .pot via sphinx-build -b gettext
+    # 3. Extract .pot via sphinx-build -b gettext (mounts samples/, skips boards/ via conf_zh_override.py)
     sphinx_env = env.copy()
     sphinx_env["OUTPUT_DIR"] = str(pot_dir)
     sphinx_env["DOXYGEN_EXECUTABLE"] = shutil.which("doxygen") or "doxygen"
@@ -128,11 +130,11 @@ def main() -> None:
             "-t",
             "release",
             "-t",
+            "hw_features_turbo",
+            "-t",
             "skip_doxygen",
             "-t",
             "skip_kconfig",
-            "-t",
-            "skip_external_content",
             "-j",
             "auto",
             "--keep-going",

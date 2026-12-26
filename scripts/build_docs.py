@@ -153,6 +153,8 @@ def main() -> None:
     env["ZEPHYR_ZH_UPSTREAM_BASE"] = upstream_base
     env["ZEPHYR_ZH_PAGEFIND"] = "0" if args.skip_pagefind else "1"
     env["ZEPHYR_ZH_COMPACT"] = "1" if args.mode == "core" else "0"
+    env["ZEPHYR_ZH_INCLUDE_SAMPLES"] = "1"
+    env["ZEPHYR_ZH_SKIP_BOARDS"] = "1" if args.mode == "core" else "0"
 
     if args.mode == "core":
         cache_dir = repo_root / ".work" / "upstream_cache" / args.version
@@ -177,7 +179,7 @@ def main() -> None:
             [
                 "-DDT_TURBO_MODE=1",
                 "-DHW_FEATURES_TURBO_MODE=1",
-                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig -t skip_external_content",
+                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig",
             ]
         )
     elif args.mode == "fast":

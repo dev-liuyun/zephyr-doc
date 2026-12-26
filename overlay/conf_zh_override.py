@@ -21,6 +21,36 @@ if "zh_upstream_xref" not in extensions:
     extensions.append("zh_upstream_xref")
 _zh_version = os.environ.get("ZEPHYR_ZH_VERSION", globals().get("version", "4.5.0"))
 _zh_icp = os.environ.get("ZEPHYR_ZH_ICP", "").strip()
+_zh_include_samples = os.environ.get("ZEPHYR_ZH_INCLUDE_SAMPLES", "1") == "1"
+_zh_skip_boards = os.environ.get("ZEPHYR_ZH_SKIP_BOARDS", "1") == "1"
+_sphinx_tags = globals().get("tags")
+_skip_ext_tag = bool(_sphinx_tags and _sphinx_tags.has("skip_external_content"))
+
+# Selectively mount samples/ while skipping boards/ and snippets/ to stay well
+# under EdgeOne Pages' 20,000-file limit without disabling zephyr:code-sample*.
+if _zh_skip_boards and not _skip_ext_tag:
+    _skip_prefixes = ("boards/", "snippets/")
+    if not _zh_include_samples:
+        _skip_prefixes = ("boards/", "snippets/", "samples/")
+
+    if "external_content_contents" in globals():
+        external_content_contents = [
+            entry
+            for entry in globals()["external_content_contents"]
+            if not str(entry[1]).startswith(_skip_prefixes)
+        ]
+
+    if "html_redirect_pages" in globals():
+        html_redirect_pages = tuple(
+            (old, new)
+            for old, new in globals()["html_redirect_pages"]
+            if not str(new).startswith(_skip_prefixes)
+        )
+
+    suppress_warnings = list(globals().get("suppress_warnings", []))
+    for _w in ("ref.ref", "ref.doc", "toc.not_readable"):
+        if _w not in suppress_warnings:
+            suppress_warnings.append(_w)
 
 _versions_file = _zh_repo / "versions.json"
 _versions_cfg = json.loads(_versions_file.read_text(encoding="utf-8"))
@@ -64,7 +94,11 @@ html_context.update(
             "CMake 模块参考": f"/{_zh_version}/build/cmake-ref/index.html",
             "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
             "术语表": f"/{_zh_version}/glossary.html",
-            "代码示例 ↗": f"{_upstream_ver_base}/samples/index.html",
+            **(
+                {"代码示例": f"/{_zh_version}/samples/index.html"}
+                if _zh_include_samples and not _skip_ext_tag
+                else {"代码示例 ↗": f"{_upstream_ver_base}/samples/index.html"}
+            ),
             "开发板与 Shield ↗": f"{_upstream_ver_base}/boards/index.html",
         },
     }

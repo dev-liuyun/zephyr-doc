@@ -165,14 +165,17 @@ class _UpstreamCReferences(SphinxPostTransform):
 
 
 def _resolve_missing_reference(app: Sphinx, env, node: addnodes.pending_xref, contnode: nodes.Node):
-    inv = getattr(app, "_zh_upstream_inv", None)
-    if not inv:
-        return None
-
     domain = node.get("refdomain") or "std"
     reftype = node.get("reftype") or ""
     target = (node.get("reftarget") or "").strip()
-    if not target:
+
+    if domain == "zephyr" and reftype == "board-catalog":
+        upstream_base = getattr(app, "_zh_upstream_base", "https://docs.zephyrproject.org/4.5.0").rstrip("/")
+        anchor = target if target.startswith("#") else ""
+        return _make_ext_ref(f"{upstream_base}/boards/index.html{anchor}", contnode)
+
+    inv = getattr(app, "_zh_upstream_inv", None)
+    if not inv or not target:
         return None
 
     candidate_keys: list[str] = []
@@ -199,11 +202,21 @@ def _resolve_missing_reference(app: Sphinx, env, node: addnodes.pending_xref, co
     return None
 
 
+def _degrade_skipped_boards(app: Sphinx, env, node: addnodes.pending_xref, contnode: nodes.Node):
+    """Fallback degradation for board references when boards/ is selectively skipped."""
+    if os.environ.get("ZEPHYR_ZH_SKIP_BOARDS") != "1" or app.tags.has("skip_external_content"):
+        return None
+    if node.get("refdomain") == "zephyr" and node.get("reftype") in ("board", "board-catalog"):
+        return contnode
+    return None
+
+
 def _on_builder_inited(app: Sphinx) -> None:
     upstream_base = os.environ.get("ZEPHYR_ZH_UPSTREAM_BASE", "https://docs.zephyrproject.org/4.5.0")
     inv_path_str = os.environ.get("ZEPHYR_ZH_OBJECTS_INV", "").strip()
     tag_path_str = os.environ.get("ZEPHYR_ZH_DOXY_TAG", "").strip()
 
+    app._zh_upstream_base = upstream_base
     app._zh_upstream_inv = _load_objects_inv(Path(inv_path_str), upstream_base) if inv_path_str else {}
     if tag_path_str and app.tags.has("skip_doxygen"):
         app._zh_doxy_by_kind, app._zh_doxy_by_any = _load_doxy_tag(Path(tag_path_str), upstream_base)
@@ -214,6 +227,7 @@ def _on_builder_inited(app: Sphinx) -> None:
 def setup(app: Sphinx) -> dict:
     app.connect("builder-inited", _on_builder_inited)
     app.connect("missing-reference", _resolve_missing_reference, priority=100)
+    app.connect("missing-reference", _degrade_skipped_boards, priority=500)
     app.add_post_transform(_UpstreamCReferences)
     return {
         "version": "0.1",
