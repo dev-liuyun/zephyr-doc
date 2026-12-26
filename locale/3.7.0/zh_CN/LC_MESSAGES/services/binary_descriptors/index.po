@@ -1,0 +1,180 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2024 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 3.7.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 18:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../src/services/binary_descriptors/index.rst:4
+msgid "Binary Descriptors"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:6
+msgid ""
+"Binary Descriptors are constant data objects storing information about "
+"the binary executable. Unlike \"regular\" constants, binary descriptors "
+"are linked to a known offset in the binary, making them accessible to "
+"other programs, such as a different image running on the same device or a"
+" host tool. A few examples of constants that would make useful binary "
+"descriptors are: kernel version, app version, build time, compiler "
+"version, environment variables, compiling host name, etc."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:12
+msgid ""
+"Binary descriptors are created by using the ``DEFINE_BINDESC_*`` macros. "
+"For example:"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:20
+msgid "``my_string`` could then be accessed using:"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:26
+msgid "But it could also be retrieved by ``west bindesc``:"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:34
+msgid "Internals"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:35
+msgid ""
+"Binary descriptors are implemented with a TLV (tag, length, value) header"
+" linked to a known offset in the binary image. This offset may vary "
+"between architectures, but generally the descriptors are linked as close "
+"to the beginning of the image as possible. In architectures where the "
+"image must begin with a vector table (such as ARM), the descriptors are "
+"linked right after the vector table. The reset vector points to the "
+"beginning of the text section, which is after the descriptors. In "
+"architectures where the image must begin with executable code (e.g. x86),"
+" a jump instruction is injected at the beginning of the image, in order "
+"to skip over the binary descriptors, which are right after the jump "
+"instruction."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:45
+msgid ""
+"Each tag is a 16 bit unsigned integer, where the most significant nibble "
+"(4 bits) is the type (currently uint, string or bytes), and the rest is "
+"the ID. The ID is globally unique to each descriptor. For example, the ID"
+" of the app version string is ``0x800``, and a string is denoted by 0x1, "
+"making the app version tag ``0x1800``. The length is a 16 bit number "
+"equal to the length of the data in bytes. The data is the actual "
+"descriptor value. All binary descriptor numbers (magic, tags, uints) are "
+"laid out in memory in the endianness native to the SoC. ``west bindesc`` "
+"assumes little endian by default, so if the image belongs to a big endian"
+" SoC, the appropriate flag should be given to the tool."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:55
+msgid ""
+"The binary descriptor header starts with the magic number "
+"``0xb9863e5a7ea46046``. It's followed by the TLVs, and ends with the "
+"``DESCRIPTORS_END`` (``0xffff``) tag. The tags are always aligned to 32 "
+"bits. If the value of the previous descriptor had a non-aligned length, "
+"zero padding will be added to ensure that the current tag is aligned."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:60
+msgid ""
+"Putting it all together, here is what the example above would look like "
+"in memory (of a little endian SoC):"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:69
+msgid "Usage"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:70
+msgid ""
+"Binary descriptors are always created by the ``BINDESC_*_DEFINE`` macros."
+" As shown in the example above, a descriptor can be generated from any "
+"string or integer, with any ID. However, it is recommended to comply with"
+" the standard tags defined in ``include/zephyr/bindesc.h``, as that would"
+" have the following benefits:"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:75
+msgid ""
+"The ``west bindesc`` tool would be able to recognize what the descriptor "
+"means and print a meaningful tag"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:77
+msgid "It would enforce consistency between various apps from various sources"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:78
+msgid ""
+"It allows upstream-ability of descriptor generation (see Standard "
+"Descriptors)"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:80
+msgid ""
+"To define a descriptor with a standard tag, just use the tags included "
+"from ``bindesc.h``:"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:89
+msgid "Standard Descriptors"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:90
+msgid ""
+"Some descriptors might be trivial to implement, and could therefore be "
+"implemented in a standard way in upstream Zephyr. These could then be "
+"enabled via Kconfig, instead of requiring every user to reimplement them."
+" These include build times, kernel version, and host info. For example, "
+"to add the build date and time as a string, the following configs should "
+"be enabled:"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:108
+msgid ""
+"To avoid collisions with user defined descriptors, the standard "
+"descriptors were allotted the range between ``0x800-0xfff``. This leaves "
+"``0x000-0x7ff`` to users. For more information read the ``help`` sections"
+" of these Kconfig symbols. By convention, each Kconfig symbol corresponds"
+" to a binary descriptor whose name is the Kconfig name (with "
+"``CONFIG_BINDESC_`` removed) in lower case. For example, "
+"``CONFIG_BINDESC_KERNEL_VERSION_STRING`` creates a descriptor that can be"
+" accessed using ``BINDESC_GET_STR(kernel_version_string)``."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:117
+msgid "west bindesc tool"
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:118
+msgid ""
+"``west`` is able to parse and display binary descriptors from a given "
+"executable image."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:120
+msgid ""
+"For more information refer to ``west bindesc --help`` or the "
+":ref:`documentation<west-bindesc>`."
+msgstr ""
+
+#: ../src/services/binary_descriptors/index.rst:123
+msgid "API Reference"
+msgstr ""
+

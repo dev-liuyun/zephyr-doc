@@ -1,0 +1,1719 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2024 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 3.7.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 18:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../src/hardware/porting/arch.rst:4
+msgid "Architecture Porting Guide"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:6
+msgid ""
+"An architecture port is needed to enable Zephyr to run on an :abbr:`ISA "
+"(instruction set architecture)` or an :abbr:`ABI (Application Binary "
+"Interface)` that is not currently supported."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:10
+msgid "The following are examples of ISAs and ABIs that Zephyr supports:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:12
+msgid "x86_32 ISA with System V ABI"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:13
+msgid "ARMv7-M ISA with Thumb2 instruction set and ARM Embedded ABI (aeabi)"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:14
+msgid "ARCv2 ISA"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:16
+msgid ""
+"For information on Kconfig configuration, see "
+":ref:`setting_configuration_values`. Architectures use a Kconfig "
+"configuration scheme similar to boards."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:20
+msgid ""
+"An architecture port can be divided in several parts; most are required "
+"and some are optional:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:23
+msgid ""
+"**The early boot sequence**: each architecture has different steps it "
+"must take when the CPU comes out of reset (required)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:26
+msgid ""
+"**Interrupt and exception handling**: each architecture handles "
+"asynchronous and unrequested events in a specific manner (required)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:29
+msgid ""
+"**Thread context switching**: the Zephyr context switch is dependent on "
+"the ABI and each ISA has a different set of registers to save (required)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:32
+msgid ""
+"**Thread creation and termination**: A thread's initial stack frame is "
+"ABI and architecture-dependent, and thread abortion possibly as well "
+"(required)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:35
+msgid ""
+"**Device drivers**: most often, the system clock timer and the interrupt "
+"controller are tied to the architecture (some required, some optional)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:38
+msgid ""
+"**Utility libraries**: some common kernel APIs rely on a architecture-"
+"specific implementation for performance reasons (required)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:41
+msgid ""
+"**CPU idling/power management**: most architectures implement "
+"instructions for putting the CPU to sleep (partly optional, most likely "
+"very desired)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:44
+msgid ""
+"**Fault management**: for implementing architecture-specific debug help "
+"and handling of fatal error in threads (partly optional)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:47
+msgid ""
+"**Linker scripts and toolchains**: architecture-specific details will "
+"most likely be needed in the build system and when linking the image "
+"(required)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:50
+msgid ""
+"**Memory Management and Memory Mapping**: for architecture-specific "
+"details on supporting memory management and memory mapping."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:53
+msgid ""
+"**Stack Objects**: for architecture-specific details on memory protection"
+" hardware regarding stack objects."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:56
+msgid "**User Mode Threads**: for supporting threads in user mode."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:58
+msgid "**GDB Stub**: for supporting GDB stub to enable remote debugging."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:61
+msgid "Early Boot Sequence"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:63
+msgid ""
+"The goal of the early boot sequence is to take the system from the state "
+"it is after reset to a state where is can run C code and thus the common "
+"kernel initialization sequence. Most of the time, very few steps are "
+"needed, while some architectures require a bit more work to be performed."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:68
+msgid "Common steps for all architectures:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:70
+msgid "Setup an initial stack."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:71
+msgid ""
+"If running an :abbr:`XIP (eXecute-In-Place)` kernel, copy initialized "
+"data from ROM to RAM."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:73
+msgid "If not using an ELF loader, zero the BSS section."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:74
+msgid "Jump to :code:`z_cstart()`, the early kernel initialization"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:76
+msgid ""
+":code:`z_cstart()` is responsible for context switching out of the fake "
+"context running at startup into the main thread."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:79
+msgid "Some examples of architecture-specific steps that have to be taken:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:81
+msgid "If given control in real mode on x86_32, switch to 32-bit protected mode."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:82
+msgid ""
+"Setup the segment registers on x86_32 to handle boot loaders that leave "
+"them in an unknown or broken state."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:84
+msgid "Initialize a board-specific watchdog on Cortex-M3/4."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:85
+msgid "Switch stacks from MSP to PSP on Cortex-M."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:86
+msgid ""
+"Use a different approach than calling into _Swap() on Cortex-M to prevent"
+" race conditions."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:88
+msgid "Setup FIRQ and regular IRQ handling on ARCv2."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:91
+msgid "Interrupt and Exception Handling"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:93
+msgid "Each architecture defines interrupt and exception handling differently."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:95
+msgid ""
+"When a device wants to signal the processor that there is some work to be"
+" done on its behalf, it raises an interrupt. When a thread does an "
+"operation that is not handled by the serial flow of the software itself, "
+"it raises an exception. Both, interrupts and exceptions, pass control to "
+"a handler. The handler is known as an :abbr:`ISR (Interrupt Service "
+"Routine)` in the case of interrupts. The handler performs the work "
+"required by the exception or the interrupt.  For interrupts, that work is"
+" device-specific. For exceptions, it depends on the exception, but most "
+"often the core kernel itself is responsible for providing the handler."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:105
+msgid ""
+"The kernel has to perform some work in addition to the work the handler "
+"itself performs. For example:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:108
+msgid "Prior to handing control to the handler:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:110
+msgid "Save the currently executing context."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:111
+msgid ""
+"Possibly getting out of power saving mode, which includes waking up "
+"devices."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:113
+msgid "Updating the kernel uptime if getting out of tickless idle mode."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:115
+msgid "After getting control back from the handler:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:117
+msgid "Decide whether to perform a context switch."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:118
+msgid ""
+"When performing a context switch, restore the context being context "
+"switched in."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:121
+msgid ""
+"This work is conceptually the same across architectures, but the details "
+"are completely different:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:124
+msgid "The registers to save and restore."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:125
+msgid "The processor instructions to perform the work."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:126
+msgid "The numbering of the exceptions."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:127
+msgid "etc."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:129
+msgid ""
+"It thus needs an architecture-specific implementation, called the "
+"interrupt/exception stub."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:132
+msgid "Another issue is that the kernel defines the signature of ISRs as:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:138
+msgid ""
+"Architectures do not have a consistent or native way of handling "
+"parameters to an ISR. As such there are two commonly used methods for "
+"handling the parameter."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:142
+msgid ""
+"Using some architecture defined mechanism, the parameter value is forced "
+"in the stub. This is commonly found in X86-based architectures."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:145
+msgid ""
+"The parameters to the ISR are inserted and tracked via a separate table "
+"requiring the architecture to discover at runtime which interrupt is "
+"executing. A common interrupt handler demuxer is installed for all "
+"entries of the real interrupt vector table, which then fetches the "
+"device's ISR and parameter from the separate table. This approach is "
+"commonly used in the ARC and ARM architectures via the "
+":kconfig:option:`CONFIG_GEN_ISR_TABLES` implementation. You can find "
+"examples of the stubs by looking at :code:`_interrupt_enter()` in x86, "
+":code:`_IntExit()` in ARM, :code:`_isr_wrapper()` in ARM, or the full "
+"implementation description for ARC in "
+":zephyr_file:`arch/arc/core/isr_wrapper.S`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:155
+msgid "Each architecture also has to implement primitives for interrupt control:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:157
+msgid "locking interrupts: :c:macro:`irq_lock()`, :c:macro:`irq_unlock()`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:158
+msgid "registering interrupts: :c:macro:`IRQ_CONNECT()`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:159
+msgid "programming the priority if possible :c:func:`irq_priority_set`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:160
+msgid ""
+"enabling/disabling interrupts: :c:macro:`irq_enable()`, "
+":c:macro:`irq_disable()`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:164
+msgid ""
+":c:macro:`IRQ_CONNECT` is a macro that uses assembler and/or linker "
+"script tricks to connect interrupts at build time, saving boot time and "
+"text size."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:167
+msgid ""
+"The vector table should contain a handler for each interrupt and "
+"exception that can possibly occur. The handler can be as simple as a "
+"spinning loop. However, we strongly suggest that handlers at least print "
+"some debug information. The information helps figuring out what went "
+"wrong when hitting an exception that is a fault, like divide-by-zero or "
+"invalid memory access, or an interrupt that is not expected "
+"(:dfn:`spurious interrupt`). See the ARM implementation in "
+":zephyr_file:`arch/arm/core/cortex_m/fault.c` for an example."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:176
+msgid "Thread Context Switching"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:178
+msgid ""
+"Multi-threading is the basic purpose to have a kernel at all. Zephyr "
+"supports two types of threads: preemptible and cooperative."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:181
+msgid "Two crucial concepts when writing an architecture port are the following:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:183
+msgid ""
+"Cooperative threads run at a higher priority than preemptible ones, and "
+"always preempt them."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:186
+msgid ""
+"After handling an interrupt, if a cooperative thread was interrupted, the"
+" kernel always goes back to running that thread, since it is not "
+"preemptible."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:189
+msgid "A context switch can happen in several circumstances:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:191
+msgid ""
+"When a thread executes a blocking operation, such as taking a semaphore "
+"that is currently unavailable."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:194
+msgid ""
+"When a preemptible thread unblocks a thread of higher priority by "
+"releasing the object on which it was blocked."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:197
+msgid ""
+"When an interrupt unblocks a thread of higher priority than the one "
+"currently executing, if the currently executing thread is preemptible."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:200
+msgid "When a thread runs to completion."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:202
+msgid ""
+"When a thread causes a fatal exception and is removed from the running "
+"threads. For example, referencing invalid memory,"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:205
+msgid ""
+"Therefore, the context switching must thus be able to handle all these "
+"cases."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:207
+msgid ""
+"The kernel keeps the next thread to run in a \"cache\", and thus the "
+"context switching code only has to fetch from that cache to select which "
+"thread to run."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:210
+msgid ""
+"There are two types of context switches: :dfn:`cooperative` and "
+":dfn:`preemptive`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:212
+msgid ""
+"A *cooperative* context switch happens when a thread willfully gives the "
+"control to another thread. There are two cases where this happens"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:215
+msgid "When a thread explicitly yields."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:216
+msgid ""
+"When a thread tries to take an object that is currently unavailable and "
+"is willing to wait until the object becomes available."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:219
+msgid ""
+"A *preemptive* context switch happens either because an ISR or a thread "
+"causes an operation that schedules a thread of higher priority than the "
+"one currently running, if the currently running thread is preemptible. An"
+" example of such an operation is releasing an object on which the thread "
+"of higher priority was waiting."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:227
+msgid ""
+"Control is never taken from cooperative thread when one of them is the "
+"running thread."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:230
+msgid ""
+"A cooperative context switch is always done by having a thread call the "
+":code:`_Swap()` kernel internal symbol. When :code:`_Swap` is called, the"
+" kernel logic knows that a context switch has to happen: :code:`_Swap` "
+"does not check to see if a context switch must happen. Rather, "
+":code:`_Swap` decides what thread to context switch in. :code:`_Swap` is "
+"called by the kernel logic when an object being operated on is "
+"unavailable, and some thread yielding/sleeping primitives."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:240
+msgid ""
+"On x86 and Nios2, :code:`_Swap` is generic enough and the architecture "
+"flexible enough that :code:`_Swap` can be called when exiting an "
+"interrupt to provoke the context switch. This should not be taken as a "
+"rule, since neither the ARM Cortex-M or ARCv2 port do this."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:245
+msgid ""
+"Since :code:`_Swap` is cooperative, the caller-saved registers from the "
+"ABI are already on the stack. There is no need to save them in the "
+"k_thread structure."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:248
+msgid ""
+"A context switch can also be performed preemptively. This happens upon "
+"exiting an ISR, in the kernel interrupt exit stub:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:251
+msgid ":code:`_interrupt_enter` on x86 after the handler is called."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:252
+msgid ":code:`_IntExit` on ARM."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:253
+msgid ":code:`_firq_exit` and :code:`_rirq_exit` on ARCv2."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:255
+msgid ""
+"In this case, the context switch must only be invoked when the "
+"interrupted thread was preemptible, not when it was a cooperative one, "
+"and only when the current interrupt is not nested."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:259
+msgid ""
+"The kernel also has the concept of \"locking the scheduler\". This is a "
+"concept similar to locking the interrupts, but lighter-weight since "
+"interrupts can still occur. If a thread has locked the scheduler, is it "
+"temporarily non-preemptible."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:264
+msgid ""
+"So, the decision logic to invoke the context switch when exiting an "
+"interrupt is simple:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:267
+msgid "If the interrupted thread is not preemptible, do not invoke it."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:268
+msgid "Else, fetch the cached thread from the ready queue, and:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:270
+msgid "If the cached thread is not the current thread, invoke the context switch."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:271
+msgid "Else, do not invoke it."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:273
+msgid ""
+"This is simple, but crucial: if this is not implemented correctly, the "
+"kernel will not function as intended and will experience bizarre crashes,"
+" mostly due to stack corruption."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:279
+msgid ""
+"If running a coop-only system, i.e. if "
+":kconfig:option:`CONFIG_NUM_PREEMPT_PRIORITIES` is 0, no preemptive "
+"context switch ever happens. The interrupt code can be optimized to not "
+"take any scheduling decision when this is the case."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:284
+msgid "Thread Creation and Termination"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:286
+msgid ""
+"To start a new thread, a stack frame must be constructed so that the "
+"context switch can pop it the same way it would pop one from a thread "
+"that had been context switched out. This is to be implemented in an "
+"architecture-specific :code:`_new_thread` internal routine."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:291
+msgid ""
+"The thread entry point is also not to be called directly, i.e. it should "
+"not be set as the :abbr:`PC (program counter)` for the new thread. Rather"
+" it must be wrapped in :code:`_thread_entry`. This means that the PC in "
+"the stack frame shall be set to :code:`_thread_entry`, and the thread "
+"entry point shall be passed as the first parameter to "
+":code:`_thread_entry`. The specifics of this depend on the ABI."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:298
+msgid ""
+"The need for an architecture-specific thread termination implementation "
+"depends on the architecture. There is a generic implementation, but it "
+"might not work for a given architecture."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:302
+msgid ""
+"One reason that has been encountered for having an architecture-specific "
+"implementation of thread termination is that aborting a thread might be "
+"different if aborting because of a graceful exit or because of an "
+"exception. This is the case for ARM Cortex-M, where the CPU has to be "
+"taken out of handler mode if the thread triggered a fatal exception, but "
+"not if the thread gracefully exits its entry point function."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:309
+msgid ""
+"This means implementing an architecture-specific version of "
+":c:func:`k_thread_abort`, and setting the Kconfig option "
+":kconfig:option:`CONFIG_ARCH_HAS_THREAD_ABORT` as needed for the "
+"architecture (e.g. see :zephyr_file:`arch/arm/core/cortex_m/Kconfig`)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:315
+msgid "Thread Local Storage"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:317
+msgid "To enable thread local storage on a new architecture:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:319
+msgid ""
+"Implement :c:func:`arch_tls_stack_setup` to setup the TLS storage area in"
+" stack. Refer to the toolchain documentation on how the storage area "
+"needs to be structured. Some helper functions can be used:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:323
+msgid ""
+"Function :c:func:`z_tls_data_size` returns the size needed for thread "
+"local variables (excluding any extra data required by toolchain and "
+"architecture)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:326
+msgid ""
+"Function :c:func:`z_tls_copy` prepares the TLS storage area for thread "
+"local variables. This only copies the variable themselves and does not do"
+" architecture and/or toolchain specific data."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:330
+msgid ""
+"In the context switching, grab the ``tls`` field inside the new thread's "
+"``struct k_thread`` and put it into an appropriate register (or some "
+"other variable) for access to the TLS storage area. Refer to toolchain "
+"and architecture documentation on which registers to use."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:334
+msgid ""
+"In kconfig, add ``select CONFIG_ARCH_HAS_THREAD_LOCAL_STORAGE`` to "
+"kconfig related to the new architecture."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:336
+msgid "Run the ``tests/kernel/threads/tls`` to make sure the new code works."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:339
+msgid "Device Drivers"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:341
+msgid ""
+"The kernel requires very few hardware devices to function. In theory, the"
+" only required device is the interrupt controller, since the kernel can "
+"run without a system clock. In practice, to get access to most, if not "
+"all, of the sanity check test suite, a system clock is needed as well. "
+"Since these two are usually tied to the architecture, they are part of "
+"the architecture port."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:348
+msgid "Interrupt Controllers"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:350
+msgid ""
+"There can be significant differences between the interrupt controllers "
+"and the interrupt concepts across architectures."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:353
+msgid ""
+"For example, x86 has the concept of an :abbr:`IDT (Interrupt Descriptor "
+"Table)` and different interrupt controllers. The position of an interrupt"
+" in the IDT determines its priority."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:357
+msgid ""
+"On the other hand, the ARM Cortex-M has the :abbr:`NVIC (Nested Vectored "
+"Interrupt Controller)` as part of the architecture definition. There is "
+"no need for an IDT-like table that is separate from the NVIC vector "
+"table. The position in the table has nothing to do with priority of an "
+"IRQ: priorities are programmable per-entry."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:363
+msgid ""
+"The ARCv2 has its interrupt unit as part of the architecture definition, "
+"which is somewhat similar to the NVIC. However, where ARC defines "
+"interrupts as having a one-to-one mapping between exception and interrupt"
+" numbers (i.e. exception 1 is IRQ1, and device IRQs start at 16), ARM has"
+" IRQ0 being equivalent to exception 16 (and weirdly enough, exception 1 "
+"can be seen as IRQ-15)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:370
+msgid ""
+"All these differences mean that very little, if anything, can be shared "
+"between architectures with regards to interrupt controllers."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:374
+msgid "System Clock"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:376
+msgid ""
+"x86 has APIC timers and the HPET as part of its architecture definition. "
+"ARM Cortex-M has the SYSTICK exception. Finally, ARCv2 has the timer0/1 "
+"device."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:379
+msgid ""
+"Kernel timeouts are handled in the context of the system clock timer "
+"driver's interrupt handler."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:384
+msgid "Console Over Serial Line"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:386
+msgid ""
+"There is one other device that is almost a requirement for an "
+"architecture port, since it is so useful for debugging. It is a simple "
+"polling, output-only, serial port driver on which to send the console "
+"(:code:`printk`, :code:`printf`) output."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:391
+msgid ""
+"It is not required, and a RAM console "
+"(:kconfig:option:`CONFIG_RAM_CONSOLE`) can be used to send all output to "
+"a circular buffer that can be read by a debugger instead."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:396
+msgid "Utility Libraries"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:398
+msgid ""
+"The kernel depends on a few functions that can be implemented with very "
+"few instructions or in a lock-less manner in modern processors. Those are"
+" thus expected to be implemented as part of an architecture port."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:402
+msgid "Atomic operators."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:404
+msgid ""
+"If instructions do exist for a given architecture, the implementation is "
+"configured using the :kconfig:option:`CONFIG_ATOMIC_OPERATIONS_ARCH` "
+"Kconfig option."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:408
+msgid ""
+"If instructions do not exist for a given architecture, a generic version "
+"that wraps :c:func:`irq_lock` or :c:func:`irq_unlock` around non-atomic "
+"operations exists. It is configured using the "
+":kconfig:option:`CONFIG_ATOMIC_OPERATIONS_C` Kconfig option."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:413
+msgid "Find-least-significant-bit-set and find-most-significant-bit-set."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:415
+msgid ""
+"If instructions do not exist for a given architecture, it is always "
+"possible to implement these functions as generic C functions."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:418
+msgid ""
+"It is possible to use compiler built-ins to implement these, but be "
+"careful they use the required compiler barriers."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:422
+msgid "CPU Idling/Power Management"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:424
+msgid ""
+"The kernel provides support for CPU power management with two functions: "
+":c:func:`arch_cpu_idle` and :c:func:`arch_cpu_atomic_idle`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:427
+msgid ""
+":c:func:`arch_cpu_idle` can be as simple as calling the power saving "
+"instruction for the architecture with interrupts unlocked, for example "
+":code:`hlt` on x86, :code:`wfi` or :code:`wfe` on ARM, :code:`sleep` on "
+"ARC. This function can be called in a loop within a context that does not"
+" care if it get interrupted or not by an interrupt before going to sleep."
+" There are basically two scenarios when it is correct to use this "
+"function:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:434
+msgid ""
+"In a single-threaded system, in the only thread when the thread is not "
+"used for doing real work after initialization, i.e. it is sitting in a "
+"loop doing nothing for the duration of the application."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:438
+msgid "In the idle thread."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:440
+msgid ""
+":c:func:`arch_cpu_atomic_idle`, on the other hand, must be able to "
+"atomically re-enable interrupts and invoke the power saving instruction. "
+"It can thus be used in real application code, again in single-threaded "
+"systems."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:444
+msgid ""
+"Normally, idling the CPU should be left to the idle thread, but in some "
+"very special scenarios, these APIs can be used by applications."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:447
+msgid ""
+"Both functions must exist for a given architecture. However, the "
+"implementation can be simply the following steps, if desired:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:450
+msgid "unlock interrupts"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:451
+msgid "NOP"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:453
+msgid "However, a real implementation is strongly recommended."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:456
+msgid "Fault Management"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:458
+msgid ""
+"In the event of an unhandled CPU exception, the architecture code must "
+"call into :c:func:`z_fatal_error`.  This function dumps out architecture-"
+"agnostic information and makes a policy decision on what to do next by "
+"invoking :c:func:`k_sys_fatal_error`. This function can be overridden to "
+"implement application-specific policies that could include locking "
+"interrupts and spinning forever (the default implementation) or even "
+"powering off the system (if supported)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:468
+msgid "Toolchain and Linking"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:470
+msgid "Toolchain support has to be added to the build system."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:472
+msgid ""
+"Some architecture-specific definitions are needed in "
+":zephyr_file:`include/zephyr/toolchain/gcc.h`. See what exists in that "
+"file for currently supported architectures."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:475
+msgid ""
+"Each architecture also needs its own linker script, even if most sections"
+" can be derived from the linker scripts of other architectures. Some "
+"sections might be specific to the new architecture, for example the SCB "
+"section on ARM and the IDT section on x86."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:481
+msgid "Memory Management and Memory Mapping"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:483
+msgid ""
+"If the target platform enables paging and requires drivers to memory-map "
+"their I/O regions, :kconfig:option:`CONFIG_MMU` needs to be enabled and "
+"the following API implemented:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:487
+msgid ":c:func:`arch_mem_map`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:488
+msgid ":c:func:`arch_mem_unmap`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:489
+msgid ":c:func:`arch_page_phys_get`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:492
+msgid "Stack Objects"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:494
+msgid ""
+"The presence of memory protection hardware affects how stack objects are "
+"created. All architecture ports must specify the required alignment of "
+"the stack pointer, which is some combination of CPU and ABI requirements."
+" This is defined in architecture headers with "
+":c:macro:`ARCH_STACK_PTR_ALIGN` and is typically something small like 4, "
+"8, or 16 bytes."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:500
+msgid "Two types of thread stacks exist:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:502
+msgid ""
+"\"kernel\" stacks defined with :c:macro:`K_KERNEL_STACK_DEFINE()` and "
+"related APIs, which can host kernel threads running in supervisor mode or"
+" used as the stack for interrupt/exception handling. These have "
+"significantly relaxed alignment requirements and use less reserved data. "
+"No memory is reserved for privilege elevation stacks."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:508
+msgid ""
+"\"thread\" stacks which typically use more memory, but are capable of "
+"hosting thread running in user mode, as well as any use-cases for kernel "
+"stacks."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:511
+msgid ""
+"If :kconfig:option:`CONFIG_USERSPACE` is not enabled, \"thread\" and "
+"\"kernel\" stacks are equivalent."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:514
+msgid ""
+"Additional macros may be defined in the architecture layer to specify the"
+" alignment of the base of stack objects, any reserved data inside the "
+"stack object not used for the thread's stack buffer, and how to round up "
+"stack sizes to support user mode threads. In the absence of definitions "
+"some defaults are assumed:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:520
+msgid ":c:macro:`ARCH_KERNEL_STACK_RESERVED`: default no reserved space"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:521
+msgid ":c:macro:`ARCH_THREAD_STACK_RESERVED`: default no reserved space"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:522
+msgid ""
+":c:macro:`ARCH_KERNEL_STACK_OBJ_ALIGN`: default align to "
+":c:macro:`ARCH_STACK_PTR_ALIGN`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:524
+msgid ""
+":c:macro:`ARCH_THREAD_STACK_OBJ_ALIGN`: default align to "
+":c:macro:`ARCH_STACK_PTR_ALIGN`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:526
+msgid ""
+":c:macro:`ARCH_THREAD_STACK_SIZE_ALIGN`: default round up to "
+":c:macro:`ARCH_STACK_PTR_ALIGN`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:529
+msgid "All stack creation macros are defined in terms of these."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:531
+msgid ""
+"Stack objects all have the following layout, with some regions "
+"potentially zero-sized depending on configuration. There are always two "
+"main parts: reserved memory at the beginning, and then the stack buffer "
+"itself. The bounds of some areas can only be determined at runtime in the"
+" context of its associated thread object. Other areas are entirely "
+"computable at build time."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:538
+msgid ""
+"Some architectures may need to carve-out reserved memory at runtime from "
+"the stack buffer, instead of unconditionally reserving it at build time, "
+"or to supplement an existing reserved area (as is the case with the ARM "
+"FPU). Such carve-outs will always be tracked in "
+"``thread.stack_info.start``. The region specified by "
+"``thread.stack_info.start`` and ``thread.stack_info.size`` is always "
+"fully accessible by a user mode thread. ``thread.stack_info.delta`` "
+"denotes an offset which can be used to compute the initial stack pointer "
+"from the very end of the stack object, taking into account storage for "
+"TLS and ASLR random offsets."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:567
+msgid "At present, Zephyr does not support stacks that grow upward."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:570
+msgid "No Memory Protection"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:572
+msgid "If no memory protection is in use, then the defaults are sufficient."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:575
+msgid "HW-based stack overflow detection"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:577
+msgid ""
+"This option uses hardware features to generate a fatal error if a thread "
+"in supervisor mode overflows its stack. This is useful for debugging, "
+"although for a couple reasons, you can't reliably make any assertions "
+"about the state of the system after this happens:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:582
+msgid ""
+"The kernel could have been inside a critical section when the overflow "
+"occurs, leaving important global data structures in a corrupted state."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:585
+msgid ""
+"For systems that implement stack protection using a guard memory region, "
+"it's possible to overshoot the guard and corrupt adjacent data structures"
+" before the hardware detects this situation."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:589
+msgid ""
+"To enable the :kconfig:option:`CONFIG_HW_STACK_PROTECTION` feature, the "
+"system must provide some kind of hardware-based stack overflow "
+"protection, and enable the "
+":kconfig:option:`CONFIG_ARCH_HAS_STACK_PROTECTION` option."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:593
+msgid ""
+"Two forms of HW-based stack overflow detection are supported: dedicated "
+"CPU features for this purpose, or special read-only guard regions "
+"immediately preceding stack buffers."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:597
+msgid ""
+":kconfig:option:`CONFIG_HW_STACK_PROTECTION` only catches stack overflows"
+" for supervisor threads. This is not required to catch stack overflow "
+"from user threads; :kconfig:option:`CONFIG_USERSPACE` is orthogonal."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:601
+msgid ""
+"This feature only detects supervisor mode stack overflows, including "
+"stack overflows when handling system calls. It doesn't guarantee that the"
+" kernel has not been corrupted. Any stack overflow in supervisor mode "
+"should be treated as a fatal error, with no assertions about the "
+"integrity of the overall system possible."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:607
+msgid ""
+"Stack overflows in user mode are recoverable (from the kernel's "
+"perspective) and require no special configuration; "
+":kconfig:option:`CONFIG_HW_STACK_PROTECTION` only applies to catching "
+"overflows when the CPU is in supervisor mode."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:612
+msgid "CPU-based stack overflow detection"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:614
+msgid ""
+"If we are detecting stack overflows in supervisor mode via special CPU "
+"registers (like ARM's SPLIM), then the defaults are sufficient."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:620
+msgid "Guard-based stack overflow detection"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:622
+msgid ""
+"We are detecting supervisor mode stack overflows via special memory "
+"protection region located immediately before the stack buffer that "
+"generates an exception on write. Reserved memory will be used for the "
+"guard region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:626
+msgid ""
+":c:macro:`ARCH_KERNEL_STACK_RESERVED` should be defined to the minimum "
+"size of a memory protection region. On most ARM CPUs this is 32 bytes. "
+":c:macro:`ARCH_KERNEL_STACK_OBJ_ALIGN` should also be set to the required"
+" alignment for this region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:631
+msgid ""
+"MMU-based systems should not reserve RAM for the guard region and instead"
+" simply leave an non-present virtual page below every stack when it is "
+"mapped into the address space. The stack object will still need to be "
+"properly aligned and sized to page granularity."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:646
+msgid ""
+"Guard carve-outs for kernel stacks are uncommon and should be avoided if "
+"possible. They tend to be needed for two situations:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:649
+msgid ""
+"The same stack may be re-purposed to host a user thread, in which case "
+"the guard is unnecessary and shouldn't be unconditionally reserved. This "
+"is the case when privilege elevation stacks are not inside the stack "
+"object."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:654
+msgid ""
+"The required guard size is variable and depends on context. For example, "
+"some ARM CPUs have lazy floating point stacking during exceptions and may"
+" decrement the stack pointer by a large value without writing anything, "
+"completely overshooting a minimally-sized guard and corrupting adjacent "
+"memory. Rather than unconditionally reserving a larger guard, the extra "
+"memory is carved out if the thread uses floating point."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:662
+msgid "User mode enabled"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:664
+msgid "Enabling user mode activates two new requirements:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:666
+msgid ""
+"A separate fixed-sized privilege mode stack, specified by "
+":kconfig:option:`CONFIG_PRIVILEGED_STACK_SIZE`, must be allocated that "
+"the user thread cannot access. It is used as the stack by the kernel when"
+" handling system calls. If stack guards are implemented, a stack guard "
+"region must be able to be placed before it, with support for carve-outs "
+"if necessary."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:672
+msgid ""
+"The memory protection hardware must be able to program a region that "
+"exactly covers the thread's stack buffer, tracked in "
+"``thread.stack_info``. This implies that "
+":c:macro:`ARCH_THREAD_STACK_SIZE_ADJUST()` will need to round up the "
+"requested stack size so that a region may cover it, and that "
+":c:macro:`ARCH_THREAD_STACK_OBJ_ALIGN()` is also specified per the "
+"granularity of the memory protection hardware."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:679
+msgid ""
+"This becomes more complicated if the memory protection hardware requires "
+"that all memory regions be sized to a power of two, and aligned to their "
+"own size. This is common on older MPUs and is known with "
+":kconfig:option:`CONFIG_MPU_REQUIRES_POWER_OF_TWO_ALIGNMENT`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:684
+msgid ""
+"``thread.stack_info`` always tracks the user-accessible part of the stack"
+" object, it must always be correct to program a memory protection region "
+"with user access using the range stored within."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:689
+msgid "Non power-of-two memory region requirements"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:691
+msgid ""
+"On systems without power-of-two region requirements, the reserved memory "
+"area for threads stacks defined by :c:macro:`K_THREAD_STACK_RESERVED` may"
+" be used to contain the privilege mode stack. The layout could be "
+"something like:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:709
+msgid ""
+"The guard region, and any carve-out (if needed) would be configured as a "
+"read-only region when the thread is created."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:712
+msgid ""
+"If the thread is a supervisor thread, the privilege elevation region is "
+"just extra stack memory. An overflow will eventually crash into the guard"
+" region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:715
+msgid ""
+"If the thread is running in user mode, a memory protection region will be"
+" configured to allow user threads access to the stack buffer, but nothing"
+" before or after it. An overflow in user mode will crash into the "
+"privilege elevation stack, which the user thread has no access to. An "
+"overflow when handling a system call will crash into the guard region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:721
+msgid ""
+"On an MMU system there should be no physical guards; the privilege mode "
+"stack will be mapped into kernel memory, and the stack buffer in the user"
+" part of memory, each with non-present virtual guard pages below them to "
+"catch runtime stack overflows."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:726
+msgid ""
+"Other platform data may be stored before the guard region, but this is "
+"highly discouraged if such data could be stored in ``thread.arch`` "
+"somewhere."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:729
+msgid ""
+":c:macro:`ARCH_THREAD_STACK_RESERVED` will need to be defined to capture "
+"the size of the reserved region containing platform data, privilege "
+"elevation stacks, and guards. It must be appropriately sized such that an"
+" MPU region to grant user mode access to the stack buffer can be placed "
+"immediately after it."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:736
+msgid "Power-of-two memory region requirements"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:738
+msgid ""
+"Thread stack objects must be sized and aligned to the same power of two, "
+"without any reserved memory to allow efficient packing in memory. Thus, "
+"any guards in the thread stack must be completely carved out, and the "
+"privilege elevation stack must be allocated elsewhere."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:743
+msgid ""
+":c:macro:`ARCH_THREAD_STACK_SIZE_ADJUST()` and "
+":c:macro:`ARCH_THREAD_STACK_OBJ_ALIGN()` should both be defined to "
+":c:macro:`Z_POW2_CEIL()`. :c:macro:`K_THREAD_STACK_RESERVED` must be 0."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:747
+msgid ""
+"For the privilege stacks, the :kconfig:option:`CONFIG_GEN_PRIV_STACKS` "
+"must be, enabled. For every thread stack found in the system, a "
+"corresponding fixed- size kernel stack used for handling system calls is "
+"generated. The address of the privilege stacks can be looked up quickly "
+"at runtime based on the thread stack address using "
+":c:func:`z_priv_stack_find()`. These stacks are laid out the same way as "
+"other kernel-only stacks."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:774
+msgid ""
+"The guard carve-out in the thread stack object is only used if the thread"
+" is running in supervisor mode. If the thread drops to user mode, there "
+"is no guard and the entire object is used as the stack buffer, with full "
+"access to the associated user mode thread and ``thread.stack_info`` "
+"updated appropriately."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:780
+msgid "User Mode Threads"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:782
+msgid ""
+"To support user mode threads, several kernel-to-arch APIs need to be "
+"implemented, and the system must enable the "
+":kconfig:option:`CONFIG_ARCH_HAS_USERSPACE` option. Please see the "
+"documentation for each of these functions for more details:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:787
+msgid ""
+":c:func:`arch_buffer_validate` to test whether the current thread has "
+"access permissions to a particular memory region"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:790
+msgid ""
+":c:func:`arch_user_mode_enter` which will irreversibly drop a supervisor "
+"thread to user mode privileges. The stack must be wiped."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:793
+msgid ""
+":c:func:`arch_syscall_oops` which generates a kernel oops when system "
+"call parameters can't be validated, in such a way that the oops appears "
+"to be generated from where the system call was invoked in the user thread"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:797
+msgid ""
+":c:func:`arch_syscall_invoke0` through :c:func:`arch_syscall_invoke6` "
+"invoke a system call with the appropriate number of arguments which must "
+"all be passed in during the privilege elevation via registers."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:802
+msgid ""
+":c:func:`arch_is_user_context` return nonzero if the CPU is currently "
+"running in user mode"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:805
+msgid ""
+":c:func:`arch_mem_domain_max_partitions_get` which indicates the max "
+"number of regions for a memory domain. MMU systems have an unlimited "
+"amount, MPU systems have constraints on this."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:809
+msgid ""
+"Some architectures may need to update software memory management "
+"structures or modify hardware registers on another CPU when memory domain"
+" APIs are invoked. If so, "
+":kconfig:option:`CONFIG_ARCH_MEM_DOMAIN_SYNCHRONOUS_API` must be selected"
+" by the architecture and some additional APIs must be implemented. This "
+"is common on MMU systems and uncommon on MPU systems:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:815
+msgid ":c:func:`arch_mem_domain_thread_add`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:817
+msgid ":c:func:`arch_mem_domain_thread_remove`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:819
+msgid ":c:func:`arch_mem_domain_partition_add`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:821
+msgid ":c:func:`arch_mem_domain_partition_remove`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:823
+msgid "Please see the doxygen documentation of these APIs for details."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:825
+msgid ""
+"In addition to implementing these APIs, there are some other tasks as "
+"well:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:827
+msgid ""
+":c:func:`_new_thread` needs to spawn threads with :c:macro:`K_USER` in "
+"user mode"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:830
+msgid ""
+"On context switch, the outgoing thread's stack memory should be marked "
+"inaccessible to user mode by making the appropriate configuration changes"
+" in the memory management hardware.. The incoming thread's stack memory "
+"should likewise be marked as accessible. This ensures that threads can't "
+"mess with other thread stacks."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:836
+msgid ""
+"On context switch, the system needs to switch between memory domains for "
+"the incoming and outgoing threads."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:839
+msgid ""
+"Thread stack areas must include a kernel stack region. This should be "
+"inaccessible to user threads at all times. This stack will be used when "
+"system calls are made. This should be fixed size for all threads, and "
+"must be large enough to handle any system call."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:844
+msgid ""
+"A software interrupt or some kind of privilege elevation mechanism needs "
+"to be established. This is closely tied to how the _arch_syscall_invoke "
+"macros are implemented. On system call, the appropriate handler function "
+"needs to be looked up in _k_syscall_table. Bad system call IDs should "
+"jump to the :c:enum:`K_SYSCALL_BAD` handler. Upon completion of the "
+"system call, care must be taken not to leak any register state back to "
+"user mode."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:852
+msgid "GDB Stub"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:854
+msgid "To enable GDB stub for remote debugging on a new architecture:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:856
+msgid ""
+"Create a new ``gdbstub.h`` header file under appropriate architecture "
+"include directory (``include/arch/<arch>/gdbstub.h``)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:859
+msgid "Create a new struct ``struct gdb_ctx`` as the GDB context."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:861
+msgid ""
+"Must define a member named ``exception`` of type ``unsigned int`` to "
+"store the GDB exception reason. This value needs to be set before "
+"entering :c:func:`z_gdb_main_loop`."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:865
+msgid ""
+"Architecture can define as many members as needed for GDB stub to "
+"function."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:868
+msgid ""
+"Pointer to this struct needs to be passed to :c:func:`z_gdb_main_loop`, "
+"where this pointer will be passed to other GDB stub functions."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:871
+msgid "Functions for entering and exiting GDB stub main loop."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:873
+msgid ""
+"If the architecture relies on interrupts to service breakpoints, "
+"interrupt service routines (ISR) need to be implemented, which will serve"
+" as the entry point to GDB stub main loop."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:877
+msgid ""
+"These functions need to save and restore context so code execution can "
+"continue as if no breakpoints have been encountered."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:880
+msgid ""
+"These functions need to call :c:func:`z_gdb_main_loop` after saving "
+"execution context to go into the GDB stub main loop to receive commands "
+"from GDB."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:884
+msgid ""
+"Before calling :c:func:`z_gdb_main_loop`, :c:member:`gdb_ctx.exception` "
+"must be set to specify the exception reason."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:887
+msgid "Implement necessary functions to support GDB stub functionality:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:889
+msgid ":c:func:`arch_gdb_init`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:891
+msgid ""
+"This needs to initialize necessary bits to support GDB stub "
+"functionality, for example, setting up the GDB context and connecting "
+"debug interrupts."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:894
+msgid ""
+"This must stop code execution via architecture specific method (e.g. "
+"raising debug interrupts). This allows GDB to connect during boot."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:897
+msgid ":c:func:`arch_gdb_continue`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:899
+msgid ""
+"This function is called when GDB sends a ``c`` or ``continue`` command to"
+" continue code execution."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:902
+msgid ":c:func:`arch_gdb_step`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:904
+msgid ""
+"This function is called when GDB sends a ``si`` or ``stepi`` command to "
+"execute one machine instruction, before returning to GDB prompt."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:907
+msgid "Hardware register read/write functions:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:909
+msgid ""
+"Since the GDB stub is running on the target, manipulation of hardware "
+"registers need to cached to avoid affecting the execution of GDB stub. "
+"Think of it as context switching, where the execution context is changed "
+"to the GDB stub. So that the register values of the running thread before"
+" context switch need to be stored. Manipulation of register values must "
+"only be done to this cached copy. The updated values will then be written"
+" to hardware registers before switching back to the previous running "
+"thread."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:918
+msgid ":c:func:`arch_gdb_reg_readall`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:920
+msgid ""
+"This collects all hardware register values that would appear in a "
+"``g``/``G`` packets which will be sent back to GDB. The format of the "
+"G-packet is architecture specific. Consult GDB on what is expected."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:925
+msgid ""
+"Note that, for most architectures, a valid G-packet must be returned and "
+"sent to GDB. If a packet without incorrect length is sent to GDB, GDB "
+"will abort the debugging session."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:929
+msgid ":c:func:`arch_gdb_reg_writeall`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:931
+msgid ""
+"This takes a G-packet sent by GDB and populates the hardware registers "
+"with values from the G-packet."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:934
+msgid ":c:func:`arch_gdb_reg_readone`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:936
+msgid "This reads the value of one hardware register and sends the result to GDB."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:939
+msgid ":c:func:`arch_gdb_reg_writeone`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:941
+msgid "This writes the value of one hardware register received from GDB."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:943
+msgid "Breakpoints:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:945
+msgid ":c:func:`arch_gdb_add_breakpoint` and :c:func:`arch_gdb_remove_breakpoint`"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:948
+msgid ""
+"GDB may decide to use software breakpoints which modifies the memory at "
+"the breakpoint locations to replace the instruction with software "
+"breakpoint or trap instructions. GDB will then restore the memory content"
+" once execution reaches the breakpoints. GDB supports this by default and"
+" there is usually no need to handle software breakpoints in the "
+"architecture code (where breakpoint type is ``0``)."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:956
+msgid ""
+"Hardware breakpoints (type ``1``) are required if the code is in ROM or "
+"flash that cannot be modified at runtime. Consult the architecture "
+"datasheet on how to enable hardware breakpoints."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:960
+msgid ""
+"If hardware breakpoints are not supported by the architecture, there is "
+"no need to implement these in architecture code. GDB will then rely on "
+"software breakpoints."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:964
+msgid ""
+"For architecture where certain memory regions are not accessible, an "
+"array named :c:var:`gdb_mem_region_array` of type "
+":c:struct:`gdb_mem_region` needs to be defined to specify regions that "
+"are accessible. For each array item:"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:969
+msgid ":c:member:`gdb_mem_region.start` specifies the start of a memory region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:972
+msgid ":c:member:`gdb_mem_region.end` specifies the end of a memory region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:975
+msgid ""
+":c:member:`gdb_mem_region.attributes` specifies the permission of a "
+"memory region."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:978
+msgid ":c:macro:`GDB_MEM_REGION_RO`: region is read-only."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:980
+msgid ":c:macro:`GDB_MEM_REGION_RW`: region is read-write."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:982
+msgid ""
+":c:member:`gdb_mem_region.alignment` specifies read/write alignment of a "
+"memory region. Use ``0`` if there is no alignment requirement and "
+"read/write can be done byte-by-byte."
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:987
+msgid "API Reference"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:990
+msgid "Timing"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:995
+msgid "Threads"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1002
+msgid "Power Management"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1007
+msgid "Symmetric Multi-Processing"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1012
+msgid "Interrupts"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1017
+msgid "Userspace"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1022
+msgid "Memory Management"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1027
+msgid "Miscellaneous Architecture APIs"
+msgstr ""
+
+#: ../src/hardware/porting/arch.rst:1032
+msgid "GDB Stub APIs"
+msgstr ""
+

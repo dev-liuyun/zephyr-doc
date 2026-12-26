@@ -1,0 +1,279 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2024 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 3.7.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 18:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../src/kernel/services/timing/timers.rst:4
+msgid "Timers"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:6
+msgid ""
+"A :dfn:`timer` is a kernel object that measures the passage of time using"
+" the kernel's system clock. When a timer's specified time limit is "
+"reached it can perform an application-defined action, or it can simply "
+"record the expiration and wait for the application to read its status."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:17
+msgid "Concepts"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:19
+msgid ""
+"Any number of timers can be defined (limited only by available RAM). Each"
+" timer is referenced by its memory address."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:22
+msgid "A timer has the following key properties:"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:24
+msgid ""
+"A **duration** specifying the time interval before the timer expires for "
+"the first time.  This is a :c:type:`k_timeout_t` value that may be "
+"initialized via different units."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:28
+msgid ""
+"A **period** specifying the time interval between all timer expirations "
+"after the first one, also a :c:type:`k_timeout_t`. It must be non-"
+"negative.  A period of ``K_NO_WAIT`` (i.e. zero) or ``K_FOREVER`` means "
+"that the timer is a one-shot timer that stops after a single expiration. "
+"(For example then, if a timer is started with a duration of 200 and a "
+"period of 75, it will first expire after 200 ms and then every 75 ms "
+"after that.)"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:36
+msgid ""
+"An **expiry function** that is executed each time the timer expires. The "
+"function is executed by the system clock interrupt handler. If no expiry "
+"function is required a ``NULL`` function can be specified."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:40
+msgid ""
+"A **stop function** that is executed if the timer is stopped prematurely "
+"while running. The function is executed by the thread that stops the "
+"timer. If no stop function is required a ``NULL`` function can be "
+"specified."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:44
+msgid ""
+"A **status** value that indicates how many times the timer has expired "
+"since the status value was last read."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:47
+msgid ""
+"A timer must be initialized before it can be used. This specifies its "
+"expiry function and stop function values, sets the timer's status to "
+"zero, and puts the timer into the **stopped** state."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:51
+msgid ""
+"A timer is **started** by specifying a duration and a period. The timer's"
+" status is reset to zero, and then the timer enters the **running** state"
+" and begins counting down towards expiry."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:55
+msgid ""
+"Note that the timer's duration and period parameters specify **minimum** "
+"delays that will elapse.  Because of internal system timer precision (and"
+" potentially runtime interactions like interrupt delay) it is possible "
+"that more time may have passed as measured by reads from the relevant "
+"system time APIs.  But at least this much time is guaranteed to have "
+"elapsed."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:62
+msgid ""
+"When a running timer expires its status is incremented and the timer "
+"executes its expiry function, if one exists; If a thread is waiting on "
+"the timer, it is unblocked. If the timer's period is zero the timer "
+"enters the stopped state; otherwise, the timer restarts with a new "
+"duration equal to its period."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:68
+msgid ""
+"A running timer can be stopped in mid-countdown, if desired. The timer's "
+"status is left unchanged, then the timer enters the stopped state and "
+"executes its stop function, if one exists. If a thread is waiting on the "
+"timer, it is unblocked. Attempting to stop a non-running timer is "
+"permitted, but has no effect on the timer since it is already stopped."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:75
+msgid ""
+"A running timer can be restarted in mid-countdown, if desired. The "
+"timer's status is reset to zero, then the timer begins counting down "
+"using the new duration and period values specified by the caller. If a "
+"thread is waiting on the timer, it continues waiting."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:80
+msgid ""
+"A timer's status can be read directly at any time to determine how many "
+"times the timer has expired since its status was last read. Reading a "
+"timer's status resets its value to zero. The amount of time remaining "
+"before the timer expires can also be read; a value of zero indicates that"
+" the timer is stopped."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:86
+msgid ""
+"A thread may read a timer's status indirectly by **synchronizing** with "
+"the timer. This blocks the thread until the timer's status is non-zero "
+"(indicating that it has expired at least once) or the timer is stopped; "
+"if the timer status is already non-zero or the timer is already stopped "
+"the thread continues without waiting. The synchronization operation "
+"returns the timer's status and resets it to zero."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:94
+msgid ""
+"Only a single user should examine the status of any given timer, since "
+"reading the status (directly or indirectly) changes its value. Similarly,"
+" only a single thread at a time should synchronize with a given timer. "
+"ISRs are not permitted to synchronize with timers, since ISRs are not "
+"allowed to block."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:101
+msgid "Implementation"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:104
+msgid "Defining a Timer"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:106
+msgid ""
+"A timer is defined using a variable of type :c:struct:`k_timer`. It must "
+"then be initialized by calling :c:func:`k_timer_init`."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:109
+msgid "The following code defines and initializes a timer."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:118
+msgid ""
+"Alternatively, a timer can be defined and initialized at compile time by "
+"calling :c:macro:`K_TIMER_DEFINE`."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:121
+msgid "The following code has the same effect as the code segment above."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:128
+msgid "Using a Timer Expiry Function"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:130
+msgid ""
+"The following code uses a timer to perform a non-trivial action on a "
+"periodic basis. Since the required work cannot be done at the interrupt "
+"level, the timer's expiry function submits a work item to the "
+":ref:`system workqueue <workqueues_v2>`, whose thread performs the work."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:158
+msgid "Reading Timer Status"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:160
+msgid ""
+"The following code reads a timer's status directly to determine if the "
+"timer has expired or not."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:185
+msgid "Using Timer Status Synchronization"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:187
+msgid ""
+"The following code performs timer status synchronization to allow a "
+"thread to do useful work while ensuring that a pair of protocol "
+"operations are separated by the specified time interval."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:213
+msgid ""
+"If the thread had no other work to do it could simply sleep between the "
+"two protocol operations, without using a timer."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:217
+msgid "Suggested Uses"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:219
+msgid ""
+"Use a timer to initiate an asynchronous operation after a specified "
+"amount of time."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:222
+msgid ""
+"Use a timer to determine whether or not a specified amount of time has "
+"elapsed.  In particular, timers should be used when higher precision "
+"and/or unit control is required than that afforded by the simpler "
+":c:func:`k_sleep` and :c:func:`k_usleep` calls."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:227
+msgid ""
+"Use a timer to perform other work while carrying out operations involving"
+" time limits."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:231
+msgid ""
+"If a thread needs to measure the time required to perform an operation it"
+" can read the :ref:`system clock or the hardware clock <kernel_timing>` "
+"directly, rather than using a timer."
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:236
+msgid "Configuration Options"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:238
+msgid "Related configuration options:"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:240
+msgid "None"
+msgstr ""
+
+#: ../src/kernel/services/timing/timers.rst:243
+msgid "API Reference"
+msgstr ""
+

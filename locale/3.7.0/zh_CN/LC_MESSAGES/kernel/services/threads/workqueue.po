@@ -1,0 +1,799 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2024 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 3.7.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 18:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../src/kernel/services/threads/workqueue.rst:4
+msgid "Workqueue Threads"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:10
+msgid ""
+"A :dfn:`workqueue` is a kernel object that uses a dedicated thread to "
+"process work items in a first in, first out manner. Each work item is "
+"processed by calling the function specified by the work item. A workqueue"
+" is typically used by an ISR or a high-priority thread to offload non-"
+"urgent processing to a lower-priority thread so it does not impact time-"
+"sensitive processing."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:16
+msgid ""
+"Any number of workqueues can be defined (limited only by available RAM). "
+"Each workqueue is referenced by its memory address."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:19
+msgid "A workqueue has the following key properties:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:21
+msgid "A **queue** of work items that have been added, but not yet processed."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:23
+msgid ""
+"A **thread** that processes the work items in the queue. The priority of "
+"the thread is configurable, allowing it to be either cooperative or "
+"preemptive as required."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:27
+msgid ""
+"Regardless of workqueue thread priority the workqueue thread will yield "
+"between each submitted work item, to prevent a cooperative workqueue from"
+" starving other threads."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:31
+msgid ""
+"A workqueue must be initialized before it can be used. This sets its "
+"queue to empty and spawns the workqueue's thread.  The thread runs "
+"forever, but sleeps when no work items are available."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:36
+msgid ""
+"The behavior described here is changed from the Zephyr workqueue "
+"implementation used prior to release 2.6.  Among the changes are:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:39
+msgid ""
+"Precise tracking of the status of cancelled work items, so that the "
+"caller need not be concerned that an item may be processing when the "
+"cancellation returns.  Checking of return values on cancellation is still"
+" required."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:43
+msgid ""
+"Direct submission of delayable work items to the queue with "
+":c:macro:`K_NO_WAIT` rather than always going through the timeout API, "
+"which could introduce delays."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:46
+msgid ""
+"The ability to wait until a work item has completed or a queue has been "
+"drained."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:48
+msgid ""
+"Finer control of behavior when scheduling a delayable work item, "
+"specifically allowing a previous deadline to remain unchanged when a work"
+" item is scheduled again."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:51
+msgid ""
+"Safe handling of work item resubmission when the item is being processed "
+"on another workqueue."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:54
+msgid ""
+"Using the return values of :c:func:`k_work_busy_get()` or "
+":c:func:`k_work_is_pending()`, or measurements of remaining time until "
+"delayable work is scheduled, should be avoided to prevent race conditions"
+" of the type observed with the previous implementation.  See also "
+"`Workqueue Best Practices`_."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:61
+msgid "Work Item Lifecycle"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:63
+msgid ""
+"Any number of **work items** can be defined. Each work item is referenced"
+" by its memory address."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:66
+msgid ""
+"A work item is assigned a **handler function**, which is the function "
+"executed by the workqueue's thread when the work item is processed. This "
+"function accepts a single argument, which is the address of the work item"
+" itself.  The work item also maintains information about its status."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:71
+msgid ""
+"A work item must be initialized before it can be used. This records the "
+"work item's handler function and marks it as not pending."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:74
+msgid ""
+"A work item may be **queued** (:c:enumerator:`K_WORK_QUEUED`) by "
+"submitting it to a workqueue by an ISR or a thread.  Submitting a work "
+"item appends the work item to the workqueue's queue.  Once the "
+"workqueue's thread has processed all of the preceding work items in its "
+"queue the thread will remove the next work item from the queue and invoke"
+" the work item's handler function. Depending on the scheduling priority "
+"of the workqueue's thread, and the work required by other items in the "
+"queue, a queued work item may be processed quickly or it may remain in "
+"the queue for an extended period of time."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:83
+msgid ""
+"A delayable work item may be **scheduled** "
+"(:c:enumerator:`K_WORK_DELAYED`) to a workqueue; see `Delayable Work`_."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:86
+msgid ""
+"A work item will be **running** (:c:enumerator:`K_WORK_RUNNING`) when it "
+"is running on a work queue, and may also be **canceling** "
+"(:c:enumerator:`K_WORK_CANCELING`) if it started running before a thread "
+"has requested that it be cancelled."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:90
+msgid "A work item can be in multiple states; for example it can be:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:92
+msgid "running on a queue;"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:93
+msgid ""
+"marked canceling (because a thread used :c:func:`k_work_cancel_sync()` to"
+" wait until the work item completed);"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:95
+msgid "queued to run again on the same queue;"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:96
+msgid "scheduled to be submitted to a (possibly different) queue"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:98
+msgid ""
+"*all simultaneously*.  A work item that is in any of these states is "
+"**pending** (:c:func:`k_work_is_pending()`) or **busy** "
+"(:c:func:`k_work_busy_get()`)."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:101
+msgid ""
+"A handler function can use any kernel API available to threads. However, "
+"operations that are potentially blocking (e.g. taking a semaphore) must "
+"be used with care, since the workqueue cannot process subsequent work "
+"items in its queue until the handler function finishes executing."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:106
+msgid ""
+"The single argument that is passed to a handler function can be ignored "
+"if it is not required. If the handler function requires additional "
+"information about the work it is to perform, the work item can be "
+"embedded in a larger data structure. The handler function can then use "
+"the argument value to compute the address of the enclosing data structure"
+" with :c:macro:`CONTAINER_OF`, and thereby obtain access to the "
+"additional information it needs."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:113
+msgid ""
+"A work item is typically initialized once and then submitted to a "
+"specific workqueue whenever work needs to be performed. If an ISR or a "
+"thread attempts to submit a work item that is already queued the work "
+"item is not affected; the work item remains in its current place in the "
+"workqueue's queue, and the work is only performed once."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:119
+msgid ""
+"A handler function is permitted to re-submit its work item argument to "
+"the workqueue, since the work item is no longer queued at that time. This"
+" allows the handler to execute work in stages, without unduly delaying "
+"the processing of other work items in the workqueue's queue."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:125
+msgid ""
+"A pending work item *must not* be altered until the item has been "
+"processed by the workqueue thread. This means a work item must not be re-"
+"initialized while it is busy. Furthermore, any additional information the"
+" work item's handler function needs to perform its work must not be "
+"altered until the handler function has finished executing."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:134
+msgid "Delayable Work"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:136
+msgid ""
+"An ISR or a thread may need to schedule a work item that is to be "
+"processed only after a specified period of time, rather than immediately."
+" This can be done by **scheduling** a **delayable work item** to be "
+"submitted to a workqueue at a future time."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:141
+msgid ""
+"A delayable work item contains a standard work item but adds fields that "
+"record when and where the item should be submitted."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:144
+msgid ""
+"A delayable work item is initialized and scheduled to a workqueue in a "
+"similar manner to a standard work item, although different kernel APIs "
+"are used.  When the schedule request is made the kernel initiates a "
+"timeout mechanism that is triggered after the specified delay has "
+"elapsed. Once the timeout occurs the kernel submits the work item to the "
+"specified workqueue, where it remains queued until it is processed in the"
+" standard manner."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:151
+msgid ""
+"Note that work handler used for delayable still receives a pointer to the"
+" underlying non-delayable work structure, which is not publicly "
+"accessible from :c:struct:`k_work_delayable`.  To get access to an object"
+" that contains the delayable work object use this idiom:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:167
+msgid "Triggered Work"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:169
+msgid ""
+"The :c:func:`k_work_poll_submit` interface schedules a triggered work "
+"item in response to a **poll event** (see :ref:`polling_v2`), that will "
+"call a user-defined function when a monitored resource becomes available "
+"or poll signal is raised, or a timeout occurs. In contrast to "
+":c:func:`k_poll`, the triggered work does not require a dedicated thread "
+"waiting or actively polling for a poll event."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:176
+msgid ""
+"A triggered work item is a standard work item that has the following "
+"added properties:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:179
+msgid ""
+"A pointer to an array of poll events that will trigger work item "
+"submissions to the workqueue"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:182
+msgid "A size of the array containing poll events."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:184
+msgid ""
+"A triggered work item is initialized and submitted to a workqueue in a "
+"similar manner to a standard work item, although dedicated kernel APIs "
+"are used. When a submit request is made, the kernel begins observing "
+"kernel objects specified by the poll events. Once at least one of the "
+"observed kernel object's changes state, the work item is submitted to the"
+" specified workqueue, where it remains queued until it is processed in "
+"the standard manner."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:192
+msgid ""
+"The triggered work item as well as the referenced array of poll events "
+"have to be valid and cannot be modified for a complete triggered work "
+"item lifecycle, from submission to work item execution or cancellation."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:196
+msgid ""
+"An ISR or a thread may **cancel** a triggered work item it has submitted "
+"as long as it is still waiting for a poll event. In such case, the kernel"
+" stops waiting for attached poll events and the specified work is not "
+"executed. Otherwise the cancellation cannot be performed."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:202
+msgid "System Workqueue"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:204
+msgid ""
+"The kernel defines a workqueue known as the *system workqueue*, which is "
+"available to any application or kernel code that requires workqueue "
+"support. The system workqueue is optional, and only exists if the "
+"application makes use of it."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:210
+msgid ""
+"Additional workqueues should only be defined when it is not possible to "
+"submit new work items to the system workqueue, since each new workqueue "
+"incurs a significant cost in memory footprint. A new workqueue can be "
+"justified if it is not possible for its work items to co-exist with "
+"existing system workqueue work items without an unacceptable impact; for "
+"example, if the new work items perform blocking operations that would "
+"delay other system workqueue processing to an unacceptable degree."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:219
+msgid "How to Use Workqueues"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:222
+msgid "Defining and Controlling a Workqueue"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:224
+msgid ""
+"A workqueue is defined using a variable of type :c:struct:`k_work_q`. The"
+" workqueue is initialized by defining the stack area used by its thread, "
+"initializing the :c:struct:`k_work_q`, either zeroing its memory or "
+"calling :c:func:`k_work_queue_init`, and then calling "
+":c:func:`k_work_queue_start`. The stack area must be defined using "
+":c:macro:`K_THREAD_STACK_DEFINE` to ensure it is properly set up in "
+"memory."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:232
+msgid "The following code defines and initializes a workqueue:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:249
+msgid ""
+"In addition the queue identity and certain behavior related to thread "
+"rescheduling can be controlled by the optional final parameter; see "
+":c:func:`k_work_queue_start()` for details."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:253
+msgid "The following API can be used to interact with a workqueue:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:255
+msgid ""
+":c:func:`k_work_queue_drain()` can be used to block the caller until the "
+"work queue has no items left.  Work items resubmitted from the workqueue "
+"thread are accepted while a queue is draining, but work items from any "
+"other thread or ISR are rejected.  The restriction on submitting more "
+"work can be extended past the completion of the drain operation in order "
+"to allow the blocking thread to perform additional work while the queue "
+"is \"plugged\". Note that draining a queue has no effect on scheduling or"
+" processing delayable items, but if the queue is plugged and the deadline"
+" expires the item will silently fail to be submitted."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:264
+msgid ""
+":c:func:`k_work_queue_unplug()` removes any previous block on submission "
+"to the queue due to a previous drain operation."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:268
+msgid "Submitting a Work Item"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:270
+msgid ""
+"A work item is defined using a variable of type :c:struct:`k_work`.  It "
+"must be initialized by calling :c:func:`k_work_init`, unless it is "
+"defined using :c:macro:`K_WORK_DEFINE` in which case initialization is "
+"performed at compile-time."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:275
+msgid ""
+"An initialized work item can be submitted to the system workqueue by "
+"calling :c:func:`k_work_submit`, or to a specified workqueue by calling "
+":c:func:`k_work_submit_to_queue`."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:279
+msgid ""
+"The following code demonstrates how an ISR can offload the printing of "
+"error messages to the system workqueue. Note that if the ISR attempts to "
+"resubmit the work item while it is still queued, the work item is left "
+"unchanged and the associated error message will not be printed."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:317
+msgid ""
+"The following API can be used to check the status of or synchronize with "
+"the work item:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:320
+msgid ""
+":c:func:`k_work_busy_get()` returns a snapshot of flags indicating work "
+"item state.  A zero value indicates the work is not scheduled, submitted,"
+" being executed, or otherwise still being referenced by the workqueue "
+"infrastructure."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:324
+msgid ""
+":c:func:`k_work_is_pending()` is a helper that indicates ``true`` if and "
+"only if the work is scheduled, queued, or running."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:326
+msgid ""
+":c:func:`k_work_flush()` may be invoked from threads to block until the "
+"work item has completed.  It returns immediately if the work is not "
+"pending."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:328
+msgid ""
+":c:func:`k_work_cancel()` attempts to prevent the work item from being "
+"executed.  This may or may not be successful. This is safe to invoke from"
+" ISRs."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:331
+msgid ""
+":c:func:`k_work_cancel_sync()` may be invoked from threads to block until"
+" the work completes; it will return immediately if the cancellation was "
+"successful or not necessary (the work wasn't submitted or running).  This"
+" can be used after :c:func:`k_work_cancel()` is invoked (from an ISR)` to"
+" confirm completion of an ISR-initiated cancellation."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:338
+msgid "Scheduling a Delayable Work Item"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:340
+msgid ""
+"A delayable work item is defined using a variable of type "
+":c:struct:`k_work_delayable`. It must be initialized by calling "
+":c:func:`k_work_init_delayable`."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:344
+msgid ""
+"For delayed work there are two common use cases, depending on whether a "
+"deadline should be extended if a new event occurs. An example is "
+"collecting data that comes in asynchronously, e.g. characters from a UART"
+" associated with a keyboard.  There are two APIs that submit work after a"
+" delay:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:349
+msgid ""
+":c:func:`k_work_schedule()` (or :c:func:`k_work_schedule_for_queue()`) "
+"schedules work to be executed at a specific time or after a delay.  "
+"Further attempts to schedule the same item with this API before the delay"
+" completes will not change the time at which the item will be submitted "
+"to its queue. Use this if the policy is to keep collecting data until a "
+"specified delay since the **first** unprocessed data was received;"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:355
+msgid ""
+":c:func:`k_work_reschedule()` (or "
+":c:func:`k_work_reschedule_for_queue()`) unconditionally sets the "
+"deadline for the work, replacing any previous incomplete delay and "
+"changing the destination queue if necessary.  Use this if the policy is "
+"to keep collecting data until a specified delay since the **last** "
+"unprocessed data was received."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:361
+msgid ""
+"If the work item is not scheduled both APIs behave the same.  If "
+":c:macro:`K_NO_WAIT` is specified as the delay the behavior is as if the "
+"item was immediately submitted directly to the target queue, without "
+"waiting for a minimal timeout (unless :c:func:`k_work_schedule()` is used"
+" and a previous delay has not completed)."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:367
+msgid ""
+"Both also have variants that allow control of the queue used for "
+"submission."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:370
+msgid ""
+"The helper function :c:func:`k_work_delayable_from_work()` can be used to"
+" get a pointer to the containing :c:struct:`k_work_delayable` from a "
+"pointer to :c:struct:`k_work` that is passed to a work handler function."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:374
+msgid ""
+"The following additional API can be used to check the status of or "
+"synchronize with the work item:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:377
+msgid ""
+":c:func:`k_work_delayable_busy_get()` is the analog to "
+":c:func:`k_work_busy_get()` for delayable work."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:379
+msgid ""
+":c:func:`k_work_delayable_is_pending()` is the analog to "
+":c:func:`k_work_is_pending()` for delayable work."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:381
+msgid ""
+":c:func:`k_work_flush_delayable()` is the analog to "
+":c:func:`k_work_flush()` for delayable work."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:383
+msgid ""
+":c:func:`k_work_cancel_delayable()` is the analog to "
+":c:func:`k_work_cancel()` for delayable work; similarly with "
+":c:func:`k_work_cancel_delayable_sync()`."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:388
+msgid "Synchronizing with Work Items"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:390
+msgid ""
+"While the state of both regular and delayable work items can be "
+"determined from any context using :c:func:`k_work_busy_get()` and "
+":c:func:`k_work_delayable_busy_get()` some use cases require "
+"synchronizing with work items after they've been submitted.  "
+":c:func:`k_work_flush()`, :c:func:`k_work_cancel_sync()`, and "
+":c:func:`k_work_cancel_delayable_sync()` can be invoked from thread "
+"context to wait until the requested state has been reached."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:398
+msgid ""
+"These APIs must be provided with a :c:struct:`k_work_sync` object that "
+"has no application-inspectable components but is needed to provide the "
+"synchronization objects.  These objects should not be allocated on a "
+"stack if the code is expected to work on architectures with "
+":kconfig:option:`CONFIG_KERNEL_COHERENCE`."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:405
+msgid "Workqueue Best Practices"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:408
+msgid "Avoid Race Conditions"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:410
+msgid ""
+"Sometimes the data a work item must process is naturally thread-safe, for"
+" example when it's put into a :c:struct:`k_queue` by some thread and "
+"processed in the work thread. More often external synchronization is "
+"required to avoid data races: cases where the work thread might inspect "
+"or manipulate shared state that's being accessed by another thread or "
+"interrupt.  Such state might be a flag indicating that work needs to be "
+"done, or a shared object that is filled by an ISR or thread and read by "
+"the work handler."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:418
+msgid ""
+"For simple flags :ref:`atomic_v2` may be sufficient.  In other cases spin"
+" locks (:c:struct:`k_spinlock`) or thread-aware locks (:c:struct:`k_sem`,"
+" :c:struct:`k_mutex` , ...) may be used to ensure data races don't occur."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:422
+msgid ""
+"If the selected lock mechanism can :ref:`api_term_sleep` then allowing "
+"the work thread to sleep will starve other work queue items, which may "
+"need to make progress in order to get the lock released. Work handlers "
+"should try to take the lock with its no-wait path. For example:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:445
+msgid ""
+"Be aware that if the lock is held by a thread with a lower priority than "
+"the work queue the resubmission may starve the thread that would release "
+"the lock, causing the application to fail.  Where the idiom above is "
+"required a delayable work item is preferred, and the work should be "
+"(re-)scheduled with a non-zero delay to allow the thread holding the lock"
+" to make progress."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:451
+msgid ""
+"Note that submitting from the work handler can fail if the work item had "
+"been cancelled.  Generally this is acceptable, since the cancellation "
+"will complete once the handler finishes.  If it is not, the code above "
+"must take other steps to notify the application that the work could not "
+"be performed."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:456
+msgid ""
+"Work items in isolation are self-locking, so you don't need to hold an "
+"external lock just to submit or schedule them. Even if you use external "
+"state protected by such a lock to prevent further resubmission, it's safe"
+" to do the resubmit as long as you're sure that eventually the item will "
+"take its lock and check that state to determine whether it should do "
+"anything.  Where a delayable work item is being rescheduled in its "
+"handler due to inability to take the lock some other self-locking state, "
+"such as an atomic flag set by the application/driver when the cancel is "
+"initiated, would be required to detect the cancellation and avoid the "
+"cancelled work item being submitted again after the deadline."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:468
+msgid "Check Return Values"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:470
+msgid ""
+"All work API functions return status of the underlying operation, and in "
+"many cases it is important to verify that the intended result was "
+"obtained."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:473
+msgid ""
+"Submitting a work item (:c:func:`k_work_submit_to_queue`) can fail if the"
+" work is being cancelled or the queue is not accepting new items.  If "
+"this happens the work will not be executed, which could cause a subsystem"
+" that is animated by work handler activity to become non-responsive."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:477
+msgid ""
+"Asynchronous cancellation (:c:func:`k_work_cancel` or "
+":c:func:`k_work_cancel_delayable`) can complete while the work item is "
+"still being run by a handler.  Proceeding to manipulate state shared with"
+" the work handler will result in data races that can cause failures."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:482
+msgid ""
+"Many race conditions have been present in Zephyr code because the results"
+" of an operation were not checked."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:485
+msgid ""
+"There may be good reason to believe that a return value indicating that "
+"the operation did not complete as expected is not a problem.  In those "
+"cases the code should clearly document this, by (1) casting the return "
+"value to ``void`` to indicate that the result is intentionally ignored, "
+"and (2) documenting what happens in the unexpected case.  For example:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:498
+msgid ""
+"However in such a case the following code must still avoid data races, as"
+" it cannot guarantee that the work thread is not accessing work-related "
+"state."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:502
+msgid "Don't Optimize Prematurely"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:504
+msgid ""
+"The workqueue API is designed to be safe when invoked from multiple "
+"threads and interrupts. Attempts to externally inspect a work item's "
+"state and make decisions based on the result are likely to create new "
+"problems."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:508
+msgid ""
+"So when new work comes in, just submit it. Don't attempt to \"optimize\" "
+"by checking whether the work item is already submitted by inspecting "
+"snapshot state with :c:func:`k_work_is_pending` or "
+":c:func:`k_work_busy_get`, or checking for a non-zero delay from "
+":c:func:`k_work_delayable_remaining_get()`. Those checks are fragile: a "
+"\"busy\" indication can be obsolete by the time the test is returned, and"
+" a \"not-busy\" indication can also be wrong if work is submitted from "
+"multiple contexts, or (for delayable work) if the deadline has completed "
+"but the work is still in queued or running state."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:518
+msgid ""
+"A general best practice is to always maintain in shared state some "
+"condition that can be checked by the handler to confirm whether there is "
+"work to be done.  This way you can use the work handler as the standard "
+"cleanup path: rather than having to deal with cancellation and cleanup at"
+" points where items are submitted, you may be able to have everything "
+"done in the work handler itself."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:525
+msgid ""
+"A rare case where you could safely use :c:func:`k_work_is_pending` is as "
+"a check to avoid invoking :c:func:`k_work_flush` or "
+":c:func:`k_work_cancel_sync`, if you are *certain* that nothing else "
+"might submit the work while you're checking (generally because you're "
+"holding a lock that prevents access to state used for submission)."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:532
+msgid "Suggested Uses"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:534
+msgid ""
+"Use the system workqueue to defer complex interrupt-related processing "
+"from an ISR to a shared thread. This allows the interrupt-related "
+"processing to be done promptly without compromising the system's ability "
+"to respond to subsequent interrupts, and does not require the application"
+" to define and manage an additional thread to do the processing."
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:541
+msgid "Configuration Options"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:543
+msgid "Related configuration options:"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:545
+msgid ":kconfig:option:`CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE`"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:546
+msgid ":kconfig:option:`CONFIG_SYSTEM_WORKQUEUE_PRIORITY`"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:547
+msgid ":kconfig:option:`CONFIG_SYSTEM_WORKQUEUE_NO_YIELD`"
+msgstr ""
+
+#: ../src/kernel/services/threads/workqueue.rst:550
+msgid "API Reference"
+msgstr ""
+

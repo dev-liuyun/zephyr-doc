@@ -1,0 +1,310 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2024 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 3.7.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 18:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../src/services/rtio/index.rst:4
+msgid "Real Time I/O (RTIO)"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:-1
+msgid "Submissions and Completion Ring Queues"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:14
+msgid ""
+"RTIO provides a framework for doing asynchronous operation chains with "
+"event driven I/O. This section covers the RTIO API, queues, executor, "
+"iodev, and common usage patterns with peripheral devices."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:18
+msgid ""
+"RTIO takes a lot of inspiration from Linux's io_uring in its operations "
+"and API as that API matches up well with hardware transfer queues and "
+"descriptions such as DMA transfer lists."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:23
+msgid "Problem"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:25
+msgid ""
+"An application wishing to do complex DMA or interrupt driven operations "
+"today in Zephyr requires direct knowledge of the hardware and how it "
+"works. There is no understanding in the DMA API of other Zephyr devices "
+"and how they relate."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:29
+msgid ""
+"This means doing complex audio, video, or sensor streaming requires "
+"direct hardware knowledge or leaky abstractions over DMA controllers. "
+"Neither is ideal."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:32
+msgid ""
+"To enable asynchronous operations, especially with DMA, a description of "
+"what to do rather than direct operations through C and callbacks is "
+"needed. Enabling DMA features such as channels with priority, and "
+"sequences of transfers requires more than a simple list of descriptions."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:37
+msgid ""
+"Using DMA and/or interrupt driven I/O shouldn't dictate whether or not "
+"the call is blocking or not."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:41
+msgid "Inspiration, introducing io_uring"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:43
+msgid ""
+"It's better not to reinvent the wheel (or ring in this case) and io_uring"
+" as an API from the Linux kernel provides a winning model. In io_uring "
+"there are two lock-free ring buffers acting as queues shared between the "
+"kernel and a userland application. One queue for submission entries which"
+" may be chained and flushed to create concurrent sequential requests. A "
+"second queue for completion queue events. Only a single syscall is "
+"actually required to execute many operations, the io_uring_submit call. "
+"This call may block the caller when a number of operations to wait on is "
+"given."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:52
+msgid ""
+"This model maps well to DMA and interrupt driven transfers. A request to "
+"do a sequence of operations in an asynchronous way directly relates to "
+"the way hardware typically works with interrupt driven state machines "
+"potentially involving multiple peripheral IPs like bus and DMA "
+"controllers."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:58
+msgid "Submission Queue"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:60
+msgid ""
+"The submission queue (sq), is the description of the operations to "
+"perform in concurrent chains."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:63
+msgid ""
+"For example imagine a typical SPI transfer where you wish to write a "
+"register address to then read from. So the sequence of operations might "
+"be..."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:66
+msgid "Chip Select"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:67
+msgid "Clock Enable"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:68
+msgid "Write register address into SPI transmit register"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:69
+msgid "Read from the SPI receive register into a buffer"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:70
+msgid "Disable clock"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:71
+msgid "Disable Chip Select"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:73
+msgid ""
+"If anything in this chain of operations fails give up. Some of those "
+"operations can be embodied in a device abstraction that understands a "
+"read or write implicitly means setup the clock and chip select. The "
+"transactional nature of the request also needs to be embodied in some "
+"manner. Of the operations above perhaps the read could be done using DMA "
+"as its large enough make sense. That requires an understanding of how to "
+"setup the device's particular DMA to do so."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:80
+msgid ""
+"The above sequence of operations is embodied in RTIO as chain of "
+"submission queue entries (sqe). Chaining is done by setting a bitflag in "
+"an sqe to signify the next sqe must wait on the current one."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:84
+msgid ""
+"Because the chip select and clocking is common to a particular SPI "
+"controller and device on the bus it is embodied in what RTIO calls an "
+"iodev."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:87
+msgid ""
+"Multiple operations against the same iodev are done in the order provided"
+" as soon as possible. If two operation chains have varying points using "
+"the same device its possible one chain will have to wait for another to "
+"complete."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:92
+msgid "Completion Queue"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:94
+msgid ""
+"In order to know when a sqe has completed there is a completion queue "
+"(cq) with completion queue events (cqe). A sqe once completed results in "
+"a cqe being pushed into the cq. The ordering of cqe may not be the same "
+"order of sqe. A chain of sqe will however ensure ordering and failure "
+"cascading."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:99
+msgid ""
+"Other potential schemes are possible but a completion queue is a well "
+"trod idea with io_uring and other similar operating system APIs."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:103
+msgid "Executor"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:105
+msgid ""
+"The RTIO executor is a low overhead concurrent I/O task scheduler. It "
+"ensures certain request flags provide the expected behavior. It takes a "
+"list of submissions working through them in order. Various flags allow "
+"for changing the behavior of how submissions are worked through. Flags to"
+" form in order chains of submissions, transactional sets of submissions, "
+"or create multi-shot (continuously producing) requests are all possible!"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:113
+msgid "IO Device"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:115
+msgid ""
+"Turning submission queue entries (sqe) into completion queue events (cqe)"
+" is the job of objects implementing the iodev (IO device) API. This API "
+"accepts requests in the form of the iodev submit API call. It is the io "
+"devices job to work through its internal queue of submissions and convert"
+" them into completions. In effect every io device can be viewed as an "
+"independent, event driven actor like object, that accepts a never ending "
+"queue of I/O like requests. How the iodev does this work is up to the "
+"author of the iodev, perhaps the entire queue of operations can be "
+"converted to a set of DMA transfer descriptors, meaning the hardware does"
+" almost all of the real work."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:126
+msgid "Cancellation"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:128
+msgid ""
+"Canceling an already queued operation is possible but not guaranteed. If "
+"the SQE has not yet started, it's likely that a call to "
+":c:func:`rtio_sqe_cancel` will remove the SQE and never run it. If, "
+"however, the SQE already started running, the cancel request will be "
+"ignored."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:134
+msgid "Memory pools"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:136
+msgid ""
+"In some cases requests to read may not know how much data will be "
+"produced. Alternatively, a reader might be handling data from multiple io"
+" devices where the frequency of the data is unpredictable. In these cases"
+" it may be wasteful to bind memory to in flight read requests. Instead "
+"with memory pools the memory to read into is left to the iodev to "
+"allocate from a memory pool associated with the RTIO context that the "
+"read was associated with. To create such an RTIO context the "
+":c:macro:`RTIO_DEFINE_WITH_MEMPOOL` can be used. It allows creating an "
+"RTIO context with a dedicated pool of \"memory blocks\" which can be "
+"consumed by the iodev. Below is a snippet setting up the RTIO context "
+"with a memory pool. The memory pool has 128 blocks, each block has the "
+"size of 16 bytes, and the data is 4 byte aligned."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:161
+msgid ""
+"When a read is needed, the caller simply needs to replace the call "
+":c:func:`rtio_sqe_prep_read` (which takes a pointer to a buffer and a "
+"length) with a call to :c:func:`rtio_sqe_prep_read_with_pool`. The iodev "
+"requires only a small change which works with both pre-allocated data "
+"buffers as well as the mempool. When the read is ready, instead of "
+"getting the buffers directly from the :c:struct:`rtio_iodev_sqe`, the "
+"iodev should get the buffer and count by calling "
+":c:func:`rtio_sqe_rx_buf` like so:"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:180
+msgid ""
+"Finally, the consumer will be able to access the allocated buffer via "
+":c:func:`rtio_cqe_get_mempool_buffer`."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:203
+msgid "When to Use"
+msgstr ""
+
+#: ../src/services/rtio/index.rst:205
+msgid ""
+"RTIO is useful in cases where concurrent or batch like I/O flows are "
+"useful."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:207
+msgid ""
+"From the driver/hardware perspective the API enables batching of I/O "
+"requests, potentially in an optimal way. Many requests to the same SPI "
+"peripheral for example might be translated to hardware command queues or "
+"DMA transfer descriptors entirely. Meaning the hardware can potentially "
+"do more than ever."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:211
+msgid ""
+"There is a small cost to each RTIO context and iodev. This cost could be "
+"weighed against using a thread for each concurrent I/O operation or "
+"custom queues and threads per peripheral. RTIO is much lower cost than "
+"that."
+msgstr ""
+
+#: ../src/services/rtio/index.rst:216
+msgid "API Reference"
+msgstr ""
+

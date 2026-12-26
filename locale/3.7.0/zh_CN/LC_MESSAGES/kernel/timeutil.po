@@ -1,0 +1,551 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2024 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 3.7.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 18:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../src/kernel/timeutil.rst:4
+msgid "Time Utilities"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:7
+msgid "Overview"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:9
+msgid ""
+":ref:`kernel_timing_uptime` in Zephyr is based on the a tick counter.  "
+"With the default :kconfig:option:`CONFIG_TICKLESS_KERNEL` this counter "
+"advances at a nominally constant rate from zero at the instant the system"
+" started. The POSIX equivalent to this counter is something like "
+"``CLOCK_MONOTONIC`` or, in Linux, ``CLOCK_MONOTONIC_RAW``.  "
+":c:func:`k_uptime_get()` provides a millisecond representation of this "
+"time."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:16
+msgid ""
+"Applications often need to correlate the Zephyr internal time with "
+"external time scales used in daily life, such as local time or "
+"Coordinated Universal Time.  These systems interpret time in different "
+"ways and may have discontinuities due to `leap seconds <https://what-"
+"if.xkcd.com/26/>`__ and local time offsets like daylight saving time."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:22
+msgid ""
+"Because of these discontinuities, as well as significant inaccuracies in "
+"the clocks underlying the cycle counter, the offset between time "
+"estimated from the Zephyr clock and the actual time in a \"real\" civil "
+"time scale is not constant and can vary widely over the runtime of a "
+"Zephyr application."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:27
+msgid "The time utilities API supports:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:29
+msgid ":ref:`converting between time representations <timeutil_repr>`"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:30
+msgid ":ref:`synchronizing and aligning time scales <timeutil_sync>`"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:32
+msgid ""
+"For terminology and concepts that support these functions see "
+":ref:`timeutil_concepts`."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:36
+msgid "Time Utility APIs"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:41
+msgid "Representation Transformation"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:43
+msgid "Time scale instants can be represented in multiple ways including:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:45
+msgid ""
+"Seconds since an epoch. POSIX representations of time in this form "
+"include ``time_t`` and ``struct timespec``, which are generally "
+"interpreted as a representation of `\"UNIX Time\" "
+"<https://tools.ietf.org/html/rfc8536#section-2>`__."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:50
+msgid ""
+"Calendar time as a year, month, day, hour, minutes, and seconds relative "
+"to an epoch. POSIX representations of time in this form include ``struct "
+"tm``."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:53
+msgid ""
+"Keep in mind that these are simply time representations that must be "
+"interpreted relative to a time scale which may be local time, UTC, or "
+"some other continuous or discontinuous scale."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:57
+msgid ""
+"Some necessary transformations are available in standard C library "
+"routines. For example, ``time_t`` measuring seconds since the POSIX EPOCH"
+" is converted to ``struct tm`` representing calendar time with `gmtime() "
+"<https://pubs.opengroup.org/onlinepubs/9699919799/functions/gmtime.html>`__."
+" Sub-second timestamps like ``struct timespec`` can also use this to "
+"produce the calendar time representation and deal with sub-second offsets"
+" separately."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:64
+msgid ""
+"The inverse transformation is not standardized: APIs like ``mktime()`` "
+"expect information about time zones.  Zephyr provides this transformation"
+" with :c:func:`timeutil_timegm` and :c:func:`timeutil_timegm64`."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:73
+msgid "Time Scale Synchronization"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:75
+msgid "There are several factors that affect synchronizing time scales:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:77
+msgid ""
+"The rate of discrete instant representation change.  For example Zephyr "
+"uptime is tracked in ticks which advance at events that nominally occur "
+"at :kconfig:option:`CONFIG_SYS_CLOCK_TICKS_PER_SEC` Hertz, while an "
+"external time source may provide data in whole or fractional seconds "
+"(e.g. microseconds)."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:81
+msgid "The absolute offset required to align the two scales at a single instant."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:82
+msgid ""
+"The relative error between observable instants in each scale, required to"
+" align multiple instants consistently.  For example a reference clock "
+"that's conditioned by a 1-pulse-per-second GPS signal will be much more "
+"accurate than a Zephyr system clock driven by a RC oscillator with a +/- "
+"250 ppm error."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:88
+msgid ""
+"Synchronization or alignment between time scales is done with a multi-"
+"step process:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:91
+msgid ""
+"An instant in a time scale is represented by an (unsigned) 64-bit "
+"integer, assumed to advance at a fixed nominal rate."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:93
+msgid ""
+":c:struct:`timeutil_sync_config` records the nominal rates of a reference"
+" time scale/source (e.g. TAI) and a local time source (e.g. "
+":c:func:`k_uptime_ticks`)."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:96
+msgid ""
+":c:struct:`timeutil_sync_instant` records the representation of a single "
+"instant in both the reference and local time scales."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:98
+msgid ""
+":c:struct:`timeutil_sync_state` provides storage for an initial instant, "
+"a recently received second observation, and a skew that can adjust for "
+"relative errors in the actual rate of each time scale."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:101
+msgid ""
+":c:func:`timeutil_sync_ref_from_local()` and "
+":c:func:`timeutil_sync_local_from_ref()` convert instants in one time "
+"scale to another taking into account skew that can be estimated from the "
+"two instances stored in the state structure by "
+":c:func:`timeutil_sync_estimate_skew`."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:112
+msgid "Concepts Underlying Time Support in Zephyr"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:114
+msgid ""
+"Terms from `ISO/TC 154/WG 5 N0038 <https://www.loc.gov/standards/datetime"
+"/iso-tc154-wg5_n0038_iso_wd_8601-1_2016-02-16.pdf>`__ (ISO/WD 8601-1) and"
+" elsewhere:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:118
+msgid ""
+"A *time axis* is a representation of time as an ordered sequence of "
+"instants."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:120
+msgid ""
+"A *time scale* is a way of representing an instant relative to an origin "
+"that serves as the epoch."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:122
+msgid ""
+"A time scale is *monotonic* (increasing) if the representation of "
+"successive time instants never decreases in value."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:124
+msgid ""
+"A time scale is *continuous* if the representation has no abrupt changes "
+"in value, e.g. jumping forward or back when going between successive "
+"instants."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:126
+msgid ""
+"`Civil time <https://en.wikipedia.org/wiki/Civil_time>`__ generally "
+"refers to time scales that legally defined by civil authorities, like "
+"local governments, often to align local midnight to solar time."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:131
+msgid "Relevant Time Scales"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:133
+msgid ""
+"`International Atomic Time "
+"<https://en.wikipedia.org/wiki/International_Atomic_Time>`__ (TAI) is a "
+"time scale based on averaging clocks that count in SI seconds. TAI is a "
+"monotonic and continuous time scale."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:138
+msgid ""
+"`Universal Time <https://en.wikipedia.org/wiki/Universal_Time>`__ (UT) is"
+" a time scale based on Earth’s rotation. UT is a discontinuous time scale"
+" as it requires occasional adjustments (`leap seconds "
+"<https://en.wikipedia.org/wiki/Leap_second>`__) to maintain alignment to "
+"changes in Earth’s rotation. Thus the difference between TAI and UT "
+"varies over time. There are several variants of UT, with `UTC "
+"<https://en.wikipedia.org/wiki/Coordinated_Universal_Time>`__ being the "
+"most common."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:147
+msgid ""
+"UT times are independent of location. UT is the basis for Standard Time "
+"(or \"local time\") which is the time at a particular location. Standard "
+"time has a fixed offset from UT at any given instant, primarily "
+"influenced by longitude, but the offset may be adjusted (\"daylight "
+"saving time\") to align standard time to the local solar time. In a sense"
+" local time is \"more discontinuous\" than UT."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:154
+msgid ""
+"`POSIX Time <https://tools.ietf.org/html/rfc8536#section-2>`__ is a time "
+"scale that counts seconds since the \"POSIX epoch\" at "
+"1970-01-01T00:00:00Z (i.e. the start of 1970 UTC). `UNIX Time "
+"<https://tools.ietf.org/html/rfc8536#section-2>`__ is an extension of "
+"POSIX time using negative values to represent times before the POSIX "
+"epoch. Both of these scales assume that every day has exactly 86400 "
+"seconds. In normal use instants in these scales correspond to times in "
+"the UTC scale, so they inherit the discontinuity."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:163
+msgid ""
+"The continuous analogue is `UNIX Leap Time "
+"<https://tools.ietf.org/html/rfc8536#section-2>`__ which is UNIX time "
+"plus all leap-second corrections added after the POSIX epoch (when TAI-"
+"UTC was 8 s)."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:168
+msgid "Example of Time Scale Differences"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:170
+msgid ""
+"A positive leap second was introduced at the end of 2016, increasing the "
+"difference between TAI and UTC from 36 seconds to 37 seconds. There was "
+"no leap second introduced at the end of 1999, when the difference between"
+" TAI and UTC was only 32 seconds. The following table shows relevant "
+"civil and epoch times in several scales:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:177
+msgid "UTC Date"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:177
+msgid "UNIX time"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:177
+msgid "TAI Date"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:177
+msgid "TAI-UTC"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:177
+msgid "UNIX Leap Time"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:179
+msgid "1970-01-01T00:00:00Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:179
+msgid "0"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:179
+msgid "1970-01-01T00:00:08"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:179
+msgid "+8"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:180
+msgid "1999-12-31T23:59:28Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:180
+msgid "946684768"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:180
+msgid "2000-01-01T00:00:00"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:180 ../src/kernel/timeutil.rst:181
+#: ../src/kernel/timeutil.rst:182
+msgid "+32"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:180
+msgid "946684792"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:181
+msgid "1999-12-31T23:59:59Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:181
+msgid "946684799"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:181
+msgid "2000-01-01T00:00:31"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:181
+msgid "946684823"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:182
+msgid "2000-01-01T00:00:00Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:182
+msgid "946684800"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:182
+msgid "2000-01-01T00:00:32"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:182
+msgid "946684824"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:183
+msgid "2016-12-31T23:59:59Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:183
+msgid "1483228799"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:183
+msgid "2017-01-01T00:00:35"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:183 ../src/kernel/timeutil.rst:184
+msgid "+36"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:183
+msgid "1483228827"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:184
+msgid "2016-12-31T23:59:60Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:184
+msgid "undefined"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:184
+msgid "2017-01-01T00:00:36"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:184
+msgid "1483228828"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:185
+msgid "2017-01-01T00:00:00Z"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:185
+msgid "1483228800"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:185
+msgid "2017-01-01T00:00:37"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:185
+msgid "+37"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:185
+msgid "1483228829"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:189
+msgid "Functional Requirements"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:191
+msgid ""
+"The Zephyr tick counter has no concept of leap seconds or standard time "
+"offsets and is a continuous time scale. However it can be relatively "
+"inaccurate, with drifts as much as three minutes per hour (assuming an RC"
+" timer with 5% tolerance)."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:196
+msgid ""
+"There are two stages required to support conversion between Zephyr time "
+"and common human time scales:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:199
+msgid ""
+"Translation between the continuous but inaccurate Zephyr time scale and "
+"an accurate external stable time scale;"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:201
+msgid ""
+"Translation between the stable time scale and the (possibly "
+"discontinuous) civil time scale."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:204
+msgid ""
+"The API around :c:func:`timeutil_sync_state_update()` supports the first "
+"step of converting between continuous time scales."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:207
+msgid ""
+"The second step requires external information including schedules of leap"
+" seconds and local time offset changes. This may be best provided by an "
+"external library, and is not currently part of the time utility APIs."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:212
+msgid "Selecting an External Source and Time Scale"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:214
+msgid ""
+"If an application requires civil time accuracy within several seconds "
+"then UTC could be used as the stable time source. However, if the "
+"external source adjusts to a leap second there will be a discontinuity: "
+"the elapsed time between two observations taken at 1 Hz is not equal to "
+"the numeric difference between their timestamps."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:220
+msgid ""
+"For precise activities a continuous scale that is independent of local "
+"and solar adjustments simplifies things considerably. Suitable continuous"
+" scales include:"
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:224
+msgid ""
+"GPS time: epoch of 1980-01-06T00:00:00Z, continuous following TAI with an"
+" offset of TAI-GPS=19 s."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:226
+msgid ""
+"Bluetooth Mesh time: epoch of 2000-01-01T00:00:00Z, continuous following "
+"TAI with an offset of -32."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:228
+msgid ""
+"UNIX Leap Time: epoch of 1970-01-01T00:00:00Z, continuous following TAI "
+"with an offset of -8."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:231
+msgid ""
+"Because C and Zephyr library functions support conversion between "
+"integral and calendar time representations using the UNIX epoch, UNIX "
+"Leap Time is an ideal choice for the external time scale."
+msgstr ""
+
+#: ../src/kernel/timeutil.rst:235
+msgid ""
+"The mechanism used to populate synchronization points is not relevant: it"
+" may involve reading from a local high-precision RTC peripheral, "
+"exchanging packets over a network using a protocol like NTP or PTP, or "
+"processing NMEA messages received a GPS with or without a 1pps signal."
+msgstr ""
+
