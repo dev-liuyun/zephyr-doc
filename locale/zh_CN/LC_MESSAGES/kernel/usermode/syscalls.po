@@ -22,773 +22,421 @@ msgstr ""
 
 #: ../src/kernel/usermode/syscalls.rst:4
 msgid "System Calls"
-msgstr ""
+msgstr "系统调用"
 
 #: ../src/kernel/usermode/syscalls.rst:5
-msgid ""
-"User threads run with a reduced set of privileges than supervisor "
-"threads: certain CPU instructions may not be used, and they have access "
-"to only a limited part of the memory map. System calls (may) allow user "
-"threads to perform operations not directly available to them."
-msgstr ""
+msgid "User threads run with a reduced set of privileges than supervisor threads: certain CPU instructions may not be used, and they have access to only a limited part of the memory map. System calls (may) allow user threads to perform operations not directly available to them."
+msgstr "用户线程的运行权限低于特权线程，无法使用某些 CPU 指令，且只能访问内存映射中的有限区域。系统调用可以允许用户线程执行某些无法直接执行的操作。"
 
 #: ../src/kernel/usermode/syscalls.rst:10
-msgid ""
-"When defining system calls, it is very important to ensure that access to"
-" the API's private data is done exclusively through system call "
-"interfaces. Private kernel data should never be made available to user "
-"mode threads directly. For example, the ``k_queue`` APIs were "
-"intentionally not made available as they store bookkeeping information "
-"about the queue directly in the queue buffers which are visible from user"
-" mode."
-msgstr ""
+msgid "When defining system calls, it is very important to ensure that access to the API's private data is done exclusively through system call interfaces. Private kernel data should never be made available to user mode threads directly. For example, the ``k_queue`` APIs were intentionally not made available as they store bookkeeping information about the queue directly in the queue buffers which are visible from user mode."
+msgstr "定义系统调用时，务必确保只能通过系统调用接口访问 API 的私有数据。绝不能允许用户模式线程直接访问内核私有数据。例如，Zephyr 有意不向用户模式开放 ``k_queue`` API，因为这些 API 将队列管理信息直接存储在用户模式可见的队列缓冲区中。"
 
 #: ../src/kernel/usermode/syscalls.rst:17
-msgid ""
-"APIs that allow the user to register callback functions that run in "
-"supervisor mode should never be exposed as system calls. Reserve these "
-"for supervisor-mode access only."
-msgstr ""
+msgid "APIs that allow the user to register callback functions that run in supervisor mode should never be exposed as system calls. Reserve these for supervisor-mode access only."
+msgstr "如果某个 API 允许用户注册在特权模式下运行的回调函数，则绝不能将其公开为系统调用。此类 API 仅允许在特权模式下访问。"
 
 #: ../src/kernel/usermode/syscalls.rst:21
-msgid ""
-"This section describes how to declare new system calls and discusses a "
-"few implementation details relevant to them."
-msgstr ""
+msgid "This section describes how to declare new system calls and discusses a few implementation details relevant to them."
+msgstr "本节介绍如何声明新的系统调用，并讨论相关的若干实现细节。"
 
 #: ../src/kernel/usermode/syscalls.rst:25
 msgid "Components"
-msgstr ""
+msgstr "组成部分"
 
 #: ../src/kernel/usermode/syscalls.rst:27
 msgid "All system calls have the following components:"
-msgstr ""
+msgstr "所有系统调用均包含以下组成部分："
 
 #: ../src/kernel/usermode/syscalls.rst:29
-msgid ""
-"A **C prototype** prefixed with :c:macro:`__syscall` for the API. It will"
-" be declared in some header under ``include/`` or in another "
-"``SYSCALL_INCLUDE_DIRS`` directory. This prototype is never implemented "
-"manually, instead it gets created by the :ref:`gen_syscalls.py` script. "
-"What gets generated is an inline function which either calls the "
-"implementation function directly (if called from supervisor mode) or goes"
-" through privilege elevation and validation steps (if called from user "
-"mode)."
-msgstr ""
+msgid "A **C prototype** prefixed with :c:macro:`__syscall` for the API. It will be declared in some header under ``include/`` or in another ``SYSCALL_INCLUDE_DIRS`` directory. This prototype is never implemented manually, instead it gets created by the :ref:`gen_syscalls.py` script. What gets generated is an inline function which either calls the implementation function directly (if called from supervisor mode) or goes through privilege elevation and validation steps (if called from user mode)."
+msgstr "API 的 **C 函数原型**\\ ，以 :c:macro:`__syscall` 为前缀。该原型在 ``include/`` 或其他 ``SYSCALL_INCLUDE_DIRS`` 目录下的某个头文件中声明。该原型对应的函数无需手动实现，由 :ref:`gen_syscalls.py` 脚本自动生成。生成的是一个内联函数，从特权模式调用时直接调用实现函数，从用户模式调用时则执行权限提升和验证步骤。"
 
 #: ../src/kernel/usermode/syscalls.rst:38
-msgid ""
-"An **implementation function**, which is the real implementation of the "
-"system call. The implementation function may assume that all parameters "
-"passed in have been validated if it was invoked from user mode."
-msgstr ""
+msgid "An **implementation function**, which is the real implementation of the system call. The implementation function may assume that all parameters passed in have been validated if it was invoked from user mode."
+msgstr "**实现函数**\\ ，负责系统调用的实际实现。如果调用来自用户模式，实现函数可以假定所有传入参数均已通过验证。"
 
 #: ../src/kernel/usermode/syscalls.rst:42
-msgid ""
-"A **verification function**, which wraps the implementation function and "
-"does validation of all the arguments passed in."
-msgstr ""
+msgid "A **verification function**, which wraps the implementation function and does validation of all the arguments passed in."
+msgstr "**验证函数**\\ ，用于封装实现函数并验证所有传入参数。"
 
 #: ../src/kernel/usermode/syscalls.rst:45
-msgid ""
-"An **unmarshalling function**, which is an automatically generated "
-"handler that must be included by user source code."
-msgstr ""
+msgid "An **unmarshalling function**, which is an automatically generated handler that must be included by user source code."
+msgstr "**解组函数**\\ ，即自动生成的处理函数，用户源代码必须包含该函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:49
 msgid "C Prototype"
-msgstr ""
+msgstr "C 函数原型"
 
 #: ../src/kernel/usermode/syscalls.rst:51
-msgid ""
-"The C prototype represents how the API is invoked from either user or "
-"supervisor mode. For example, to initialize a semaphore:"
-msgstr ""
+msgid "The C prototype represents how the API is invoked from either user or supervisor mode. For example, to initialize a semaphore:"
+msgstr "C 函数原型定义了在用户模式或特权模式下调用 API 的方式。例如，初始化信号量的函数原型如下："
 
 #: ../src/kernel/usermode/syscalls.rst:59
-msgid ""
-"The :c:macro:`__syscall` attribute is very special. To the C compiler, it"
-" simply expands to 'static inline'. However to the post-build "
-":ref:`parse_syscalls.py` script, it indicates that this API is a system "
-"call. The :ref:`parse_syscalls.py` script does some parsing of the "
-"function prototype, to determine the data types of its return value and "
-"arguments, and has some limitations:"
-msgstr ""
+msgid "The :c:macro:`__syscall` attribute is very special. To the C compiler, it simply expands to 'static inline'. However to the post-build :ref:`parse_syscalls.py` script, it indicates that this API is a system call. The :ref:`parse_syscalls.py` script does some parsing of the function prototype, to determine the data types of its return value and arguments, and has some limitations:"
+msgstr ":c:macro:`__syscall` 属性十分特殊。对于 C 编译器，它仅展开为 'static inline'。对于构建后运行的 :ref:`parse_syscalls.py` 脚本，它则表示该 API 是一个系统调用。\\ :ref:`parse_syscalls.py` 脚本会解析函数原型，以确定返回值和各参数的数据类型。该脚本存在以下限制："
 
 #: ../src/kernel/usermode/syscalls.rst:66
-msgid ""
-"Array arguments must be passed in as pointers, not arrays. For example, "
-"``int foo[]`` or ``int foo[12]`` is not allowed, but should instead be "
-"expressed as ``int *foo``."
-msgstr ""
+msgid "Array arguments must be passed in as pointers, not arrays. For example, ``int foo[]`` or ``int foo[12]`` is not allowed, but should instead be expressed as ``int *foo``."
+msgstr "数组参数必须以指针形式传入，不能使用数组形式。例如，不允许使用 ``int foo[]`` 或 ``int foo[12]``\\ ，应写为 ``int *foo``\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:70
-msgid ""
-"Function pointers horribly confuse the limited parser. The workaround is "
-"to typedef them first, and then express in the argument list in terms of "
-"that typedef."
-msgstr ""
+msgid "Function pointers horribly confuse the limited parser. The workaround is to typedef them first, and then express in the argument list in terms of that typedef."
+msgstr "解析器功能有限，难以正确解析函数指针。解决方法是先用 typedef 为函数指针定义类型别名，然后在参数列表中使用该别名。"
 
 #: ../src/kernel/usermode/syscalls.rst:74
 msgid ":c:macro:`__syscall` must be the first thing in the prototype."
-msgstr ""
+msgstr ":c:macro:`__syscall` 必须位于函数原型的最前面。"
 
 #: ../src/kernel/usermode/syscalls.rst:76
-msgid ""
-"The preprocessor is intentionally not used when determining the set of "
-"system calls to generate. However, any generated system calls that don't "
-"actually have a verification function defined (because the related "
-"feature is not enabled in the kernel configuration) will instead point to"
-" a special verification for unimplemented system calls. Data type "
-"definitions for APIs should not have conditional visibility to the "
-"compiler."
-msgstr ""
+msgid "The preprocessor is intentionally not used when determining the set of system calls to generate. However, any generated system calls that don't actually have a verification function defined (because the related feature is not enabled in the kernel configuration) will instead point to a special verification for unimplemented system calls. Data type definitions for APIs should not have conditional visibility to the compiler."
+msgstr "在确定要生成的系统调用集合时，特意不使用预处理器。不过，如果生成的系统调用没有对应的验证函数定义（因为内核配置中未启用相关功能），则该系统调用会指向专门处理未实现系统调用的验证函数。API 的数据类型定义不应仅在特定条件下对编译器可见。"
 
 #: ../src/kernel/usermode/syscalls.rst:83
-msgid ""
-"Any header file that declares system calls must include a special "
-"generated header at the very bottom of the header file. This header "
-"follows the naming convention ``syscalls/<name of header file>``. For "
-"example, at the bottom of :zephyr_file:`include/zephyr/drivers/sensor.h`:"
-msgstr ""
+msgid "Any header file that declares system calls must include a special generated header at the very bottom of the header file. This header follows the naming convention ``syscalls/<name of header file>``. For example, at the bottom of :zephyr_file:`include/zephyr/drivers/sensor.h`:"
+msgstr "任何声明系统调用的头文件都必须在文件末尾包含一个专门生成的头文件。该头文件遵循 ``syscalls/<name of header file>`` 命名约定。例如，在 :zephyr_file:`include/zephyr/drivers/sensor.h` 末尾应包含以下内容："
 
 #: ../src/kernel/usermode/syscalls.rst:92
 #, python-brace-format
-msgid ""
-"C prototype functions must be declared in one of the directories listed "
-"in the CMake variable ``SYSCALL_INCLUDE_DIRS``. This list always contains"
-" ``APPLICATION_SOURCE_DIR`` when ``CONFIG_APPLICATION_DEFINED_SYSCALL`` "
-"is set, or ``${ZEPHYR_BASE}/subsys/testsuite/ztest/include`` when "
-"``CONFIG_ZTEST`` is set. Additional paths can be added to the list "
-"through the CMake command line or in CMake code that is run before "
-"``find_package(Zephyr ...)`` is run. ``${ZEPHYR_BASE}/include`` is always"
-" scanned for potential syscall prototypes."
-msgstr ""
+msgid "C prototype functions must be declared in one of the directories listed in the CMake variable ``SYSCALL_INCLUDE_DIRS``. This list always contains ``APPLICATION_SOURCE_DIR`` when ``CONFIG_APPLICATION_DEFINED_SYSCALL`` is set, or ``${ZEPHYR_BASE}/subsys/testsuite/ztest/include`` when ``CONFIG_ZTEST`` is set. Additional paths can be added to the list through the CMake command line or in CMake code that is run before ``find_package(Zephyr ...)`` is run. ``${ZEPHYR_BASE}/include`` is always scanned for potential syscall prototypes."
+msgstr "C 函数原型必须在 CMake 变量 ``SYSCALL_INCLUDE_DIRS`` 列出的某个目录中声明。设置 ``CONFIG_APPLICATION_DEFINED_SYSCALL`` 时，该列表始终包含 ``APPLICATION_SOURCE_DIR``\\ ；设置 ``CONFIG_ZTEST`` 时，该列表始终包含 ``${ZEPHYR_BASE}/subsys/testsuite/ztest/include``\\ 。可以通过 CMake 命令行或在执行 ``find_package(Zephyr ...)`` 之前运行的 CMake 代码向该列表添加其他路径。系统始终会扫描 ``${ZEPHYR_BASE}/include`` 目录，查找可能的系统调用原型。"
 
 #: ../src/kernel/usermode/syscalls.rst:102
-msgid ""
-"Note that not all syscalls will be included in the final binaries. CMake "
-"functions ``zephyr_syscall_header`` and ``zephyr_syscall_header_ifdef`` "
-"are used to specify which header files contain syscall prototypes where "
-"those syscalls must be present in the final binaries. Note that header "
-"files inside directories listed in CMake variable "
-"``SYSCALL_INCLUDE_DIRS`` will always have their syscalls present in final"
-" binaries. To force all syscalls to be included in the final binaries, "
-"turn on :kconfig:option:`CONFIG_EMIT_ALL_SYSCALLS`."
-msgstr ""
+msgid "Note that not all syscalls will be included in the final binaries. CMake functions ``zephyr_syscall_header`` and ``zephyr_syscall_header_ifdef`` are used to specify which header files contain syscall prototypes where those syscalls must be present in the final binaries. Note that header files inside directories listed in CMake variable ``SYSCALL_INCLUDE_DIRS`` will always have their syscalls present in final binaries. To force all syscalls to be included in the final binaries, turn on :kconfig:option:`CONFIG_EMIT_ALL_SYSCALLS`."
+msgstr "请注意，并非所有系统调用都会包含在最终的二进制文件中。CMake 函数 ``zephyr_syscall_header`` 和 ``zephyr_syscall_header_ifdef`` 用于指定哪些头文件中声明的系统调用必须包含在最终的二进制文件中。请注意，CMake 变量 ``SYSCALL_INCLUDE_DIRS`` 所列目录下的头文件中声明的系统调用始终会包含在最终的二进制文件中。要强制将所有系统调用包含在最终的二进制文件中，请启用 :kconfig:option:`CONFIG_EMIT_ALL_SYSCALLS`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:113
 msgid "Invocation Context"
-msgstr ""
+msgstr "调用上下文"
 
 #: ../src/kernel/usermode/syscalls.rst:115
-msgid ""
-"Source code that uses system call APIs can be made more efficient if it "
-"is known that all the code inside a particular C file runs exclusively in"
-" user mode, or exclusively in supervisor mode. The system will look for "
-"the definition of macros :c:macro:`__ZEPHYR_SUPERVISOR__` or "
-":c:macro:`__ZEPHYR_USER__`, typically these will be added to the compiler"
-" flags in the build system for the related files."
-msgstr ""
+msgid "Source code that uses system call APIs can be made more efficient if it is known that all the code inside a particular C file runs exclusively in user mode, or exclusively in supervisor mode. The system will look for the definition of macros :c:macro:`__ZEPHYR_SUPERVISOR__` or :c:macro:`__ZEPHYR_USER__`, typically these will be added to the compiler flags in the build system for the related files."
+msgstr "如果已知某个 C 文件中的所有代码都只在用户模式下运行，或只在特权模式下运行，就可以提高其中使用系统调用 API 的代码的执行效率。系统会检查是否定义了 :c:macro:`__ZEPHYR_SUPERVISOR__` 或 :c:macro:`__ZEPHYR_USER__` 宏。通常在构建系统中将这些宏定义添加到相关文件的编译器选项中。"
 
 #: ../src/kernel/usermode/syscalls.rst:122
-msgid ""
-"If :kconfig:option:`CONFIG_USERSPACE` is not enabled, all APIs just "
-"directly call the implementation function."
-msgstr ""
+msgid "If :kconfig:option:`CONFIG_USERSPACE` is not enabled, all APIs just directly call the implementation function."
+msgstr "如果未启用 :kconfig:option:`CONFIG_USERSPACE`\\ ，所有 API 都会直接调用实现函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:125
-msgid ""
-"Otherwise, the default case is to make a runtime check to see if the "
-"processor is currently running in user mode, and either make the system "
-"call or directly call the implementation function as appropriate."
-msgstr ""
+msgid "Otherwise, the default case is to make a runtime check to see if the processor is currently running in user mode, and either make the system call or directly call the implementation function as appropriate."
+msgstr "否则，默认情况下会在运行时检查处理器当前是否处于用户模式，并据此发起系统调用或直接调用实现函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:129
-msgid ""
-"If :c:macro:`__ZEPHYR_SUPERVISOR__` is defined, then it is assumed that "
-"all the code runs in supervisor mode and all APIs just directly call the "
-"implementation function. If the code was actually running in user mode, "
-"there will be a CPU exception as soon as it tries to do something it "
-"isn't allowed to do."
-msgstr ""
+msgid "If :c:macro:`__ZEPHYR_SUPERVISOR__` is defined, then it is assumed that all the code runs in supervisor mode and all APIs just directly call the implementation function. If the code was actually running in user mode, there will be a CPU exception as soon as it tries to do something it isn't allowed to do."
+msgstr "如果定义了 :c:macro:`__ZEPHYR_SUPERVISOR__`\\ ，则假定所有代码都在特权模式下运行，所有 API 都会直接调用实现函数。如果代码实际上在用户模式下运行，一旦尝试执行未经授权的操作，就会触发 CPU 异常。"
 
 #: ../src/kernel/usermode/syscalls.rst:135
-msgid ""
-"If :c:macro:`__ZEPHYR_USER__` is defined, then it is assumed that all the"
-" code runs in user mode and system calls are unconditionally made."
-msgstr ""
+msgid "If :c:macro:`__ZEPHYR_USER__` is defined, then it is assumed that all the code runs in user mode and system calls are unconditionally made."
+msgstr "如果定义了 :c:macro:`__ZEPHYR_USER__`\\ ，则假定所有代码都在用户模式下运行，并无条件发起系统调用。"
 
 #: ../src/kernel/usermode/syscalls.rst:139
 msgid "Implementation Details"
-msgstr ""
+msgstr "实现细节"
 
 #: ../src/kernel/usermode/syscalls.rst:141
-msgid ""
-"Declaring an API with :c:macro:`__syscall` causes some code to be "
-"generated in C and header files by the :ref:`gen_syscalls.py` script, all"
-" of which can be found in the project out directory under "
-"``include/generated/``:"
-msgstr ""
+msgid "Declaring an API with :c:macro:`__syscall` causes some code to be generated in C and header files by the :ref:`gen_syscalls.py` script, all of which can be found in the project out directory under ``include/generated/``:"
+msgstr "使用 :c:macro:`__syscall` 声明 API 后，\\ :ref:`gen_syscalls.py` 脚本会在 C 文件和头文件中生成一些代码。这些文件都位于项目输出目录下的 ``include/generated/`` 目录中："
 
 #: ../src/kernel/usermode/syscalls.rst:145
-msgid ""
-"The system call is added to the enumerated type of system call IDs, which"
-" is expressed in ``include/generated/zephyr/syscall_list.h``. It is the "
-"name of the API in uppercase, prefixed with ``K_SYSCALL_``."
-msgstr ""
+msgid "The system call is added to the enumerated type of system call IDs, which is expressed in ``include/generated/zephyr/syscall_list.h``. It is the name of the API in uppercase, prefixed with ``K_SYSCALL_``."
+msgstr "将系统调用添加到 ``include/generated/zephyr/syscall_list.h`` 中定义的系统调用 ID 枚举类型中。其枚举常量名由前缀 ``K_SYSCALL_`` 和大写形式的 API 名称组成。"
 
 #: ../src/kernel/usermode/syscalls.rst:149
-msgid ""
-"An entry for the system call is created in the dispatch table "
-"``_k_syscall_table``, expressed in "
-"``include/generated/zephyr/syscall_dispatch.c``"
-msgstr ""
+msgid "An entry for the system call is created in the dispatch table ``_k_syscall_table``, expressed in ``include/generated/zephyr/syscall_dispatch.c``"
+msgstr "在 ``include/generated/zephyr/syscall_dispatch.c`` 中定义的分发表 ``_k_syscall_table`` 中为该系统调用创建一个表项。"
 
 #: ../src/kernel/usermode/syscalls.rst:152
-msgid ""
-"This table only contains syscalls where their corresponding prototypes "
-"are declared in header files when "
-":kconfig:option:`CONFIG_EMIT_ALL_SYSCALLS` is enabled:"
-msgstr ""
+msgid "This table only contains syscalls where their corresponding prototypes are declared in header files when :kconfig:option:`CONFIG_EMIT_ALL_SYSCALLS` is enabled:"
+msgstr "启用 :kconfig:option:`CONFIG_EMIT_ALL_SYSCALLS` 时，此表仅包含在以下头文件中声明了相应原型的系统调用："
 
 #: ../src/kernel/usermode/syscalls.rst:156
-msgid ""
-"Indicated by CMake functions ``zephyr_syscall_header`` and "
-"``zephyr_syscall_header_ifdef``, or"
-msgstr ""
+msgid "Indicated by CMake functions ``zephyr_syscall_header`` and ``zephyr_syscall_header_ifdef``, or"
+msgstr "由 CMake 函数 ``zephyr_syscall_header`` 和 ``zephyr_syscall_header_ifdef`` 指定的头文件，或"
 
 #: ../src/kernel/usermode/syscalls.rst:159
 msgid "Under directories specified in CMake variable ``SYSCALL_INCLUDE_DIRS``."
-msgstr ""
+msgstr "位于 CMake 变量 ``SYSCALL_INCLUDE_DIRS`` 指定目录下的头文件。"
 
 #: ../src/kernel/usermode/syscalls.rst:162
-msgid ""
-"A weak verification function is declared, which is just an alias of the "
-"'unimplemented system call' verifier. This is necessary since the real "
-"verification function may or may not be built depending on the kernel "
-"configuration. For example, if a user thread makes a sensor subsystem API"
-" call, but the sensor subsystem is not enabled, the weak verifier will be"
-" invoked instead."
-msgstr ""
+msgid "A weak verification function is declared, which is just an alias of the 'unimplemented system call' verifier. This is necessary since the real verification function may or may not be built depending on the kernel configuration. For example, if a user thread makes a sensor subsystem API call, but the sensor subsystem is not enabled, the weak verifier will be invoked instead."
+msgstr "声明一个弱符号验证函数，它只是“未实现的系统调用”验证函数的别名。之所以需要这样做，是因为实际的验证函数是否参与构建取决于内核配置。例如，如果用户线程调用传感器子系统的 API，但未启用传感器子系统，则会转而调用该弱符号验证函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:169
-msgid ""
-"An unmarshalling function is defined in "
-"``include/generated/zephyr/syscalls/<name>_mrsh.c``"
-msgstr ""
+msgid "An unmarshalling function is defined in ``include/generated/zephyr/syscalls/<name>_mrsh.c``"
+msgstr "在 ``include/generated/zephyr/syscalls/<name>_mrsh.c`` 中定义一个反编组函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:171
-msgid ""
-"The body of the API is created in the generated system header. Using the "
-"example of :c:func:`k_sem_init()`, this API is declared in "
-":zephyr_file:`include/zephyr/kernel.h`. At the bottom of "
-":zephyr_file:`include/zephyr/kernel.h` is::"
-msgstr ""
+msgid "The body of the API is created in the generated system header. Using the example of :c:func:`k_sem_init()`, this API is declared in :zephyr_file:`include/zephyr/kernel.h`. At the bottom of :zephyr_file:`include/zephyr/kernel.h` is::"
+msgstr "在生成的系统头文件中创建 API 的函数体。以 :c:func:`k_sem_init()` 为例，该 API 在 :zephyr_file:`include/zephyr/kernel.h` 中声明。\\ :zephyr_file:`include/zephyr/kernel.h` 末尾包含以下内容::"
 
 #: ../src/kernel/usermode/syscalls.rst:178
 msgid "Inside this header is the body of :c:func:`k_sem_init()`::"
-msgstr ""
+msgstr "该头文件中包含 :c:func:`k_sem_init()` 的函数体::"
 
 #: ../src/kernel/usermode/syscalls.rst:192
-msgid ""
-"This generates an inline function that takes three arguments with void "
-"return value. Depending on context it will either directly call the "
-"implementation function or go through a system call elevation. A "
-"prototype for the implementation function is also automatically "
-"generated."
-msgstr ""
+msgid "This generates an inline function that takes three arguments with void return value. Depending on context it will either directly call the implementation function or go through a system call elevation. A prototype for the implementation function is also automatically generated."
+msgstr "这会生成一个接受三个参数、返回类型为 void 的内联函数。根据调用上下文，该函数会直接调用实现函数，或通过系统调用提升权限。实现函数的原型也会自动生成。"
 
 #: ../src/kernel/usermode/syscalls.rst:197
-msgid ""
-"The final layer is the invocation of the system call itself. All "
-"architectures implementing system calls must implement the seven inline "
-"functions :c:func:`_arch_syscall_invoke0` through "
-":c:func:`_arch_syscall_invoke6`. These functions marshal arguments into "
-"designated CPU registers and perform the necessary privilege elevation. "
-"Parameters of API inline function, before being passed as arguments to "
-"system call, are C casted to ``uintptr_t`` which matches size of "
-"register. Exception to above is passing 64-bit parameters on 32-bit "
-"systems, in which case 64-bit parameters are split into lower and higher "
-"part and passed as two consecutive arguments. There is always a "
-"``uintptr_t`` type return value, which may be neglected if not needed."
-msgstr ""
+msgid "The final layer is the invocation of the system call itself. All architectures implementing system calls must implement the seven inline functions :c:func:`_arch_syscall_invoke0` through :c:func:`_arch_syscall_invoke6`. These functions marshal arguments into designated CPU registers and perform the necessary privilege elevation. Parameters of API inline function, before being passed as arguments to system call, are C casted to ``uintptr_t`` which matches size of register. Exception to above is passing 64-bit parameters on 32-bit systems, in which case 64-bit parameters are split into lower and higher part and passed as two consecutive arguments. There is always a ``uintptr_t`` type return value, which may be neglected if not needed."
+msgstr "最后一层是发起系统调用本身。所有支持系统调用的架构都必须实现从 :c:func:`_arch_syscall_invoke0` 到 :c:func:`_arch_syscall_invoke6` 的七个内联函数。这些函数将参数编组到指定的 CPU 寄存器中，并执行必要的权限提升操作。API 内联函数的参数在传递给系统调用之前，会通过 C 语言的强制类型转换转换为与寄存器大小相同的 ``uintptr_t`` 类型。例外情况是在 32 位系统上传递 64 位参数，此时会将 64 位参数拆分为低位和高位两部分，作为两个连续的参数传递。系统调用始终返回一个 ``uintptr_t`` 类型的值，不需要时可以忽略。"
 
 #: ../src/kernel/usermode/syscalls.rst:210
 #: ../src/kernel/usermode/syscalls.rst:215
 msgid "System Call execution flow"
-msgstr ""
+msgstr "系统调用执行流程"
 
 #: ../src/kernel/usermode/syscalls.rst:217
-msgid ""
-"Some system calls may have more than six arguments, but number of "
-"arguments passed via registers is limited to six for all architectures. "
-"Additional arguments will need to be passed in an array in the source "
-"memory space, which needs to be treated as untrusted memory in the "
-"verification function. This code (packing, unpacking and validation) is "
-"generated automatically as needed in the stub above and in the "
-"unmarshalling function."
-msgstr ""
+msgid "Some system calls may have more than six arguments, but number of arguments passed via registers is limited to six for all architectures. Additional arguments will need to be passed in an array in the source memory space, which needs to be treated as untrusted memory in the verification function. This code (packing, unpacking and validation) is generated automatically as needed in the stub above and in the unmarshalling function."
+msgstr "某些系统调用可能有六个以上的参数，但所有架构通过寄存器传递的参数都不得超过六个。其余参数需要通过调用方内存空间中的数组传递，验证函数必须将该数组所在的内存视为不可信内存。系统会根据需要在上述存根函数和反编组函数中自动生成相关代码（打包、解包和验证）。"
 
 #: ../src/kernel/usermode/syscalls.rst:224
-msgid ""
-"System calls return ``uintptr_t`` type value that is C casted, by "
-"wrapper, to a return type of API prototype declaration. This means that "
-"64-bit value may not be directly returned, from a system call to its "
-"wrapper, on 32-bit systems. To solve the problem the automatically "
-"generated wrapper function defines 64-bit intermediate variable, which is"
-" considered **untrusted** buffer, on its stack and passes pointer to that"
-" variable to the system call, as a final argument. Upon return from the "
-"system call the value written to that buffer will be returned by the "
-"wrapper function. The problem does not exist on 64-bit systems which are "
-"able to return 64-bit values directly."
-msgstr ""
+msgid "System calls return ``uintptr_t`` type value that is C casted, by wrapper, to a return type of API prototype declaration. This means that 64-bit value may not be directly returned, from a system call to its wrapper, on 32-bit systems. To solve the problem the automatically generated wrapper function defines 64-bit intermediate variable, which is considered **untrusted** buffer, on its stack and passes pointer to that variable to the system call, as a final argument. Upon return from the system call the value written to that buffer will be returned by the wrapper function. The problem does not exist on 64-bit systems which are able to return 64-bit values directly."
+msgstr "系统调用返回 ``uintptr_t`` 类型的值，包装函数通过 C 语言的强制类型转换将其转换为 API 原型声明的返回类型。这意味着在 32 位系统上，系统调用无法直接向包装函数返回 64 位值。为解决此问题，自动生成的包装函数会在自身栈上定义一个 64 位中间变量，将其视为 **不可信** 缓冲区，并将指向该变量的指针作为最后一个参数传递给系统调用。系统调用返回后，包装函数会返回写入该缓冲区的值。64 位系统可以直接返回 64 位值，因此不存在此问题。"
 
 #: ../src/kernel/usermode/syscalls.rst:236
 msgid "Implementation Function"
-msgstr ""
+msgstr "实现函数"
 
 #: ../src/kernel/usermode/syscalls.rst:238
-msgid ""
-"The implementation function is what actually does the work for the API. "
-"Zephyr normally does little to no error checking of arguments, or does "
-"this kind of checking with assertions. When writing the implementation "
-"function, validation of any parameters is optional and should be done "
-"with assertions."
-msgstr ""
+msgid "The implementation function is what actually does the work for the API. Zephyr normally does little to no error checking of arguments, or does this kind of checking with assertions. When writing the implementation function, validation of any parameters is optional and should be done with assertions."
+msgstr "实现函数负责执行 API 的实际操作。Zephyr 通常很少或完全不检查参数错误，或者使用断言进行此类检查。编写实现函数时，可以自行决定是否验证参数。如需验证，应使用断言。"
 
 #: ../src/kernel/usermode/syscalls.rst:243
-msgid ""
-"All implementation functions must follow the naming convention, which is "
-"the name of the API prefixed with ``z_impl_``. Implementation functions "
-"may be declared in the same header as the API as a static inline function"
-" or declared in some C file. There is no prototype needed for "
-"implementation functions, these are automatically generated."
-msgstr ""
+msgid "All implementation functions must follow the naming convention, which is the name of the API prefixed with ``z_impl_``. Implementation functions may be declared in the same header as the API as a static inline function or declared in some C file. There is no prototype needed for implementation functions, these are automatically generated."
+msgstr "所有实现函数都必须遵循命名约定，即在 API 名称前加上 ``z_impl_`` 前缀。实现函数可以在声明 API 的同一头文件中声明为静态内联函数，也可以在某个 C 文件中声明。无需手动声明实现函数的原型，系统会自动生成。"
 
 #: ../src/kernel/usermode/syscalls.rst:250
 msgid "Verification Function"
-msgstr ""
+msgstr "验证函数"
 
 #: ../src/kernel/usermode/syscalls.rst:252
-msgid ""
-"The verification function runs on the kernel side when a user thread "
-"makes a system call. When the user thread makes a software interrupt to "
-"elevate to supervisor mode, the common system call entry point uses the "
-"system call ID provided by the user to look up the appropriate "
-"unmarshalling function for that system call and jump into it. This in "
-"turn calls the verification function."
-msgstr ""
+msgid "The verification function runs on the kernel side when a user thread makes a system call. When the user thread makes a software interrupt to elevate to supervisor mode, the common system call entry point uses the system call ID provided by the user to look up the appropriate unmarshalling function for that system call and jump into it. This in turn calls the verification function."
+msgstr "用户线程发起系统调用时，验证函数在内核侧运行。当用户线程通过软件中断提升至特权模式时，公共系统调用入口会根据用户提供的系统调用 ID 查找相应的反编组函数，并跳转到该函数。反编组函数随后调用验证函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:258
-msgid ""
-"Verification and unmarshalling functions only run when system call APIs "
-"are invoked from user mode. If an API is invoked from supervisor mode, "
-"the implementation is simply called and there is no software trap."
-msgstr ""
+msgid "Verification and unmarshalling functions only run when system call APIs are invoked from user mode. If an API is invoked from supervisor mode, the implementation is simply called and there is no software trap."
+msgstr "只有从用户模式调用系统调用 API 时，才会执行验证函数和反编组函数。如果从特权模式调用 API，则会直接调用实现函数，不会触发软件陷阱。"
 
 #: ../src/kernel/usermode/syscalls.rst:262
-msgid ""
-"The purpose of the verification function is to validate all the arguments"
-" passed in.  This includes:"
-msgstr ""
+msgid "The purpose of the verification function is to validate all the arguments passed in.  This includes:"
+msgstr "验证函数用于验证所有传入的参数，包括："
 
 #: ../src/kernel/usermode/syscalls.rst:265
-msgid ""
-"Any kernel object pointers provided. For example, the semaphore APIs must"
-" ensure that the semaphore object passed in is a valid semaphore and that"
-" the calling thread has permission on it."
-msgstr ""
+msgid "Any kernel object pointers provided. For example, the semaphore APIs must ensure that the semaphore object passed in is a valid semaphore and that the calling thread has permission on it."
+msgstr "所有传入的内核对象指针。例如，信号量 API 必须确保传入的信号量对象是有效的信号量，并且调用线程具有访问该对象的权限。"
 
 #: ../src/kernel/usermode/syscalls.rst:269
-msgid ""
-"Any memory buffers passed in from user mode. Checks must be made that the"
-" calling thread has read or write permissions on the provided buffer."
-msgstr ""
+msgid "Any memory buffers passed in from user mode. Checks must be made that the calling thread has read or write permissions on the provided buffer."
+msgstr "所有从用户模式传入的内存缓冲区。必须检查调用线程是否具有对所提供缓冲区的读权限或写权限。"
 
 #: ../src/kernel/usermode/syscalls.rst:272
 msgid "Any other arguments that have a limited range of valid values."
-msgstr ""
+msgstr "其他所有有效取值范围受限的参数。"
 
 #: ../src/kernel/usermode/syscalls.rst:274
-msgid ""
-"Verification functions involve a great deal of boilerplate code which has"
-" been made simpler by some macros in "
-":zephyr_file:`include/zephyr/internal/syscall_handler.h`. Verification "
-"functions should be declared using these macros."
-msgstr ""
+msgid "Verification functions involve a great deal of boilerplate code which has been made simpler by some macros in :zephyr_file:`include/zephyr/internal/syscall_handler.h`. Verification functions should be declared using these macros."
+msgstr "验证函数涉及大量样板代码，\\ :zephyr_file:`include/zephyr/internal/syscall_handler.h` 中的一些宏简化了这些代码。应使用这些宏声明验证函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:279
 msgid "Argument Validation"
-msgstr ""
+msgstr "参数验证"
 
 #: ../src/kernel/usermode/syscalls.rst:281
 msgid "Several macros exist to validate arguments:"
-msgstr ""
+msgstr "可使用以下宏验证参数："
 
 #: ../src/kernel/usermode/syscalls.rst:283
-msgid ""
-":c:macro:`K_SYSCALL_OBJ()` Checks a memory address to assert that it is a"
-" valid kernel object of the expected type, that the calling thread has "
-"permissions on it, and that the object is initialized."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_OBJ()` Checks a memory address to assert that it is a valid kernel object of the expected type, that the calling thread has permissions on it, and that the object is initialized."
+msgstr ":c:macro:`K_SYSCALL_OBJ()` 检查内存地址，确认该地址指向预期类型的有效内核对象、调用线程具有访问该对象的权限，并且该对象已初始化。"
 
 #: ../src/kernel/usermode/syscalls.rst:287
-msgid ""
-":c:macro:`K_SYSCALL_OBJ_INIT()` is the same as "
-":c:macro:`K_SYSCALL_OBJ()`, except that the provided object may be "
-"uninitialized. This is useful for verifiers of object init functions."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_OBJ_INIT()` is the same as :c:macro:`K_SYSCALL_OBJ()`, except that the provided object may be uninitialized. This is useful for verifiers of object init functions."
+msgstr ":c:macro:`K_SYSCALL_OBJ_INIT()` 与 :c:macro:`K_SYSCALL_OBJ()` 相同，区别在于允许传入尚未初始化的对象。此宏适用于对象初始化函数的验证函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:291
-msgid ""
-":c:macro:`K_SYSCALL_OBJ_NEVER_INIT()` is the same as "
-":c:macro:`K_SYSCALL_OBJ()`, except that the provided object must be "
-"uninitialized. This is not used very often, currently only for "
-":c:func:`k_thread_create()`."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_OBJ_NEVER_INIT()` is the same as :c:macro:`K_SYSCALL_OBJ()`, except that the provided object must be uninitialized. This is not used very often, currently only for :c:func:`k_thread_create()`."
+msgstr ":c:macro:`K_SYSCALL_OBJ_NEVER_INIT()` 与 :c:macro:`K_SYSCALL_OBJ()` 相同，区别在于传入的对象必须尚未初始化。此宏很少使用，目前仅用于 :c:func:`k_thread_create()`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:296
-msgid ""
-":c:macro:`K_SYSCALL_MEMORY_READ()` validates a memory buffer of a "
-"particular size. The calling thread must have read permissions on the "
-"entire buffer."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_MEMORY_READ()` validates a memory buffer of a particular size. The calling thread must have read permissions on the entire buffer."
+msgstr ":c:macro:`K_SYSCALL_MEMORY_READ()` 验证指定大小的内存缓冲区。调用线程必须对整个缓冲区具有读权限。"
 
 #: ../src/kernel/usermode/syscalls.rst:299
-msgid ""
-":c:macro:`K_SYSCALL_MEMORY_WRITE()` is the same as "
-":c:macro:`K_SYSCALL_MEMORY_READ()` but the calling thread must "
-"additionally have write permissions."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_MEMORY_WRITE()` is the same as :c:macro:`K_SYSCALL_MEMORY_READ()` but the calling thread must additionally have write permissions."
+msgstr ":c:macro:`K_SYSCALL_MEMORY_WRITE()` 与 :c:macro:`K_SYSCALL_MEMORY_READ()` 相同，但要求调用线程还必须具有写权限。"
 
 #: ../src/kernel/usermode/syscalls.rst:303
-msgid ""
-":c:macro:`K_SYSCALL_MEMORY_ARRAY_READ()` validates an array whose total "
-"size is expressed as separate arguments for the number of elements and "
-"the element size. This macro correctly accounts for multiplication "
-"overflow when computing the total size. The calling thread must have read"
-" permissions on the total size."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_MEMORY_ARRAY_READ()` validates an array whose total size is expressed as separate arguments for the number of elements and the element size. This macro correctly accounts for multiplication overflow when computing the total size. The calling thread must have read permissions on the total size."
+msgstr ":c:macro:`K_SYSCALL_MEMORY_ARRAY_READ()` 用于验证数组，其总大小由元素数量和元素大小两个独立参数指定。该宏在计算总大小时会正确处理乘法溢出。调用线程必须对整个数组的内存区域具有读权限。"
 
 #: ../src/kernel/usermode/syscalls.rst:309
-msgid ""
-":c:macro:`K_SYSCALL_MEMORY_ARRAY_WRITE()` is the same as "
-":c:macro:`K_SYSCALL_MEMORY_ARRAY_READ()` but the calling thread must "
-"additionally have write permissions."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_MEMORY_ARRAY_WRITE()` is the same as :c:macro:`K_SYSCALL_MEMORY_ARRAY_READ()` but the calling thread must additionally have write permissions."
+msgstr ":c:macro:`K_SYSCALL_MEMORY_ARRAY_WRITE()` 与 :c:macro:`K_SYSCALL_MEMORY_ARRAY_READ()` 相同，但要求调用线程还必须具有写权限。"
 
 #: ../src/kernel/usermode/syscalls.rst:313
-msgid ""
-":c:macro:`K_SYSCALL_VERIFY_MSG()` does a runtime check of some boolean "
-"expression which must evaluate to true otherwise the check will fail. A "
-"variant :c:macro:`K_SYSCALL_VERIFY` exists which does not take a message "
-"parameter, instead printing the expression tested if it fails. The latter"
-" should only be used for the most obvious of tests."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_VERIFY_MSG()` does a runtime check of some boolean expression which must evaluate to true otherwise the check will fail. A variant :c:macro:`K_SYSCALL_VERIFY` exists which does not take a message parameter, instead printing the expression tested if it fails. The latter should only be used for the most obvious of tests."
+msgstr ":c:macro:`K_SYSCALL_VERIFY_MSG()` 在运行时检查布尔表达式，表达式的求值结果必须为真，否则检查失败。其变体 :c:macro:`K_SYSCALL_VERIFY` 不接受消息参数，检查失败时会打印所检查的表达式。后者仅适用于检查意图一目了然的情况。"
 
 #: ../src/kernel/usermode/syscalls.rst:319
-msgid ""
-":c:macro:`K_SYSCALL_DRIVER_OP()` checks at runtime if a driver instance "
-"is capable of performing a particular operation.  While this macro can be"
-" used by itself, it's mostly a building block for macros that are "
-"automatically generated for every driver subsystem.  For instance, to "
-"validate the GPIO driver, one could use the "
-":c:macro:`K_SYSCALL_DRIVER_GPIO()` macro."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_DRIVER_OP()` checks at runtime if a driver instance is capable of performing a particular operation.  While this macro can be used by itself, it's mostly a building block for macros that are automatically generated for every driver subsystem.  For instance, to validate the GPIO driver, one could use the :c:macro:`K_SYSCALL_DRIVER_GPIO()` macro."
+msgstr ":c:macro:`K_SYSCALL_DRIVER_OP()` 在运行时检查驱动实例是否支持特定操作。该宏可以单独使用，但主要用于构建为各驱动子系统自动生成的宏。例如，可以使用 :c:macro:`K_SYSCALL_DRIVER_GPIO()` 宏验证 GPIO 驱动。"
 
 #: ../src/kernel/usermode/syscalls.rst:326
-msgid ""
-":c:macro:`K_SYSCALL_SPECIFIC_DRIVER()` is a runtime check to verify that "
-"a provided pointer is a valid instance of a specific device driver, that "
-"the calling thread has permissions on it, and that the driver has been "
-"initialized. It does this by checking the API structure pointer that is "
-"stored within the driver instance and ensuring that it matches the "
-"provided value, which should be the address of the specific driver's API "
-"structure."
-msgstr ""
+msgid ":c:macro:`K_SYSCALL_SPECIFIC_DRIVER()` is a runtime check to verify that a provided pointer is a valid instance of a specific device driver, that the calling thread has permissions on it, and that the driver has been initialized. It does this by checking the API structure pointer that is stored within the driver instance and ensuring that it matches the provided value, which should be the address of the specific driver's API structure."
+msgstr ":c:macro:`K_SYSCALL_SPECIFIC_DRIVER()` 在运行时检查给定指针是否指向特定设备驱动的有效实例、调用线程是否具有该实例的访问权限，以及驱动是否已初始化。为此，该宏会检查驱动实例中存储的 API 结构体指针，确保其与给定值匹配。该值应为特定驱动的 API 结构体地址。"
 
 #: ../src/kernel/usermode/syscalls.rst:334
-msgid ""
-"If any check fails, the macros will return a nonzero value. The macro "
-":c:macro:`K_OOPS()` can be used to induce a kernel oops which will kill "
-"the calling thread. This is done instead of returning some error "
-"condition to keep the APIs the same when calling from supervisor mode."
-msgstr ""
+msgid "If any check fails, the macros will return a nonzero value. The macro :c:macro:`K_OOPS()` can be used to induce a kernel oops which will kill the calling thread. This is done instead of returning some error condition to keep the APIs the same when calling from supervisor mode."
+msgstr "如果任一检查失败，这些宏将返回非零值。可以使用 :c:macro:`K_OOPS()` 宏触发内核 oops，从而终止调用线程。采用这种方式而不返回错误状态，是为了使 API 与从特权模式调用时保持一致。"
 
 #: ../src/kernel/usermode/syscalls.rst:342
 msgid "Verifier Definition"
-msgstr ""
+msgstr "验证函数定义"
 
 #: ../src/kernel/usermode/syscalls.rst:344
-msgid ""
-"All system calls are dispatched to a verifier function with a prefixed "
-"``z_vrfy_`` name based on the system call.  They have exactly the same "
-"return type and argument types as the wrapped system call.  Their job is "
-"to execute the system call (generally by calling the implementation "
-"function) after having validated all arguments."
-msgstr ""
+msgid "All system calls are dispatched to a verifier function with a prefixed ``z_vrfy_`` name based on the system call.  They have exactly the same return type and argument types as the wrapped system call.  Their job is to execute the system call (generally by calling the implementation function) after having validated all arguments."
+msgstr "所有系统调用都会分派给相应的验证函数，其名称由系统调用名称加上 ``z_vrfy_`` 前缀构成。验证函数的返回类型和参数类型与其封装的系统调用完全相同。验证函数负责在验证所有参数后执行系统调用（通常通过调用实现函数来完成）。"
 
 #: ../src/kernel/usermode/syscalls.rst:350
-msgid ""
-"The verifier is itself invoked by an automatically generated unmarshaller"
-" function which takes care of unpacking the register arguments from the "
-"architecture layer and casting them to the correct type.  This is defined"
-" in a header file that must be included from user code, generally "
-"somewhere after the definition of the verifier in a translation unit (so "
-"that it can be inlined)."
-msgstr ""
+msgid "The verifier is itself invoked by an automatically generated unmarshaller function which takes care of unpacking the register arguments from the architecture layer and casting them to the correct type.  This is defined in a header file that must be included from user code, generally somewhere after the definition of the verifier in a translation unit (so that it can be inlined)."
+msgstr "验证函数本身由自动生成的解包函数调用。解包函数负责解包架构层传入的寄存器参数，并将其强制转换为正确的类型。该函数定义在一个头文件中，用户代码必须包含此头文件，通常应在同一编译单元中验证函数定义之后的位置包含，以便内联验证函数。"
 
 #: ../src/kernel/usermode/syscalls.rst:357
 msgid "For example:"
-msgstr ""
+msgstr "例如："
 
 #: ../src/kernel/usermode/syscalls.rst:370
 msgid "Verification Memory Access Policies"
-msgstr ""
+msgstr "验证阶段的内存访问策略"
 
 #: ../src/kernel/usermode/syscalls.rst:372
-msgid ""
-"Parameters passed to system calls by reference require special handling, "
-"because the value of these parameters can be changed at any time by any "
-"user thread that has access to the memory that parameter points to. If "
-"the kernel makes any logical decisions based on the contents of this "
-"memory, this can open up the kernel to attacks even if checking is done. "
-"This is a class of exploits known as TOCTOU (Time Of Check to Time Of "
-"Use)."
-msgstr ""
+msgid "Parameters passed to system calls by reference require special handling, because the value of these parameters can be changed at any time by any user thread that has access to the memory that parameter points to. If the kernel makes any logical decisions based on the contents of this memory, this can open up the kernel to attacks even if checking is done. This is a class of exploits known as TOCTOU (Time Of Check to Time Of Use)."
+msgstr "以引用方式传递给系统调用的参数需要特殊处理，因为任何有权访问参数所指向内存的用户线程都可以随时更改这些参数的值。如果内核根据这块内存的内容进行逻辑判断，即使执行了检查，内核仍可能遭受攻击。这类漏洞利用称为 TOCTOU（检查时刻与使用时刻之间的竞态）。"
 
 #: ../src/kernel/usermode/syscalls.rst:379
-msgid ""
-"The proper procedure to mitigate these attacks is to make a copies in the"
-" verification function, and only perform parameter checks on the copies, "
-"which user threads will never have access to. The implementation "
-"functions get passed the copy and not the original data sent by the user."
-" The :c:func:`k_usermode_to_copy()` and :c:func:`k_usermode_from_copy()` "
-"APIs exist for this purpose."
-msgstr ""
+msgid "The proper procedure to mitigate these attacks is to make a copies in the verification function, and only perform parameter checks on the copies, which user threads will never have access to. The implementation functions get passed the copy and not the original data sent by the user. The :c:func:`k_usermode_to_copy()` and :c:func:`k_usermode_from_copy()` APIs exist for this purpose."
+msgstr "缓解此类攻击的正确做法是在验证函数中创建副本，并且仅对副本执行参数检查。用户线程始终无法访问这些副本。传递给实现函数的是副本，而非用户传入的原始数据。\\ :c:func:`k_usermode_to_copy()` 和 :c:func:`k_usermode_from_copy()` API 正是为此而提供的。"
 
 #: ../src/kernel/usermode/syscalls.rst:386
-msgid ""
-"C strings passed from user mode need similar care, since their length is "
-"not known in advance and the terminating ``NUL`` must be located without "
-"reading past memory the caller can access. The "
-":c:func:`k_usermode_string_copy()` and "
-":c:func:`k_usermode_string_alloc_copy()` helpers safely validate and copy"
-" a user-supplied string into kernel-controlled memory before it is used "
-"by the implementation function."
-msgstr ""
+msgid "C strings passed from user mode need similar care, since their length is not known in advance and the terminating ``NUL`` must be located without reading past memory the caller can access. The :c:func:`k_usermode_string_copy()` and :c:func:`k_usermode_string_alloc_copy()` helpers safely validate and copy a user-supplied string into kernel-controlled memory before it is used by the implementation function."
+msgstr "从用户模式传入的 C 字符串也需要同样谨慎地处理，因为其长度事先未知，且必须在不超出调用者可访问的内存范围的前提下找到终止符 ``NUL``\\ 。辅助函数 :c:func:`k_usermode_string_copy()` 和 :c:func:`k_usermode_string_alloc_copy()` 会在实现函数使用用户提供的字符串之前，安全地验证该字符串并将其复制到内核控制的内存中。"
 
 #: ../src/kernel/usermode/syscalls.rst:393
-msgid ""
-"There is one exception in place, with respect to large data buffers which"
-" are only used to provide a memory area that is either only written to, "
-"or whose contents are never used for any validation or control flow. "
-"Further discussion of this later in this section."
-msgstr ""
+msgid "There is one exception in place, with respect to large data buffers which are only used to provide a memory area that is either only written to, or whose contents are never used for any validation or control flow. Further discussion of this later in this section."
+msgstr "大型数据缓冲区有一种例外情况。如果缓冲区仅用于提供一块内存区域，且该区域仅供写入，或其内容从不用于任何验证或控制流判断，则可例外处理。本节稍后将进一步讨论这一点。"
 
 #: ../src/kernel/usermode/syscalls.rst:398
-msgid ""
-"As a first example, consider a parameter which is used as an output "
-"parameter for some integral value:"
-msgstr ""
+msgid "As a first example, consider a parameter which is used as an output parameter for some integral value:"
+msgstr "首先，考虑一个用于输出整数值的参数："
 
 #: ../src/kernel/usermode/syscalls.rst:414
-msgid ""
-"Here we have allocated ``local_out_param`` on the stack, passed its "
-"address to the implementation function, and then used "
-":c:func:`k_usermode_to_copy()` to fill in the memory passed in by the "
-"caller."
-msgstr ""
+msgid "Here we have allocated ``local_out_param`` on the stack, passed its address to the implementation function, and then used :c:func:`k_usermode_to_copy()` to fill in the memory passed in by the caller."
+msgstr "这里，我们在栈上分配了 ``local_out_param``\\ ，将其地址传递给实现函数，然后使用 :c:func:`k_usermode_to_copy()` 将结果写入调用者传入的内存。"
 
 #: ../src/kernel/usermode/syscalls.rst:418
 msgid "It might be tempting to do something more concise:"
-msgstr ""
+msgstr "你可能会倾向于采用更简洁的写法："
 
 #: ../src/kernel/usermode/syscalls.rst:428
-msgid ""
-"However, this is unsafe if the implementation ever does any reads to this"
-" memory as part of its logic. For example, it could be used to store some"
-" counter value, and this could be meddled with by user threads that have "
-"access to its memory. It is by far safest for small integral values to do"
-" the copying as shown in the first example."
-msgstr ""
+msgid "However, this is unsafe if the implementation ever does any reads to this memory as part of its logic. For example, it could be used to store some counter value, and this could be meddled with by user threads that have access to its memory. It is by far safest for small integral values to do the copying as shown in the first example."
+msgstr "然而，只要实现函数的处理逻辑涉及读取这块内存，这种做法就不安全。例如，这块内存可能用于存储计数器值，而有权访问该内存的用户线程可以篡改此值。对于占用空间较小的整数值，最安全的做法是按照第一个示例进行复制。"
 
 #: ../src/kernel/usermode/syscalls.rst:434
-msgid ""
-"Some parameters may be input/output. For instance, it's not uncommon to "
-"see APIs which pass in a pointer to some ``size_t`` which is a maximum "
-"allowable size, which is then updated by the implementation to reflect "
-"the actual number of bytes processed. This too should use a stack copy:"
-msgstr ""
+msgid "Some parameters may be input/output. For instance, it's not uncommon to see APIs which pass in a pointer to some ``size_t`` which is a maximum allowable size, which is then updated by the implementation to reflect the actual number of bytes processed. This too should use a stack copy:"
+msgstr "某些参数可能同时用作输入和输出。例如，许多 API 接受一个指向 ``size_t`` 类型变量的指针，该变量的初始值表示允许的最大大小，随后由实现函数更新为实际处理的字节数。这种情况也应使用栈上的副本："
 
 #: ../src/kernel/usermode/syscalls.rst:452
-msgid ""
-"Many system calls pass in structures or even linked data structures. All "
-"should be copied. Typically this is done by allocating copies on the "
-"stack:"
-msgstr ""
+msgid "Many system calls pass in structures or even linked data structures. All should be copied. Typically this is done by allocating copies on the stack:"
+msgstr "许多系统调用会传入结构体，甚至是链式数据结构。这些数据都应复制。通常的做法是在栈上为副本分配空间："
 
 #: ../src/kernel/usermode/syscalls.rst:485
-msgid ""
-"In some cases the amount of data isn't known at compile time or may be "
-"too large to allocate on the stack. In this scenario, it may be necessary"
-" to draw memory from the caller's resource pool via "
-":c:func:`z_thread_malloc()`. This should always be considered last "
-"resort. Functional safety programming guidelines heavily discourage usage"
-" of heap and the fact that a resource pool is used must be clearly "
-"documented. Any issues with allocation must be reported, to a caller, "
-"with returning the ``-ENOMEM`` . The ``K_OOPS()`` should never be used to"
-" verify if resource allocation has been successful."
-msgstr ""
+msgid "In some cases the amount of data isn't known at compile time or may be too large to allocate on the stack. In this scenario, it may be necessary to draw memory from the caller's resource pool via :c:func:`z_thread_malloc()`. This should always be considered last resort. Functional safety programming guidelines heavily discourage usage of heap and the fact that a resource pool is used must be clearly documented. Any issues with allocation must be reported, to a caller, with returning the ``-ENOMEM`` . The ``K_OOPS()`` should never be used to verify if resource allocation has been successful."
+msgstr "在某些情况下，数据量在编译时无法确定，或者过大而无法在栈上分配空间。此时可能需要通过 :c:func:`z_thread_malloc()` 从调用者的资源池中分配内存。这种做法始终应作为最后的手段。功能安全编程指南极不建议使用堆，而且必须在文档中明确说明使用了资源池。分配过程中出现的任何问题都必须通过返回 ``-ENOMEM`` 向调用者报告。绝不能使用 ``K_OOPS()`` 检查资源分配是否成功。"
 
 #: ../src/kernel/usermode/syscalls.rst:538
-msgid ""
-"Finally, we must consider large data buffers. These represent areas of "
-"user memory which either have data copied out of, or copied into. It is "
-"permitted to pass these pointers to the implementation function directly."
-" The caller's access to the buffer still must be validated with "
-"``K_SYSCALL_MEMORY`` APIs. The following constraints need to be met:"
-msgstr ""
+msgid "Finally, we must consider large data buffers. These represent areas of user memory which either have data copied out of, or copied into. It is permitted to pass these pointers to the implementation function directly. The caller's access to the buffer still must be validated with ``K_SYSCALL_MEMORY`` APIs. The following constraints need to be met:"
+msgstr "最后，还需考虑大型数据缓冲区。这些缓冲区是用于复制出或复制入数据的用户内存区域。允许将这些缓冲区的指针直接传递给实现函数，但仍必须使用 ``K_SYSCALL_MEMORY`` 系列 API 验证调用者对缓冲区的访问权限。必须满足以下约束："
 
 #: ../src/kernel/usermode/syscalls.rst:544
-msgid ""
-"If the buffer is used by the implementation function to write data, such "
-"as data captured from some MMIO region, the implementation function must "
-"only write this data, and never read it."
-msgstr ""
+msgid "If the buffer is used by the implementation function to write data, such as data captured from some MMIO region, the implementation function must only write this data, and never read it."
+msgstr "如果实现函数使用缓冲区写入数据，例如从某个 MMIO 区域采集的数据，则实现函数只能写入这些数据，绝不能读取。"
 
 #: ../src/kernel/usermode/syscalls.rst:548
-msgid ""
-"If the buffer is used by the implementation function to read data, such "
-"as a block of memory to write to some hardware destination, this data "
-"must be read without any processing. No conditional logic can be "
-"implemented due to the data buffer's contents. If such logic is required "
-"a copy must be made."
-msgstr ""
+msgid "If the buffer is used by the implementation function to read data, such as a block of memory to write to some hardware destination, this data must be read without any processing. No conditional logic can be implemented due to the data buffer's contents. If such logic is required a copy must be made."
+msgstr "如果实现函数使用缓冲区读取数据，例如读取要写入某个硬件目标的内存块，则必须直接读取数据，不得进行任何处理。不得根据数据缓冲区的内容执行任何条件判断。如果需要此类判断，则必须创建副本。"
 
 #: ../src/kernel/usermode/syscalls.rst:554
-msgid ""
-"The buffer must only be used synchronously with the call. The "
-"implementation must not ever save the buffer address and use it "
-"asynchronously, such as when an interrupt fires."
-msgstr ""
+msgid "The buffer must only be used synchronously with the call. The implementation must not ever save the buffer address and use it asynchronously, such as when an interrupt fires."
+msgstr "缓冲区只能在调用期间同步使用。实现函数绝不能保存缓冲区地址并在之后异步使用，例如在中断触发时使用。"
 
 #: ../src/kernel/usermode/syscalls.rst:567
 msgid "Verification Return Value Policies"
-msgstr ""
+msgstr "验证阶段的返回值策略"
 
 #: ../src/kernel/usermode/syscalls.rst:569
-msgid ""
-"When verifying system calls, it's important to note which kinds of "
-"verification failures should propagate a return value to the caller, and "
-"which should simply invoke :c:macro:`K_OOPS()` which kills the calling "
-"thread. The current conventions are as follows:"
-msgstr ""
+msgid "When verifying system calls, it's important to note which kinds of verification failures should propagate a return value to the caller, and which should simply invoke :c:macro:`K_OOPS()` which kills the calling thread. The current conventions are as follows:"
+msgstr "验证系统调用时，务必区分哪些验证失败应向调用者返回相应的值，哪些应直接调用 :c:macro:`K_OOPS()` 终止调用线程。当前约定如下："
 
 #: ../src/kernel/usermode/syscalls.rst:574
-msgid ""
-"For system calls that are defined but not compiled, invocations of these "
-"missing system calls are routed to :c:func:`handler_no_syscall()` which "
-"invokes :c:macro:`K_OOPS()`."
-msgstr ""
+msgid "For system calls that are defined but not compiled, invocations of these missing system calls are routed to :c:func:`handler_no_syscall()` which invokes :c:macro:`K_OOPS()`."
+msgstr "对于已定义但未编译的系统调用，调用请求会被转发给 :c:func:`handler_no_syscall()`\\ ，由其调用 :c:macro:`K_OOPS()`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:578
-msgid ""
-"Any invalid access to memory found by the set of ``K_SYSCALL_MEMORY`` "
-"APIs, :c:func:`k_usermode_from_copy()`, :c:func:`k_usermode_to_copy()` "
-"should trigger a :c:macro:`K_OOPS`. This happens when the caller doesn't "
-"have appropriate permissions on the memory buffer or some size "
-"calculation overflowed."
-msgstr ""
+msgid "Any invalid access to memory found by the set of ``K_SYSCALL_MEMORY`` APIs, :c:func:`k_usermode_from_copy()`, :c:func:`k_usermode_to_copy()` should trigger a :c:macro:`K_OOPS`. This happens when the caller doesn't have appropriate permissions on the memory buffer or some size calculation overflowed."
+msgstr "凡是由 ``K_SYSCALL_MEMORY`` 系列 API、\\ :c:func:`k_usermode_from_copy()` 或 :c:func:`k_usermode_to_copy()` 检测到的非法内存访问，都应触发 :c:macro:`K_OOPS`\\ 。当调用者对内存缓冲区没有相应的访问权限，或某项大小计算发生溢出时，就会出现这种情况。"
 
 #: ../src/kernel/usermode/syscalls.rst:584
-msgid ""
-"Most system calls take kernel object pointers as an argument, checked "
-"either with one of the ``K_SYSCALL_OBJ`` functions,  "
-"``K_SYSCALL_DRIVER_nnnnn``, or manually using "
-":c:func:`k_object_validate()`. These can fail for a variety of reasons: "
-"missing driver API, bad kernel object pointer, wrong kernel object type, "
-"or improper initialization state. These issues should always invoke "
-":c:macro:`K_OOPS()`."
-msgstr ""
+msgid "Most system calls take kernel object pointers as an argument, checked either with one of the ``K_SYSCALL_OBJ`` functions,  ``K_SYSCALL_DRIVER_nnnnn``, or manually using :c:func:`k_object_validate()`. These can fail for a variety of reasons: missing driver API, bad kernel object pointer, wrong kernel object type, or improper initialization state. These issues should always invoke :c:macro:`K_OOPS()`."
+msgstr "大多数系统调用都接受内核对象指针作为参数。可以使用 ``K_SYSCALL_OBJ`` 系列函数之一或 ``K_SYSCALL_DRIVER_nnnnn`` 进行检查，也可以使用 :c:func:`k_object_validate()` 手动检查。检查失败的原因有多种，包括缺少驱动 API、内核对象指针无效、内核对象类型错误或初始化状态不正确。遇到这些问题时，始终应调用 :c:macro:`K_OOPS()`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:591
-msgid ""
-"Any error resulting from a failed memory heap allocation, often from "
-"invoking :c:func:`z_thread_malloc()`, should propagate ``-ENOMEM`` to the"
-" caller."
-msgstr ""
+msgid "Any error resulting from a failed memory heap allocation, often from invoking :c:func:`z_thread_malloc()`, should propagate ``-ENOMEM`` to the caller."
+msgstr "内存堆分配失败导致的任何错误都应向调用者返回 ``-ENOMEM``\\ 。此类错误通常发生在调用 :c:func:`z_thread_malloc()` 时。"
 
 #: ../src/kernel/usermode/syscalls.rst:595
-msgid ""
-"General parameter checks should be done in the implementation function, "
-"in most cases using ``CHECKIF()``."
-msgstr ""
+msgid "General parameter checks should be done in the implementation function, in most cases using ``CHECKIF()``."
+msgstr "常规参数检查应在实现函数中执行，大多数情况下使用 ``CHECKIF()``\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:598
-msgid ""
-"The behavior of ``CHECKIF()`` depends on the kernel configuration, but if"
-" user mode is enabled, :kconfig:option:`CONFIG_RUNTIME_ERROR_CHECKS` is "
-"enforced, which guarantees that these checks will be made and a return "
-"value propagated."
-msgstr ""
+msgid "The behavior of ``CHECKIF()`` depends on the kernel configuration, but if user mode is enabled, :kconfig:option:`CONFIG_RUNTIME_ERROR_CHECKS` is enforced, which guarantees that these checks will be made and a return value propagated."
+msgstr "``CHECKIF()`` 的行为取决于内核配置。如果启用了用户模式，则会强制启用 :kconfig:option:`CONFIG_RUNTIME_ERROR_CHECKS`\\ ，从而确保执行这些检查并将返回值传递给调用者。"
 
 #: ../src/kernel/usermode/syscalls.rst:603
-msgid ""
-"It is totally forbidden for any kind of kernel mode callback function to "
-"be registered from user mode. APIs which simply install callbacks shall "
-"not be exposed as system calls. Some driver subsystem APIs may take "
-"optional function callback pointers. User mode verification functions for"
-" these APIs must enforce that these are NULL and should invoke "
-":c:macro:`K_OOPS()` if not."
-msgstr ""
+msgid "It is totally forbidden for any kind of kernel mode callback function to be registered from user mode. APIs which simply install callbacks shall not be exposed as system calls. Some driver subsystem APIs may take optional function callback pointers. User mode verification functions for these APIs must enforce that these are NULL and should invoke :c:macro:`K_OOPS()` if not."
+msgstr "严禁从用户模式注册任何类型的内核模式回调函数。仅用于注册回调函数的 API 不得公开为系统调用。某些驱动子系统 API 可能接受可选的回调函数指针。这些 API 的用户模式验证函数必须确保这些指针为 NULL，否则应调用 :c:macro:`K_OOPS()`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:610
-msgid ""
-"Some parameter checks are enforced only from user mode. These should be "
-"checked in the verification function and propagate a return value to the "
-"caller if possible."
-msgstr ""
+msgid "Some parameter checks are enforced only from user mode. These should be checked in the verification function and propagate a return value to the caller if possible."
+msgstr "某些参数检查仅在从用户模式调用时强制执行。这些检查应在验证函数中执行，并尽可能将返回值传递给调用者。"
 
 #: ../src/kernel/usermode/syscalls.rst:614
 msgid "There are some known exceptions to these policies currently in Zephyr:"
-msgstr ""
+msgstr "目前，Zephyr 中存在以下已知的策略例外情况："
 
 #: ../src/kernel/usermode/syscalls.rst:616
-msgid ""
-":c:func:`k_thread_join()` and :c:func:`k_thread_abort()` are no-ops if "
-"the thread object isn't initialized. This is because for threads, the "
-"initialization bit pulls double-duty to indicate whether a thread is "
-"running, cleared upon exit. See #23030."
-msgstr ""
+msgid ":c:func:`k_thread_join()` and :c:func:`k_thread_abort()` are no-ops if the thread object isn't initialized. This is because for threads, the initialization bit pulls double-duty to indicate whether a thread is running, cleared upon exit. See #23030."
+msgstr "如果线程对象未初始化，\\ :c:func:`k_thread_join()` 和 :c:func:`k_thread_abort()` 均不执行任何操作。这是因为线程的初始化位还用于指示线程是否正在运行，并在线程退出时清零。参见 #23030。"
 
 #: ../src/kernel/usermode/syscalls.rst:621
-msgid ""
-":c:func:`k_thread_create()` invokes :c:macro:`K_OOPS()` for parameter "
-"checks, due to a great deal of existing code ignoring the return value. "
-"This will also be addressed by #23030."
-msgstr ""
+msgid ":c:func:`k_thread_create()` invokes :c:macro:`K_OOPS()` for parameter checks, due to a great deal of existing code ignoring the return value. This will also be addressed by #23030."
+msgstr "由于大量现有代码忽略了返回值，\\ :c:func:`k_thread_create()` 在参数检查失败时会调用 :c:macro:`K_OOPS()`\\ 。此问题也将在 #23030 中解决。"
 
 #: ../src/kernel/usermode/syscalls.rst:625
-msgid ""
-":c:func:`k_thread_abort()` invokes :c:macro:`K_OOPS()` if an essential "
-"thread is aborted, as the function has no return value."
-msgstr ""
+msgid ":c:func:`k_thread_abort()` invokes :c:macro:`K_OOPS()` if an essential thread is aborted, as the function has no return value."
+msgstr "由于 :c:func:`k_thread_abort()` 没有返回值，因此在中止关键线程时会调用 :c:macro:`K_OOPS()`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:628
-msgid ""
-"Various system calls related to logging invoke :c:macro:`K_OOPS()` when "
-"bad parameters are passed in as they do not propagate errors."
-msgstr ""
+msgid "Various system calls related to logging invoke :c:macro:`K_OOPS()` when bad parameters are passed in as they do not propagate errors."
+msgstr "多个与日志相关的系统调用不会向调用者返回错误，因此在传入无效参数时会调用 :c:macro:`K_OOPS()`\\ 。"
 
 #: ../src/kernel/usermode/syscalls.rst:632
 msgid "Configuration Options"
-msgstr ""
+msgstr "配置选项"
 
 #: ../src/kernel/usermode/syscalls.rst:634
 msgid "Related configuration options:"
-msgstr ""
+msgstr "相关配置选项："
 
 #: ../src/kernel/usermode/syscalls.rst:636
 msgid ":kconfig:option:`CONFIG_USERSPACE`"
@@ -800,13 +448,11 @@ msgstr ""
 
 #: ../src/kernel/usermode/syscalls.rst:640
 msgid "APIs"
-msgstr ""
+msgstr "API"
 
 #: ../src/kernel/usermode/syscalls.rst:642
-msgid ""
-"Helper macros for creating system call verification functions are "
-"provided in :zephyr_file:`include/zephyr/internal/syscall_handler.h`:"
-msgstr ""
+msgid "Helper macros for creating system call verification functions are provided in :zephyr_file:`include/zephyr/internal/syscall_handler.h`:"
+msgstr ":zephyr_file:`include/zephyr/internal/syscall_handler.h` 提供了用于创建系统调用验证函数的辅助宏："
 
 #: ../src/kernel/usermode/syscalls.rst:645
 msgid ":c:macro:`K_SYSCALL_OBJ()`"
@@ -849,10 +495,8 @@ msgid ":c:macro:`K_SYSCALL_VERIFY`"
 msgstr ""
 
 #: ../src/kernel/usermode/syscalls.rst:656
-msgid ""
-"Functions for invoking system calls are defined in "
-":zephyr_file:`include/zephyr/syscall.h`:"
-msgstr ""
+msgid "Functions for invoking system calls are defined in :zephyr_file:`include/zephyr/syscall.h`:"
+msgstr "用于发起系统调用的函数定义在 :zephyr_file:`include/zephyr/syscall.h` 中："
 
 #: ../src/kernel/usermode/syscalls.rst:659
 msgid ":c:func:`_arch_syscall_invoke0`"

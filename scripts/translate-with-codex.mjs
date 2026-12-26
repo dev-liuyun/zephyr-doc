@@ -60,7 +60,7 @@ function buildPrompt(glossary, items, retryFeedback = null) {
     "1. 必须覆盖输入中的每一条 `id`，且 `id` 原样返回，不得增删。",
     "2. 所有 Sphinx 角色中的目标标识符绝对不可翻译：如 `:ref:`kernel_threads``、`:doc:`...``、`:c:func:`k_thread_create``、`:kconfig:option:`CONFIG_BT``、`:dtcompatible:`...``、`:zephyr_file:`...``；带尖括号 `:ref:`Display Text <target>`` 仅翻译尖括号前的显示文字，`<target>` 原样保留。",
     "3. 所有行内代码 ``...``、替换变量 `|version|`、格式占位符 `%s`/`%(name)s` 必须原样保留。",
-    "4. 中文字符与 RST 行内标记（``code``、`**bold**`、`*italic*`、`:role:`...``）之间保留一个半角空格。",
+    "4. 中文字符与 RST 行内标记（``code``、`**bold**`、`*italic*`、`:role:`...``）之间保留一个半角空格；行内标记紧邻中文全角标点（如 `（` `）` `、` `，` `。` `：`）时在边界加 `\\ `。",
     "5. 严格遵守以下术语表（不翻清单保持英文，固定译法保持一致）：",
     JSON.stringify(glossaryBrief),
     "",
@@ -82,6 +82,9 @@ function runCodexExec(prompt, outJsonPath, options) {
     const args = [
       "exec",
       "--ephemeral",
+      "--ignore-user-config",
+      "--no-subagents",
+      "--no-read-memories",
       "-s",
       "read-only",
       "--web-search",
@@ -221,12 +224,12 @@ async function main() {
       ? prefix.replace(/[\\/]+/g, "_")
       : mod;
 
-  const batchSize = String(flags["batch-size"] || 35);
+  const batchSize = String(flags["batch-size"] || 45);
   const maxBatches = String(flags["max-batches"] || 5);
-  const concurrency = Math.max(1, Number(flags.concurrency || 1));
+  const concurrency = Math.max(1, Number(flags.concurrency || 3));
   const options = {
-    model: flags.model || null,
-    effort: flags.effort || "low",
+    model: flags.model || "gpt-6.3-astra",
+    effort: flags.effort || "medium",
   };
 
   // 1. Export batches for codex worker
@@ -268,12 +271,31 @@ async function main() {
 
   const glossary = JSON.parse(fs.readFileSync(GLOSSARY_PATH, "utf8"));
 
-  // 2. Process batches with bounded concurrency
+  console.log(
+    `启动 Codex 翻译: model=${options.model} | effort=${options.effort} | 批次=${batchFiles.length} | 并发=${concurrency} | --ignore-user-config`
+  );
+
+  // 2. Process batches with bounded concurrency and consecutive-failure circuit breaker
   let idx = 0;
+  let consecutiveFailures = 0;
+  let aborted = false;
+  let failedBatches = 0;
+
   async function workerLoop() {
-    while (idx < batchFiles.length) {
+    while (idx < batchFiles.length && !aborted) {
       const current = batchFiles[idx++];
-      await processBatchFile(current, glossary, options);
+      try {
+        await processBatchFile(current, glossary, options);
+        consecutiveFailures = 0;
+      } catch (err) {
+        failedBatches++;
+        consecutiveFailures++;
+        console.error(`[${path.basename(current)}] 批次失败: ${err.message}`);
+        if (consecutiveFailures >= 3) {
+          aborted = true;
+          console.error("连续 3 个批次失败（可能触发限额或网络异常），已安全停止并保留已完成译文。");
+        }
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, batchFiles.length) }, () => workerLoop()));
@@ -281,6 +303,10 @@ async function main() {
   // 3. Print updated module status
   console.log("\n--- 当前翻译进度 ---");
   cp.spawnSync("node", [WORKBENCH, "status"], { cwd: REPO_ROOT, stdio: "inherit" });
+  if (aborted || failedBatches > 0) {
+    console.error(`\n提示: 本轮共有 ${failedBatches} 个批次未完成，重跑相同命令可从断点自动继续。`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((err) => {

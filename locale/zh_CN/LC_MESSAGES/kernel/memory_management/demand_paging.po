@@ -22,411 +22,225 @@ msgstr ""
 
 #: ../src/kernel/memory_management/demand_paging.rst:4
 msgid "Demand Paging"
-msgstr ""
+msgstr "按需分页"
 
 #: ../src/kernel/memory_management/demand_paging.rst:6
-msgid ""
-"Demand paging provides a mechanism where data is only brought into "
-"physical memory as required by current execution context. The physical "
-"memory is conceptually divided in page-sized page frames as regions to "
-"hold data."
-msgstr ""
+msgid "Demand paging provides a mechanism where data is only brought into physical memory as required by current execution context. The physical memory is conceptually divided in page-sized page frames as regions to hold data."
+msgstr "按需分页机制仅在当前执行上下文需要数据时，才将其调入物理内存。从概念上讲，物理内存划分为多个大小为一页的页框，用于存放数据。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:10
-msgid ""
-"The Zephyr kernel image itself is always resident in physical memory and "
-"is never a candidate for eviction. Demand paging applies only to:"
-msgstr ""
+msgid "The Zephyr kernel image itself is always resident in physical memory and is never a candidate for eviction. Demand paging applies only to:"
+msgstr "Zephyr 内核映像本身始终驻留在物理内存中，永远不会被选为换出对象。按需分页仅适用于以下内存："
 
 #: ../src/kernel/memory_management/demand_paging.rst:13
-msgid ""
-"anonymous memory mappings created at runtime via :c:func:`k_mem_map()`, "
-"and"
-msgstr ""
+msgid "anonymous memory mappings created at runtime via :c:func:`k_mem_map()`, and"
+msgstr "运行时通过 :c:func:`k_mem_map()` 创建的匿名内存映射，以及"
 
 #: ../src/kernel/memory_management/demand_paging.rst:14
-msgid ""
-"memory placed in explicit on-demand linker sections via the "
-"``__ondemand_func`` / ``__ondemand_rodata`` attributes when "
-":kconfig:option:`CONFIG_LINKER_USE_ONDEMAND_SECTION` is enabled."
-msgstr ""
+msgid "memory placed in explicit on-demand linker sections via the ``__ondemand_func`` / ``__ondemand_rodata`` attributes when :kconfig:option:`CONFIG_LINKER_USE_ONDEMAND_SECTION` is enabled."
+msgstr "启用 :kconfig:option:`CONFIG_LINKER_USE_ONDEMAND_SECTION` 后，通过 ``__ondemand_func`` / ``__ondemand_rodata`` 属性显式放入按需分页链接器段的内存。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:18
-msgid ""
-"This is the same model used by every major operating system: the dispatch"
-" path for an exception or interrupt is never on a pageable page, so a "
-"fault during fault-handling is impossible by construction. Code or data "
-"added to an ``__ondemand_*`` section is the contributor's explicit opt-in"
-" to make that region pageable, and carries the responsibility of ensuring"
-" it is not reached from the page-fault handler's own execution path."
-msgstr ""
+msgid "This is the same model used by every major operating system: the dispatch path for an exception or interrupt is never on a pageable page, so a fault during fault-handling is impossible by construction. Code or data added to an ``__ondemand_*`` section is the contributor's explicit opt-in to make that region pageable, and carries the responsibility of ensuring it is not reached from the page-fault handler's own execution path."
+msgstr "所有主流操作系统都采用这一模型。异常或中断分派路径上的代码绝不会位于可分页的页面中，因此从设计上杜绝了在处理缺页异常期间再次发生缺页异常的可能性。将代码或数据添加到 ``__ondemand_*`` 段，即表示贡献者明确选择允许该区域分页，并有责任确保缺页异常处理程序自身的执行路径不会访问该区域。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:27
-msgid ""
-"Earlier versions of Zephyr also supported a selective-pinning scheme "
-"based on ``__pinned_*`` linker attributes that kept only the tagged "
-"subset of the kernel image resident and demand-paged the rest. That model"
-" was found to be both unsafe and/or very invasive: a CPU exception "
-"dispatch could target a thread's privileged stack on an evictable page, "
-"escalating to a double fault on x86 or a nested abort on ARM64 if that "
-"page had been evicted; and the contract that every byte on the fault-"
-"handler-reachable surface (scheduler, drivers, libc, locking primitives) "
-"be exhaustively tagged was impractical to establish once and "
-"unmaintainable thereafter. The ``__pinned_*`` attribute family, the "
-"corresponding Kconfig options (``LINKER_USE_PINNED_SECTION`` / "
-"``LINKER_GENERIC_SECTIONS_PRESENT_AT_BOOT``) and the "
-"``K_*_PINNED_STACK_*`` stack macros were removed in Zephyr 4.4. See "
-":github:`108773` for the full analysis."
-msgstr ""
+msgid "Earlier versions of Zephyr also supported a selective-pinning scheme based on ``__pinned_*`` linker attributes that kept only the tagged subset of the kernel image resident and demand-paged the rest. That model was found to be both unsafe and/or very invasive: a CPU exception dispatch could target a thread's privileged stack on an evictable page, escalating to a double fault on x86 or a nested abort on ARM64 if that page had been evicted; and the contract that every byte on the fault-handler-reachable surface (scheduler, drivers, libc, locking primitives) be exhaustively tagged was impractical to establish once and unmaintainable thereafter. The ``__pinned_*`` attribute family, the corresponding Kconfig options (``LINKER_USE_PINNED_SECTION`` / ``LINKER_GENERIC_SECTIONS_PRESENT_AT_BOOT``) and the ``K_*_PINNED_STACK_*`` stack macros were removed in Zephyr 4.4. See :github:`108773` for the full analysis."
+msgstr "早期版本的 Zephyr 还支持一种基于 ``__pinned_*`` 链接器属性的选择性固定方案，仅让内核映像中带标记的部分常驻内存，其余部分按需分页。实践表明，该模型存在安全隐患，且可能需要大范围修改代码。CPU 分派异常时可能会使用位于可换出页面上的线程特权栈。如果该页面已被换出，就会在 x86 上引发双重故障，或在 ARM64 上引发嵌套中止异常。此外，该方案要求对缺页异常处理程序可访问的所有代码和数据（包括调度器、驱动程序、libc 和锁原语）逐字节完整标记。这一要求在初次实施时就难以满足，后续更是无法维护。Zephyr 4.4 已移除 ``__pinned_*`` 系列属性、相应的 Kconfig 选项（\\ ``LINKER_USE_PINNED_SECTION`` / ``LINKER_GENERIC_SECTIONS_PRESENT_AT_BOOT``\\ ）以及 ``K_*_PINNED_STACK_*`` 栈宏。完整分析请参阅 :github:`108773`\\ 。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:43
-msgid ""
-"When the processor tries to access data and the data page exists in one "
-"of the page frames, the execution continues without any interruptions."
-msgstr ""
+msgid "When the processor tries to access data and the data page exists in one of the page frames, the execution continues without any interruptions."
+msgstr "当处理器尝试访问数据时，如果数据页已位于某个页框中，程序便会继续执行，不会中断。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:46
-msgid ""
-"When the processor tries to access the data page that does not exist in "
-"any page frames, a page fault occurs. The paging code then brings in the "
-"corresponding data page from backing store into physical memory if there "
-"is a free page frame. If there is no more free page frames, the eviction "
-"algorithm is invoked to select a data page to be paged out, thus freeing "
-"up a page frame for new data to be paged in. If this data page has been "
-"modified after it is first paged in, the data will be written back into "
-"the backing store. If no modifications is done or after written back into"
-" backing store, the data page is now considered paged out and the "
-"corresponding page frame is now free. The paging code then invokes the "
-"backing store to page in the data page corresponding to the location of "
-"the requested data. The backing store copies that data page into the free"
-" page frame. Now the data page is in physical memory and execution can "
-"continue."
-msgstr ""
+msgid "When the processor tries to access the data page that does not exist in any page frames, a page fault occurs. The paging code then brings in the corresponding data page from backing store into physical memory if there is a free page frame. If there is no more free page frames, the eviction algorithm is invoked to select a data page to be paged out, thus freeing up a page frame for new data to be paged in. If this data page has been modified after it is first paged in, the data will be written back into the backing store. If no modifications is done or after written back into backing store, the data page is now considered paged out and the corresponding page frame is now free. The paging code then invokes the backing store to page in the data page corresponding to the location of the requested data. The backing store copies that data page into the free page frame. Now the data page is in physical memory and execution can continue."
+msgstr "当处理器尝试访问不在任何页框中的数据页时，就会发生缺页异常。如果有空闲页框，分页代码会将相应的数据页从后备存储调入物理内存。如果没有空闲页框，则调用页面置换算法选择一个数据页换出，从而腾出一个页框供新数据调入。如果选中的数据页自首次调入后经过修改，则将数据写回后备存储。如果数据页未经修改，或已写回后备存储，则视为已换出，相应的页框随即空闲。随后，分页代码调用后备存储来调入请求的数据所在的数据页。后备存储将该数据页复制到空闲页框中。此时，数据页已位于物理内存中，程序可以继续执行。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:61
-msgid ""
-"There are functions where paging in and out can be invoked manually using"
-" :c:func:`k_mem_page_in()` and :c:func:`k_mem_page_out()`. "
-":c:func:`k_mem_page_in()` can be used to page in data pages in "
-"anticipation that they are required in the near future. This is used to "
-"minimize number of page faults as these data pages are already in "
-"physical memory, and thus minimizing latency. :c:func:`k_mem_page_out()` "
-"can be used to page out data pages where they are not going to be "
-"accessed for a considerable amount of time. This frees up page frames so "
-"that the next page in can be executed faster as the paging code does not "
-"need to invoke the eviction algorithm."
-msgstr ""
+msgid "There are functions where paging in and out can be invoked manually using :c:func:`k_mem_page_in()` and :c:func:`k_mem_page_out()`. :c:func:`k_mem_page_in()` can be used to page in data pages in anticipation that they are required in the near future. This is used to minimize number of page faults as these data pages are already in physical memory, and thus minimizing latency. :c:func:`k_mem_page_out()` can be used to page out data pages where they are not going to be accessed for a considerable amount of time. This frees up page frames so that the next page in can be executed faster as the paging code does not need to invoke the eviction algorithm."
+msgstr "可以使用 :c:func:`k_mem_page_in()` 和 :c:func:`k_mem_page_out()` 手动调入和换出页面。使用 :c:func:`k_mem_page_in()` 可以提前调入预计很快就会用到的数据页。由于这些数据页已位于物理内存中，因此可以尽量减少缺页异常次数，从而降低延迟。使用 :c:func:`k_mem_page_out()` 可以换出预计在较长时间内不会访问的数据页。这样可以释放页框，使分页代码在下次调入页面时无需调用页面置换算法，从而加快调入速度。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:72
-msgid ""
-"A data region can also be **pinned** in physical memory using "
-":c:func:`k_mem_pin()`. This pages the region in if necessary and marks "
-"its page frames so that the eviction algorithm will never select them, "
-"guaranteeing that the region remains resident and that accesses to it "
-"never fault. This is a stronger form of :c:func:`k_mem_page_in()` and is "
-"appropriate for latency- or safety-critical data that must always be "
-"available. A pinned region is later released with "
-":c:func:`k_mem_unpin()`, which marks the page frames as evictable again; "
-"unpinning does not itself evict the region, so it may be followed by "
-":c:func:`k_mem_page_out()` if immediate eviction is desired."
-msgstr ""
+msgid "A data region can also be **pinned** in physical memory using :c:func:`k_mem_pin()`. This pages the region in if necessary and marks its page frames so that the eviction algorithm will never select them, guaranteeing that the region remains resident and that accesses to it never fault. This is a stronger form of :c:func:`k_mem_page_in()` and is appropriate for latency- or safety-critical data that must always be available. A pinned region is later released with :c:func:`k_mem_unpin()`, which marks the page frames as evictable again; unpinning does not itself evict the region, so it may be followed by :c:func:`k_mem_page_out()` if immediate eviction is desired."
+msgstr "还可以使用 :c:func:`k_mem_pin()` 将数据区域 **固定** 在物理内存中。该函数会在必要时调入该区域，并标记其页框，使页面置换算法永远不会选中这些页框，从而保证该区域始终驻留在物理内存中，访问时绝不会发生缺页异常。该函数比 :c:func:`k_mem_page_in()` 提供更强的保证，适用于必须始终可用且对延迟或安全性有严格要求的数据。之后可以使用 :c:func:`k_mem_unpin()` 解除固定，将这些页框重新标记为可换出。解除固定操作本身不会换出该区域，如需立即换出，可随后调用 :c:func:`k_mem_page_out()`\\ 。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:83
 msgid "Terminology"
-msgstr ""
+msgstr "术语"
 
 #: ../src/kernel/memory_management/demand_paging.rst:85
 msgid "Data Page"
-msgstr ""
+msgstr "数据页"
 
 #: ../src/kernel/memory_management/demand_paging.rst:86
-msgid ""
-"A data page is a page-sized region of data. It may exist in a page frame,"
-" or be paged out to some backing store. Its location can always be looked"
-" up in the CPU's page tables (or equivalent) by virtual address. The data"
-" type will always be ``void *`` or in some cases ``uint8_t *`` when doing"
-" pointer arithmetic."
-msgstr ""
+msgid "A data page is a page-sized region of data. It may exist in a page frame, or be paged out to some backing store. Its location can always be looked up in the CPU's page tables (or equivalent) by virtual address. The data type will always be ``void *`` or in some cases ``uint8_t *`` when doing pointer arithmetic."
+msgstr "数据页是大小为一页的数据区域。它可以位于页框中，也可以被换出到某个后备存储中。始终可以通过虚拟地址在 CPU 的页表（或等效结构）中查找其位置。其数据类型始终为 ``void *``\\ ，在进行指针运算时，某些情况下也会使用 ``uint8_t *``\\ 。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:92
 msgid "Page Frame"
-msgstr ""
+msgstr "页框"
 
 #: ../src/kernel/memory_management/demand_paging.rst:93
-msgid ""
-"A page frame is a page-sized physical memory region in RAM. It is a "
-"container where a data page may be placed. It is always referred to by "
-"physical address. Zephyr has a convention of using ``uintptr_t`` for "
-"physical addresses. For every page frame, a ``struct k_mem_page_frame`` "
-"is instantiated to store metadata. Flags for each page frame:"
-msgstr ""
+msgid "A page frame is a page-sized physical memory region in RAM. It is a container where a data page may be placed. It is always referred to by physical address. Zephyr has a convention of using ``uintptr_t`` for physical addresses. For every page frame, a ``struct k_mem_page_frame`` is instantiated to store metadata. Flags for each page frame:"
+msgstr "页框是 RAM 中大小为一页的物理内存区域，用于存放数据页。页框始终通过物理地址标识。Zephyr 约定使用 ``uintptr_t`` 表示物理地址。每个页框都有一个 ``struct k_mem_page_frame`` 实例，用于存储元数据。各页框的标志如下："
 
 #: ../src/kernel/memory_management/demand_paging.rst:99
-msgid ""
-"``K_MEM_PAGE_FRAME_FREE`` indicates a page frame is unused and on the "
-"list of free page frames. When this flag is set, none of the other flags "
-"are meaningful and they must not be modified."
-msgstr ""
+msgid "``K_MEM_PAGE_FRAME_FREE`` indicates a page frame is unused and on the list of free page frames. When this flag is set, none of the other flags are meaningful and they must not be modified."
+msgstr "``K_MEM_PAGE_FRAME_FREE`` 表示页框未使用，且位于空闲页框链表中。设置此标志后，其他所有标志均无意义，且不得修改。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:103
-msgid ""
-"``K_MEM_PAGE_FRAME_PINNED`` indicates a page frame is pinned in memory "
-"and should never be paged out."
-msgstr ""
+msgid "``K_MEM_PAGE_FRAME_PINNED`` indicates a page frame is pinned in memory and should never be paged out."
+msgstr "``K_MEM_PAGE_FRAME_PINNED`` 表示页框已固定在内存中，绝不应换出。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:106
-msgid ""
-"``K_MEM_PAGE_FRAME_RESERVED`` indicates a physical page reserved by "
-"hardware and should not be used at all."
-msgstr ""
+msgid "``K_MEM_PAGE_FRAME_RESERVED`` indicates a physical page reserved by hardware and should not be used at all."
+msgstr "``K_MEM_PAGE_FRAME_RESERVED`` 表示物理页由硬件保留，完全不可使用。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:109
-msgid ""
-"``K_MEM_PAGE_FRAME_MAPPED`` is set when a physical page is mapped to "
-"virtual memory address."
-msgstr ""
+msgid "``K_MEM_PAGE_FRAME_MAPPED`` is set when a physical page is mapped to virtual memory address."
+msgstr "物理页映射到虚拟内存地址时，会设置 ``K_MEM_PAGE_FRAME_MAPPED`` 标志。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:112
-msgid ""
-"``K_MEM_PAGE_FRAME_BUSY`` indicates a page frame is currently involved in"
-" a page-in/out operation."
-msgstr ""
+msgid "``K_MEM_PAGE_FRAME_BUSY`` indicates a page frame is currently involved in a page-in/out operation."
+msgstr "``K_MEM_PAGE_FRAME_BUSY`` 表示页框当前正参与页面调入或换出操作。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:115
-msgid ""
-"``K_MEM_PAGE_FRAME_BACKED`` indicates a page frame has a clean copy in "
-"the backing store."
-msgstr ""
+msgid "``K_MEM_PAGE_FRAME_BACKED`` indicates a page frame has a clean copy in the backing store."
+msgstr "``K_MEM_PAGE_FRAME_BACKED`` 表示后备存储中有一份与页框内容一致的干净副本。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:118
 msgid "K_MEM_SCRATCH_PAGE"
 msgstr ""
 
 #: ../src/kernel/memory_management/demand_paging.rst:119
-msgid ""
-"The virtual address of a special page provided to the backing store to: *"
-" Copy a data page from ``k_MEM_SCRATCH_PAGE`` to the specified location; "
-"or, * Copy a data page from the provided location to "
-"``K_MEM_SCRATCH_PAGE``. This is used as an intermediate page for page "
-"in/out operations. This scratch needs to be mapped read/write for backing"
-" store code to access. However the data page itself may only be mapped as"
-" read-only in virtual address space. If this page is provided as-is to "
-"backing store, the data page must be re-mapped as read/write which has "
-"security implications as the data page is no longer read-only to other "
-"parts of the application."
-msgstr ""
+msgid "The virtual address of a special page provided to the backing store to: * Copy a data page from ``k_MEM_SCRATCH_PAGE`` to the specified location; or, * Copy a data page from the provided location to ``K_MEM_SCRATCH_PAGE``. This is used as an intermediate page for page in/out operations. This scratch needs to be mapped read/write for backing store code to access. However the data page itself may only be mapped as read-only in virtual address space. If this page is provided as-is to backing store, the data page must be re-mapped as read/write which has security implications as the data page is no longer read-only to other parts of the application."
+msgstr "提供给后备存储的特殊页面的虚拟地址，用于将数据页从 ``k_MEM_SCRATCH_PAGE`` 复制到指定位置，或将数据页从给定位置复制到 ``K_MEM_SCRATCH_PAGE``\\ 。该页面用作页面调入和换出操作的中间页。此临时页必须映射为可读写，以便后备存储代码访问。然而，数据页本身在虚拟地址空间中可能仅映射为只读。如果将该数据页直接提供给后备存储，就必须将其重新映射为可读写。这会带来安全隐患，因为应用程序的其他部分也可以写入该数据页。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:131
 msgid "Paging Statistics"
-msgstr ""
+msgstr "分页统计信息"
 
 #: ../src/kernel/memory_management/demand_paging.rst:133
-msgid ""
-"Paging statistics can be obtained via various function calls when "
-":kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS` is "
-"enabled:"
-msgstr ""
+msgid "Paging statistics can be obtained via various function calls when :kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS` is enabled:"
+msgstr "启用 :kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS` 后，可以通过调用以下函数获取分页统计信息："
 
 #: ../src/kernel/memory_management/demand_paging.rst:136
 msgid "Overall statistics via :c:func:`k_mem_paging_stats_get()`"
-msgstr ""
+msgstr "通过 :c:func:`k_mem_paging_stats_get()` 获取总体统计信息"
 
 #: ../src/kernel/memory_management/demand_paging.rst:138
-msgid ""
-"Per-thread statistics via :c:func:`k_mem_paging_thread_stats_get()` if "
-":kconfig:option:`CONFIG_DEMAND_PAGING_THREAD_STATS` is enabled"
-msgstr ""
+msgid "Per-thread statistics via :c:func:`k_mem_paging_thread_stats_get()` if :kconfig:option:`CONFIG_DEMAND_PAGING_THREAD_STATS` is enabled"
+msgstr "启用 :kconfig:option:`CONFIG_DEMAND_PAGING_THREAD_STATS` 后，通过 :c:func:`k_mem_paging_thread_stats_get()` 获取各线程的统计信息"
 
 #: ../src/kernel/memory_management/demand_paging.rst:141
-msgid ""
-"Execution time histogram can be obtained when "
-":kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM` is enabled, and "
-":kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS` is "
-"defined. Note that the timing is highly dependent on the architecture, "
-"SoC or board. It is highly recommended that "
-"``k_mem_paging_eviction_histogram_bounds[]`` and "
-"``k_mem_paging_backing_store_histogram_bounds[]`` be defined for a "
-"particular application."
-msgstr ""
+msgid "Execution time histogram can be obtained when :kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM` is enabled, and :kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS` is defined. Note that the timing is highly dependent on the architecture, SoC or board. It is highly recommended that ``k_mem_paging_eviction_histogram_bounds[]`` and ``k_mem_paging_backing_store_histogram_bounds[]`` be defined for a particular application."
+msgstr "启用 :kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM` 并定义 :kconfig:option:`CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS` 后，可以获取执行时间直方图。请注意，计时结果在很大程度上取决于体系结构、SoC 或开发板。强烈建议针对具体应用程序定义 ``k_mem_paging_eviction_histogram_bounds[]`` 和 ``k_mem_paging_backing_store_histogram_bounds[]``\\ 。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:150
-msgid ""
-"Execution time histogram of eviction algorithm via "
-":c:func:`k_mem_paging_histogram_eviction_get()`"
-msgstr ""
+msgid "Execution time histogram of eviction algorithm via :c:func:`k_mem_paging_histogram_eviction_get()`"
+msgstr "通过 :c:func:`k_mem_paging_histogram_eviction_get()` 获取页面置换算法的执行时间直方图"
 
 #: ../src/kernel/memory_management/demand_paging.rst:153
-msgid ""
-"Execution time histogram of backing store doing page-in via "
-":c:func:`k_mem_paging_histogram_backing_store_page_in_get()`"
-msgstr ""
+msgid "Execution time histogram of backing store doing page-in via :c:func:`k_mem_paging_histogram_backing_store_page_in_get()`"
+msgstr "通过 :c:func:`k_mem_paging_histogram_backing_store_page_in_get()` 获取后备存储调入页面的执行时间直方图"
 
 #: ../src/kernel/memory_management/demand_paging.rst:156
-msgid ""
-"Execution time histogram of backing store doing page-out via "
-":c:func:`k_mem_paging_histogram_backing_store_page_out_get()`"
-msgstr ""
+msgid "Execution time histogram of backing store doing page-out via :c:func:`k_mem_paging_histogram_backing_store_page_out_get()`"
+msgstr "通过 :c:func:`k_mem_paging_histogram_backing_store_page_out_get()` 获取后备存储调出页面的执行时间直方图"
 
 #: ../src/kernel/memory_management/demand_paging.rst:160
 msgid "Eviction Algorithm"
-msgstr ""
+msgstr "页面置换算法"
 
 #: ../src/kernel/memory_management/demand_paging.rst:162
-msgid ""
-"The eviction algorithm is used to determine which data page and its "
-"corresponding page frame can be paged out to free up a page frame for the"
-" next page in operation. There are four functions which are called from "
-"the kernel paging code:"
-msgstr ""
+msgid "The eviction algorithm is used to determine which data page and its corresponding page frame can be paged out to free up a page frame for the next page in operation. There are four functions which are called from the kernel paging code:"
+msgstr "页面置换算法用于确定可以调出哪个数据页并释放其对应的页框，以便为下一次页面调入操作腾出页框。内核分页代码会调用以下四个函数："
 
 #: ../src/kernel/memory_management/demand_paging.rst:167
-msgid ""
-":c:func:`k_mem_paging_eviction_init()` is called to initialize the "
-"eviction algorithm. This is called at ``POST_KERNEL``."
-msgstr ""
+msgid ":c:func:`k_mem_paging_eviction_init()` is called to initialize the eviction algorithm. This is called at ``POST_KERNEL``."
+msgstr ":c:func:`k_mem_paging_eviction_init()` 用于初始化页面置换算法。该函数在 ``POST_KERNEL`` 阶段调用。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:170
-msgid ""
-":c:func:`k_mem_paging_eviction_add()` is called each time a data page "
-"becomes eligible for future eviction."
-msgstr ""
+msgid ":c:func:`k_mem_paging_eviction_add()` is called each time a data page becomes eligible for future eviction."
+msgstr "每当一个数据页成为可供后续置换的候选页时，都会调用 :c:func:`k_mem_paging_eviction_add()`\\ 。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:173
-msgid ""
-":c:func:`k_mem_paging_eviction_remove()` is called when a data page is no"
-" longer eligible for eviction. This may happen if the given data page "
-"becomes pinned, gets unmapped or is about to be evicted."
-msgstr ""
+msgid ":c:func:`k_mem_paging_eviction_remove()` is called when a data page is no longer eligible for eviction. This may happen if the given data page becomes pinned, gets unmapped or is about to be evicted."
+msgstr "当数据页不再符合置换条件时，会调用 :c:func:`k_mem_paging_eviction_remove()`\\ 。当该数据页被固定、解除映射或即将被置换时，都可能出现这种情况。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:177
-msgid ""
-":c:func:`k_mem_paging_eviction_select()` is called to select a data page "
-"to evict. A function argument ``dirty`` is written to signal the caller "
-"whether the selected data page has been modified since it is first paged "
-"in. If the ``dirty`` bit is returned as set, the paging code signals to "
-"the backing store to write the data page back into storage (thus updating"
-" its content). The function returns a pointer to the page frame "
-"corresponding to the selected data page."
-msgstr ""
+msgid ":c:func:`k_mem_paging_eviction_select()` is called to select a data page to evict. A function argument ``dirty`` is written to signal the caller whether the selected data page has been modified since it is first paged in. If the ``dirty`` bit is returned as set, the paging code signals to the backing store to write the data page back into storage (thus updating its content). The function returns a pointer to the page frame corresponding to the selected data page."
+msgstr ":c:func:`k_mem_paging_eviction_select()` 用于选择要置换的数据页。该函数通过写入参数 ``dirty`` 告知调用者所选数据页自首次调入以来是否被修改过。如果函数返回时 ``dirty`` 位已置位，分页代码会通知后备存储将数据页写回存储介质，从而更新其内容。该函数返回指向所选数据页对应页框的指针。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:186
-msgid ""
-"There is one additional function which is called by the architecture's "
-"memory management code to flag data pages when they trigger an access "
-"fault: :c:func:`k_mem_paging_eviction_accessed()`. This is used by the "
-"LRU algorithm to requeue \"used\" pages."
-msgstr ""
+msgid "There is one additional function which is called by the architecture's memory management code to flag data pages when they trigger an access fault: :c:func:`k_mem_paging_eviction_accessed()`. This is used by the LRU algorithm to requeue \"used\" pages."
+msgstr "此外，当数据页触发访问故障时，体系结构的内存管理代码还会调用 :c:func:`k_mem_paging_eviction_accessed()` 来标记这些数据页。LRU 算法使用该函数将“已使用”的页面重新入队。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:191
 msgid "Two eviction algorithms are currently available:"
-msgstr ""
+msgstr "目前提供两种页面置换算法："
 
 #: ../src/kernel/memory_management/demand_paging.rst:193
-msgid ""
-"An NRU (Not-Recently-Used) eviction algorithm has been implemented as a "
-"sample. This is a very simple algorithm which ranks data pages on whether"
-" they have been accessed and modified. The selection is based on this "
-"ranking."
-msgstr ""
+msgid "An NRU (Not-Recently-Used) eviction algorithm has been implemented as a sample. This is a very simple algorithm which ranks data pages on whether they have been accessed and modified. The selection is based on this ranking."
+msgstr "作为示例，已实现 NRU（最近未使用）页面置换算法。该算法非常简单，根据数据页是否被访问过和修改过对其进行分级，并据此选择要置换的数据页。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:197
-msgid ""
-"An LRU (Least-Recently-Used) eviction algorithm is also available. It is "
-"based on a sorted queue of data pages. The LRU code is more complex "
-"compared to the NRU code but also considerably more efficient. This is "
-"recommended for production use."
-msgstr ""
+msgid "An LRU (Least-Recently-Used) eviction algorithm is also available. It is based on a sorted queue of data pages. The LRU code is more complex compared to the NRU code but also considerably more efficient. This is recommended for production use."
+msgstr "还提供了 LRU（最近最少使用）页面置换算法。该算法基于一个有序的数据页队列。LRU 的代码比 NRU 更复杂，但效率也高得多。建议在生产环境中使用 LRU。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:202
-msgid ""
-"To implement a new eviction algorithm, "
-":c:func:`k_mem_paging_eviction_init()` and "
-":c:func:`k_mem_paging_eviction_select()` must be implemented. If "
-":kconfig:option:`CONFIG_EVICTION_TRACKING` is enabled for an algorithm, "
-"these additional functions must also be implemented, "
-":c:func:`k_mem_paging_eviction_add()`, "
-":c:func:`k_mem_paging_eviction_remove()`, "
-":c:func:`k_mem_paging_eviction_accessed()`."
-msgstr ""
+msgid "To implement a new eviction algorithm, :c:func:`k_mem_paging_eviction_init()` and :c:func:`k_mem_paging_eviction_select()` must be implemented. If :kconfig:option:`CONFIG_EVICTION_TRACKING` is enabled for an algorithm, these additional functions must also be implemented, :c:func:`k_mem_paging_eviction_add()`, :c:func:`k_mem_paging_eviction_remove()`, :c:func:`k_mem_paging_eviction_accessed()`."
+msgstr "要实现新的页面置换算法，必须实现 :c:func:`k_mem_paging_eviction_init()` 和 :c:func:`k_mem_paging_eviction_select()`\\ 。如果为该算法启用了 :kconfig:option:`CONFIG_EVICTION_TRACKING`\\ ，还必须实现以下函数：\\ :c:func:`k_mem_paging_eviction_add()`\\ 、\\ :c:func:`k_mem_paging_eviction_remove()`\\ 、\\ :c:func:`k_mem_paging_eviction_accessed()`\\ 。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:210
 msgid "Backing Store"
-msgstr ""
+msgstr "后备存储"
 
 #: ../src/kernel/memory_management/demand_paging.rst:212
-msgid ""
-"Backing store is responsible for paging in/out data page between their "
-"corresponding page frames and storage. These are the functions which must"
-" be implemented:"
-msgstr ""
+msgid "Backing store is responsible for paging in/out data page between their corresponding page frames and storage. These are the functions which must be implemented:"
+msgstr "后备存储负责在数据页对应的页框与存储介质之间调入和调出数据页。必须实现以下函数："
 
 #: ../src/kernel/memory_management/demand_paging.rst:216
-msgid ""
-":c:func:`k_mem_paging_backing_store_init()` is called to initialized the "
-"backing store at ``POST_KERNEL``."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_init()` is called to initialized the backing store at ``POST_KERNEL``."
+msgstr ":c:func:`k_mem_paging_backing_store_init()` 在 ``POST_KERNEL`` 阶段调用，用于初始化后备存储。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:219
-msgid ""
-":c:func:`k_mem_paging_backing_store_location_get()` is called to reserve "
-"a backing store location so a data page can be paged out. This "
-"``location`` token is passed to "
-":c:func:`k_mem_paging_backing_store_page_out()` to perform actual page "
-"out operation."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_location_get()` is called to reserve a backing store location so a data page can be paged out. This ``location`` token is passed to :c:func:`k_mem_paging_backing_store_page_out()` to perform actual page out operation."
+msgstr ":c:func:`k_mem_paging_backing_store_location_get()` 用于预留一个后备存储位置，以便调出数据页。随后将此 ``location`` 令牌传递给 :c:func:`k_mem_paging_backing_store_page_out()` 以执行实际的页面调出操作。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:225
-msgid ""
-":c:func:`k_mem_paging_backing_store_location_free()` is called to free a "
-"backing store location (the ``location`` token) which can then be used "
-"for subsequent page out operation."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_location_free()` is called to free a backing store location (the ``location`` token) which can then be used for subsequent page out operation."
+msgstr ":c:func:`k_mem_paging_backing_store_location_free()` 用于释放后备存储位置（由 ``location`` 令牌标识），以便后续页面调出操作使用。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:229
-msgid ""
-":c:func:`k_mem_paging_backing_store_location_query()` is called to obtain"
-" the ``location`` token corresponding to storage content to be virtually "
-"mapped and paged-in on demand. Most useful with "
-":kconfig:option:`CONFIG_DEMAND_MAPPING`."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_location_query()` is called to obtain the ``location`` token corresponding to storage content to be virtually mapped and paged-in on demand. Most useful with :kconfig:option:`CONFIG_DEMAND_MAPPING`."
+msgstr ":c:func:`k_mem_paging_backing_store_location_query()` 用于获取与存储内容对应的 ``location`` 令牌，这些内容将映射到虚拟地址空间并按需调入。该函数在启用 :kconfig:option:`CONFIG_DEMAND_MAPPING` 时尤其有用。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:234
-msgid ""
-":c:func:`k_mem_paging_backing_store_page_in()` copies a data page from "
-"the backing store location associated with the provided ``location`` "
-"token to the page pointed by ``K_MEM_SCRATCH_PAGE``."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_page_in()` copies a data page from the backing store location associated with the provided ``location`` token to the page pointed by ``K_MEM_SCRATCH_PAGE``."
+msgstr ":c:func:`k_mem_paging_backing_store_page_in()` 将数据页从所提供的 ``location`` 令牌关联的后备存储位置复制到 ``K_MEM_SCRATCH_PAGE`` 指向的页面。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:238
-msgid ""
-":c:func:`k_mem_paging_backing_store_page_out()` copies a data page from "
-"``K_MEM_SCRATCH_PAGE`` to the backing store location associated with the "
-"provided ``location`` token."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_page_out()` copies a data page from ``K_MEM_SCRATCH_PAGE`` to the backing store location associated with the provided ``location`` token."
+msgstr ":c:func:`k_mem_paging_backing_store_page_out()` 将数据页从 ``K_MEM_SCRATCH_PAGE`` 复制到所提供的 ``location`` 令牌关联的后备存储位置。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:242
-msgid ""
-":c:func:`k_mem_paging_backing_store_page_finalize()` is invoked after "
-":c:func:`k_mem_paging_backing_store_page_in()` so that the page frame "
-"struct may be updated for internal accounting. This can be a no-op."
-msgstr ""
+msgid ":c:func:`k_mem_paging_backing_store_page_finalize()` is invoked after :c:func:`k_mem_paging_backing_store_page_in()` so that the page frame struct may be updated for internal accounting. This can be a no-op."
+msgstr ":c:func:`k_mem_paging_backing_store_page_finalize()` 在 :c:func:`k_mem_paging_backing_store_page_in()` 之后调用，以便更新页框结构体中的内部管理信息。该函数可以不执行任何操作。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:247
-msgid ""
-"To implement a new backing store, the functions mentioned above must be "
-"implemented. :c:func:`k_mem_paging_backing_store_page_finalize()` can be "
-"an empty function if so desired."
-msgstr ""
+msgid "To implement a new backing store, the functions mentioned above must be implemented. :c:func:`k_mem_paging_backing_store_page_finalize()` can be an empty function if so desired."
+msgstr "要实现新的后备存储，必须实现上述函数。根据需要，可将 :c:func:`k_mem_paging_backing_store_page_finalize()` 实现为空函数。"
 
 #: ../src/kernel/memory_management/demand_paging.rst:253
 msgid "API Reference"
-msgstr ""
+msgstr "API 参考"
 
 #: ../src/kernel/memory_management/demand_paging.rst:258
 msgid "Eviction Algorithm APIs"
-msgstr ""
+msgstr "页面置换算法 API"
 
 #: ../src/kernel/memory_management/demand_paging.rst:263
 msgid "Backing Store APIs"
-msgstr ""
+msgstr "后备存储 API"
 

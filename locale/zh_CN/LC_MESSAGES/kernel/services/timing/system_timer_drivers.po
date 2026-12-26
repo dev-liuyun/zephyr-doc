@@ -22,146 +22,79 @@ msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:4
 msgid "System Timer Drivers"
-msgstr ""
+msgstr "系统定时器驱动"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:6
-msgid ""
-"This page describes the interface between the kernel's tick accounting "
-"and the driver for the hardware that produces those ticks.  The kernel "
-"side of that accounting, and everything an application sees, is described"
-" in :ref:`kernel_timing`."
-msgstr ""
+msgid "This page describes the interface between the kernel's tick accounting and the driver for the hardware that produces those ticks.  The kernel side of that accounting, and everything an application sees, is described in :ref:`kernel_timing`."
+msgstr "本页介绍内核时钟节拍统计机制与产生时钟节拍的硬件驱动之间的接口。有关内核端的时钟节拍统计机制以及应用程序可见的所有计时功能，请参阅 :ref:`kernel_timing`\\ 。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:12
 msgid "Timer Drivers"
-msgstr ""
+msgstr "定时器驱动"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:14
-msgid ""
-"Kernel timing at the tick level is driven by a timer driver with a "
-"comparatively simple API."
-msgstr ""
+msgid "Kernel timing at the tick level is driven by a timer driver with a comparatively simple API."
+msgstr "内核的时钟节拍级计时由定时器驱动负责，其 API 相对简单。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:17
-msgid ""
-"The driver is expected to be able to \"announce\" new ticks to the kernel"
-" via the :c:func:`sys_clock_announce` call, which passes an integer "
-"number of ticks that have elapsed since the last announce call (or system"
-" boot).  These calls can occur at any time, but the driver is expected to"
-" attempt to ensure (to the extent practical given interrupt latency "
-"interactions) that they occur near tick boundaries (i.e. not \"halfway "
-"through\" a tick), and most importantly that they be correct over time "
-"and subject to minimal skew vs. other counters and real world time."
-msgstr ""
+msgid "The driver is expected to be able to \"announce\" new ticks to the kernel via the :c:func:`sys_clock_announce` call, which passes an integer number of ticks that have elapsed since the last announce call (or system boot).  These calls can occur at any time, but the driver is expected to attempt to ensure (to the extent practical given interrupt latency interactions) that they occur near tick boundaries (i.e. not \"halfway through\" a tick), and most importantly that they be correct over time and subject to minimal skew vs. other counters and real world time."
+msgstr "驱动应能通过调用 :c:func:`sys_clock_announce` 向内核“通报”新的时钟节拍。该调用以整数形式传递自上次通报（或系统启动）以来经过的时钟节拍数。驱动可以随时发起这些调用，但应在中断延迟等因素允许的范围内，尽量确保调用发生在时钟节拍边界附近，避免在一个时钟节拍的中途调用。最重要的是，驱动应确保长期计数准确，并尽量减小相对于其他计数器和实际时间的偏差。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:27
-msgid ""
-"The driver is expected to provide a :c:func:`sys_clock_set_timeout` call "
-"to the kernel which indicates how many ticks may elapse before the kernel"
-" must receive an announce call to trigger registered timeouts. It is "
-"legal to announce new ticks before that moment (though they must be "
-"correct) but delay after that will cause events to be missed.  Note that "
-"the timeout value passed here is in a delta from current time, but that "
-"does not absolve the driver of the requirement to provide ticks at a "
-"steady rate over time.  Naive implementations of this function are "
-"subject to bugs where the fractional tick gets \"reset\" incorrectly and "
-"causes clock skew."
-msgstr ""
+msgid "The driver is expected to provide a :c:func:`sys_clock_set_timeout` call to the kernel which indicates how many ticks may elapse before the kernel must receive an announce call to trigger registered timeouts. It is legal to announce new ticks before that moment (though they must be correct) but delay after that will cause events to be missed.  Note that the timeout value passed here is in a delta from current time, but that does not absolve the driver of the requirement to provide ticks at a steady rate over time.  Naive implementations of this function are subject to bugs where the fractional tick gets \"reset\" incorrectly and causes clock skew."
+msgstr "驱动应向内核提供 :c:func:`sys_clock_set_timeout` 接口，供内核指定最多可经过多少个时钟节拍就必须收到一次通报，以触发已注册的超时事件。驱动可以提前通报新的时钟节拍（但计数必须准确），延迟通报则会导致遗漏事件。请注意，此处传入的超时值是相对于当前时刻的增量，但驱动仍须确保长期以稳定速率提供时钟节拍。简单地实现此函数容易错误地“重置”不足一个时钟节拍的时间余量，导致时钟偏差。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:38
-msgid ""
-"The driver is expected to provide a :c:func:`sys_clock_elapsed` call "
-"which provides a current indication of how many ticks have elapsed (as "
-"compared to a real world clock) since the last call to "
-":c:func:`sys_clock_announce`, which the kernel needs to test newly "
-"arriving timeouts for expiration."
-msgstr ""
+msgid "The driver is expected to provide a :c:func:`sys_clock_elapsed` call which provides a current indication of how many ticks have elapsed (as compared to a real world clock) since the last call to :c:func:`sys_clock_announce`, which the kernel needs to test newly arriving timeouts for expiration."
+msgstr "驱动应提供 :c:func:`sys_clock_elapsed` 接口，用于返回自上次调用 :c:func:`sys_clock_announce` 以来按实际时间计算已过去的时钟节拍数。内核需要使用该值判断新收到的超时事件是否已到期。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:44
-msgid ""
-"The driver may optionally provide a :c:func:`sys_clock_no_timeout` call. "
-"The kernel invokes it in place of :c:func:`sys_clock_set_timeout` when no"
-" timeout is pending, that is when the timeout queue is empty, and "
-":kconfig:option:`CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE` is enabled."
-msgstr ""
+msgid "The driver may optionally provide a :c:func:`sys_clock_no_timeout` call. The kernel invokes it in place of :c:func:`sys_clock_set_timeout` when no timeout is pending, that is when the timeout queue is empty, and :kconfig:option:`CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE` is enabled."
+msgstr "驱动可选择提供 :c:func:`sys_clock_no_timeout` 函数。当没有待处理的超时事件（即超时队列为空）且已启用 :kconfig:option:`CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE` 时，内核会调用该函数代替 :c:func:`sys_clock_set_timeout`\\ 。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:49
-msgid ""
-"No tick announcement is forthcoming and the system does not care about "
-"precise uptime keeping, so the driver may do something to save resources."
-"  Normal operation resumes at the next :c:func:`sys_clock_set_timeout`; "
-"unlike :c:func:`sys_clock_disable`, this is not a teardown."
-msgstr ""
+msgid "No tick announcement is forthcoming and the system does not care about precise uptime keeping, so the driver may do something to save resources.  Normal operation resumes at the next :c:func:`sys_clock_set_timeout`; unlike :c:func:`sys_clock_disable`, this is not a teardown."
+msgstr "此时无需报告时钟节拍，系统也无需精确记录运行时间，因此驱动可采取措施节省资源。下次调用 :c:func:`sys_clock_set_timeout` 时恢复正常运行。与 :c:func:`sys_clock_disable` 不同，此操作不会拆除定时器配置。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:54
-msgid ""
-"The timer *counter* must not be stopped.  "
-":c:func:`sys_clock_cycle_get_32` and :c:func:`sys_clock_cycle_get_64` "
-"must keep counting up as if the call had never happened."
-msgstr ""
+msgid "The timer *counter* must not be stopped.  :c:func:`sys_clock_cycle_get_32` and :c:func:`sys_clock_cycle_get_64` must keep counting up as if the call had never happened."
+msgstr "不得停止定时器的 *计数器*\\ 。\\ :c:func:`sys_clock_cycle_get_32` 和 :c:func:`sys_clock_cycle_get_64` 返回的计数值必须保持递增，如同从未进行过此次调用一样。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:60
-msgid ""
-"The CPU keeps running with an empty timeout queue, for instance because "
-"the ready queue still holds threads, or because an interrupt fires.  "
-"Those threads and ISRs may call :c:func:`k_cycle_get_32` or "
-":c:func:`k_busy_wait`.  That limits what an implementation may do: "
-"masking the timer interrupt is safe, gating the timer's clock most likely"
-" is not. Exactly what is safe is hardware specific."
-msgstr ""
+msgid "The CPU keeps running with an empty timeout queue, for instance because the ready queue still holds threads, or because an interrupt fires.  Those threads and ISRs may call :c:func:`k_cycle_get_32` or :c:func:`k_busy_wait`.  That limits what an implementation may do: masking the timer interrupt is safe, gating the timer's clock most likely is not. Exactly what is safe is hardware specific."
+msgstr "即使超时队列为空，CPU 仍会继续运行，例如就绪队列中仍有线程，或有中断触发。这些线程和 ISR 可能会调用 :c:func:`k_cycle_get_32` 或 :c:func:`k_busy_wait`\\ 。因此，实现时可采取的措施受到限制。例如，屏蔽定时器中断是安全的，而通过时钟门控关闭定时器时钟很可能不安全。具体哪些操作安全取决于硬件。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:67
-msgid ""
-"The hook is optional.  Without it, :c:func:`sys_clock_set_timeout` is "
-"asked for the longest wait it can express, ``UINT32_MAX`` ticks.  That is"
-" numerically what ``K_TICKS_FOREVER`` was here, the long-standing \"no "
-"deadline\" signal, so a driver that has not been converted keeps working."
-msgstr ""
+msgid "The hook is optional.  Without it, :c:func:`sys_clock_set_timeout` is asked for the longest wait it can express, ``UINT32_MAX`` ticks.  That is numerically what ``K_TICKS_FOREVER`` was here, the long-standing \"no deadline\" signal, so a driver that has not been converted keeps working."
+msgstr "此钩子是可选的。若未提供，内核会调用 :c:func:`sys_clock_set_timeout`\\ ，请求其可表示的最长等待时间，即 ``UINT32_MAX`` 个时钟节拍。该值与此前在此处使用的 ``K_TICKS_FOREVER`` 数值相同，后者长期以来用于表示“无截止时间”，因此尚未迁移的驱动仍可正常工作。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:72
-msgid ""
-"The driver may optionally provide a :c:func:`sys_clock_idle_enter` call, "
-"which the power-management path uses in place of "
-":c:func:`sys_clock_set_timeout` when the CPU is about to enter low-power "
-"idle.  It receives the number of ticks until the next expected wakeup, or"
-" ``SYS_CLOCK_IDLE_FOREVER`` when there is none and the uptime accounting "
-"may drift."
-msgstr ""
+msgid "The driver may optionally provide a :c:func:`sys_clock_idle_enter` call, which the power-management path uses in place of :c:func:`sys_clock_set_timeout` when the CPU is about to enter low-power idle.  It receives the number of ticks until the next expected wakeup, or ``SYS_CLOCK_IDLE_FOREVER`` when there is none and the uptime accounting may drift."
+msgstr "驱动可选择提供 :c:func:`sys_clock_idle_enter` 函数。当 CPU 即将进入低功耗空闲状态时，电源管理流程会调用该函数代替 :c:func:`sys_clock_set_timeout`\\ 。该函数接收距下次预计唤醒的时钟节拍数。若无预计唤醒时间且允许运行时间的记录出现偏差，则接收 ``SYS_CLOCK_IDLE_FOREVER``\\ 。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:79
-msgid ""
-"A driver that hands off to a low-power wakeup timer, or otherwise "
-"reconfigures itself for sleep, does so here.  Told "
-"``SYS_CLOCK_IDLE_FOREVER`` it may also stop its time base, which "
-":c:func:`sys_clock_no_timeout` does not allow, because the CPU is on its "
-"way out and :c:func:`sys_clock_idle_exit` is guaranteed to run on the way"
-" back in.  Only the calling CPU goes idle, so a driver whose time base is"
-" shared between CPUs must ensure only the last CPU going idle stops the "
-"clock."
-msgstr ""
+msgid "A driver that hands off to a low-power wakeup timer, or otherwise reconfigures itself for sleep, does so here.  Told ``SYS_CLOCK_IDLE_FOREVER`` it may also stop its time base, which :c:func:`sys_clock_no_timeout` does not allow, because the CPU is on its way out and :c:func:`sys_clock_idle_exit` is guaranteed to run on the way back in.  Only the calling CPU goes idle, so a driver whose time base is shared between CPUs must ensure only the last CPU going idle stops the clock."
+msgstr "若驱动需要将唤醒任务交给低功耗唤醒定时器，或为休眠进行其他重新配置，应在此处完成。收到 ``SYS_CLOCK_IDLE_FOREVER`` 时，驱动还可停止时基，而 :c:func:`sys_clock_no_timeout` 不允许这样做。这是因为 CPU 即将进入空闲状态，且保证在退出空闲状态时执行 :c:func:`sys_clock_idle_exit`\\ 。只有发起调用的 CPU 会进入空闲状态，因此，若多个 CPU 共享驱动的时基，驱动必须确保只有最后一个进入空闲状态的 CPU 才能停止时钟。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:87
-msgid ""
-"The hook is optional.  Without it, :c:func:`sys_clock_set_timeout` is "
-"called with its deprecated ``idle`` argument set to ``true``, so a driver"
-" still keying its low-power handling on that argument keeps working."
-msgstr ""
+msgid "The hook is optional.  Without it, :c:func:`sys_clock_set_timeout` is called with its deprecated ``idle`` argument set to ``true``, so a driver still keying its low-power handling on that argument keeps working."
+msgstr "此钩子是可选的。若未提供，内核会调用 :c:func:`sys_clock_set_timeout`\\ ，并将其已弃用的 ``idle`` 参数设为 ``true``\\ ，因此仍根据该参数执行低功耗处理的驱动可继续正常工作。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:91
 msgid "The last three entry points divide the four states a system can be in:"
-msgstr ""
+msgstr "最后三个入口函数分别处理系统可能处于的四种状态："
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:98
 msgid "nothing pending"
-msgstr ""
+msgstr "无待处理的超时事件"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:99
 msgid "something pending"
-msgstr ""
+msgstr "有待处理的超时事件"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:100
 msgid "**running**"
-msgstr ""
+msgstr "**运行**"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:101
 msgid "``sys_clock_no_timeout()``"
@@ -173,7 +106,7 @@ msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:103
 msgid "**idle**"
-msgstr ""
+msgstr "**空闲**"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:104
 msgid "``sys_clock_idle_enter(SYS_CLOCK_IDLE_FOREVER)``"
@@ -184,371 +117,213 @@ msgid "``sys_clock_idle_enter(ticks)``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:107
-msgid ""
-"Without :kconfig:option:`CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE` the left column"
-" never arises: the kernel keeps a synthetic deadline armed so the uptime "
-"stays exact, and a driver only ever sees the right one."
-msgstr ""
+msgid "Without :kconfig:option:`CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE` the left column never arises: the kernel keeps a synthetic deadline armed so the uptime stays exact, and a driver only ever sees the right one."
+msgstr "若未启用 :kconfig:option:`CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE`\\ ，则不会出现左列所示的情况。内核会始终设置一个人为指定的截止时间，以确保运行时间记录准确，因此驱动只会遇到右列所示的情况。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:112
 msgid "Timer Driver Locking"
-msgstr ""
+msgstr "定时器驱动的锁机制"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:114
-msgid ""
-"The kernel exposes a unified timer lock via :c:func:`sys_clock_lock` and "
-":c:func:`sys_clock_unlock`.  This lock protects both the kernel's "
-"internal tick accounting (``curr_tick``, the timeout queue) and any "
-"driver-private state that must be consistent with it (e.g. a hardware "
-"cycle counter baseline)."
-msgstr ""
+msgid "The kernel exposes a unified timer lock via :c:func:`sys_clock_lock` and :c:func:`sys_clock_unlock`.  This lock protects both the kernel's internal tick accounting (``curr_tick``, the timeout queue) and any driver-private state that must be consistent with it (e.g. a hardware cycle counter baseline)."
+msgstr "内核通过 :c:func:`sys_clock_lock` 和 :c:func:`sys_clock_unlock` 提供统一的定时器锁。该锁既保护内核内部的时钟节拍记录（\\ ``curr_tick``\\ 、超时队列），也保护必须与之保持一致的驱动私有状态（例如硬件周期计数器的基准值）。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:120
-msgid ""
-"Timer drivers that maintain internal state should acquire this lock at "
-"the start of their ISR, update their hardware state, then pass the lock "
-"key to :c:func:`sys_clock_announce_locked` which consumes it.  This "
-"ensures that the driver's cycle counter baseline and the kernel's "
-"``curr_tick`` are always updated under the same lock, eliminating race "
-"conditions that can arise on SMP systems (or, less commonly, on UP "
-"systems where higher-priority ISRs need consistent realtime references) "
-"when two separate locks are used."
-msgstr ""
+msgid "Timer drivers that maintain internal state should acquire this lock at the start of their ISR, update their hardware state, then pass the lock key to :c:func:`sys_clock_announce_locked` which consumes it.  This ensures that the driver's cycle counter baseline and the kernel's ``curr_tick`` are always updated under the same lock, eliminating race conditions that can arise on SMP systems (or, less commonly, on UP systems where higher-priority ISRs need consistent realtime references) when two separate locks are used."
+msgstr "维护内部状态的定时器驱动应在 ISR 开始执行时获取此锁，更新硬件状态，然后将锁密钥传递给 :c:func:`sys_clock_announce_locked`\\ ，由该函数使用密钥并释放锁。这样可确保驱动的周期计数器基准值和内核的 ``curr_tick`` 始终在同一把锁的保护下更新，从而消除使用两把独立的锁时可能出现的竞态条件。此类竞态条件可能出现在 SMP 系统上，较少情况下也可能出现在需要为高优先级 ISR 提供一致实时参考时间的 UP 系统上。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:129
-msgid ""
-"The driver-provided callbacks :c:func:`sys_clock_set_timeout` and "
-":c:func:`sys_clock_elapsed` are always invoked by the kernel with this "
-"lock already held."
-msgstr ""
+msgid "The driver-provided callbacks :c:func:`sys_clock_set_timeout` and :c:func:`sys_clock_elapsed` are always invoked by the kernel with this lock already held."
+msgstr "内核调用驱动提供的回调函数 :c:func:`sys_clock_set_timeout` 和 :c:func:`sys_clock_elapsed` 时，始终已持有此锁。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:133
-msgid ""
-"For backward compatibility, :c:func:`sys_clock_announce` remains "
-"available and acquires the lock internally.  New and migrated drivers "
-"should prefer the :c:func:`sys_clock_lock` / "
-":c:func:`sys_clock_announce_locked` pattern."
-msgstr ""
+msgid "For backward compatibility, :c:func:`sys_clock_announce` remains available and acquires the lock internally.  New and migrated drivers should prefer the :c:func:`sys_clock_lock` / :c:func:`sys_clock_announce_locked` pattern."
+msgstr "为保持向后兼容，仍提供 :c:func:`sys_clock_announce`\\ ，该函数在内部获取锁。新开发和已迁移的驱动应优先采用 :c:func:`sys_clock_lock` / :c:func:`sys_clock_announce_locked` 调用模式。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:138
-msgid ""
-"Note that a natural implementation of this API results in a \"tickless\" "
-"kernel, which receives and processes timer interrupts only for registered"
-" events, relying on programmable hardware counters to provide irregular "
-"interrupts.  But a traditional, \"ticked\" or \"dumb\" counter driver can"
-" be trivially implemented also:"
-msgstr ""
+msgid "Note that a natural implementation of this API results in a \"tickless\" kernel, which receives and processes timer interrupts only for registered events, relying on programmable hardware counters to provide irregular interrupts.  But a traditional, \"ticked\" or \"dumb\" counter driver can be trivially implemented also:"
+msgstr "请注意，按此 API 的自然方式实现即可得到“无周期节拍”（tickless）内核。该内核依靠可编程硬件计数器产生非周期性中断，仅针对已注册的事件接收和处理定时器中断。也可以很容易地实现传统的“周期节拍型”（ticked）或“简单型”（dumb）计数器驱动："
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:144
-msgid ""
-"The driver can receive interrupts at a regular rate corresponding to the "
-"OS tick rate, calling :c:func:`sys_clock_announce` with an argument of "
-"one each time."
-msgstr ""
+msgid "The driver can receive interrupts at a regular rate corresponding to the OS tick rate, calling :c:func:`sys_clock_announce` with an argument of one each time."
+msgstr "驱动可按操作系统的时钟节拍频率定期接收中断，每次中断时都以 1 为参数调用 :c:func:`sys_clock_announce`\\ 。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:148
-msgid ""
-"The driver can ignore calls to :c:func:`sys_clock_set_timeout`, as every "
-"tick will be announced regardless of timeout status."
-msgstr ""
+msgid "The driver can ignore calls to :c:func:`sys_clock_set_timeout`, as every tick will be announced regardless of timeout status."
+msgstr "驱动可忽略对 :c:func:`sys_clock_set_timeout` 的调用，因为无论超时状态如何，驱动都会报告每个时钟节拍。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:151
-msgid ""
-"The driver can return zero for every call to :c:func:`sys_clock_elapsed` "
-"as no more than one tick can be detected as having elapsed (because "
-"otherwise an interrupt would have been received)."
-msgstr ""
+msgid "The driver can return zero for every call to :c:func:`sys_clock_elapsed` as no more than one tick can be detected as having elapsed (because otherwise an interrupt would have been received)."
+msgstr "每次调用 :c:func:`sys_clock_elapsed` 时，驱动都可返回零，因为最多只能检测到一个时钟节拍已经过去（否则早已收到中断）。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:156
 msgid "SMP Details"
-msgstr ""
+msgstr "SMP 细节"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:158
-msgid ""
-"In general, the timer API described above does not change when run in a "
-"multiprocessor context.  The kernel will internally synchronize all "
-"access appropriately, and ensure that all critical sections are small and"
-" minimal.  But some notes are important to detail:"
-msgstr ""
+msgid "In general, the timer API described above does not change when run in a multiprocessor context.  The kernel will internally synchronize all access appropriately, and ensure that all critical sections are small and minimal.  But some notes are important to detail:"
+msgstr "通常，上述定时器 API 在多处理器环境中保持不变。内核会在内部对所有访问进行适当的同步，并确保所有临界区尽可能短小。不过，以下几点需要详细说明："
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:163
-msgid ""
-"Zephyr is agnostic about which CPU services timer interrupts.  It is not "
-"illegal (though probably undesirable in some circumstances) to have every"
-" timer interrupt handled on a single processor.  Existing SMP "
-"architectures implement symmetric timer drivers."
-msgstr ""
+msgid "Zephyr is agnostic about which CPU services timer interrupts.  It is not illegal (though probably undesirable in some circumstances) to have every timer interrupt handled on a single processor.  Existing SMP architectures implement symmetric timer drivers."
+msgstr "Zephyr 不限定由哪个 CPU 处理定时器中断。允许由单个处理器处理所有定时器中断（尽管在某些情况下这可能并不理想）。现有 SMP 架构均采用对称式定时器驱动。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:168
-msgid ""
-"The :c:func:`sys_clock_announce` call is expected to be globally "
-"synchronized at the driver level.  The kernel does not do any per-CPU "
-"tracking, and expects that if two timer interrupts fire near "
-"simultaneously, that only one will provide the current tick count to the "
-"timing subsystem.  The other may legally provide a tick count of zero if "
-"no ticks have elapsed.  It should not \"skip\" the announce call because "
-"of timeslicing requirements (see the time slicing notes in "
-":ref:`kernel_timing`)."
-msgstr ""
+msgid "The :c:func:`sys_clock_announce` call is expected to be globally synchronized at the driver level.  The kernel does not do any per-CPU tracking, and expects that if two timer interrupts fire near simultaneously, that only one will provide the current tick count to the timing subsystem.  The other may legally provide a tick count of zero if no ticks have elapsed.  It should not \"skip\" the announce call because of timeslicing requirements (see the time slicing notes in :ref:`kernel_timing`)."
+msgstr "驱动应在全局范围内同步对 :c:func:`sys_clock_announce` 的调用。内核不会按 CPU 分别跟踪时钟节拍，并要求在两个定时器中断几乎同时触发时，仅由其中一个中断向计时子系统报告当前的时钟节拍数。若没有新的时钟节拍过去，另一个中断可报告零个时钟节拍。由于时间片调度的要求，另一个中断不应“跳过”报告调用（请参阅 :ref:`kernel_timing` 中有关时间片调度的说明）。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:177
-msgid ""
-"Some SMP hardware uses a single, global timer device, others use a per-"
-"CPU counter.  The complexity here (for example: ensuring counter "
-"synchronization between CPUs) is expected to be managed by the driver, "
-"not the kernel."
-msgstr ""
+msgid "Some SMP hardware uses a single, global timer device, others use a per-CPU counter.  The complexity here (for example: ensuring counter synchronization between CPUs) is expected to be managed by the driver, not the kernel."
+msgstr "某些 SMP 硬件使用单个全局定时器设备，另一些则为每个 CPU 配备独立的计数器。由此带来的复杂问题（例如确保各 CPU 的计数器同步）应由驱动负责处理，无需内核介入。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:182
-msgid ""
-"The next timeout value passed back to the driver via "
-":c:func:`sys_clock_set_timeout` is done identically for every CPU. So by "
-"default, every CPU will see simultaneous timer interrupts for every "
-"event, even though by definition only one of them should see a non-zero "
-"ticks argument to :c:func:`sys_clock_announce`.  This is probably a "
-"correct default for timing sensitive applications (because it minimizes "
-"the chance that an errant ISR or interrupt lock will delay a timeout), "
-"but may be a performance problem in some cases.  The current design "
-"expects that any such optimization is the responsibility of the timer "
-"driver."
-msgstr ""
+msgid "The next timeout value passed back to the driver via :c:func:`sys_clock_set_timeout` is done identically for every CPU. So by default, every CPU will see simultaneous timer interrupts for every event, even though by definition only one of them should see a non-zero ticks argument to :c:func:`sys_clock_announce`.  This is probably a correct default for timing sensitive applications (because it minimizes the chance that an errant ISR or interrupt lock will delay a timeout), but may be a performance problem in some cases.  The current design expects that any such optimization is the responsibility of the timer driver."
+msgstr "内核通过 :c:func:`sys_clock_set_timeout` 向驱动回传的下一次超时值对所有 CPU 都相同。因此，默认情况下，每个事件都会在所有 CPU 上同时触发定时器中断，尽管按定义只有一个 CPU 应在调用 :c:func:`sys_clock_announce` 时传入非零的时钟节拍数。对于时序敏感的应用程序，这可能是合适的默认行为，因为它能最大限度地降低异常 ISR 或中断锁导致超时处理延迟的可能性，但在某些情况下也可能引发性能问题。按照当前设计，此类优化由定时器驱动负责。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:194
 msgid "Generic Tickless Core"
-msgstr ""
+msgstr "通用无周期节拍核心"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:196
-msgid ""
-"The work described above, the cycle-to-tick conversion, the announce "
-"baseline, the tick-aligned deadline computation and the counter wrap and "
-"range handling, is nearly the same in every tickless driver, and the "
-"hand-rolled variations are a recurring source of timer bugs. "
-":zephyr_file:`drivers/timer/system_timer_generic.h` carries that logic "
-"once."
-msgstr ""
+msgid "The work described above, the cycle-to-tick conversion, the announce baseline, the tick-aligned deadline computation and the counter wrap and range handling, is nearly the same in every tickless driver, and the hand-rolled variations are a recurring source of timer bugs. :zephyr_file:`drivers/timer/system_timer_generic.h` carries that logic once."
+msgstr "上述工作包括将周期数转换为时钟节拍数、维护节拍报告基准值、计算与时钟节拍对齐的截止时间，以及处理计数器回绕和计数范围。这些工作在各个无周期节拍驱动中几乎完全相同，而各自手工实现的差异经常导致定时器缺陷。\\ :zephyr_file:`drivers/timer/system_timer_generic.h` 统一实现了这些逻辑。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:202
-msgid ""
-"It is an implementation header, not a declaration header: including it "
-"*defines* :c:func:`sys_clock_set_timeout`, :c:func:`sys_clock_elapsed` "
-"and :c:func:`sys_clock_cycle_get_32` / :c:func:`sys_clock_cycle_get_64`."
-"  Any number of drivers can be built on it; each includes it once, after "
-"providing the macros and primitives below.  A build compiles a single "
-"system timer driver, so those definitions land once.  The driver then "
-"works in cycles only; the core owns the tick domain."
-msgstr ""
+msgid "It is an implementation header, not a declaration header: including it *defines* :c:func:`sys_clock_set_timeout`, :c:func:`sys_clock_elapsed` and :c:func:`sys_clock_cycle_get_32` / :c:func:`sys_clock_cycle_get_64`.  Any number of drivers can be built on it; each includes it once, after providing the macros and primitives below.  A build compiles a single system timer driver, so those definitions land once.  The driver then works in cycles only; the core owns the tick domain."
+msgstr "这是一个包含具体实现的头文件，而非仅含声明的头文件。包含它就会 *定义* :c:func:`sys_clock_set_timeout`\\ 、\\ :c:func:`sys_clock_elapsed` 和 :c:func:`sys_clock_cycle_get_32` / :c:func:`sys_clock_cycle_get_64`\\ 。任意数量的驱动都可基于此头文件实现。每个驱动在提供下述宏和原语后，包含该头文件一次。每次构建只编译一个系统定时器驱动，因此这些定义只会出现一次。这样，驱动只需处理周期数，所有与时钟节拍相关的工作均由核心负责。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:210
-msgid ""
-"The core emits both cycle getters, the 64-bit one whatever the counter's "
-"width: the announce baseline is 64-bit, and the linker drops the getter "
-"where nothing calls it."
-msgstr ""
+msgid "The core emits both cycle getters, the 64-bit one whatever the counter's width: the announce baseline is 64-bit, and the linker drops the getter where nothing calls it."
+msgstr "核心会生成两个周期计数读取函数。无论计数器位宽是多少，都会生成 64 位读取函数，因为节拍报告基准值为 64 位。若某个读取函数未被调用，链接器会将其移除。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:214
-msgid ""
-"Whether a driver also selects "
-":kconfig:option:`CONFIG_TIMER_HAS_64BIT_CYCLE_COUNTER` stays its own "
-"call.  That option says a 64-bit read is cheap, or at least no dearer "
-"than a 32-bit one, so nothing is gained by preferring the narrower "
-"getter.  With ``TIMER_CORE_COUNTER_NONATOMIC`` both go through the clock "
-"lock and that holds; with an atomic counter narrower than 64 bits only "
-"the 64-bit getter takes the lock, and the 32-bit one stays a lock-free "
-"read."
-msgstr ""
+msgid "Whether a driver also selects :kconfig:option:`CONFIG_TIMER_HAS_64BIT_CYCLE_COUNTER` stays its own call.  That option says a 64-bit read is cheap, or at least no dearer than a 32-bit one, so nothing is gained by preferring the narrower getter.  With ``TIMER_CORE_COUNTER_NONATOMIC`` both go through the clock lock and that holds; with an atomic counter narrower than 64 bits only the 64-bit getter takes the lock, and the 32-bit one stays a lock-free read."
+msgstr "是否同时选择 :kconfig:option:`CONFIG_TIMER_HAS_64BIT_CYCLE_COUNTER` 仍由驱动自行决定。该选项表示 64 位读取的开销很低，或至少不高于 32 位读取，因此优先使用位宽较小的读取函数并无优势。启用 ``TIMER_CORE_COUNTER_NONATOMIC`` 时，两个读取函数都需获取时钟锁，符合上述条件。若计数器支持原子读取且位宽小于 64 位，则只有 64 位读取函数需要获取锁，32 位读取函数仍可无锁读取。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:222
-msgid ""
-"Two primitives are required: ``timer_driver_cycle_get()``, which reads "
-"the hardware cycle counter, and one arming function, "
-"``timer_driver_set_compare()`` or ``timer_driver_set_reload()`` depending"
-" on the backend.  The driver's ISR acknowledges the hardware then calls "
-"``timer_core_announce()``, its init connects the IRQ then calls "
-"``timer_core_init()``, and on SMP its ``smp_timer_init()`` calls "
-"``timer_core_smp_prime()``."
-msgstr ""
+msgid "Two primitives are required: ``timer_driver_cycle_get()``, which reads the hardware cycle counter, and one arming function, ``timer_driver_set_compare()`` or ``timer_driver_set_reload()`` depending on the backend.  The driver's ISR acknowledges the hardware then calls ``timer_core_announce()``, its init connects the IRQ then calls ``timer_core_init()``, and on SMP its ``smp_timer_init()`` calls ``timer_core_smp_prime()``."
+msgstr "必须提供两个原语：用于读取硬件周期计数器的 ``timer_driver_cycle_get()``\\ ，以及根据后端选择的定时器设定函数 ``timer_driver_set_compare()`` 或 ``timer_driver_set_reload()``\\ 。驱动的 ISR 先应答硬件中断，再调用 ``timer_core_announce()``\\ 。驱动的初始化函数先连接 IRQ，再调用 ``timer_core_init()``\\ 。在 SMP 系统上，驱动的 ``smp_timer_init()`` 会调用 ``timer_core_smp_prime()``\\ 。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:230
 msgid "Backend selection"
-msgstr ""
+msgstr "后端选择"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:232
 msgid "Exactly one of these states what the hardware is:"
-msgstr ""
+msgstr "必须从以下选项中选择且仅选择一项来指定硬件类型："
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:234
 msgid "``TIMER_CORE_BACKEND_COMPARE_ORDERED``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:235
-msgid ""
-"Absolute comparator, ordered match: the interrupt fires once the counter "
-"has reached or passed the programmed value, so a deadline already in the "
-"past fires at once.  The usable range is half the counter width."
-msgstr ""
+msgid "Absolute comparator, ordered match: the interrupt fires once the counter has reached or passed the programmed value, so a deadline already in the past fires at once.  The usable range is half the counter width."
+msgstr "绝对值比较器，按大小关系匹配：计数器达到或超过设定值时即触发中断，因此若设定的截止时间已过，会立即触发中断。可用范围为计数器完整计数范围的一半。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:239
 msgid "``TIMER_CORE_BACKEND_COMPARE_EXACT``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:240
-msgid ""
-"Absolute comparator, equality match: a value written after the counter "
-"has passed it is missed for a whole counter period.  The core writes the "
-"comparator through a verify loop, so the driver needs no minimum-delay "
-"floor of its own."
-msgstr ""
+msgid "Absolute comparator, equality match: a value written after the counter has passed it is missed for a whole counter period.  The core writes the comparator through a verify loop, so the driver needs no minimum-delay floor of its own."
+msgstr "绝对值比较器，按相等关系匹配：若写入比较值时计数器已超过该值，则需等待整整一个计数周期才能再次匹配。核心通过校验循环写入比较器，因此驱动无需自行设置最小延迟下限。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:245
 msgid "``TIMER_CORE_BACKEND_RELOAD``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:246
-msgid ""
-"Relative delay: down-counters and compare-match-reset periodics.  Assumed"
-" to auto-reload, so a ticked kernel free-runs from the value set at init."
-msgstr ""
+msgid "Relative delay: down-counters and compare-match-reset periodics.  Assumed to auto-reload, so a ticked kernel free-runs from the value set at init."
+msgstr "相对延迟：适用于递减计数器和比较匹配后复位的周期性定时器。假定硬件支持自动重载，因此在采用周期节拍的内核中，定时器会按初始化时设定的值持续自主运行。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:250
 msgid "Optional macros"
-msgstr ""
+msgstr "可选宏"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:252
 msgid "Each is defined only when the default, given below, does not fit:"
-msgstr ""
+msgstr "仅当下述相应默认设置不适用时，才需定义对应的宏："
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:254
 msgid "``TIMER_CORE_CYCLES_PER_SEC``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:255
-msgid ""
-"Counter rate, in Hz.  Defaults to the kernel system clock rate.  Set it "
-"when the counter is prescaled or runs at a fixed rate of its own.  The "
-"core derives ``TIMER_CORE_CYC_PER_TICK`` from it, which a driver may read"
-" for its own hardware setup, typically the one-tick period it programs at"
-" init, but never defines itself."
-msgstr ""
+msgid "Counter rate, in Hz.  Defaults to the kernel system clock rate.  Set it when the counter is prescaled or runs at a fixed rate of its own.  The core derives ``TIMER_CORE_CYC_PER_TICK`` from it, which a driver may read for its own hardware setup, typically the one-tick period it programs at init, but never defines itself."
+msgstr "计数器频率，单位为 Hz。默认为内核系统时钟频率。若计数器使用预分频或以自身固定频率运行，则需设置此宏。核心据此推导出 ``TIMER_CORE_CYC_PER_TICK``\\ 。驱动可读取该宏以配置自身硬件，通常用于在初始化时设定一个时钟节拍的周期，但不得自行定义该宏。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:261
 msgid "``TIMER_CORE_CYCLES_PER_SEC_RUNTIME``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:262
-msgid ""
-"The rate above is a variable, not a build-time constant, because it is "
-"read from the clock controller or computed at init.  The core then "
-"precomputes the cycles per tick once instead of relying on the division "
-"folding.  The variable must hold its final value before "
-"``timer_core_init()`` is called."
-msgstr ""
+msgid "The rate above is a variable, not a build-time constant, because it is read from the clock controller or computed at init.  The core then precomputes the cycles per tick once instead of relying on the division folding.  The variable must hold its final value before ``timer_core_init()`` is called."
+msgstr "上述频率为变量，而非构建时常量，因为该频率从时钟控制器读取或在初始化时计算得出。此时，核心会预先计算一次每个时钟节拍对应的周期数，无需依赖编译器对除法进行常量折叠。调用 ``timer_core_init()`` 前，该变量必须已设为最终值。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:267
 msgid "``TIMER_CORE_COUNTER_WIDTH``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:268
-msgid ""
-"Width, in bits, up to 64, of the count ``timer_driver_cycle_get()`` "
-"returns. Defaults to the native register width.  A counter of another "
-"width states its own, and must: a genuine 64-bit counter on a 32-bit CPU "
-"would otherwise inherit a 32-bit mask and lose any span past 2^32 cycles."
-"  The core masks every delta to this width, so a narrow counter is read "
-"raw and the driver never has to widen the count in software."
-msgstr ""
+msgid "Width, in bits, up to 64, of the count ``timer_driver_cycle_get()`` returns. Defaults to the native register width.  A counter of another width states its own, and must: a genuine 64-bit counter on a 32-bit CPU would otherwise inherit a 32-bit mask and lose any span past 2^32 cycles.  The core masks every delta to this width, so a narrow counter is read raw and the driver never has to widen the count in software."
+msgstr "``timer_driver_cycle_get()`` 返回的计数值的位宽，最多为 64 位。默认为原生寄存器位宽。若计数器位宽不同，则必须明确指定其实际位宽。否则，32 位 CPU 上真正的 64 位计数器会沿用 32 位掩码，导致无法表示超过 2^32 个周期的时间跨度。核心会按此位宽对每个计数差值执行掩码运算，因此可直接读取窄位宽计数器的原始值，驱动无需通过软件扩展计数值的位宽。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:275
 msgid "``TIMER_CORE_COUNTER_NONMONOTONIC``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:276
-msgid ""
-"The counter may momentarily read behind a value already observed, as a "
-"global timer does under QEMU SMP.  The core treats a backwards read as no"
-" elapse rather than a huge jump."
-msgstr ""
+msgid "The counter may momentarily read behind a value already observed, as a global timer does under QEMU SMP.  The core treats a backwards read as no elapse rather than a huge jump."
+msgstr "计数器的读数可能会短暂低于先前读取的值，QEMU SMP 下的全局定时器就有这种情况。定时器核心将读数回退视为未经过任何时间，而非时间大幅跳进。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:280
 msgid "``TIMER_CORE_COUNTER_NONATOMIC``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:281
-msgid ""
-"``timer_driver_cycle_get()`` is not a single atomic read but a value "
-"synthesized from state the ISR also touches.  The core then reads it "
-"under the clock lock."
-msgstr ""
+msgid "``timer_driver_cycle_get()`` is not a single atomic read but a value synthesized from state the ISR also touches.  The core then reads it under the clock lock."
+msgstr "``timer_driver_cycle_get()`` 的返回值并非通过单次原子读取获得，而是根据 ISR 也会访问的状态计算得出。此时，定时器核心会在持有时钟锁的情况下读取该值。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:285
 msgid "``TIMER_CORE_HAVE_CYCLE_GET_32``, ``TIMER_CORE_HAVE_CYCLE_GET_64``"
-msgstr ""
+msgstr "``TIMER_CORE_HAVE_CYCLE_GET_32``\\ 、\\ ``TIMER_CORE_HAVE_CYCLE_GET_64``"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:286
-msgid ""
-"The driver defines that entry point itself and the core does not.  For a "
-"counter that needs scaling.  ``timer_core_cycle_get()``, available after "
-"the include, gives the full-width count in the counter's own domain to "
-"scale from."
-msgstr ""
+msgid "The driver defines that entry point itself and the core does not.  For a counter that needs scaling.  ``timer_core_cycle_get()``, available after the include, gives the full-width count in the counter's own domain to scale from."
+msgstr "该入口函数由驱动自行定义，定时器核心不再提供。适用于需要进行比例换算的计数器。包含此头文件后，即可使用 ``timer_core_cycle_get()`` 获取计数器自身时钟域内的全位宽计数值，作为比例换算的基础。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:291
-msgid ""
-"The 32-bit one is required of a driver that sets "
-"``TIMER_CORE_CYCLES_PER_SEC``, a counter running at a rate of its own "
-"being one the kernel cannot read raw.  The core then emits no 64-bit "
-"getter either, that being in the domain the driver just declared foreign."
-"  Supply one as well to have it."
-msgstr ""
+msgid "The 32-bit one is required of a driver that sets ``TIMER_CORE_CYCLES_PER_SEC``, a counter running at a rate of its own being one the kernel cannot read raw.  The core then emits no 64-bit getter either, that being in the domain the driver just declared foreign.  Supply one as well to have it."
+msgstr "设置了 ``TIMER_CORE_CYCLES_PER_SEC`` 的驱动必须提供 32 位读取函数，因为内核无法直接使用按独立频率运行的计数器的原始读数。此时，定时器核心也不会生成 64 位读取函数，因为其返回值同样属于驱动刚刚声明的独立时钟域。如需 64 位读取函数，驱动也必须自行提供。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:297
 msgid "``TIMER_CORE_ALARM_MAX_CYCLES``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:298
-msgid ""
-"Largest value the arming primitive can express, nothing more.  Defaults "
-"to the whole span of ``TIMER_CORE_COUNTER_WIDTH``, the alarm and the "
-"counter usually being one piece of hardware.  Set it where the arming "
-"range is decided by something else: a compare or reload register narrower"
-" than the counter, or a separate device."
-msgstr ""
+msgid "Largest value the arming primitive can express, nothing more.  Defaults to the whole span of ``TIMER_CORE_COUNTER_WIDTH``, the alarm and the counter usually being one piece of hardware.  Set it where the arming range is decided by something else: a compare or reload register narrower than the counter, or a separate device."
+msgstr "仅表示定时原语能表示的最大值。由于闹钟和计数器通常由同一硬件实现，默认值为 ``TIMER_CORE_COUNTER_WIDTH`` 所对应的完整计数范围的上限。如果定时范围由其他因素决定，例如位宽小于计数器的比较寄存器或重载寄存器，或独立的设备，则应设置此值。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:304
-msgid ""
-"It states hardware capacity, so it carries no safety margin.  The core "
-"derives its own from ``TIMER_CORE_COUNTER_WIDTH``: it arms no further "
-"ahead of the last announce than half the counter's span, a quarter with "
-"``TIMER_CORE_COUNTER_NONMONOTONIC``, so a late announce still yields a "
-"delta the masking can resolve.  Whichever of the two binds first wins."
-msgstr ""
+msgid "It states hardware capacity, so it carries no safety margin.  The core derives its own from ``TIMER_CORE_COUNTER_WIDTH``: it arms no further ahead of the last announce than half the counter's span, a quarter with ``TIMER_CORE_COUNTER_NONMONOTONIC``, so a late announce still yields a delta the masking can resolve.  Whichever of the two binds first wins."
+msgstr "该值表示硬件能力，不包含安全裕量。定时器核心根据 ``TIMER_CORE_COUNTER_WIDTH`` 自行确定安全裕量。以上次通报时间为起点，设定的触发时间最多向后延伸计数器量程的一半，启用 ``TIMER_CORE_COUNTER_NONMONOTONIC`` 时则为四分之一。这样，即使通报延迟，仍可通过掩码运算正确计算差值。硬件限制与定时器核心的限制以较严格者为准。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:310
 msgid "``TIMER_CORE_ALARM_MIN_CYCLES``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:311
-msgid ""
-"Reload floor, in cycles, ``TIMER_CORE_BACKEND_RELOAD`` only.  Defaults to"
-" 1."
-msgstr ""
+msgid "Reload floor, in cycles, ``TIMER_CORE_BACKEND_RELOAD`` only.  Defaults to 1."
+msgstr "最小重载值，以时钟周期为单位，仅适用于 ``TIMER_CORE_BACKEND_RELOAD``\\ 。默认为 1。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:313
 msgid "``TIMER_CORE_ALARM_LEAD_CYCLES``"
 msgstr ""
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:314
-msgid ""
-"Cycles a compare must be ahead of the counter for the match to be caught,"
-" ``TIMER_CORE_BACKEND_COMPARE_EXACT`` only.  Defaults to 1, a comparator "
-"written while the counter is still below it firing.  Raise it for "
-"hardware that has to carry the write into the counter's clock domain "
-"first and misses a match programmed closer than that."
-msgstr ""
+msgid "Cycles a compare must be ahead of the counter for the match to be caught, ``TIMER_CORE_BACKEND_COMPARE_EXACT`` only.  Defaults to 1, a comparator written while the counter is still below it firing.  Raise it for hardware that has to carry the write into the counter's clock domain first and misses a match programmed closer than that."
+msgstr "为确保能检测到匹配，比较值必须至少领先计数器的时钟周期数，仅适用于 ``TIMER_CORE_BACKEND_COMPARE_EXACT``\\ 。默认为 1，即只要写入比较值时计数器的值仍小于该比较值，比较器就会触发。某些硬件需要先将写入操作同步到计数器的时钟域，如果设定的比较值与当前计数值过于接近，就会错过匹配。对于此类硬件，应增大该值。"
 
 #: ../src/kernel/services/timing/system_timer_drivers.rst:320
-msgid ""
-"New tickless drivers should build on this header rather than reimplement "
-"the tick accounting.  The header documents each macro and primitive in "
-"full."
-msgstr ""
-
+msgid "New tickless drivers should build on this header rather than reimplement the tick accounting.  The header documents each macro and primitive in full."
+msgstr "新的无节拍驱动应基于此头文件实现，避免重复实现节拍统计逻辑。该头文件详细说明了每个宏和原语。"
