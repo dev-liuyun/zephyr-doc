@@ -1,0 +1,337 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2026 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 4.5.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 07:33+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../src/services/formatted_output.rst:4
+msgid "Formatted Output"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:6
+msgid ""
+"Applications as well as Zephyr itself requires infrastructure to format "
+"values for user consumption.  The standard C99 library ``*printf()`` "
+"functionality fulfills this need for streaming output devices or memory "
+"buffers, but in an embedded system devices may not accept streamed data "
+"and memory may not be available to store the formatted output."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:12
+msgid ""
+"Internal Zephyr API traditionally provided this both for :c:func:`printk`"
+" and for Zephyr's internal minimal libc, but with separate internal "
+"interfaces.  Logging, tracing, shell, and other applications made use of "
+"either these APIs or standard libc routines based on build options."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:18
+msgid ""
+"The :c:func:`cbprintf` public APIs convert C99 format strings and "
+"arguments, providing output produced one character at a time through a "
+"callback mechanism, replacing the original internal functions and "
+"providing support for almost all C99 format specifications.  Existing use"
+" of ``s*printf()`` C libraries in Zephyr can be converted to "
+":c:func:`snprintfcb()` to avoid pulling in libc implementations."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:25
+msgid ""
+"Several Kconfig options control the set of features that are enabled, "
+"allowing some control over features and memory usage:"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:28
+msgid ""
+":kconfig:option:`CONFIG_CBPRINTF_FULL_INTEGRAL` or "
+":kconfig:option:`CONFIG_CBPRINTF_REDUCED_INTEGRAL`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:30
+msgid ":kconfig:option:`CONFIG_CBPRINTF_FP_SUPPORT`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:31
+msgid ":kconfig:option:`CONFIG_CBPRINTF_FP_A_SUPPORT`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:32
+msgid ":kconfig:option:`CONFIG_CBPRINTF_FP_ALWAYS_A`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:33
+msgid ":kconfig:option:`CONFIG_CBPRINTF_N_SPECIFIER`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:35
+msgid ""
+":kconfig:option:`CONFIG_CBPRINTF_LIBC_SUBSTS` can be used to provide "
+"functions that behave like standard libc functions but use the selected "
+"cbprintf formatter rather than pulling in another formatter from libc."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:39
+msgid ""
+"In addition :kconfig:option:`CONFIG_CBPRINTF_NANO` can be used to revert "
+"back to the very space-optimized but limited formatter used for "
+":c:func:`printk` before this capability was added."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:46
+msgid "Cbprintf Packaging"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:48
+#, python-format
+msgid ""
+"Typically, strings are formatted synchronously when a function from "
+"``printf`` family is called. However, there are cases when it is "
+"beneficial that formatting is deferred. In that case, a state (format "
+"string and arguments) must be captured. Such state forms a self-contained"
+" package which contains format string and arguments. Additionally, "
+"package may contain copies of strings which are part of a format string "
+"(format string or any ``%s`` argument). Package primary content resembles"
+" va_list stack frame thus standard formatting functions are used to "
+"process a package. Since package contains data which is processed as "
+"va_list frame, strict alignment must be maintained. Due to required "
+"padding, size of the package depends on alignment. When package is "
+"copied, it should be copied to a memory block with the same alignment as "
+"origin."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:60
+msgid "Package can have following variants:"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:62
+msgid ""
+"**Self-contained** - non read-only strings appended to the package. "
+"String can be formatted from such package as long as there is access to "
+"read-only string locations. Package may contain information where read-"
+"only strings are located within the package. That information can be used"
+" to convert packet to fully self-contained package."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:67
+msgid ""
+"**Fully self-contained** - all strings are appended to the package. "
+"String can be formatted from such package without any external data."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:69
+msgid ""
+"**Transient**- only arguments are stored. Package contain information "
+"where pointers to non read-only strings are located within the package. "
+"Optionally, it may contain read-only string location information. String "
+"can be formatted from such package as long as non read-only strings are "
+"still valid and read-only strings are accessible. Alternatively, package "
+"can be converted to **self-contained** package or **fully self-"
+"contained** if information about read-only string locations is present in"
+" the package."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:77
+msgid "Package can be created using two methods:"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:79
+msgid ""
+"runtime - using :c:func:`cbprintf_package` or "
+":c:func:`cbvprintf_package`. This method scans format string and based on"
+" detected format specifiers builds the package."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:82
+#, python-format
+msgid ""
+"static - types of arguments are detected at compile time by the "
+"preprocessor and package is created as simple assignments to a provided "
+"memory. This method is significantly faster than runtime (more than 15 "
+"times) but has a significant limitation: it cannot distinguish between "
+"``%p`` and ``%s`` if char pointer is used. It treats all (unsigned) char "
+"pointers as ``%s`` thus it will attempt to append string to a package. It"
+" can be handled correctly during conversion from **transient** package to"
+" **self-contained** package using "
+":c:macro:`CBPRINTF_PACKAGE_CONVERT_PTR_CHECK` flag. However, it requires "
+"access to the format string and it is not always possible thus it is "
+"recommended to cast char pointers used for ``%p`` to ``void *``. There is"
+" a logging warning generated by :c:func:`cbprintf_package_convert` called"
+" with :c:macro:`CBPRINTF_PACKAGE_CONVERT_PTR_CHECK` flag when char "
+"pointer is used with ``%p``."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:97
+msgid "Several Kconfig options control behavior of the packaging:"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:99
+msgid ":kconfig:option:`CONFIG_CBPRINTF_PACKAGE_LONGDOUBLE`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:100
+msgid ":kconfig:option:`CONFIG_CBPRINTF_STATIC_PACKAGE_CHECK_ALIGNMENT`"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:103
+msgid "Cbprintf package conversion"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:105
+msgid ""
+"It is possible to convert package to a variant which contains more "
+"information, e.g **transient** package can be converted to **self-"
+"contained**. Conversion to **fully self-contained** package is possible "
+"if :c:macro:`CBPRINTF_PACKAGE_ADD_RO_STR_POS` flag was used when package "
+"was created."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:110
+msgid ""
+":c:func:`cbprintf_package_copy` is used to calculate space needed for the"
+" new package and to copy and convert a package."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:114
+msgid "Cbprintf package format"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:116
+msgid ""
+"Format of the package contains paddings which are platform specific. "
+"Package consists of header which contains size of package (excluding "
+"appended strings) and number of appended strings. It is followed by the "
+"arguments which contains alignment paddings and resembles *va_list* stack"
+" frame. It is followed by data associated with character pointer "
+"arguments used by the string which are not appended to the string (but "
+"may be appended later by :c:func:`cbprinf_package_convert`). Finally, "
+"package, optionally, contains appended strings. Each string contains 1 "
+"byte header which contains index of the location where address argument "
+"is stored. During packaging address is set to null and before string "
+"formatting it is updated to point to the current string location within "
+"the package. Updating address argument must happen just before string "
+"formatting since address changes whenever package is copied."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:129
+msgid "Header"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:131
+msgid "sizeof(void \\*)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:129
+msgid "1 byte: Argument list size including header and *fmt* (in 32 bit words)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:131
+msgid "1 byte: Number of strings appended to the package"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:133
+msgid "1 byte: Number of read-only string argument locations"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:135
+msgid "1 byte: Number of transient string argument locations"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:137
+msgid "platform specific padding to sizeof(void \\*)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:139
+msgid "Arguments"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:139
+msgid "Pointer to *fmt* (or null if *fmt* is appended to the package)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:141
+#: ../src/services/formatted_output.rst:145
+msgid "(optional padding for platform specific alignment)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:143
+msgid "argument 0"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:147
+msgid "argument 1"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:149
+#: ../src/services/formatted_output.rst:160
+msgid "..."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:151
+msgid "String location information (optional)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:151
+msgid "Indexes of words within the package where read-only strings are located"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:153
+msgid ""
+"Pairs of argument index and argument location index where transient "
+"strings are located"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:156
+msgid "Appended strings (optional)"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:156
+msgid "1 byte: Index within the package to the location of associated argument"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:158
+msgid "Null terminated string"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:165
+msgid ""
+"If :kconfig:option:`CONFIG_MINIMAL_LIBC` is selected in combination with "
+":kconfig:option:`CONFIG_CBPRINTF_NANO` formatting with C standard library"
+" functions like ``printf`` or ``snprintf`` is limited.  Among other "
+"things the ``%n`` specifier, most format flags, precision control, and "
+"floating point are not supported."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:174
+msgid "Limitations and recommendations"
+msgstr ""
+
+#: ../src/services/formatted_output.rst:176
+msgid ""
+"It is recommended to cast any character pointer used with ``%p`` format "
+"specifier to other pointer type (e.g. ``void *``). If format string is "
+"not accessible then only static packaging is possible and it will append "
+"all detected strings. Character pointer used for ``%p`` will be "
+"considered as string pointer. Copying from unexpected location can have "
+"serious consequences (e.g., memory fault or security violation)."
+msgstr ""
+
+#: ../src/services/formatted_output.rst:183
+msgid "API Reference"
+msgstr ""
+

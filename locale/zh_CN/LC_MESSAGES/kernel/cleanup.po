@@ -1,0 +1,239 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2026 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 4.5.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 07:33+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../src/kernel/cleanup.rst:4
+msgid "Scope-based Cleanup Helpers"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:11
+msgid "Overview"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:13
+msgid ""
+"The Cleanup Helper API provides a mechanism for automatic resource "
+"cleanup when variables go out of scope. This is similar to RAII in C++ or"
+" defer statements in Go. By leveraging compiler support for the "
+"``__cleanup`` attribute, this API helps prevent resource leaks and "
+"simplifies error handling by ensuring cleanup code is executed "
+"automatically."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:19
+msgid ""
+"It is required to set :kconfig:option:`CONFIG_SCOPE_CLEANUP_HELPERS` to "
+"enable this feature, which is particularly useful for:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:22
+msgid "Automatic unlocking of mutexes and semaphores"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:23
+msgid "Automatic freeing of dynamically allocated memory"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:24
+msgid "Ensuring cleanup actions occur on all code paths (including early returns)"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:25
+msgid "Reducing boilerplate cleanup code"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:29
+msgid ""
+"The cleanup mechanism is implemented using the ``__cleanup`` attribute. "
+"If the toolchain doesn't support this attribute, the API is not "
+"available."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:32
+msgid ""
+"For this reason this API is intended solely for user applications and not"
+" for the kernel itself or other subsystems."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:36
+msgid "Core Concepts"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:38
+msgid "The cleanup API provides three main abstractions:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:41
+msgid "Scoped Variables"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:43
+msgid ""
+"A scoped variable defines a type with automatic init and exit behavior. "
+"Variables declared with a scoped variable type are initialized using an "
+"init function and automatically cleaned up using an exit function when "
+"they go out of scope."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:49 ../src/kernel/cleanup.rst:114
+msgid "Scoped Guards"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:51
+msgid ""
+"Scoped guards are specialized scoped variables that automatically acquire"
+" a lock or resource on initialization and release it when going out of "
+"scope. This pattern is commonly used with mutexes, semaphores, and other "
+"synchronization primitives."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:56 ../src/kernel/cleanup.rst:199
+msgid "Scoped Defers"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:58
+msgid ""
+"Scoped defers execute a specified function when the variable goes out of "
+"scope, without acquiring anything on initialization. This is similar to "
+"the ``defer`` statement in languages like Go."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:63
+msgid "Defining Scoped Types"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:66
+msgid "Custom Scoped Variables"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:68
+msgid ""
+"Use :c:macro:`SCOPE_VAR_DEFINE` to define a custom scoped variable type "
+"with init and exit functions:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:110
+msgid ""
+"The ``_T`` variable in the exit function expression contains the value of"
+" the variable being cleaned up."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:116
+msgid ""
+"Use :c:macro:`SCOPE_GUARD_DEFINE` to define a guard that acquires a lock "
+"on initialization and releases it on scope exit:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:139
+msgid "Block-Scoped Guards"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:141
+msgid ""
+"While :c:macro:`scope_guard` holds a guard until the end of the "
+"*enclosing* scope, :c:macro:`scoped_guard` binds the guard to the brace "
+"block that immediately follows, releasing it as soon as that block is "
+"exited. This makes short critical sections explicit and keeps the lock "
+"object next to the code it protects:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:162
+msgid ""
+"The block runs exactly once. The lock is released on any exit from the "
+"block, including ``break``, ``return`` and ``goto``. Note that "
+"``continue`` leaves the block (it behaves like ``break``) rather than re-"
+"running it."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:167
+msgid "Conditional Guards"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:169
+msgid ""
+"Guards defined with :c:macro:`SCOPE_GUARD_DEFINE` always acquire the lock"
+" (they block with ``K_FOREVER``). To express a guard whose acquisition "
+"may fail (for example a non-blocking ``K_NO_WAIT`` try-lock), use "
+":c:macro:`SCOPE_COND_GUARD_DEFINE` together with "
+":c:macro:`scoped_cond_guard`. The acquire expression is evaluated for "
+"success: on failure the guard stores ``NULL``, the supplied fail "
+"statement runs, and the block is skipped."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:195
+#, python-brace-format
+msgid ""
+"The fail statement can be any statement, such as ``break``, ``return "
+"-EBUSY``, or ``{}`` to silently skip the block."
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:201
+msgid ""
+"Use :c:macro:`SCOPE_DEFER_DEFINE` to define a defer that executes a "
+"cleanup function:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:222
+msgid "For functions with parameters:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:240
+msgid "Usage Notes"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:243
+msgid "Order of Cleanup"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:245
+msgid ""
+"Cleanup functions are called in reverse order of declaration (LIFO - Last"
+" In, First Out), which matches the natural nesting of resources:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:260
+msgid "Scope Rules"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:262
+msgid "Cleanup occurs when the variable goes out of scope, which includes:"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:264
+msgid "Reaching the end of a block"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:265
+msgid "Early return statements"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:266
+msgid "Break or continue in loops"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:267
+msgid "Goto statements that jump out of scope"
+msgstr ""
+
+#: ../src/kernel/cleanup.rst:284
+msgid "API Reference"
+msgstr ""
+

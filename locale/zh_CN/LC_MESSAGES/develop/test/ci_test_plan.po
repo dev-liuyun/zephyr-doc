@@ -1,0 +1,682 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2026 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 4.5.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 07:33+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../src/develop/test/ci_test_plan.rst:4
+msgid "CI Test Plan Selector (test_plan_v2)"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:6
+msgid ""
+"The CI test plan selector is a modular Python script located at "
+"``scripts/ci/test_plan_v2.py``.  Its purpose is to analyse the set of "
+"files changed in a Pull Request and emit a targeted twister test plan — "
+"exercising only the tests that are plausibly affected by the change while"
+" avoiding a full tree-wide run on every commit."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:12
+msgid "The script writes two artefacts:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:14
+msgid "``testplan.json`` — passed to twister via ``twister --load-tests``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:15
+msgid ""
+"``.testplan`` — a plain ``KEY=value`` environment file consumed by CI "
+"orchestration scripts, containing ``TWISTER_TESTS``, ``TWISTER_NODES``, "
+"and ``TWISTER_FULL``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:20
+msgid "Architecture"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:22
+msgid ""
+"The selector is built around a *strategy pipeline*.  Each strategy is an "
+"independent analyser that:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:25
+msgid ""
+"Receives the list of changed files (or the subset not yet consumed by "
+"earlier strategies)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:27
+msgid "Inspects those files according to its own logic."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:28
+msgid ""
+"Returns a list of :class:`TwisterCall` descriptors and the set of files "
+"it has *handled*."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:31
+msgid ""
+"The :class:`Orchestrator` drives the pipeline, merges all results into a "
+":class:`PlanAccumulator`, deduplicates test suites, and writes the output"
+" files."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:36
+msgid "Strategy ordering"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:38
+msgid "Strategies run in a fixed order that reflects two principles:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:40
+msgid ""
+"**Specificity over generality.** The most precise strategies run first.  "
+"A file that lives inside ``tests/kernel/sched/`` is handled definitively "
+"by :class:`DirectTestStrategy` (run exactly those tests) before the "
+"catch-all :class:`MaintainerAreaStrategy` can add an entire Kernel area "
+"sweep."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:46
+msgid ""
+"**Consume-before-additive.** Consuming strategies run before additive "
+"ones.  Once a consuming strategy claims a file, downstream strategies "
+"never see it.  This prevents a change to a board file from also "
+"triggering a driver compat scan and a Kconfig sweep for the same path."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:52
+msgid "The current order is:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:58
+msgid "#"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:59
+msgid "Strategy"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:60
+msgid "Consumes"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:61
+msgid "Rationale"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:62
+msgid "0"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:63
+msgid ":class:`ComplexityStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:64
+#: ../src/develop/test/ci_test_plan.rst:116
+#: ../src/develop/test/ci_test_plan.rst:122
+#: ../src/develop/test/ci_test_plan.rst:127
+#: ../src/develop/test/ci_test_plan.rst:133
+#: ../src/develop/test/ci_test_plan.rst:139
+msgid "No"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:65
+msgid ""
+"Scores the patchset using pydriller and lizard.  Must run first so the "
+"score is available to :class:`RiskClassifierStrategy`.  Emits no twister "
+"calls."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:68
+msgid "1"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:69
+msgid ":class:`IgnoreStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:70
+#: ../src/develop/test/ci_test_plan.rst:76
+#: ../src/develop/test/ci_test_plan.rst:84
+#: ../src/develop/test/ci_test_plan.rst:91
+#: ../src/develop/test/ci_test_plan.rst:98
+#: ../src/develop/test/ci_test_plan.rst:104
+#: ../src/develop/test/ci_test_plan.rst:110
+msgid "Yes"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:71
+msgid ""
+"Silently drops files that can never affect tests (documentation, CI "
+"workflows, tooling).  Runs early so later strategies never waste effort "
+"on ignored paths."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:74
+msgid "1b"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:75
+msgid ":class:`BoilerplateFilter`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:77
+msgid ""
+"Consumes files whose entire diff consists of whitespace adjustments, "
+"blank-line changes, SPDX licence identifiers, copyright notices, or bare "
+"comment delimiters.  Such changes cannot affect runtime behaviour, so "
+"removing them early keeps the pool clean for substantive strategies. "
+"Requires a git commit range; no-op otherwise."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:82
+msgid "2"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:83
+msgid ":class:`DirectTestStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:85
+msgid ""
+"A changed test or sample file must trigger *only* that test, not an "
+"entire area-wide sweep.  Consuming this file prevents "
+":class:`MaintainerAreaStrategy` from also adding every test in the Kernel"
+" area when ``tests/kernel/sched/main.c`` is modified."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:89
+msgid "3"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:90
+msgid ":class:`SnippetStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:92
+msgid ""
+"Snippet changes are self-contained: only tests that declare the snippet "
+"in ``required_snippets`` need to run.  Consuming prevents downstream "
+"strategies from treating a snippet YAML as an unknown configuration file."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:96
+msgid "4"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:97
+msgid ":class:`BoardStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:99
+msgid ""
+"Board-specific changes require a targeted integration test on every board"
+" variant.  Consuming prevents a board ``.yaml`` file from also matching "
+"Kconfig and Header strategies."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:102
+msgid "5"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:103
+msgid ":class:`SoCStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:105
+msgid ""
+"SoC-level changes affect every board built on that SoC family. Consuming "
+"prevents the same ``soc/`` path from reaching the Kconfig sweep."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:108
+msgid "6"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:109
+msgid ":class:`ManifestStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:111
+msgid ""
+"A changed ``west.yml`` requires module-tagged integration tests, not a "
+"generic maintainer-area run.  Consuming the manifest file prevents the "
+"catch-all from adding unrelated tests."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:114
+msgid "7"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:115
+msgid ":class:`DriverCompatStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:117
+msgid ""
+"Additive: driver files may also be covered by area patterns, so the file "
+"is not consumed and :class:`KconfigImpactStrategy` and "
+":class:`MaintainerAreaStrategy` can add further coverage."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:120
+msgid "8"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:121
+msgid ":class:`DtsBindingStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:123
+msgid ""
+"Additive: binding changes combine overlay-based test selection with "
+"board-targeted area calls."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:125
+msgid "9"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:126
+msgid ":class:`KconfigImpactStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:128
+msgid ""
+"Additive: Kconfig changes may affect many unrelated files; only consumes "
+"when a non-widespread symbol is found, leaving widespread-symbol files "
+"for the catch-all."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:131
+msgid "10"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:132
+msgid ":class:`HeaderImpactStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:134
+msgid ""
+"Additive: header changes trace include users back to maintainer areas. "
+"Widespread headers (included in more than the configured threshold) are "
+"skipped."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:137
+msgid "11"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:138
+msgid ":class:`MaintainerAreaStrategy`"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:140
+msgid ""
+"Catch-all: matches any remaining file against ``MAINTAINERS.yml`` area "
+"patterns and emits ``--test-pattern`` calls for each matching area that "
+"has a non-empty ``tests:`` list."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:145
+msgid "Boilerplate filter"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:147
+msgid ""
+":class:`BoilerplateFilter` runs immediately after :class:`IgnoreStrategy`"
+" and before any test-selection strategy.  It inspects the actual diff of "
+"each changed file (via ``git diff``) and consumes those whose entire "
+"content change is non-substantive:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:152
+msgid ""
+"**Whitespace and blank-line changes** — detected by ``git diff -w "
+"--ignore-blank-lines``: if that command produces no output for a file, "
+"every changed line is whitespace or blank."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:156
+msgid ""
+"**SPDX and copyright header edits** — lines that begin with ``SPDX-"
+"License-Identifier:``, ``SPDX-FileCopyrightText:``, or the word "
+"``Copyright``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:160
+msgid ""
+"**Comment-delimiter-only lines** — lines whose non-whitespace content "
+"consists entirely of ``/*``, ``*/``, ``//``, ``#``, or ``*`` characters "
+"(e.g. reformatted block-comment borders)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:164
+msgid ""
+"A file is consumed only when **every** added or removed line in its diff "
+"falls into one of those categories.  A single substantive line (a changed"
+" statement, macro, or declaration) causes the file to pass through to "
+"downstream strategies unchanged."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:169
+msgid ""
+"The filter is a no-op when ``--commits`` is not supplied (e.g. when using"
+" ``--modified-files``), because the diff cannot be computed without a "
+"commit range.  In that case all files remain in the pool."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:174
+msgid "Consume vs. additive behaviour"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:176
+msgid "Every strategy subclass carries a class attribute ``consumes: bool``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:178
+msgid "When ``consumes = True``:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:179
+msgid ""
+"Files returned in the *handled* set are removed from the ``remaining`` "
+"pool before the next strategy runs.  Use this when the strategy is "
+"*authoritative* for its file type — i.e. when seeing the file in a later "
+"strategy would produce redundant or incorrect results."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:184
+msgid "When ``consumes = False`` (default):"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:185
+msgid ""
+"Files remain in the pool regardless of what the strategy returns.  All "
+"downstream strategies receive the same file list.  Use this for additive "
+"strategies that contribute *additional* test coverage without claiming "
+"exclusive ownership."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:192
+msgid ""
+"The :class:`Orchestrator` skips a strategy entirely when the "
+"``remaining`` pool is empty.  Because non-consuming strategies see all "
+"files, \"remaining\" only shrinks through consuming strategies.  As soon "
+"as the pool is empty the orchestrator stops calling strategies."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:198
+msgid "Full-run and fallback conditions"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:200
+msgid ""
+"The orchestrator signals ``TWISTER_FULL=True`` in ``.testplan`` when "
+"either of the following is true:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:203
+msgid ""
+"**Unresolved files.** After all strategies have run, at least one changed"
+" file was not *handled* by any strategy.  Rather than silently skipping "
+"coverage for an unknown path, the script falls back to requesting a full "
+"run so no regression slips through."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:208
+msgid ""
+"**Explicit full-run signal.** A strategy returns a :class:`TwisterCall` "
+"with ``full_run=True``.  When the orchestrator encounters such a call, it"
+" immediately sets ``TWISTER_FULL=True``, empties the remaining pool, and "
+"stops executing further calls.  This mechanism allows a strategy to opt "
+"out of targeted selection (e.g. when a core subsystem header used by the "
+"entire tree is modified)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:215
+msgid ""
+"When ``TWISTER_FULL=True`` the CI script is expected to discard "
+"``testplan.json`` and run twister without ``--load-tests``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:219
+msgid "Node count calculation"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:221
+msgid "``TWISTER_NODES`` in ``.testplan`` is computed as follows:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:223
+msgid "``0`` — no tests were selected."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:224
+msgid ""
+"``1`` — fewer than ``--tests-per-builder`` tests were selected (fits in "
+"one builder)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:226
+msgid ""
+"``ceil(total / tests_per_builder)`` — otherwise.  The ceiling ensures "
+"that no builder is over-capacity when the division is not exact."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:229
+msgid "The default value of ``--tests-per-builder`` is ``900``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:232
+msgid "Adding a new strategy"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:234
+msgid ""
+"**Subclass** :class:`SelectionStrategy` and implement the two abstract "
+"members:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:253
+msgid ""
+"**Decide consume vs. additive.**  Ask: \"If a downstream strategy also "
+"sees this file, will it produce useful additional coverage, or "
+"redundant/wrong results?\"  If redundant/wrong: ``consumes = True``."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:257
+msgid ""
+"**Insert in the correct position** in :func:`build_strategies`.  As a "
+"rule of thumb:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:260
+msgid "Consuming strategies belong before all additive strategies."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:261
+msgid "More-specific strategies belong before less-specific ones."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:262
+msgid ""
+"Strategies with no side-effects on the file pool (additive) can be "
+"ordered by cost — cheapest first."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:265
+msgid ""
+"**Guard optional dependencies** with a late import inside ``analyze`` and"
+" return ``[], set()`` gracefully when the dependency is missing.  Use the"
+" ``# noqa: PLC0415`` comment to silence the late-import warning."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:269
+msgid ""
+"**Write unit tests** in ``scripts/tests/ci/test_test_plan_v2.py`` "
+"covering:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:271
+msgid "The happy path (files correctly identified and routed)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:272
+msgid "The no-op path (irrelevant files produce no calls and no handled set)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:273
+msgid "Edge cases (missing files on disk, malformed YAML, empty inputs)."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:276
+msgid "Shared pipeline context"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:278
+msgid ""
+":class:`PipelineContext` is a dataclass threaded through all strategies "
+"via :func:`build_strategies`.  It currently carries:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:281
+msgid ""
+"``complexity_score`` — aggregate patchset score written by "
+":class:`ComplexityStrategy` and read by :class:`RiskClassifierStrategy`."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:283
+msgid ""
+"``file_metrics`` — per-file :class:`ComplexityMetrics` mappings for "
+"detailed logging and downstream decision-making."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:286
+msgid ""
+"New cross-strategy state should be added as typed fields on "
+":class:`PipelineContext` rather than as strategy-level instance "
+"variables."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:290
+msgid "Test strategy for validating selection behaviour"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:292
+msgid ""
+"The test suite lives in ``scripts/tests/ci/test_test_plan_v2.py`` and is "
+"run with pytest:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:299
+msgid ""
+"Tests are organised into one class per strategy or shared component.  The"
+" following categories of tests are expected for each new strategy:"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:302
+msgid "**Unit tests (no Zephyr tree required)**"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:303
+msgid ""
+"Use a ``tmp_path`` fixture to create the minimum filesystem structures "
+"(``board.yml``, ``snippet.yml``, ``testcase.yaml``, etc.) needed to "
+"exercise each code path.  These tests should be fast and hermetic."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:307
+msgid "**Helper method tests**"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:308
+msgid ""
+"Test internal methods (path-walking, YAML parsing, regex extraction) in "
+"isolation.  Pass synthetic content rather than relying on real files in "
+"the repository."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:312
+msgid "**Orchestrator integration tests**"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:313
+msgid ""
+"Use mock strategies and a mock :class:`TwisterExecutor` to test the "
+"orchestrator's consume-vs-additive logic, full-run signalling, and "
+"``.testplan`` output without invoking twister."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:317
+msgid "**Real-tree integration tests** (optional, ``@pytest.mark.integration``)"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:318
+msgid ""
+"May be added and marked with ``@pytest.mark.integration`` to be excluded "
+"from the default run.  These are only meaningful on a complete Zephyr "
+"checkout."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:323
+msgid "Minimal test checklist for a new strategy"
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:325
+msgid ""
+"The strategy returns no calls and no handled files when no relevant files"
+" are in the input list."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:327
+msgid ""
+"The strategy correctly identifies and returns the expected "
+":class:`TwisterCall` for a known-good input."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:329
+msgid ""
+"The strategy does not crash when required files are absent from the "
+"filesystem."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:330
+msgid ""
+"For consuming strategies: the handled set equals the matched files and "
+"nothing else."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:332
+msgid ""
+"For additive strategies: the handled set is empty or equals only the "
+"files the strategy is authoritative for."
+msgstr ""
+
+#: ../src/develop/test/ci_test_plan.rst:336
+msgid "CLI reference"
+msgstr ""
+

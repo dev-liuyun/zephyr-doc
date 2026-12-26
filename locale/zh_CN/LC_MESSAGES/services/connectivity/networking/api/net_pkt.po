@@ -1,0 +1,460 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2026 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 4.5.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 07:33+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:4
+msgid "Packet Management"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:11
+msgid "Overview"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:13
+msgid ""
+"Network packets are the main data the networking stack manipulates. Such "
+"data is represented through the net_pkt structure which provides a means "
+"to hold the packet, write and read it, as well as necessary metadata for "
+"the core to hold important information. Such an object is called net_pkt "
+"in this document."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:19
+msgid ""
+"The data structure and the whole API around it are defined in "
+":zephyr_file:`include/zephyr/net/net_pkt.h`."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:23
+msgid "Architectural notes"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:25
+msgid ""
+"There are two network packets flows within the stack, **TX** for the "
+"transmission path, and **RX** for the reception one. In both paths, each "
+"net_pkt is written and read from the beginning to the end, or more "
+"specifically from the headers to the payload."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:31
+msgid "Concurrency and Thread Safety"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:33
+msgid ""
+"The ``net_pkt`` structure and its associated APIs are **not thread-"
+"safe**. The network stack relies on a strict **Exclusive Ownership** "
+"model. When a network packet is created or received, it is owned by a "
+"single thread or execution context at any given time."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:38
+msgid "Concurrency is managed using the following primary patterns:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:40
+msgid ""
+"**Ownership Transfer via FIFOs:** The most common lifecycle of a "
+"``net_pkt`` involves passing it between isolated execution contexts "
+"(e.g., from an RX driver thread to the IP stack). Once a packet is "
+"enqueued, the sender drops its reference and loses access."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:43
+msgid ""
+"**Shallow Cloning (``net_pkt_shallow_clone``):** If a packet must be "
+"retained by one layer (such as TCP for potential retransmission) while "
+"simultaneously processed by another, ``net_pkt_shallow_clone()`` is used "
+"to create a new wrapper pointing to the same underlying read-only data "
+"(the data buffers themselves are thread-safely reference counted)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:48
+msgid ""
+"**Coarse-Grained Protocol Locks:** When packets are deliberately held in "
+"memory queues, they are protected by higher-level subsystem locks (such "
+"as connection mutexes)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:52
+msgid ""
+"The ``atomic_ref`` field within ``struct net_pkt`` is for memory "
+"lifecycle management (preventing Use-After-Free conditions) and is not a "
+"lock for concurrent mutation."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:56
+msgid "Memory management"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:59
+msgid "Allocation"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:61
+msgid ""
+"All net_pkt objects come from a pre-defined pool of struct net_pkt. Such "
+"pool is defined via"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:68
+msgid ""
+"Note, however, one will rarely have to use it, as the core provides "
+"already two pools, one for the TX path and one for the RX path."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:71
+msgid "Allocating a raw net_pkt can be done through:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:77
+msgid ""
+"However, by its nature, a raw net_pkt is useless without a buffer and "
+"needs various metadata information to become relevant as well.  It "
+"requires at least to get the network interface it is meant to be sent "
+"through or through which it was received. As this is a very common "
+"operation, a helper exist:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:87
+msgid ""
+"A more complete allocator exists, where both the net_pkt and its buffer "
+"can be allocated at once:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:94
+msgid "See below how the buffer is allocated."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:98
+msgid "Buffer allocation"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:100
+msgid ""
+"The net_pkt object does not define its own buffer, but instead uses an "
+"existing object for this: :c:struct:`net_buf`. (See "
+":ref:`net_buf_interface` for more information). However, it mostly hides "
+"the usage of such a buffer because net_pkt brings network awareness to "
+"buffer allocation and, as we will see later, its operation too."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:107
+msgid ""
+"To allocate a buffer, a net_pkt needs to have at least its network "
+"interface set. This works if the family of the packet is unknown at the "
+"time of buffer allocation. Then one could do:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:115
+msgid "Where proto could be 0 if unknown (there is no IPPROTO_UNSPEC)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:117
+msgid ""
+"As seen previously, the net_pkt and its buffer can be allocated at once "
+"via :c:func:`net_pkt_alloc_with_buffer`. It is actually the most widely "
+"used allocator."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:121
+msgid ""
+"The network interface, the family, and the protocol of the packet are "
+"used by the buffer allocation to determine if the requested size can be "
+"allocated.  Indeed, the allocator will use the network interface to know "
+"the MTU and then the family and protocol for the headers space (if only "
+"these 2 are specified).  If the whole fits within the MTU, the allocated "
+"space will be of the requested size plus, eventually, the headers space. "
+"If there is insufficient MTU space, the requested size will be shrunk so "
+"the possible headers space and new size will fit within the MTU."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:131
+msgid "For instance, on an Ethernet network interface, with an MTU of 1500 bytes:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:138
+msgid ""
+"will successfully allocate 800 + 20 + 8 bytes of buffer for the new "
+"net_pkt where:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:145
+msgid ""
+"will successfully allocate 1500 bytes, and where 20 + 8 bytes (IPv4 + UDP"
+" headers) will not be used for the payload."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:148
+msgid "On the receiving side, when the family and protocol are not known:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:154
+msgid "will allocate 800 bytes and no extra header space. But a:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:161
+msgid "will allocate 1514 bytes, the MTU + Ethernet header space."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:163
+msgid ""
+"One can increase the amount of buffer space allocated by calling "
+":c:func:`net_pkt_alloc_buffer`, as it will take into account the existing"
+" buffer. It will also account for the header space if net_pkt's family is"
+" a valid one, as well as the proto parameter. In that case, the newly "
+"allocated buffer space will be appended to the existing one, and not "
+"inserted in the front. Note however such a use case is rather limited.  "
+"Usually, one should know from the start how much size should be "
+"requested."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:174
+msgid "Deallocation"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:176
+msgid ""
+"Each net_pkt is reference counted. At allocation, the reference is set to"
+" 1.  The reference count can be incremented with :c:func:`net_pkt_ref()` "
+"or decremented with :c:func:`net_pkt_unref()`. When the count drops to "
+"zero the buffer is also un-referenced and net_pkt is automatically placed"
+" back into the free net_pkt_slabs"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:183
+msgid ""
+"If net_pkt's buffer is needed even after net_pkt deallocation, one will "
+"need to reference once more all the chain of net_buf before calling last "
+"net_pkt_unref. See :ref:`net_buf_interface` for more information."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:190
+msgid "Operations"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:192
+msgid ""
+"There are two ways to access the net_pkt buffer, explained in the "
+"following sections: basic read/write access and data access, the latter "
+"being the preferred way."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:197
+msgid "Read and Write access"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:199
+msgid ""
+"As said earlier, though net_pkt uses net_buf for its buffer, it provides "
+"its own API to access it. Indeed, a network packet might be scattered "
+"over a chain of net_buf objects, the functions provided by net_buf are "
+"then limited for such case.  Instead, net_pkt provides functions which "
+"hide all the complexity of potential non-contiguous access."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:206
+msgid ""
+"Data movement into the buffer is made through a cursor maintained within "
+"each net_pkt.  All read/write operations affect this cursor. Note as well"
+" that read or write functions are strict on their length parameters: if "
+"it cannot r/w the given length it will fail. Length is not interpreted as"
+" an upper limit, it is instead the exact amount of data that must be read"
+" or written."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:213
+msgid ""
+"As there are two paths, TX and RX, there are two access modes: write and "
+"overwrite.  This might sound a bit unusual, but is in fact simple and "
+"provides flexibility."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:217
+msgid ""
+"In write mode, whatever is written in the buffer affects the length of "
+"actual data present in the buffer. Buffer length should not be confused "
+"with the buffer size which is a limit any mode cannot pass. In overwrite "
+"mode then, whatever is written must happen on valid data, and will not "
+"affect the buffer length. By default, a newly allocated net_pkt is on "
+"write mode, and its cursor points to the beginning of its buffer."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:225
+msgid ""
+"Let's see now, step by step, the functions and how they behave depending "
+"on the mode."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:228
+msgid ""
+"When freshly allocated with a buffer of 500 bytes, a net_pkt has 0 "
+"length, which means no valid data is in its buffer. One could verify this"
+" by:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:236
+msgid "Now, let's write 8 bytes:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:242
+msgid ""
+"The buffer length is now 8 bytes. There are various helpers to write a "
+"byte, or big endian uint16_t, uint32_t."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:251
+msgid ""
+"Logically, net_pkt's length is now 15. But if we try to read at this "
+"point, it will fail because there is nothing to read at the cursor where "
+"we are at in the net_pkt. It is possible, while in write mode, to read "
+"what has been already written by resetting the cursor of the net_pkt. For"
+" instance:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:262
+msgid ""
+"This will reset the cursor of the pkt to the beginning of the buffer and "
+"then let you read the actual 15 bytes present. The cursor is then again "
+"pointing at the end of the buffer."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:266
+msgid "To set a large area with the same byte, a memset function is provided:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:272
+msgid "Our net_pkt has now a length of 20 bytes."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:274
+msgid ""
+"Switching between modes can be achieved via "
+":c:func:`net_pkt_set_overwrite` function. It is possible to switch mode "
+"back and forth at any time.  The net_pkt will be set to overwrite and its"
+" cursor reset:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:284
+msgid ""
+"Now the same operators can be used, but it will be limited to the "
+"existing data in the buffer, i.e. 20 bytes."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:287
+msgid ""
+"If it is necessary to know how much space is available in the net_pkt "
+"call:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:294
+msgid "Or, if headers space needs to be accounted for, call:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:300
+msgid ""
+"If you want to place the cursor at a known position use the function "
+":c:func:`net_pkt_skip`.  For example, to go after the IP header, use:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:310
+msgid "Data access"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:312
+msgid ""
+"Though the API shown previously is rather simple, it involves always "
+"copying things to and from the net_pkt buffer. In many occasions, it is "
+"more relevant to access the information stored in the buffer "
+"contiguously, especially with network packets which embed headers."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:317
+msgid ""
+"These headers are, most of the time, a known fixed set of bytes. It is "
+"then more natural to have a structure representing a certain type of "
+"header.  In addition to this, if it is known the header size appears in a"
+" contiguous area of the buffer, it will be way more efficient to cast the"
+" actual position in the buffer to the type of header. Either for reading "
+"or writing the fields of such header, accessing it directly will save "
+"memory."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:325
+msgid ""
+"Net pkt comes with a dedicated API for this, built on top of the "
+"previously described API. It is able to handle both contiguous and non-"
+"contiguous access transparently."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:329
+msgid ""
+"There are two macros used to define a data access descriptor: "
+":c:macro:`NET_PKT_DATA_ACCESS_DEFINE` when it is not possible to tell if "
+"the data will be in a contiguous area, and "
+":c:macro:`NET_PKT_DATA_ACCESS_CONTIGUOUS_DEFINE` when it is guaranteed "
+"the data is in a contiguous area."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:335
+msgid ""
+"Let's take the example of IP and UDP. Both IPv4 and IPv6 headers are "
+"always found at the beginning of the packet and are small enough to fit "
+"in a net_buf of 128 bytes (for instance, though 64 bytes could be "
+"chosen)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:347
+msgid ""
+"It would be the same for struct net_ipv4_hdr. For a UDP header it is "
+"likely not to be in a contiguous area in IPv6 for instance so:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:358
+msgid ""
+"At this point, the cursor of the net_pkt points at the beginning of the "
+"requested data. On the RX path, these headers will be read but not "
+"modified so to proceed further the cursor needs to advance past the data."
+" There is a function dedicated for this:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:367
+msgid ""
+"On the TX path, however, the header fields have been modified. In such a "
+"case:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:374
+msgid ""
+"If the data are in a contiguous area, it will advance the cursor "
+"relevantly. If not, it will write the data and the cursor will be "
+"updated. Note that :c:func:`net_pkt_set_data` could be used in the RX "
+"path as well, but it is slightly faster to use "
+":c:func:`net_pkt_acknowledge_data` as this one does not care about "
+"contiguity at all, it just advances the cursor via :c:func:`net_pkt_skip`"
+" directly."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/net_pkt.rst:384
+msgid "API Reference"
+msgstr ""
+

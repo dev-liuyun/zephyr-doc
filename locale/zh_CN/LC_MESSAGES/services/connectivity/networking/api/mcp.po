@@ -1,0 +1,331 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2026 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 4.5.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 07:33+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../src/services/connectivity/networking/api/mcp.rst:4
+msgid "MCP Server"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:11
+msgid "Overview"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:13
+msgid ""
+"The `Model Context Protocol`_ (MCP) is an open standard for connecting AI"
+" applications to external data sources and tools. It defines a JSON-RPC-"
+"based communication protocol between MCP clients (AI agents) and MCP "
+"servers (capability providers)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:18
+msgid ""
+"The Zephyr MCP Server library implements the server role of the MCP "
+"specification (version 2025-11-25). It allows networked Zephyr devices to"
+" expose tools that AI agents can discover and invoke over HTTP. The "
+"library builds on existing Zephyr subsystems: the HTTP server library for"
+" transport and the JSON library for serialization."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:26
+msgid ""
+"This library is marked :ref:`experimental <api_lifecycle_experimental>`. "
+"Only the tool service with text responses is implemented. Additional "
+"features, like more content types, session management, SSE streaming, "
+"authorization and other services are planned for future releases."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:34
+msgid "Architecture"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:36
+msgid "MCP Server layered architecture"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:55
+msgid "Application"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:56
+msgid ""
+"Registers tools and implements their callbacks. Tool execution results "
+"are submitted back to the core via "
+":c:func:`mcp_server_submit_tool_message`."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:59
+msgid "MCP Server Core"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:60
+msgid ""
+"Implements the MCP protocol state machines. Manages client connections, a"
+" tool registry, execution tracking, and a configurable worker thread "
+"pool. A health monitor thread enforces timeouts and triggers "
+"cancellations."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:64
+msgid "JSON Processing"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:65
+msgid ""
+"Serializes outgoing responses and deserializes incoming JSON-RPC requests"
+" using the Zephyr JSON library."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:68
+msgid "Transport Layer"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:69
+msgid ""
+"Abstracts the network protocol. The included HTTP transport uses the "
+"Zephyr HTTP server library. A mock transport is available for unit "
+"testing."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:73
+msgid "HTTP Transport and Asynchronous Responses"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:75
+msgid ""
+"Zephyr's HTTP server runs in a single thread and processes one request at"
+" a time across all connections. A resource callback must return before "
+"the server can handle the next request from any client. Because tool "
+"execution may take longer than acceptable for blocking the entire server,"
+" the MCP HTTP transport implements a polling-to-SSE fallback:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:81
+msgid ""
+"On a POST request, the transport polls internally for a tool response up "
+"to :kconfig:option:`CONFIG_MCP_HTTP_TIMEOUT_MS` (checked every "
+":kconfig:option:`CONFIG_MCP_HTTP_POLL_INTERVAL_MS`)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:84
+msgid ""
+"If a response is ready within this window, it is returned directly as "
+"``application/json``."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:86
+msgid ""
+"If the timeout expires, the transport switches to SSE mode: it returns a "
+"``text/event-stream`` response containing only an event ID (no data). "
+"This signals the client that the response is pending and it should start "
+"polling with periodic GET requests (interval controlled by "
+":kconfig:option:`CONFIG_MCP_HTTP_SSE_RETRY_MS`)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:91
+msgid ""
+"The client then issues the periodic GET requests with a ``Last-Event-Id``"
+" header. If a result is ready, the server sends the response and ends the"
+" SSE stream. If the result is not ready, the server sends a retry "
+"response again."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:98
+msgid ""
+"This is not full SSE streaming. The mechanism only delivers deferred "
+"responses for requests that could not complete within the initial HTTP "
+"timeout. Server-initiated notifications and streaming tool output are not"
+" supported in this phase."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:104
+msgid "Configuration"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:106
+msgid ""
+"Enable the library with :kconfig:option:`CONFIG_MCP_SERVER`. The "
+"transport is selected through :kconfig:option:`CONFIG_MCP_TRANSPORT_HTTP`"
+" (default) or :kconfig:option:`CONFIG_MCP_TRANSPORT_MOCK` (testing only)."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:110
+msgid "Minimal ``prj.conf``:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:120
+msgid "Key configuration groups:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:122
+msgid "Scalability"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:123
+msgid ""
+":kconfig:option:`CONFIG_MCP_MAX_CLIENTS`, "
+":kconfig:option:`CONFIG_MCP_MAX_CLIENT_REQUESTS`, "
+":kconfig:option:`CONFIG_MCP_MAX_TOOLS`, "
+":kconfig:option:`CONFIG_MCP_REQUEST_WORKERS`"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:128
+msgid "Timeouts"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:129
+msgid ""
+":kconfig:option:`CONFIG_MCP_TOOL_EXEC_TIMEOUT_MS`, "
+":kconfig:option:`CONFIG_MCP_TOOL_IDLE_TIMEOUT_MS`, "
+":kconfig:option:`CONFIG_MCP_TOOL_CANCEL_TIMEOUT_MS`, "
+":kconfig:option:`CONFIG_MCP_CLIENT_TIMEOUT_MS` "
+":kconfig:option:`CONFIG_MCP_HTTP_TIMEOUT_MS`"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:135
+msgid "Memory allocation"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:136
+msgid ""
+":kconfig:option:`CONFIG_MCP_ALLOC_SLAB` (default) provides deterministic,"
+" fragmentation-free allocation using pre-allocated slabs. "
+":kconfig:option:`CONFIG_MCP_ALLOC_HEAP` uses ``k_malloc``/``k_free`` for "
+"on-demand allocation at the cost of possible fragmentation."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:142
+msgid "Usage"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:145
+msgid "Server Setup"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:167
+msgid "Tool Registration"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:204
+msgid ""
+"The ``.data`` field accepts a plain text string. The server wraps it into"
+" an MCP-compliant ``\"text\"`` content item automatically. Maximum length"
+" is :kconfig:option:`CONFIG_MCP_TOOL_RESULT_MAX_LEN`."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:209
+msgid "Tool Callback Patterns"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:211
+msgid "Blocking"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:212
+msgid ""
+"Short-running tools execute directly in the worker thread and call "
+":c:func:`mcp_server_submit_tool_message` before returning. The worker "
+"stack size is :kconfig:option:`CONFIG_MCP_REQUEST_WORKER_STACK_SIZE`."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:216
+msgid "Asynchronous"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:217
+msgid ""
+"Long-running tools should spawn a dedicated thread, return immediately "
+"from the callback, and submit the response later using the provided "
+"execution token. Periodic pings (``MCP_USR_TOOL_PING``) prevent the "
+"health monitor from cancelling idle executions."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:222
+msgid "Cancellation"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:223
+msgid ""
+"When the health monitor or a client requests cancellation, the callback "
+"is invoked with ``MCP_TOOL_CANCEL_REQUEST``. The tool should stop work "
+"and submit ``MCP_USR_TOOL_CANCEL_ACK``."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:228
+msgid "Tool Removal"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:230
+msgid ""
+"Tools can be removed at runtime with :c:func:`mcp_server_remove_tool`. "
+"The call returns ``-EBUSY`` if the tool is currently executing; retry "
+"later."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:234
+msgid "Limitations"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:236
+msgid "The following MCP features are not yet implemented:"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:238
+msgid "Resources, prompts, sampling, roots, and session management"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:239
+msgid "Server-initiated notifications and streaming tool output"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:240
+msgid "Image and embedded-resource content types (only ``\"text\"`` is supported)"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:241
+msgid "Full SSE transport (only deferred response delivery is supported)"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:244
+msgid "Testing"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:246
+msgid ""
+"Unit tests are available under :zephyr_file:`tests/net/lib/mcp/`. They "
+"use the mock transport (:kconfig:option:`CONFIG_MCP_TRANSPORT_MOCK`) to "
+"exercise protocol logic without a network stack."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:251
+msgid "Sample"
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:253
+msgid ""
+"See :zephyr:code-sample:`mcp-server-hello-world` for a working example "
+"that registers multiple tools including GPIO-based LED control."
+msgstr ""
+
+#: ../src/services/connectivity/networking/api/mcp.rst:257
+msgid "API Reference"
+msgstr ""
+

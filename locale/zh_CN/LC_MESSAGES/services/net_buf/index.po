@@ -1,0 +1,728 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2015-2026 Zephyr Project members and individual contributors
+# This file is distributed under the same license as the Zephyr Project
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Zephyr Project 4.5.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 07:33+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: ../src/services/net_buf/index.rst:4
+msgid "Network Buffers"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:12
+msgid "Overview"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:14
+msgid ""
+"Network buffers are a core concept of how the networking stack (as well "
+"as the Bluetooth stack) pass data around. The API for them is defined in "
+":zephyr_file:`include/zephyr/net_buf.h`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:19
+msgid "Buffer Layout"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:21
+msgid ""
+"The data of a buffer is kept in a block of storage whose size is fixed "
+"when the buffer is allocated. The data does not have to start at the "
+"beginning of the storage: there can be free space before it, called the "
+"headroom, and after it, called the tailroom."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:26
+msgid "Layout of a network buffer"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:45
+msgid "Four fields of the buffer describe this layout:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:47
+msgid "``data``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:48
+msgid "Points to the start of the data."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:50 ../src/services/net_buf/index.rst:216
+#: ../src/services/net_buf/index.rst:221
+msgid "``len``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:51
+msgid "Length of the data behind the ``data`` pointer."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:53
+msgid "``size``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:54
+msgid "Size of the storage, headroom and tailroom included."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:56
+msgid "``__buf``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:57
+msgid ""
+"Start of the storage. Not to be accessed directly: use the ``data`` "
+"pointer instead."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:60
+msgid ""
+"The headroom is returned by :c:func:`net_buf_headroom`, the tailroom by "
+":c:func:`net_buf_tailroom`, and :c:func:`net_buf_tail` returns ``data + "
+"len``, where the next byte added to the buffer goes. The room left for "
+"more data is the tailroom, not ``size`` minus ``len``: ``size`` counts "
+"the headroom as well."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:67
+msgid "Creating buffers"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:69
+msgid ""
+"A :c:struct:`net_buf` is allocated from a pool, which is defined first, "
+"with the macro of the pool's type (see `Pool Types`_). A "
+":c:struct:`net_buf_simple` needs no pool (see `Simple Buffers`_). A pool "
+"of fixed-size buffers is defined with:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:78
+msgid ""
+"The pool is a static variable, so if it's needed to be exported to "
+"another module a separate pointer is needed."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:81
+msgid "Once the pool has been defined, buffers can be allocated from it with:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:87
+msgid ""
+"There is no explicit initialization function for the pool or its buffers,"
+" rather this is done implicitly as :c:func:`net_buf_alloc` gets called."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:91
+msgid ""
+"If there is a need to reserve space in the buffer for protocol headers to"
+" be prepended later, it's possible to reserve this headroom with:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:98
+msgid ""
+"In addition to actual protocol data and generic parsing context, network "
+"buffers may also contain protocol-specific context, known as user data. "
+"The user data size is a property of the pool: every buffer of the pool "
+"has ``user_data_size`` bytes of it, returned by "
+":c:func:`net_buf_user_data`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:104
+msgid ""
+"The last argument of the pool definition is an optional destroy callback."
+" When the last reference to a buffer is released, the callback is called "
+"instead of returning the buffer to the pool, and it must eventually call "
+":c:func:`net_buf_destroy` to return it."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:109
+msgid ""
+"The buffers have native support for being passed through k_fifo kernel "
+"objects. Use :c:func:`k_fifo_put` and :c:func:`k_fifo_get` to pass buffer"
+" from one thread to another."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:113
+msgid ""
+"Buffers can also be kept in a :c:type:`sys_slist_t` through their "
+"``node`` field. :c:func:`net_buf_slist_put` and "
+":c:func:`net_buf_slist_get` append and remove a buffer under a spinlock, "
+"so that a list can be shared between threads and interrupt handlers as "
+"long as every access to it goes through these two functions. Use them "
+"instead of :c:func:`sys_slist_append` and :c:func:`sys_slist_get` for "
+"such a list. A buffer has a single ``node`` field, so it can be in only "
+"one FIFO or list at a time, however many references to it exist."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:123
+msgid "Pool Types"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:125
+msgid "The pool type determines where the data of its buffers comes from:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:131
+msgid "Pool"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:132
+msgid "Data storage"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:133
+msgid "Data allocation"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:134
+msgid ":c:macro:`NET_BUF_POOL_FIXED_DEFINE`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:135
+msgid "A static array with one chunk of ``data_size`` bytes per buffer."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:136
+msgid "Always the full chunk. Never waits."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:137
+msgid ":c:macro:`NET_BUF_POOL_VAR_DEFINE`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:138
+msgid "A heap of ``data_size`` bytes shared by the buffers of the pool."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:139
+msgid ""
+"The size requested for each buffer. Waits for heap memory until the "
+"allocation timeout expires."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:141
+msgid ":c:macro:`NET_BUF_POOL_VAR_ALIGN_DEFINE`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:142
+msgid "Same as :c:macro:`NET_BUF_POOL_VAR_DEFINE`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:143
+msgid ""
+"Same as :c:macro:`NET_BUF_POOL_VAR_DEFINE`, with the start of the data "
+"aligned to ``align`` and the allocation rounded up to a multiple of it. A"
+" request for less than ``align`` bytes fails, unless it is for no data at"
+" all."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:147
+msgid ":c:macro:`NET_BUF_POOL_HEAP_DEFINE`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:148
+msgid ""
+"The system heap, through :c:func:`k_malloc`. Needs "
+":kconfig:option:`CONFIG_HEAP_MEM_POOL_SIZE`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:150
+msgid ""
+"The size requested for each buffer. Never waits: fails at once when the "
+"heap is exhausted."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:153
+msgid ""
+"In every pool type the buffers themselves come from a fixed array of "
+"``buf_count`` entries, and an allocation waits for a free one until its "
+"timeout expires. The data is allocated after that, within what is left of"
+" the same timeout. An allocation from a heap pool can therefore return "
+"``NULL`` even with :c:macro:`K_FOREVER`. Each allocation from a variable "
+"or heap pool also uses a few bytes of the heap for bookkeeping, which the"
+" size of a variable pool's heap has to allow for."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:161
+msgid ""
+":c:func:`net_buf_alloc` allocates a buffer with the fixed data size of "
+"its pool and is meant for fixed pools: from a variable or heap pool it "
+"returns a buffer without data storage. Use :c:func:`net_buf_alloc_len` "
+"with those. :c:func:`net_buf_alloc_with_data` works with every pool type:"
+" the buffer then uses storage given by the caller, and the pool allocates"
+" no data for it. The buffer starts with all of that storage as its data, "
+"so it has no tailroom, and releasing the buffer does not release the "
+"storage: the caller keeps it valid for as long as the buffer exists."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:171
+msgid "Allocation Timeouts"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:173
+msgid ""
+"The timeout of an allocation is how long it may wait for a free buffer "
+"and, in a variable pool, for memory for the data. An interrupt handler "
+"cannot wait and has to use :c:macro:`K_NO_WAIT`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:177
+msgid ""
+"A thread that waits with :c:macro:`K_FOREVER` on a pool whose buffers "
+"only it frees, directly or through work that it processes itself, never "
+"wakes up. Use a finite timeout in such a context and handle the ``NULL`` "
+"return."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:183
+msgid "Common Operations"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:185
+msgid ""
+"The network buffer API provides some useful helpers for encoding and "
+"decoding data in the buffers. To fully understand these helpers it's good"
+" to understand the basic names of operations used with them:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:189
+msgid "Where the four operations change the data of a buffer"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:209
+msgid "Operation"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:210
+msgid "Works at"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:211
+msgid "Changes"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:212
+msgid "Needs"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:213
+msgid "Typical use"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:214
+msgid "Add"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:215 ../src/services/net_buf/index.rst:220
+msgid "End of the data"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:217
+msgid "Enough tailroom"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:218
+msgid "Encoding a message from its start"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:219
+msgid "Remove"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:222 ../src/services/net_buf/index.rst:232
+msgid "Enough data"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:223
+msgid "Decoding a trailer, such as a checksum"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:224
+msgid "Push"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:225 ../src/services/net_buf/index.rst:230
+msgid "Start of the data"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:226 ../src/services/net_buf/index.rst:231
+msgid "``data`` and ``len``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:227
+msgid "Enough headroom"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:228
+msgid "Prepending the header of a lower layer"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:229
+msgid "Pull"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:233
+msgid "Decoding a header"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:235
+msgid "Each operation has a function per type of data, for instance for Add:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:237
+msgid "``net_buf_add_mem()``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:238
+msgid "Copies a memory area."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:240
+msgid "``net_buf_add_u8()``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:241
+msgid "Adds an 8-bit value."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:243
+msgid "``net_buf_add_le16()``, ``net_buf_add_be16()``"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:244
+msgid ""
+"Add a 16-bit value in little-endian or big-endian byte order. Both byte "
+"orders also exist for 24, 32, 40, 48 and 64 bits."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:247
+msgid ""
+"Push, Pull and Remove have the same set, named ``net_buf_push_*()``, "
+"``net_buf_pull_*()`` and ``net_buf_remove_*()``. The fixed-width variants"
+" of Pull and Remove return the value they pulled or removed. "
+":c:func:`net_buf_add`, :c:func:`net_buf_push` and :c:func:`net_buf_pull` "
+"move the boundary by a length without copying anything, and return a "
+"pointer into the buffer:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:262
+msgid "Simple Buffers"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:264
+msgid ""
+":c:struct:`net_buf` is built around :c:struct:`net_buf_simple`, which has"
+" only the four fields of the buffer layout. What :c:struct:`net_buf` adds"
+" is what a buffer needs to be passed between contexts: the reference "
+"count, the pool that the buffer returns to, the link for FIFOs and lists,"
+" the fragment chain and the user data."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:270
+msgid ""
+"A :c:struct:`net_buf_simple` is enough for a buffer that one function or "
+"object uses on its own, such as a short message encoded on the stack. "
+":c:macro:`NET_BUF_SIMPLE_DEFINE` defines one together with its storage, "
+"and :c:macro:`NET_BUF_SIMPLE_DEFINE_STATIC` a static one. Each of the "
+"add, remove, push and pull functions has a ``net_buf_simple_`` variant:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:283
+msgid ""
+"A parser that hands a buffer to code that pulls data from it can save the"
+" position of the data first with :c:func:`net_buf_simple_save` and return"
+" to it afterwards with :c:func:`net_buf_simple_restore`:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:298
+msgid ""
+"The saved state is the position of the data, not its content: data "
+"written into the buffer in between is not undone."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:302
+msgid "Fragments"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:304
+msgid ""
+"Data that does not fit in one buffer, or that is put together from "
+"pieces, is kept in a chain of buffers linked through their ``frags`` "
+"field. The first buffer of the chain is its head."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:308
+msgid "A chain of three buffers"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:345
+msgid ""
+"Each buffer of the chain has its own headroom and tailroom, and its "
+"``len`` counts only its own data. :c:func:`net_buf_frags_len` returns the"
+" length of the data in the whole chain."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:349
+msgid ""
+":c:func:`net_buf_frag_add` adds a fragment to the end of a chain, "
+":c:func:`net_buf_frag_insert` inserts one after a given buffer, and "
+":c:func:`net_buf_frag_del` removes one and releases the chain's reference"
+" to it. Who owns the buffers of a chain is described in `Ownership`_."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:355
+msgid ""
+"Some functions work on the data of a whole chain: "
+":c:func:`net_buf_linearize` copies data out of it into a contiguous "
+"buffer, :c:func:`net_buf_append_bytes` adds data to its end and allocates"
+" more fragments as needed, and :c:func:`net_buf_data_match` compares data"
+" with its content. Each returns a length that can be less than requested."
+" :c:func:`net_buf_skip` removes data from the start of a chain, releases "
+"the fragments it empties and returns what is left of the chain."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:364 ../src/services/net_buf/index.rst:482
+msgid "Ownership"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:366
+msgid ""
+"A :c:struct:`net_buf` is reference counted, unlike a "
+":c:struct:`net_buf_simple`. A newly allocated buffer has one reference, "
+"and the buffer returns to its pool when the last reference is released. "
+"Each reference has exactly one owner. The owner either moves the "
+"reference to a new owner, such as a FIFO, a list or a function that takes"
+" ownership of the buffer, or releases it. After the move the previous "
+"owner must no longer use the buffer, unless it holds another reference of"
+" its own, acquired with :c:func:`net_buf_ref`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:375
+msgid ""
+"Two helpers operate on the pointer that holds a reference, so that the "
+"previous owner is left with ``NULL`` instead of a pointer to a buffer it "
+"no longer owns. :c:func:`net_buf_take` moves the reference out of the "
+"pointer, and :c:func:`net_buf_drop` releases it. :c:func:`net_buf_drop` "
+"is meant for a pointer that outlives the release, such as a structure "
+"member, or one that may already be ``NULL``. A local pointer that holds a"
+" reference as it goes out of scope only needs :c:func:`net_buf_unref`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:383
+msgid ""
+"A fragment chain is owned through its head. Each buffer in the chain owns"
+" a reference to the next fragment and releases it when the buffer itself "
+"is freed, so releasing the last reference to the head releases the chain "
+"up to the first fragment that is still referenced elsewhere. "
+":c:func:`net_buf_frag_insert` takes ownership of the fragment it is "
+"given, and so does :c:func:`net_buf_frag_add` when the head is not "
+"``NULL``. With a ``NULL`` head, :c:func:`net_buf_frag_add` returns the "
+"fragment with a new reference and the caller keeps its own."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:392
+msgid ""
+"A function or callback that is given a buffer does one of the following "
+"with the reference, and its documentation should say which:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:395
+msgid "Borrows"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:396
+msgid ""
+"The function may use the buffer until it returns, but may neither keep "
+"nor move it. To keep a borrowed buffer, it acquires a reference of its "
+"own with :c:func:`net_buf_ref` first."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:400
+msgid "Takes ownership"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:401
+msgid "The reference moves to the function on every return, errors included."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:403
+msgid "Takes ownership on success"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:404
+msgid ""
+"The reference moves only if the function succeeds. On error the caller "
+"still owns the buffer."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:407
+msgid ""
+"Putting a buffer in a FIFO or a list moves the reference to the queue. "
+"The receiving side may process and free the buffer even before "
+":c:func:`k_fifo_put` returns, for instance when a higher-priority thread "
+"is waiting on the FIFO. Move the reference with :c:func:`net_buf_take` in"
+" the same expression:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:417
+msgid ""
+"Do this even where ``buf`` goes out of scope right after the call: a "
+"plain pointer argument looks the same as one that is only borrowed, while"
+" :c:func:`net_buf_take` shows at the call site that the reference moves."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:421
+msgid ""
+"Passing ``net_buf_take(&buf)`` as an argument only works for calls that "
+"always take ownership, such as :c:func:`k_fifo_put`, "
+":c:func:`net_buf_slist_put` and :c:func:`net_buf_frag_insert`. When a "
+"function that takes ownership only on success is given a plain pointer, "
+"the caller's pointer is unchanged either way, and only the return value "
+"tells whether the buffer is still its own."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:428
+msgid ""
+"New functions that take ownership should therefore take a pointer to the "
+"caller's buffer pointer, and move the reference out with "
+":c:func:`net_buf_take` when they take it. The caller's pointer is then "
+"``NULL`` exactly when ownership has moved, and :c:func:`net_buf_drop` is "
+"correct after the call whatever the outcome:"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:455
+msgid ""
+"Changing an existing function to this form breaks its callers, so it is "
+"best done when the function is reworked anyway."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:459
+msgid "Debugging"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:461
+msgid ":kconfig:option:`CONFIG_NET_BUF_LOG`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:462
+msgid ""
+"Enables the logs of the library. At the warning log level or higher, one "
+"of them is a warning when an allocation with :c:macro:`K_FOREVER` has to "
+"wait for a buffer, which points at the deadlock described in `Allocation "
+"Timeouts`_."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:467
+msgid ":kconfig:option:`CONFIG_NET_BUF_POOL_USAGE`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:468
+msgid ""
+"Tracks how many buffers of each pool are free and the most that were in "
+"use at the same time, returned by :c:func:`net_buf_get_available` and "
+":c:func:`net_buf_get_max_used`. This helps to size a pool."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:472
+msgid ":kconfig:option:`CONFIG_NET_BUF_HARDENING`"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:473
+msgid ""
+"Adds checks to the add, remove, push and pull functions that do not "
+"depend on assertions, which are disabled by default. An operation that is"
+" refused does not always report it to the caller. "
+":c:func:`net_buf_is_valid` checks on demand that a buffer is consistent "
+"and still referenced."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:480
+msgid "Common Mistakes"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:483
+msgid ""
+"A buffer that is not released on an error path is lost to its pool, and "
+"the pool runs dry much later, far from the cause. A buffer that is "
+"released twice can return to its pool while another owner still uses it. "
+"Follow the rules in `Ownership`_: every reference has one owner, a move "
+"to a queue or to a function that always takes ownership is written with "
+":c:func:`net_buf_take`, and a stored reference is released with "
+":c:func:`net_buf_drop`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:491
+msgid "Two threads on one buffer"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:492
+msgid ""
+"The pool is protected against concurrent allocation and release, but the "
+"fields of a buffer are not: two threads must not change the ``data``, "
+"``len`` or ``frags`` of one buffer at the same time. Pass the buffer from"
+" one thread to the other through a queue, or let each hold its own "
+"reference and leave the buffer unchanged. Pulling data changes it too: a "
+"thread that parses a shared buffer pulls from a "
+":c:struct:`net_buf_simple` of its own, set up with "
+":c:func:`net_buf_simple_clone`, which points to the same data."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:501
+msgid "Headroom and tailroom"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:502
+msgid ""
+":c:func:`net_buf_push` needs headroom, which :c:func:`net_buf_reserve` "
+"sets aside before any data is added, and :c:func:`net_buf_add` needs "
+"tailroom: the room left for more data is :c:func:`net_buf_tailroom`, not "
+"``size``. Running out of either is checked only by assertions, which are "
+"disabled by default, or by :kconfig:option:`CONFIG_NET_BUF_HARDENING`. A "
+"push or a pull also moves the ``data`` pointer, so a copy of it taken "
+"before is stale afterwards, and nothing checks that."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:511
+msgid "Pool sizing"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:512
+msgid ""
+"A pool shared by independent data flows, such as transmit and receive, "
+"lets one of them starve the other. Give each flow its own pool and size "
+"it from the number of buffers that are in use at the same time, measured "
+"with :kconfig:option:`CONFIG_NET_BUF_POOL_USAGE` (see `Debugging`_)."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:518
+msgid "User data"
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:519
+msgid ""
+"Every layer that holds a buffer can read and write its user data, and the"
+" user data changes hands together with the buffer. Do not assume that it "
+"is preserved when the buffer is passed on, unless the receiving API "
+"documents that. State that only one module needs can instead be kept in "
+"an array next to the pool, indexed with :c:func:`net_buf_id`."
+msgstr ""
+
+#: ../src/services/net_buf/index.rst:526
+msgid "API Reference"
+msgstr ""
+
