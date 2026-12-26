@@ -22,93 +22,67 @@ msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:4
 msgid "CI Test Plan Selector (test_plan_v2)"
-msgstr ""
+msgstr "CI 测试计划选择器（test_plan_v2）"
 
 #: ../src/develop/test/ci_test_plan.rst:6
-msgid ""
-"The CI test plan selector is a modular Python script located at "
-"``scripts/ci/test_plan_v2.py``.  Its purpose is to analyse the set of "
-"files changed in a Pull Request and emit a targeted twister test plan — "
-"exercising only the tests that are plausibly affected by the change while"
-" avoiding a full tree-wide run on every commit."
-msgstr ""
+msgid "The CI test plan selector is a modular Python script located at ``scripts/ci/test_plan_v2.py``.  Its purpose is to analyse the set of files changed in a Pull Request and emit a targeted twister test plan — exercising only the tests that are plausibly affected by the change while avoiding a full tree-wide run on every commit."
+msgstr "CI 测试计划选择器是一个模块化 Python 脚本，位于 ``scripts/ci/test_plan_v2.py``\\ 。它分析拉取请求中发生变更的文件，生成有针对性的 Twister 测试计划，仅运行可能受变更影响的测试，避免每次提交都对整个代码树运行全量测试。"
 
 #: ../src/develop/test/ci_test_plan.rst:12
 msgid "The script writes two artefacts:"
-msgstr ""
+msgstr "该脚本生成两个文件："
 
 #: ../src/develop/test/ci_test_plan.rst:14
 msgid "``testplan.json`` — passed to twister via ``twister --load-tests``."
-msgstr ""
+msgstr "``testplan.json`` —— 通过 ``twister --load-tests`` 传递给 Twister。"
 
 #: ../src/develop/test/ci_test_plan.rst:15
-msgid ""
-"``.testplan`` — a plain ``KEY=value`` environment file consumed by CI "
-"orchestration scripts, containing ``TWISTER_TESTS``, ``TWISTER_NODES``, "
-"and ``TWISTER_FULL``."
-msgstr ""
+msgid "``.testplan`` — a plain ``KEY=value`` environment file consumed by CI orchestration scripts, containing ``TWISTER_TESTS``, ``TWISTER_NODES``, and ``TWISTER_FULL``."
+msgstr "``.testplan`` —— 供 CI 编排脚本读取的纯文本环境变量文件，采用 ``KEY=value`` 格式，包含 ``TWISTER_TESTS``\\ 、\\ ``TWISTER_NODES`` 和 ``TWISTER_FULL``\\ 。"
 
 #: ../src/develop/test/ci_test_plan.rst:20
 msgid "Architecture"
-msgstr ""
+msgstr "架构"
 
 #: ../src/develop/test/ci_test_plan.rst:22
-msgid ""
-"The selector is built around a *strategy pipeline*.  Each strategy is an "
-"independent analyser that:"
-msgstr ""
+msgid "The selector is built around a *strategy pipeline*.  Each strategy is an independent analyser that:"
+msgstr "选择器以 *策略流水线* 为核心构建。每个策略都是一个独立的分析器，执行以下操作："
 
 #: ../src/develop/test/ci_test_plan.rst:25
-msgid ""
-"Receives the list of changed files (or the subset not yet consumed by "
-"earlier strategies)."
-msgstr ""
+msgid "Receives the list of changed files (or the subset not yet consumed by earlier strategies)."
+msgstr "接收变更文件列表（或其中尚未被前序策略消费的文件子集）。"
 
 #: ../src/develop/test/ci_test_plan.rst:27
 msgid "Inspects those files according to its own logic."
-msgstr ""
+msgstr "按照自身逻辑检查这些文件。"
 
 #: ../src/develop/test/ci_test_plan.rst:28
-msgid ""
-"Returns a list of :class:`TwisterCall` descriptors and the set of files "
-"it has *handled*."
-msgstr ""
+msgid "Returns a list of :class:`TwisterCall` descriptors and the set of files it has *handled*."
+msgstr "返回 :class:`TwisterCall` 描述符列表以及该策略 *已处理* 的文件集合。"
 
 #: ../src/develop/test/ci_test_plan.rst:31
-msgid ""
-"The :class:`Orchestrator` drives the pipeline, merges all results into a "
-":class:`PlanAccumulator`, deduplicates test suites, and writes the output"
-" files."
-msgstr ""
+msgid "The :class:`Orchestrator` drives the pipeline, merges all results into a :class:`PlanAccumulator`, deduplicates test suites, and writes the output files."
+msgstr ":class:`Orchestrator` 驱动流水线运行，将所有结果合并到 :class:`PlanAccumulator` 中，对测试套件去重，并写入输出文件。"
 
 #: ../src/develop/test/ci_test_plan.rst:36
 msgid "Strategy ordering"
-msgstr ""
+msgstr "策略执行顺序"
 
 #: ../src/develop/test/ci_test_plan.rst:38
 msgid "Strategies run in a fixed order that reflects two principles:"
-msgstr ""
+msgstr "策略按固定顺序执行，该顺序遵循两项原则："
 
 #: ../src/develop/test/ci_test_plan.rst:40
-msgid ""
-"**Specificity over generality.** The most precise strategies run first.  "
-"A file that lives inside ``tests/kernel/sched/`` is handled definitively "
-"by :class:`DirectTestStrategy` (run exactly those tests) before the "
-"catch-all :class:`MaintainerAreaStrategy` can add an entire Kernel area "
-"sweep."
-msgstr ""
+msgid "**Specificity over generality.** The most precise strategies run first.  A file that lives inside ``tests/kernel/sched/`` is handled definitively by :class:`DirectTestStrategy` (run exactly those tests) before the catch-all :class:`MaintainerAreaStrategy` can add an entire Kernel area sweep."
+msgstr "**具体策略优先于通用策略。** 最精准的策略最先执行。对于 ``tests/kernel/sched/`` 下的文件，\\ :class:`DirectTestStrategy` 会先完成处理（仅运行该目录下的测试），从而避免兜底策略 :class:`MaintainerAreaStrategy` 添加整个内核维护区域的全量测试。"
 
 #: ../src/develop/test/ci_test_plan.rst:46
-msgid ""
-"**Consume-before-additive.** Consuming strategies run before additive "
-"ones.  Once a consuming strategy claims a file, downstream strategies "
-"never see it.  This prevents a change to a board file from also "
-"triggering a driver compat scan and a Kconfig sweep for the same path."
-msgstr ""
+msgid "**Consume-before-additive.** Consuming strategies run before additive ones.  Once a consuming strategy claims a file, downstream strategies never see it.  This prevents a change to a board file from also triggering a driver compat scan and a Kconfig sweep for the same path."
+msgstr "**消费型策略先于追加型策略。** 消费型策略在追加型策略之前执行。消费型策略一旦认领某个文件，后续策略就不会再收到该文件。这样可以避免开发板文件的变更同时触发针对同一路径的驱动兼容性扫描和 Kconfig 全面扫描。"
 
 #: ../src/develop/test/ci_test_plan.rst:52
 msgid "The current order is:"
-msgstr ""
+msgstr "当前执行顺序如下："
 
 #: ../src/develop/test/ci_test_plan.rst:58
 msgid "#"
@@ -116,15 +90,15 @@ msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:59
 msgid "Strategy"
-msgstr ""
+msgstr "策略"
 
 #: ../src/develop/test/ci_test_plan.rst:60
 msgid "Consumes"
-msgstr ""
+msgstr "是否消费文件"
 
 #: ../src/develop/test/ci_test_plan.rst:61
 msgid "Rationale"
-msgstr ""
+msgstr "设计依据"
 
 #: ../src/develop/test/ci_test_plan.rst:62
 msgid "0"
@@ -141,14 +115,11 @@ msgstr ""
 #: ../src/develop/test/ci_test_plan.rst:133
 #: ../src/develop/test/ci_test_plan.rst:139
 msgid "No"
-msgstr ""
+msgstr "否"
 
 #: ../src/develop/test/ci_test_plan.rst:65
-msgid ""
-"Scores the patchset using pydriller and lizard.  Must run first so the "
-"score is available to :class:`RiskClassifierStrategy`.  Emits no twister "
-"calls."
-msgstr ""
+msgid "Scores the patchset using pydriller and lizard.  Must run first so the score is available to :class:`RiskClassifierStrategy`.  Emits no twister calls."
+msgstr "使用 pydriller 和 lizard 对补丁集评分。必须最先执行，以便 :class:`RiskClassifierStrategy` 使用评分结果。此策略不生成任何 Twister 调用。"
 
 #: ../src/develop/test/ci_test_plan.rst:68
 msgid "1"
@@ -166,31 +137,23 @@ msgstr ""
 #: ../src/develop/test/ci_test_plan.rst:104
 #: ../src/develop/test/ci_test_plan.rst:110
 msgid "Yes"
-msgstr ""
+msgstr "是"
 
 #: ../src/develop/test/ci_test_plan.rst:71
-msgid ""
-"Silently drops files that can never affect tests (documentation, CI "
-"workflows, tooling).  Runs early so later strategies never waste effort "
-"on ignored paths."
-msgstr ""
+msgid "Silently drops files that can never affect tests (documentation, CI workflows, tooling).  Runs early so later strategies never waste effort on ignored paths."
+msgstr "静默丢弃不可能影响测试的文件（文档、CI 工作流、工具等）。尽早执行可避免后续策略在已忽略的路径上浪费资源。"
 
 #: ../src/develop/test/ci_test_plan.rst:74
 msgid "1b"
-msgstr ""
+msgstr "1b"
 
 #: ../src/develop/test/ci_test_plan.rst:75
 msgid ":class:`BoilerplateFilter`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:77
-msgid ""
-"Consumes files whose entire diff consists of whitespace adjustments, "
-"blank-line changes, SPDX licence identifiers, copyright notices, or bare "
-"comment delimiters.  Such changes cannot affect runtime behaviour, so "
-"removing them early keeps the pool clean for substantive strategies. "
-"Requires a git commit range; no-op otherwise."
-msgstr ""
+msgid "Consumes files whose entire diff consists of whitespace adjustments, blank-line changes, SPDX licence identifiers, copyright notices, or bare comment delimiters.  Such changes cannot affect runtime behaviour, so removing them early keeps the pool clean for substantive strategies. Requires a git commit range; no-op otherwise."
+msgstr "消费差异仅涉及空白字符调整、空行变更、SPDX 许可证标识符、版权声明或单独的注释定界符的文件。这些变更不会影响运行时行为，尽早移除这些文件可让后续策略专注于实质性变更。此策略需要指定 Git 提交范围，否则不执行任何操作。"
 
 #: ../src/develop/test/ci_test_plan.rst:82
 msgid "2"
@@ -201,12 +164,8 @@ msgid ":class:`DirectTestStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:85
-msgid ""
-"A changed test or sample file must trigger *only* that test, not an "
-"entire area-wide sweep.  Consuming this file prevents "
-":class:`MaintainerAreaStrategy` from also adding every test in the Kernel"
-" area when ``tests/kernel/sched/main.c`` is modified."
-msgstr ""
+msgid "A changed test or sample file must trigger *only* that test, not an entire area-wide sweep.  Consuming this file prevents :class:`MaintainerAreaStrategy` from also adding every test in the Kernel area when ``tests/kernel/sched/main.c`` is modified."
+msgstr "测试或示例文件发生变更时，必须 *仅* 触发对应的测试，避免运行整个维护区域的全量测试。消费此文件可防止 :class:`MaintainerAreaStrategy` 在 ``tests/kernel/sched/main.c`` 被修改时额外添加内核维护区域的所有测试。"
 
 #: ../src/develop/test/ci_test_plan.rst:89
 msgid "3"
@@ -217,11 +176,8 @@ msgid ":class:`SnippetStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:92
-msgid ""
-"Snippet changes are self-contained: only tests that declare the snippet "
-"in ``required_snippets`` need to run.  Consuming prevents downstream "
-"strategies from treating a snippet YAML as an unknown configuration file."
-msgstr ""
+msgid "Snippet changes are self-contained: only tests that declare the snippet in ``required_snippets`` need to run.  Consuming prevents downstream strategies from treating a snippet YAML as an unknown configuration file."
+msgstr "代码片段的变更影响范围有限，仅需运行在 ``required_snippets`` 中声明了该片段的测试。消费此文件可防止后续策略将代码片段的 YAML 文件视为未知配置文件。"
 
 #: ../src/develop/test/ci_test_plan.rst:96
 msgid "4"
@@ -232,11 +188,8 @@ msgid ":class:`BoardStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:99
-msgid ""
-"Board-specific changes require a targeted integration test on every board"
-" variant.  Consuming prevents a board ``.yaml`` file from also matching "
-"Kconfig and Header strategies."
-msgstr ""
+msgid "Board-specific changes require a targeted integration test on every board variant.  Consuming prevents a board ``.yaml`` file from also matching Kconfig and Header strategies."
+msgstr "针对特定开发板的变更需要在该开发板的每个变体上运行有针对性的集成测试。消费开发板的 ``.yaml`` 文件可避免该文件同时匹配 Kconfig 策略和头文件策略。"
 
 #: ../src/develop/test/ci_test_plan.rst:102
 msgid "5"
@@ -247,10 +200,8 @@ msgid ":class:`SoCStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:105
-msgid ""
-"SoC-level changes affect every board built on that SoC family. Consuming "
-"prevents the same ``soc/`` path from reaching the Kconfig sweep."
-msgstr ""
+msgid "SoC-level changes affect every board built on that SoC family. Consuming prevents the same ``soc/`` path from reaching the Kconfig sweep."
+msgstr "SoC 级别的变更会影响基于该 SoC 系列的所有开发板。消费相关文件可避免对同一 ``soc/`` 路径再执行 Kconfig 全面扫描。"
 
 #: ../src/develop/test/ci_test_plan.rst:108
 msgid "6"
@@ -261,11 +212,8 @@ msgid ":class:`ManifestStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:111
-msgid ""
-"A changed ``west.yml`` requires module-tagged integration tests, not a "
-"generic maintainer-area run.  Consuming the manifest file prevents the "
-"catch-all from adding unrelated tests."
-msgstr ""
+msgid "A changed ``west.yml`` requires module-tagged integration tests, not a generic maintainer-area run.  Consuming the manifest file prevents the catch-all from adding unrelated tests."
+msgstr "``west.yml`` 发生变更时，需要运行带有模块标签的集成测试，无需按维护区域运行通用测试。消费该清单文件（manifest）可防止兜底策略添加无关测试。"
 
 #: ../src/develop/test/ci_test_plan.rst:114
 msgid "7"
@@ -276,11 +224,8 @@ msgid ":class:`DriverCompatStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:117
-msgid ""
-"Additive: driver files may also be covered by area patterns, so the file "
-"is not consumed and :class:`KconfigImpactStrategy` and "
-":class:`MaintainerAreaStrategy` can add further coverage."
-msgstr ""
+msgid "Additive: driver files may also be covered by area patterns, so the file is not consumed and :class:`KconfigImpactStrategy` and :class:`MaintainerAreaStrategy` can add further coverage."
+msgstr "追加型策略：驱动文件也可能匹配维护区域的路径模式，因此不消费该文件，以便 :class:`KconfigImpactStrategy` 和 :class:`MaintainerAreaStrategy` 进一步扩大测试覆盖范围。"
 
 #: ../src/develop/test/ci_test_plan.rst:120
 msgid "8"
@@ -291,10 +236,8 @@ msgid ":class:`DtsBindingStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:123
-msgid ""
-"Additive: binding changes combine overlay-based test selection with "
-"board-targeted area calls."
-msgstr ""
+msgid "Additive: binding changes combine overlay-based test selection with board-targeted area calls."
+msgstr "追加型策略：对于 Binding 变更，既根据 Overlay 选择测试，也针对特定开发板调用维护区域测试。"
 
 #: ../src/develop/test/ci_test_plan.rst:125
 msgid "9"
@@ -305,11 +248,8 @@ msgid ":class:`KconfigImpactStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:128
-msgid ""
-"Additive: Kconfig changes may affect many unrelated files; only consumes "
-"when a non-widespread symbol is found, leaving widespread-symbol files "
-"for the catch-all."
-msgstr ""
+msgid "Additive: Kconfig changes may affect many unrelated files; only consumes when a non-widespread symbol is found, leaving widespread-symbol files for the catch-all."
+msgstr "追加型策略：Kconfig 变更可能影响许多互不相关的文件。仅在发现使用范围较窄的符号时才消费文件，将仅涉及广泛使用的符号的文件留给兜底策略处理。"
 
 #: ../src/develop/test/ci_test_plan.rst:131
 msgid "10"
@@ -320,11 +260,8 @@ msgid ":class:`HeaderImpactStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:134
-msgid ""
-"Additive: header changes trace include users back to maintainer areas. "
-"Widespread headers (included in more than the configured threshold) are "
-"skipped."
-msgstr ""
+msgid "Additive: header changes trace include users back to maintainer areas. Widespread headers (included in more than the configured threshold) are skipped."
+msgstr "追加型策略：对于头文件变更，追踪包含该头文件的文件，确定其所属的维护区域。跳过广泛使用的头文件（包含该头文件的文件数超过配置的阈值）。"
 
 #: ../src/develop/test/ci_test_plan.rst:137
 msgid "11"
@@ -335,348 +272,245 @@ msgid ":class:`MaintainerAreaStrategy`"
 msgstr ""
 
 #: ../src/develop/test/ci_test_plan.rst:140
-msgid ""
-"Catch-all: matches any remaining file against ``MAINTAINERS.yml`` area "
-"patterns and emits ``--test-pattern`` calls for each matching area that "
-"has a non-empty ``tests:`` list."
-msgstr ""
+msgid "Catch-all: matches any remaining file against ``MAINTAINERS.yml`` area patterns and emits ``--test-pattern`` calls for each matching area that has a non-empty ``tests:`` list."
+msgstr "兜底策略：将所有剩余文件与 ``MAINTAINERS.yml`` 中的维护区域路径模式进行匹配，并为每个匹配且 ``tests:`` 列表非空的维护区域生成带有 ``--test-pattern`` 的调用。"
 
 #: ../src/develop/test/ci_test_plan.rst:145
 msgid "Boilerplate filter"
-msgstr ""
+msgstr "样板内容过滤器"
 
 #: ../src/develop/test/ci_test_plan.rst:147
-msgid ""
-":class:`BoilerplateFilter` runs immediately after :class:`IgnoreStrategy`"
-" and before any test-selection strategy.  It inspects the actual diff of "
-"each changed file (via ``git diff``) and consumes those whose entire "
-"content change is non-substantive:"
-msgstr ""
+msgid ":class:`BoilerplateFilter` runs immediately after :class:`IgnoreStrategy` and before any test-selection strategy.  It inspects the actual diff of each changed file (via ``git diff``) and consumes those whose entire content change is non-substantive:"
+msgstr ":class:`BoilerplateFilter` 紧接在 :class:`IgnoreStrategy` 之后、所有测试选择策略之前运行。它通过 ``git diff`` 检查每个变更文件的实际差异，并消费仅包含以下非实质性变更的文件："
 
 #: ../src/develop/test/ci_test_plan.rst:152
-msgid ""
-"**Whitespace and blank-line changes** — detected by ``git diff -w "
-"--ignore-blank-lines``: if that command produces no output for a file, "
-"every changed line is whitespace or blank."
-msgstr ""
+msgid "**Whitespace and blank-line changes** — detected by ``git diff -w --ignore-blank-lines``: if that command produces no output for a file, every changed line is whitespace or blank."
+msgstr "**空白字符和空行变更** —— 使用 ``git diff -w --ignore-blank-lines`` 检测。如果该命令对某个文件没有任何输出，则该文件中所有变更都只涉及空白字符或空行。"
 
 #: ../src/develop/test/ci_test_plan.rst:156
-msgid ""
-"**SPDX and copyright header edits** — lines that begin with ``SPDX-"
-"License-Identifier:``, ``SPDX-FileCopyrightText:``, or the word "
-"``Copyright``."
-msgstr ""
+msgid "**SPDX and copyright header edits** — lines that begin with ``SPDX-License-Identifier:``, ``SPDX-FileCopyrightText:``, or the word ``Copyright``."
+msgstr "**SPDX 和版权声明头部变更** —— 以 ``SPDX-License-Identifier:``\\ 、\\ ``SPDX-FileCopyrightText:`` 或单词 ``Copyright`` 开头的行。"
 
 #: ../src/develop/test/ci_test_plan.rst:160
-msgid ""
-"**Comment-delimiter-only lines** — lines whose non-whitespace content "
-"consists entirely of ``/*``, ``*/``, ``//``, ``#``, or ``*`` characters "
-"(e.g. reformatted block-comment borders)."
-msgstr ""
+msgid "**Comment-delimiter-only lines** — lines whose non-whitespace content consists entirely of ``/*``, ``*/``, ``//``, ``#``, or ``*`` characters (e.g. reformatted block-comment borders)."
+msgstr "**仅含注释分隔符的行** —— 除空白字符外，仅包含 ``/*``\\ 、\\ ``*/``\\ 、\\ ``//``\\ 、\\ ``#`` 或 ``*`` 字符的行（例如重新排版的块注释边框）。"
 
 #: ../src/develop/test/ci_test_plan.rst:164
-msgid ""
-"A file is consumed only when **every** added or removed line in its diff "
-"falls into one of those categories.  A single substantive line (a changed"
-" statement, macro, or declaration) causes the file to pass through to "
-"downstream strategies unchanged."
-msgstr ""
+msgid "A file is consumed only when **every** added or removed line in its diff falls into one of those categories.  A single substantive line (a changed statement, macro, or declaration) causes the file to pass through to downstream strategies unchanged."
+msgstr "仅当文件差异中新增或删除的 **每一行** 都属于上述某一类别时，才会将该文件从文件池中移除。只要有一行包含实质性变更（修改了语句、宏或声明），该文件就会原样传递给下游策略。"
 
 #: ../src/develop/test/ci_test_plan.rst:169
-msgid ""
-"The filter is a no-op when ``--commits`` is not supplied (e.g. when using"
-" ``--modified-files``), because the diff cannot be computed without a "
-"commit range.  In that case all files remain in the pool."
-msgstr ""
+msgid "The filter is a no-op when ``--commits`` is not supplied (e.g. when using ``--modified-files``), because the diff cannot be computed without a commit range.  In that case all files remain in the pool."
+msgstr "未指定 ``--commits`` 时（例如使用 ``--modified-files`` 时），过滤器不执行任何操作，因为没有提交范围就无法计算差异。在这种情况下，所有文件都保留在文件池中。"
 
 #: ../src/develop/test/ci_test_plan.rst:174
 msgid "Consume vs. additive behaviour"
-msgstr ""
+msgstr "消耗型与叠加型行为"
 
 #: ../src/develop/test/ci_test_plan.rst:176
 msgid "Every strategy subclass carries a class attribute ``consumes: bool``."
-msgstr ""
+msgstr "每个策略子类都有一个类属性 ``consumes: bool``\\ 。"
 
 #: ../src/develop/test/ci_test_plan.rst:178
 msgid "When ``consumes = True``:"
-msgstr ""
+msgstr "当 ``consumes = True`` 时："
 
 #: ../src/develop/test/ci_test_plan.rst:179
-msgid ""
-"Files returned in the *handled* set are removed from the ``remaining`` "
-"pool before the next strategy runs.  Use this when the strategy is "
-"*authoritative* for its file type — i.e. when seeing the file in a later "
-"strategy would produce redundant or incorrect results."
-msgstr ""
+msgid "Files returned in the *handled* set are removed from the ``remaining`` pool before the next strategy runs.  Use this when the strategy is *authoritative* for its file type — i.e. when seeing the file in a later strategy would produce redundant or incorrect results."
+msgstr "在下一个策略运行之前，系统会从 ``remaining`` 文件池中移除返回的 *handled* 集合中的文件。当某个策略对其负责的文件类型具有 *最终决定权* 时，应使用此模式，即后续策略处理该文件会产生冗余或错误的结果时。"
 
 #: ../src/develop/test/ci_test_plan.rst:184
 msgid "When ``consumes = False`` (default):"
-msgstr ""
+msgstr "当 ``consumes = False``\\ （默认值）时："
 
 #: ../src/develop/test/ci_test_plan.rst:185
-msgid ""
-"Files remain in the pool regardless of what the strategy returns.  All "
-"downstream strategies receive the same file list.  Use this for additive "
-"strategies that contribute *additional* test coverage without claiming "
-"exclusive ownership."
-msgstr ""
+msgid "Files remain in the pool regardless of what the strategy returns.  All downstream strategies receive the same file list.  Use this for additive strategies that contribute *additional* test coverage without claiming exclusive ownership."
+msgstr "无论策略返回什么结果，文件都保留在文件池中。所有下游策略都会收到相同的文件列表。此模式适用于提供 *额外* 测试覆盖且无需独占文件的叠加型策略。"
 
 #: ../src/develop/test/ci_test_plan.rst:192
-msgid ""
-"The :class:`Orchestrator` skips a strategy entirely when the "
-"``remaining`` pool is empty.  Because non-consuming strategies see all "
-"files, \"remaining\" only shrinks through consuming strategies.  As soon "
-"as the pool is empty the orchestrator stops calling strategies."
-msgstr ""
+msgid "The :class:`Orchestrator` skips a strategy entirely when the ``remaining`` pool is empty.  Because non-consuming strategies see all files, \"remaining\" only shrinks through consuming strategies.  As soon as the pool is empty the orchestrator stops calling strategies."
+msgstr "当 ``remaining`` 文件池为空时，\\ :class:`Orchestrator` 会完全跳过策略。由于非消耗型策略可以看到池中的所有文件，只有消耗型策略才会减少剩余文件的数量。文件池一旦为空，编排器就会停止调用策略。"
 
 #: ../src/develop/test/ci_test_plan.rst:198
 msgid "Full-run and fallback conditions"
-msgstr ""
+msgstr "全量运行与回退条件"
 
 #: ../src/develop/test/ci_test_plan.rst:200
-msgid ""
-"The orchestrator signals ``TWISTER_FULL=True`` in ``.testplan`` when "
-"either of the following is true:"
-msgstr ""
+msgid "The orchestrator signals ``TWISTER_FULL=True`` in ``.testplan`` when either of the following is true:"
+msgstr "满足以下任一条件时，编排器会在 ``.testplan`` 中设置 ``TWISTER_FULL=True``\\ ："
 
 #: ../src/develop/test/ci_test_plan.rst:203
-msgid ""
-"**Unresolved files.** After all strategies have run, at least one changed"
-" file was not *handled* by any strategy.  Rather than silently skipping "
-"coverage for an unknown path, the script falls back to requesting a full "
-"run so no regression slips through."
-msgstr ""
+msgid "**Unresolved files.** After all strategies have run, at least one changed file was not *handled* by any strategy.  Rather than silently skipping coverage for an unknown path, the script falls back to requesting a full run so no regression slips through."
+msgstr "**存在未处理的文件。** 所有策略运行完毕后，仍有至少一个变更文件未被任何策略 *处理*\\ 。为避免悄然跳过未知路径的测试覆盖，脚本会回退到请求全量运行，以免遗漏回归问题。"
 
 #: ../src/develop/test/ci_test_plan.rst:208
-msgid ""
-"**Explicit full-run signal.** A strategy returns a :class:`TwisterCall` "
-"with ``full_run=True``.  When the orchestrator encounters such a call, it"
-" immediately sets ``TWISTER_FULL=True``, empties the remaining pool, and "
-"stops executing further calls.  This mechanism allows a strategy to opt "
-"out of targeted selection (e.g. when a core subsystem header used by the "
-"entire tree is modified)."
-msgstr ""
+msgid "**Explicit full-run signal.** A strategy returns a :class:`TwisterCall` with ``full_run=True``.  When the orchestrator encounters such a call, it immediately sets ``TWISTER_FULL=True``, empties the remaining pool, and stops executing further calls.  This mechanism allows a strategy to opt out of targeted selection (e.g. when a core subsystem header used by the entire tree is modified)."
+msgstr "**显式请求全量运行。** 某个策略返回了设置有 ``full_run=True`` 的 :class:`TwisterCall`\\ 。编排器遇到此类调用时，会立即设置 ``TWISTER_FULL=True``\\ ，清空剩余文件池，并停止执行后续调用。此机制允许策略放弃定向选择测试（例如，整个源码树都使用的某个核心子系统头文件发生了变更）。"
 
 #: ../src/develop/test/ci_test_plan.rst:215
-msgid ""
-"When ``TWISTER_FULL=True`` the CI script is expected to discard "
-"``testplan.json`` and run twister without ``--load-tests``."
-msgstr ""
+msgid "When ``TWISTER_FULL=True`` the CI script is expected to discard ``testplan.json`` and run twister without ``--load-tests``."
+msgstr "当 ``TWISTER_FULL=True`` 时，CI 脚本应丢弃 ``testplan.json``\\ ，并在不指定 ``--load-tests`` 的情况下运行 Twister。"
 
 #: ../src/develop/test/ci_test_plan.rst:219
 msgid "Node count calculation"
-msgstr ""
+msgstr "节点数量计算"
 
 #: ../src/develop/test/ci_test_plan.rst:221
 msgid "``TWISTER_NODES`` in ``.testplan`` is computed as follows:"
-msgstr ""
+msgstr "``.testplan`` 中的 ``TWISTER_NODES`` 按以下方式计算："
 
 #: ../src/develop/test/ci_test_plan.rst:223
 msgid "``0`` — no tests were selected."
-msgstr ""
+msgstr "``0`` —— 未选中任何测试。"
 
 #: ../src/develop/test/ci_test_plan.rst:224
-msgid ""
-"``1`` — fewer than ``--tests-per-builder`` tests were selected (fits in "
-"one builder)."
-msgstr ""
+msgid "``1`` — fewer than ``--tests-per-builder`` tests were selected (fits in one builder)."
+msgstr "``1`` —— 选中的测试数量少于 ``--tests-per-builder`` 指定的数量（一个构建节点即可容纳）。"
 
 #: ../src/develop/test/ci_test_plan.rst:226
-msgid ""
-"``ceil(total / tests_per_builder)`` — otherwise.  The ceiling ensures "
-"that no builder is over-capacity when the division is not exact."
-msgstr ""
+msgid "``ceil(total / tests_per_builder)`` — otherwise.  The ceiling ensures that no builder is over-capacity when the division is not exact."
+msgstr "``ceil(total / tests_per_builder)`` —— 其他情况。向上取整可确保在无法整除时，任何构建节点都不会超出容量限制。"
 
 #: ../src/develop/test/ci_test_plan.rst:229
 msgid "The default value of ``--tests-per-builder`` is ``900``."
-msgstr ""
+msgstr "``--tests-per-builder`` 的默认值为 ``900``\\ 。"
 
 #: ../src/develop/test/ci_test_plan.rst:232
 msgid "Adding a new strategy"
-msgstr ""
+msgstr "添加新策略"
 
 #: ../src/develop/test/ci_test_plan.rst:234
-msgid ""
-"**Subclass** :class:`SelectionStrategy` and implement the two abstract "
-"members:"
-msgstr ""
+msgid "**Subclass** :class:`SelectionStrategy` and implement the two abstract members:"
+msgstr "**派生** :class:`SelectionStrategy` 的子类，并实现以下两个抽象成员："
 
 #: ../src/develop/test/ci_test_plan.rst:253
-msgid ""
-"**Decide consume vs. additive.**  Ask: \"If a downstream strategy also "
-"sees this file, will it produce useful additional coverage, or "
-"redundant/wrong results?\"  If redundant/wrong: ``consumes = True``."
-msgstr ""
+msgid "**Decide consume vs. additive.**  Ask: \"If a downstream strategy also sees this file, will it produce useful additional coverage, or redundant/wrong results?\"  If redundant/wrong: ``consumes = True``."
+msgstr "**确定采用消耗型还是叠加型策略。** 考虑以下问题：“如果下游策略也处理此文件，会提供有用的额外测试覆盖，还是会产生冗余或错误的结果？”如果会产生冗余或错误的结果，请设置 ``consumes = True``\\ 。"
 
 #: ../src/develop/test/ci_test_plan.rst:257
-msgid ""
-"**Insert in the correct position** in :func:`build_strategies`.  As a "
-"rule of thumb:"
-msgstr ""
+msgid "**Insert in the correct position** in :func:`build_strategies`.  As a rule of thumb:"
+msgstr "在 :func:`build_strategies` 中将策略 **插入正确的位置**\\ 。一般遵循以下原则："
 
 #: ../src/develop/test/ci_test_plan.rst:260
 msgid "Consuming strategies belong before all additive strategies."
-msgstr ""
+msgstr "消耗型策略应排在所有叠加型策略之前。"
 
 #: ../src/develop/test/ci_test_plan.rst:261
 msgid "More-specific strategies belong before less-specific ones."
-msgstr ""
+msgstr "适用范围较具体的策略应排在适用范围较宽泛的策略之前。"
 
 #: ../src/develop/test/ci_test_plan.rst:262
-msgid ""
-"Strategies with no side-effects on the file pool (additive) can be "
-"ordered by cost — cheapest first."
-msgstr ""
+msgid "Strategies with no side-effects on the file pool (additive) can be ordered by cost — cheapest first."
+msgstr "不改变文件池的策略（叠加型策略）可以按执行开销排序，开销最小的排在最前面。"
 
 #: ../src/develop/test/ci_test_plan.rst:265
-msgid ""
-"**Guard optional dependencies** with a late import inside ``analyze`` and"
-" return ``[], set()`` gracefully when the dependency is missing.  Use the"
-" ``# noqa: PLC0415`` comment to silence the late-import warning."
-msgstr ""
+msgid "**Guard optional dependencies** with a late import inside ``analyze`` and return ``[], set()`` gracefully when the dependency is missing.  Use the ``# noqa: PLC0415`` comment to silence the late-import warning."
+msgstr "在 ``analyze`` 内部延迟导入可选依赖项，以 **妥善处理可选依赖项缺失的情况**\\ 。缺少依赖项时，直接返回 ``[], set()``\\ 。使用 ``# noqa: PLC0415`` 注释抑制延迟导入警告。"
 
 #: ../src/develop/test/ci_test_plan.rst:269
-msgid ""
-"**Write unit tests** in ``scripts/tests/ci/test_test_plan_v2.py`` "
-"covering:"
-msgstr ""
+msgid "**Write unit tests** in ``scripts/tests/ci/test_test_plan_v2.py`` covering:"
+msgstr "在 ``scripts/tests/ci/test_test_plan_v2.py`` 中 **编写单元测试**\\ ，覆盖以下情况："
 
 #: ../src/develop/test/ci_test_plan.rst:271
 msgid "The happy path (files correctly identified and routed)."
-msgstr ""
+msgstr "正常路径（正确识别文件并将其分派给相应的处理逻辑）。"
 
 #: ../src/develop/test/ci_test_plan.rst:272
 msgid "The no-op path (irrelevant files produce no calls and no handled set)."
-msgstr ""
+msgstr "无操作路径（对于无关文件，不生成任何调用，已处理文件集合为空）。"
 
 #: ../src/develop/test/ci_test_plan.rst:273
 msgid "Edge cases (missing files on disk, malformed YAML, empty inputs)."
-msgstr ""
+msgstr "边界情况（磁盘上缺少文件、YAML 格式错误、输入为空）。"
 
 #: ../src/develop/test/ci_test_plan.rst:276
 msgid "Shared pipeline context"
-msgstr ""
+msgstr "共享流水线上下文"
 
 #: ../src/develop/test/ci_test_plan.rst:278
-msgid ""
-":class:`PipelineContext` is a dataclass threaded through all strategies "
-"via :func:`build_strategies`.  It currently carries:"
-msgstr ""
+msgid ":class:`PipelineContext` is a dataclass threaded through all strategies via :func:`build_strategies`.  It currently carries:"
+msgstr ":class:`PipelineContext` 是一个数据类，\\ :func:`build_strategies` 将其实例传递给所有策略。目前包含以下字段："
 
 #: ../src/develop/test/ci_test_plan.rst:281
-msgid ""
-"``complexity_score`` — aggregate patchset score written by "
-":class:`ComplexityStrategy` and read by :class:`RiskClassifierStrategy`."
-msgstr ""
+msgid "``complexity_score`` — aggregate patchset score written by :class:`ComplexityStrategy` and read by :class:`RiskClassifierStrategy`."
+msgstr "``complexity_score`` —— 补丁集的综合评分，由 :class:`ComplexityStrategy` 写入，由 :class:`RiskClassifierStrategy` 读取。"
 
 #: ../src/develop/test/ci_test_plan.rst:283
-msgid ""
-"``file_metrics`` — per-file :class:`ComplexityMetrics` mappings for "
-"detailed logging and downstream decision-making."
-msgstr ""
+msgid "``file_metrics`` — per-file :class:`ComplexityMetrics` mappings for detailed logging and downstream decision-making."
+msgstr "``file_metrics`` —— 各文件到对应 :class:`ComplexityMetrics` 的映射，用于记录详细日志和支持下游决策。"
 
 #: ../src/develop/test/ci_test_plan.rst:286
-msgid ""
-"New cross-strategy state should be added as typed fields on "
-":class:`PipelineContext` rather than as strategy-level instance "
-"variables."
-msgstr ""
+msgid "New cross-strategy state should be added as typed fields on :class:`PipelineContext` rather than as strategy-level instance variables."
+msgstr "新增的跨策略共享状态应作为带类型注解的字段添加到 :class:`PipelineContext` 中，避免使用策略级实例变量。"
 
 #: ../src/develop/test/ci_test_plan.rst:290
 msgid "Test strategy for validating selection behaviour"
-msgstr ""
+msgstr "验证选择行为的测试策略"
 
 #: ../src/develop/test/ci_test_plan.rst:292
-msgid ""
-"The test suite lives in ``scripts/tests/ci/test_test_plan_v2.py`` and is "
-"run with pytest:"
-msgstr ""
+msgid "The test suite lives in ``scripts/tests/ci/test_test_plan_v2.py`` and is run with pytest:"
+msgstr "测试套件位于 ``scripts/tests/ci/test_test_plan_v2.py`` 中，使用 pytest 运行："
 
 #: ../src/develop/test/ci_test_plan.rst:299
-msgid ""
-"Tests are organised into one class per strategy or shared component.  The"
-" following categories of tests are expected for each new strategy:"
-msgstr ""
+msgid "Tests are organised into one class per strategy or shared component.  The following categories of tests are expected for each new strategy:"
+msgstr "测试按类组织，每个策略或共享组件对应一个测试类。每个新策略都应包含以下几类测试："
 
 #: ../src/develop/test/ci_test_plan.rst:302
 msgid "**Unit tests (no Zephyr tree required)**"
-msgstr ""
+msgstr "**单元测试（无需 Zephyr 源码树）**"
 
 #: ../src/develop/test/ci_test_plan.rst:303
-msgid ""
-"Use a ``tmp_path`` fixture to create the minimum filesystem structures "
-"(``board.yml``, ``snippet.yml``, ``testcase.yaml``, etc.) needed to "
-"exercise each code path.  These tests should be fast and hermetic."
-msgstr ""
+msgid "Use a ``tmp_path`` fixture to create the minimum filesystem structures (``board.yml``, ``snippet.yml``, ``testcase.yaml``, etc.) needed to exercise each code path.  These tests should be fast and hermetic."
+msgstr "使用 ``tmp_path`` 夹具创建执行各条代码路径所需的最小文件系统结构（\\ ``board.yml``\\ 、\\ ``snippet.yml``\\ 、\\ ``testcase.yaml`` 等）。这些测试应运行迅速，并与外部环境隔离。"
 
 #: ../src/develop/test/ci_test_plan.rst:307
 msgid "**Helper method tests**"
-msgstr ""
+msgstr "**辅助方法测试**"
 
 #: ../src/develop/test/ci_test_plan.rst:308
-msgid ""
-"Test internal methods (path-walking, YAML parsing, regex extraction) in "
-"isolation.  Pass synthetic content rather than relying on real files in "
-"the repository."
-msgstr ""
+msgid "Test internal methods (path-walking, YAML parsing, regex extraction) in isolation.  Pass synthetic content rather than relying on real files in the repository."
+msgstr "单独测试内部方法（路径遍历、YAML 解析、正则表达式提取）。传入构造的测试内容，避免依赖仓库中的实际文件。"
 
 #: ../src/develop/test/ci_test_plan.rst:312
 msgid "**Orchestrator integration tests**"
-msgstr ""
+msgstr "**编排器集成测试**"
 
 #: ../src/develop/test/ci_test_plan.rst:313
-msgid ""
-"Use mock strategies and a mock :class:`TwisterExecutor` to test the "
-"orchestrator's consume-vs-additive logic, full-run signalling, and "
-"``.testplan`` output without invoking twister."
-msgstr ""
+msgid "Use mock strategies and a mock :class:`TwisterExecutor` to test the orchestrator's consume-vs-additive logic, full-run signalling, and ``.testplan`` output without invoking twister."
+msgstr "使用模拟策略和模拟的 :class:`TwisterExecutor`\\ ，在不调用 twister 的情况下测试编排器对消费型和追加型策略的处理逻辑、全量运行信号的传递以及 ``.testplan`` 输出。"
 
 #: ../src/develop/test/ci_test_plan.rst:317
 msgid "**Real-tree integration tests** (optional, ``@pytest.mark.integration``)"
-msgstr ""
+msgstr "**基于实际源码树的集成测试**\\ （可选，\\ ``@pytest.mark.integration``\\ ）"
 
 #: ../src/develop/test/ci_test_plan.rst:318
-msgid ""
-"May be added and marked with ``@pytest.mark.integration`` to be excluded "
-"from the default run.  These are only meaningful on a complete Zephyr "
-"checkout."
-msgstr ""
+msgid "May be added and marked with ``@pytest.mark.integration`` to be excluded from the default run.  These are only meaningful on a complete Zephyr checkout."
+msgstr "可以添加此类测试并使用 ``@pytest.mark.integration`` 标记，使其不在默认运行时执行。此类测试仅在完整检出的 Zephyr 源码树中才有意义。"
 
 #: ../src/develop/test/ci_test_plan.rst:323
 msgid "Minimal test checklist for a new strategy"
-msgstr ""
+msgstr "新策略的最低测试检查清单"
 
 #: ../src/develop/test/ci_test_plan.rst:325
-msgid ""
-"The strategy returns no calls and no handled files when no relevant files"
-" are in the input list."
-msgstr ""
+msgid "The strategy returns no calls and no handled files when no relevant files are in the input list."
+msgstr "当输入列表中没有相关文件时，策略不返回任何调用或已处理的文件。"
 
 #: ../src/develop/test/ci_test_plan.rst:327
-msgid ""
-"The strategy correctly identifies and returns the expected "
-":class:`TwisterCall` for a known-good input."
-msgstr ""
+msgid "The strategy correctly identifies and returns the expected :class:`TwisterCall` for a known-good input."
+msgstr "对于已知有效的输入，策略能正确识别并返回预期的 :class:`TwisterCall`\\ 。"
 
 #: ../src/develop/test/ci_test_plan.rst:329
-msgid ""
-"The strategy does not crash when required files are absent from the "
-"filesystem."
-msgstr ""
+msgid "The strategy does not crash when required files are absent from the filesystem."
+msgstr "当文件系统中缺少必需的文件时，策略不会崩溃。"
 
 #: ../src/develop/test/ci_test_plan.rst:330
-msgid ""
-"For consuming strategies: the handled set equals the matched files and "
-"nothing else."
-msgstr ""
+msgid "For consuming strategies: the handled set equals the matched files and nothing else."
+msgstr "对于消费型策略，已处理文件集合与匹配文件集合完全相同。"
 
 #: ../src/develop/test/ci_test_plan.rst:332
-msgid ""
-"For additive strategies: the handled set is empty or equals only the "
-"files the strategy is authoritative for."
-msgstr ""
+msgid "For additive strategies: the handled set is empty or equals only the files the strategy is authoritative for."
+msgstr "对于追加型策略，已处理文件集合为空，或仅由该策略具有最终处理权的文件组成。"
 
 #: ../src/develop/test/ci_test_plan.rst:336
 msgid "CLI reference"
-msgstr ""
-
+msgstr "CLI 参考"
