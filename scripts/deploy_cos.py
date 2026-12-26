@@ -7,7 +7,7 @@ Required environment variables:
   COS_SECRET_ID
   COS_SECRET_KEY
   COS_REGION        e.g. ap-shanghai / ap-guangzhou
-  COS_BUCKET        e.g. zephyr-doc-1250000000
+  COS_BUCKET        e.g. zephyr-docs-zh-1250000000
 
 Optional environment variables:
   EDGEONE_ZONE_ID   e.g. zone-xxxxxxxx (if set, purges / and /versions.json)

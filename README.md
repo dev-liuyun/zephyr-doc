@@ -1,59 +1,87 @@
-# Zephyr RTOS 稳定版中文文档（zephyr.lyiot.cn）
+# Zephyr RTOS 中文文档
 
-本项目用于将 [Zephyr Project 官方文档](https://docs.zephyrproject.org/) 的**稳定版本**（首个目标版本 `4.5.0`）通过 Sphinx 原生 i18n（`.po`）管线翻译并构建为中文文档站，默认通过 `site` 分支零成本部署至 **腾讯云 EdgeOne Pages（`zephyr.lyiot.cn`）**（同时预留腾讯云 COS 增量同步能力）。
+> 在线阅读：**[https://zephyr.lyiot.cn](https://zephyr.lyiot.cn)**  
+> 当前版本：**`v4.5.0`**（同步自 [Zephyr Project 官方文档](https://docs.zephyrproject.org/)，后续计划支持 `v3.7.0 (LTS)` 及新一代 LTS）
 
-## 架构特点
-
-- **只做稳定版**：按上游 Tag（如 `v4.5.0`）冻结构建，未来新增 `4.6.0` / LTS 时可基于 `.po` 高比例复用已有译文。
-- **分级翻译、全站零死链**：翻译范围对齐官方 2,656 页 PDF 入口（`doc/index-tex.rst` 12 大核心板块 + `releases/`）；默认 `core` 模式精简产物确保满足 EdgeOne Pages 20,000 文件 / 25 MiB 单文件限制。
-- **零额外 API 费用双开协作**：内置纯 Node.js（零依赖）工作台 `scripts/po-workbench.mjs`，支持 **Antigravity + Codex CLI** 按模块分批双开翻译，自动校验 Sphinx 角色并修复中文 RST 行内空格。
-- **云端构建 + EdgeOne Pages 自动上线**：GitHub Actions 负责 Linux 环境下的 `.po` 提取、Sphinx 编译与 Pagefind 中文全文索引生成，并自动推送到 `site` 分支触发 EdgeOne Pages 零成本发布。
+Zephyr 是一套非常出色的嵌入式实时操作系统，但官方文档体量庞大，初次查阅门槛不低。本仓库基于 Sphinx 原生 i18n（`.po`）管线维护稳定版中文文档，并集成 Pagefind 中文全文检索，希望让查阅、学习和对照原版文档都变得更轻松一些。
 
 ---
 
-## 快速开始
+## 版本与翻译范围
 
-### 1. 提取 `v4.5.0` 翻译模板（云端一次性执行）
+- **版本路线**：当前集中完成最新稳定版 **`v4.5.0`**；完成后计划复用已有译文补充支持 **`v3.7.0 (LTS)`**，并在下一代 LTS 发布后继续跟进。
+- **核心章节优先**：优先译好 `introduction`、`develop`、`kernel`、`build`、`services`、`connectivity`、`hardware`、`security`、`safety`、`releases`、`project`、`contribute`、`glossary` 等日常最常查阅的核心内容。
+- **参考类页面保留英文**：自动生成的 API 手册、Kconfig / Devicetree 绑定与开发板列表保留英文原文或指向官方页面，保证结构完整、不断链，也方便直接对照源码与社区资料。
 
-将本仓库推送至 GitHub 后，打开仓库的 **Actions → Extract PO Catalogs → Run workflow**（默认 `version=4.5.0`）。完成后执行 `git pull`，`locale/zh_CN/LC_MESSAGES/` 下就会生成所有核心章节的 `.po` 文件。
+---
 
-### 2. 本地翻译（优先用 Codex CLI 自动批跑，也可与 Antigravity 双开）
+## 反馈与纠错
 
-已安装全局 `@openai/codex` 并登录后，可一键按模块调用 Codex 额度全自动分批翻译（内置术语表、严格 JSON Schema、RST 校验与失败自动重试、断点续传）：
+文档仍在持续翻译与打磨中，难免会有疏漏。如果你在阅读时遇到以下情况，欢迎随手提一个 [Issue](../../issues)：
 
-```powershell
+- 错译、漏译、语句拗口或技术含义不够准确
+- 同一概念或术语前后译法不一致
+- 页面排版、代码块显示异常或链接失效
+- 你在项目中正急需、希望优先翻完的某个章节
+
+如果方便，顺带附上**页面链接**以及对应的**原文 / 建议译文**，就能很快修正上线。
+
+---
+
+## 参与校对与翻译
+
+如果你愿意顺手改几句译文，或帮忙补全某个章节，随时欢迎提交 Pull Request：
+
+1. 所有译文都存放在 `locale/zh_CN/LC_MESSAGES/` 下的 `.po` 文件中，直接修改对应条目即可。
+2. 校对与翻译时请参考术语表 [`config/glossary.json`](config/glossary.json)，并留意几条排版约定：
+   - 保留 Sphinx 引用角色（如 `:ref:`、`:doc:`、`:c:func:`、`:kconfig:option:`、`:dtcompatible:`）中的目标标识，只翻译展示文字；
+   - 行内代码与占位符（如 `%s`、`%(name)s`、`|version|`）保持原样；
+   - 中文与行内标记（`` ``code`` ``、`**bold**`、`:role:` 等）之间留一个半角空格，读起来更舒展，也避免 Sphinx 解析出错。
+3. 提交前可以在本地跑一下校验脚本，确认语法无误（需要 Node.js 18+）：
+
+```bash
 # 查看各模块翻译进度
 node scripts/po-workbench.mjs status
 
-# 优先使用 Codex CLI 自动翻译（例如一次跑 5 个批次，每批 35 条，2 并发）
-node scripts/translate-with-codex.mjs --module introduction --batch-size 35 --max-batches 5 --concurrency 2
-```
-
-如需同时使用 Antigravity 并行翻译其他模块（双开不冲突）：
-
-```powershell
-node scripts/po-workbench.mjs export --module develop --worker agy --batch-size 40 --max-batches 5
-node scripts/po-workbench.mjs apply work/batches/agy
+# 校验全部 .po 文件的 RST 语法
 node scripts/po-workbench.mjs verify
 ```
 
-### 3. 零成本发布到腾讯云 EdgeOne Pages（推荐）
+---
 
-本仓库默认使用 `core` 模式构建（关闭 `_sources/*.rst.txt` 拷贝、跳过海量枚举页，自动校验 `< 20,000` 文件且单文件 `< 25 MiB`），并将构建结果自动推送到本仓库的 `site` 分支（同时保留已发布的其他稳定版本目录）。
+## 仓库结构
 
-1. 在 GitHub 打开 **Actions → Build & Deploy Chinese Docs → Run workflow**，保持默认参数（`version=4.5.0`、`build_mode=core`、`publish_site_branch=true`），等待生成 `site` 分支。
-2. 在腾讯云 **EdgeOne Pages** 控制台导入本 GitHub 仓库：
-   - 生产分支选择 **`site`**
-   - 构建命令（Build Command）：**留空**
-   - 输出目录（Output Directory）：**`.`**
-   - 绑定自定义域名 **`zephyr.lyiot.cn`**
-3. （可选）如需在页脚展示备案号，在 GitHub 仓库 `Settings → Secrets and variables → Actions → Variables` 中新增 `ZEPHYR_ZH_ICP`。
-
-> 以后每次翻译完新批次，重新运行一次 **Build & Deploy Chinese Docs** 更新 `site` 分支，EdgeOne Pages 就会自动触发零成本部署上线。如未来需要托管包含 Doxygen/全量开发板的超 2 万文件完整版，可随时切到内置的 `deploy_cos.py`（COS + EdgeOne）模式。
+```text
+.
+├── locale/zh_CN/LC_MESSAGES/   # 中文 .po 翻译文件
+├── config/
+│   ├── glossary.json           # 术语表与不翻译清单
+│   └── translation_scope.json  # 核心翻译范围配置
+├── overlay/                    # 中文站样式、模板与 Sphinx 配置覆写
+├── scripts/                    # PO 校验、提取与文档构建脚本
+└── versions.json               # 已发布稳定版本清单
+```
 
 ---
 
-## 开源协议说明
+## 支持项目
+
+希望这份中文文档能让更多开发者顺畅用上 Zephyr。如果它对你的工作或学习有所帮助，欢迎 **Star**、参与校对，或请作者喝杯咖啡，支持后续版本持续更新。
+
+<!-- 在此处补充你的赞助/充电方式，例如：
+- B站充电：[点击前往充电](你的链接)
+- 爱发电：[点击前往支持](你的链接)
+
+| 微信赞赏 | 支付宝 |
+| :---: | :---: |
+| <img src="assets/wechat-pay.png" width="200" alt="微信赞赏" /> | <img src="assets/alipay.png" width="200" alt="支付宝" /> |
+-->
+
+> 后续愿意署名的支持者与 PR 贡献者，将一并列入本页鸣谢。
+
+---
+
+## 开源协议
 
 - 上游 Zephyr 文档与源码遵循 **Apache-2.0** 协议。
-- 本仓库构建脚本、翻译文件与样式定制同样采用 Apache-2.0 协议。
+- 本仓库中的翻译文件、页面定制与辅助脚本同样遵循 **Apache-2.0** 协议。

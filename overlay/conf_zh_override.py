@@ -54,18 +54,18 @@ html_context.update(
         "is_release": True,
         "zh_site_url": _site_url,
         "zh_upstream_base": _upstream_ver_base,
-        "zh_repo_url": os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/lyiot/zephyr-doc-zh").rstrip("/"),
+        "zh_repo_url": os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/lyiot/zephyr-docs-zh").rstrip("/"),
         "zh_icp": _zh_icp,
         "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
         "reference_links": {
-            "代码示例 ↗": f"{_upstream_ver_base}/samples/index.html",
-            "开发板与 Shield ↗": f"{_upstream_ver_base}/boards/index.html",
             "API 参考手册 ↗": f"{_upstream_ver_base}/doxygen/html/index.html",
             "Kconfig 配置选项 ↗": f"{_upstream_ver_base}/kconfig.html",
             "Devicetree Bindings ↗": f"{_upstream_ver_base}/build/dts/api/bindings.html",
             "CMake 模块参考": f"/{_zh_version}/build/cmake-ref/index.html",
             "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
             "术语表": f"/{_zh_version}/glossary.html",
+            "代码示例 ↗": f"{_upstream_ver_base}/samples/index.html",
+            "开发板与 Shield ↗": f"{_upstream_ver_base}/boards/index.html",
         },
     }
 )

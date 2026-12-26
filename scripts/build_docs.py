@@ -237,9 +237,21 @@ def main() -> None:
         else:
             print("WARNING: pagefind binary not found in PATH; skipping Pagefind index.", flush=True)
 
-    # Write root redirect index.html & versions.json
+    # Write root redirect config (EdgeOne HTTP 302), fallback index.html & versions.json
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
     default_ver = versions_cfg.get("default", args.version)
+    edgeone_cfg = {
+        "redirects": [
+            {"source": "/", "destination": f"/{default_ver}/", "statusCode": 302},
+            {"source": "/index.html", "destination": f"/{default_ver}/", "statusCode": 302},
+            {"source": "/latest", "destination": f"/{default_ver}/", "statusCode": 302},
+            {"source": "/latest/", "destination": f"/{default_ver}/", "statusCode": 302},
+        ]
+    }
+    (out_root / "edgeone.json").write_text(
+        json.dumps(edgeone_cfg, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     root_tpl = (repo_root / "overlay" / "root_index.html").read_text(encoding="utf-8")
     (out_root / "index.html").write_text(
         root_tpl.replace("__DEFAULT_VERSION__", default_ver),
