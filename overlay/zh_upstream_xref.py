@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from docutils import nodes
+from docutils.transforms import references as _docutils_refs
 from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.transforms.post_transforms import SphinxPostTransform
@@ -22,6 +23,25 @@ from sphinx.util import logging
 from sphinx.util.inventory import InventoryFile
 
 logger = logging.getLogger(__name__)
+
+# Work around Sphinx i18n + Docutils TargetNotes crash: translated paragraphs
+# replace original <reference> nodes while stale pointers remain in
+# document.refnames, causing TargetNotes.make_target_footnote() to raise
+# ValueError("... is not in list").
+if not getattr(_docutils_refs.TargetNotes, "_zh_patched", False):
+    _orig_target_notes_apply = _docutils_refs.TargetNotes.apply
+
+    def _safe_target_notes_apply(self, **kwargs):
+        for name, refs in list(self.document.refnames.items()):
+            self.document.refnames[name] = [
+                r
+                for r in refs
+                if getattr(r, "parent", None) is not None and r in r.parent.children
+            ]
+        return _orig_target_notes_apply(self, **kwargs)
+
+    _docutils_refs.TargetNotes.apply = _safe_target_notes_apply
+    _docutils_refs.TargetNotes._zh_patched = True
 
 _C_REFTYPE_TO_DOXY_KINDS = {
     "struct": ("struct", "class"),
