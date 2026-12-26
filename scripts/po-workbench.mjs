@@ -344,10 +344,11 @@ function validateAndFixRst(src, rawZh) {
     );
   }
 
-  // 4. Backtick parity check
-  const backticks = (fixed.match(/`/g) || []).length;
-  if (backticks % 2 !== 0) {
-    errors.push(`反引号数量为奇数 (${backticks})，存在未闭合标记`);
+  // 4. Backtick parity check (allow odd count only when source itself has the exact same odd count)
+  const srcBackticks = (src.match(/`/g) || []).length;
+  const zhBackticks = (fixed.match(/`/g) || []).length;
+  if (zhBackticks % 2 !== 0 && zhBackticks !== srcBackticks) {
+    errors.push(`反引号数量为奇数 (${zhBackticks}, 原文=${srcBackticks})，存在未闭合标记`);
   }
 
   return { ok: errors.length === 0, fixed, errors };
