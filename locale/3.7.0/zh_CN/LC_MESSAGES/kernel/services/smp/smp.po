@@ -53,39 +53,16 @@ msgid "Spinlocks"
 msgstr "自旋锁"
 
 #: ../src/kernel/services/smp/smp.rst:48
-msgid ""
-"SMP systems provide a more constrained :c:func:`k_spin_lock` primitive "
-"that not only masks interrupts locally, as done by :c:func:`irq_lock`, "
-"but also atomically validates that a shared lock variable has been "
-"modified before returning to the caller, \"spinning\" on the check if "
-"needed to wait for the other CPU to exit the lock.  The default Zephyr "
-"implementation of :c:func:`k_spin_lock` and :c:func:`k_spin_unlock` is "
-"built on top of the pre-existing :c:struct:`atomic_` layer (itself "
-"usually implemented using compiler intrinsics), though facilities exist "
-"for architectures to define their own for performance reasons."
-msgstr ""
+msgid "SMP systems provide a more constrained :c:func:`k_spin_lock` primitive that not only masks interrupts locally, as done by :c:func:`irq_lock`, but also atomically validates that a shared lock variable has been modified before returning to the caller, \"spinning\" on the check if needed to wait for the other CPU to exit the lock.  The default Zephyr implementation of :c:func:`k_spin_lock` and :c:func:`k_spin_unlock` is built on top of the pre-existing :c:struct:`atomic_` layer (itself usually implemented using compiler intrinsics), though facilities exist for architectures to define their own for performance reasons."
+msgstr "SMP 系统提供了约束更严格的 :c:func:`k_spin_lock` 原语。它不仅像 :c:func:`irq_lock` 一样屏蔽本地中断，还会在返回调用者之前，以原子方式确认共享锁变量已被修改。必要时，它会反复检查（即“自旋”），等待其他 CPU 释放锁。Zephyr 默认在已有的 :c:struct:`atomic_` 层之上实现 :c:func:`k_spin_lock` 和 :c:func:`k_spin_unlock`\\ ，该层本身通常使用编译器内建函数实现。各架构也可以出于性能考虑提供自己的实现。"
 
 #: ../src/kernel/services/smp/smp.rst:58
-msgid ""
-"One important difference between IRQ locks and spinlocks is that the "
-"earlier API was naturally recursive: the lock was global, so it was legal"
-" to acquire a nested lock inside of a critical section. Spinlocks are "
-"separable: you can have many locks for separate subsystems or data "
-"structures, preventing CPUs from contending on a single global resource."
-"  But that means that spinlocks must not be used recursively.  Code that "
-"holds a specific lock must not try to re-acquire it or it will deadlock "
-"(it is perfectly legal to nest **distinct** spinlocks, however).  A "
-"validation layer is available to detect and report bugs like this."
-msgstr ""
+msgid "One important difference between IRQ locks and spinlocks is that the earlier API was naturally recursive: the lock was global, so it was legal to acquire a nested lock inside of a critical section. Spinlocks are separable: you can have many locks for separate subsystems or data structures, preventing CPUs from contending on a single global resource.  But that means that spinlocks must not be used recursively.  Code that holds a specific lock must not try to re-acquire it or it will deadlock (it is perfectly legal to nest **distinct** spinlocks, however).  A validation layer is available to detect and report bugs like this."
+msgstr "IRQ 锁与自旋锁的一个重要区别在于，早期的 IRQ 锁 API 天然支持递归加锁。由于锁是全局的，因此允许在临界区内嵌套加锁。自旋锁则可以彼此独立，可为不同的子系统或数据结构分别设置锁，避免多个 CPU 争用同一个全局资源。但这也意味着自旋锁不得递归使用。已经持有某个锁的代码不得尝试再次获取该锁，否则会发生死锁（不过，允许嵌套使用 **不同的** 自旋锁）。Zephyr 提供了校验层来检测和报告此类错误。"
 
 #: ../src/kernel/services/smp/smp.rst:69
-msgid ""
-"When used on a uniprocessor system, the data component of the spinlock "
-"(the atomic lock variable) is unnecessary and elided.  Except for the "
-"recursive semantics above, spinlocks in single-CPU contexts produce "
-"identical code to legacy IRQ locks.  In fact the entirety of the Zephyr "
-"core kernel has now been ported to use spinlocks exclusively."
-msgstr ""
+msgid "When used on a uniprocessor system, the data component of the spinlock (the atomic lock variable) is unnecessary and elided.  Except for the recursive semantics above, spinlocks in single-CPU contexts produce identical code to legacy IRQ locks.  In fact the entirety of the Zephyr core kernel has now been ported to use spinlocks exclusively."
+msgstr "在单处理器系统上，自旋锁的数据部分（原子锁变量）并非必需，因此会被省略。除上述递归语义外，在单 CPU 环境中，自旋锁生成的代码与传统 IRQ 锁完全相同。事实上，Zephyr 的整个内核核心现已改为仅使用自旋锁。"
 
 #: ../src/kernel/services/smp/smp.rst:76
 msgid "Legacy irq_lock() emulation"
@@ -112,16 +89,8 @@ msgid "By default, new threads can run on any CPU.  Calling :c:func:`k_thread_cp
 msgstr "默认情况下，新线程可以在任意 CPU 上运行。调用 :c:func:`k_thread_cpu_mask_disable` 并指定 CPU ID 后，该线程将无法再在指定的 CPU 上运行。同样，调用 :c:func:`k_thread_cpu_mask_enable` 可重新允许该线程在此 CPU 上运行。为方便使用，还提供了 :c:func:`k_thread_cpu_mask_clear` 和 :c:func:`k_thread_cpu_mask_enable_all` API。显然，不允许对处于可运行状态的线程调用这些 API。目标线程必须处于阻塞或挂起状态，否则将返回 ``-EINVAL``\\ 。"
 
 #: ../src/kernel/services/smp/smp.rst:115
-msgid ""
-"Note that when this feature is enabled, the scheduler algorithm involved "
-"in doing the per-CPU mask test requires that the list be traversed in "
-"full.  The kernel does not keep a per-CPU run queue. That means that the "
-"performance benefits from the :kconfig:option:`CONFIG_SCHED_SCALABLE` and"
-" :kconfig:option:`CONFIG_SCHED_MULTIQ` scheduler backends cannot be "
-"realized.  CPU mask processing is available only when "
-":kconfig:option:`CONFIG_SCHED_DUMB` is the selected backend.  This "
-"requirement is enforced in the configuration layer."
-msgstr ""
+msgid "Note that when this feature is enabled, the scheduler algorithm involved in doing the per-CPU mask test requires that the list be traversed in full.  The kernel does not keep a per-CPU run queue. That means that the performance benefits from the :kconfig:option:`CONFIG_SCHED_SCALABLE` and :kconfig:option:`CONFIG_SCHED_MULTIQ` scheduler backends cannot be realized.  CPU mask processing is available only when :kconfig:option:`CONFIG_SCHED_DUMB` is the selected backend.  This requirement is enforced in the configuration layer."
+msgstr "请注意，启用此功能后，调度器在执行各 CPU 的掩码检查时，其算法要求遍历整个列表。内核不会为每个 CPU 单独维护运行队列。因此，无法发挥 :kconfig:option:`CONFIG_SCHED_SCALABLE` 和 :kconfig:option:`CONFIG_SCHED_MULTIQ` 调度器后端的性能优势。只有选择 :kconfig:option:`CONFIG_SCHED_DUMB` 后端时，才能处理 CPU 掩码。配置层会强制执行此要求。"
 
 #: ../src/kernel/services/smp/smp.rst:125
 msgid "SMP Boot Process"
@@ -266,3 +235,4 @@ msgstr "请注意，SMP 要求启用 :kconfig:option:`CONFIG_USE_SWITCH`\\ ，�
 #: ../src/kernel/services/smp/smp.rst:363
 msgid "API Reference"
 msgstr "API 参考"
+

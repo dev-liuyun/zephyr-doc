@@ -25,13 +25,8 @@ msgid "Interrupts"
 msgstr "中断"
 
 #: ../src/kernel/services/interrupts.rst:6
-msgid ""
-"An :dfn:`interrupt service routine` (ISR) is a function that executes "
-"asynchronously in response to a hardware or software interrupt. An ISR "
-"normally preempts the execution of the current thread, allowing the "
-"response to occur with very low overhead. Thread execution resumes only "
-"once all ISR work has been completed."
-msgstr ""
+msgid "An :dfn:`interrupt service routine` (ISR) is a function that executes asynchronously in response to a hardware or software interrupt. An ISR normally preempts the execution of the current thread, allowing the response to occur with very low overhead. Thread execution resumes only once all ISR work has been completed."
+msgstr "中断服务例程（\\ :dfn:`interrupt service routine`\\ ，ISR）是响应硬件或软件中断而异步执行的函数。ISR 通常会抢占当前线程，以极低的开销响应中断。只有在 ISR 完成所有工作后，线程才会恢复执行。"
 
 #: ../src/kernel/services/interrupts.rst:17
 msgid "Concepts"
@@ -107,7 +102,7 @@ msgstr "图中展示了三个中断层级。"
 
 #: ../src/kernel/services/interrupts.rst:93
 msgid "'-' means interrupt line and is numbered from 0 (right most)."
-msgstr ""
+msgstr "“-”表示中断线，编号从最右侧的 0 开始。"
 
 #: ../src/kernel/services/interrupts.rst:94
 msgid "LEVEL 1 has 12 interrupt lines, with two lines (2 and 9) connected to nested controllers and one device 'A' on line 4."
@@ -146,36 +141,20 @@ msgid "A thread may temporarily prevent all IRQ handling in the system using an 
 msgstr "线程可以使用 **IRQ 锁** 暂时阻止系统处理所有 IRQ。即使 IRQ 锁已生效，也可以再次加锁，因此例程无需知道该锁是否已生效即可使用它。线程必须对 IRQ 锁执行与加锁次数相同的解锁操作，内核才能在线程运行期间重新处理中断。"
 
 #: ../src/kernel/services/interrupts.rst:136
-msgid ""
-"The IRQ lock is thread-specific. If thread A locks out interrupts then "
-"performs an operation that puts itself to sleep (e.g. sleeping for N "
-"milliseconds), the thread's IRQ lock no longer applies once thread A is "
-"swapped out and the next ready thread B starts to run."
-msgstr ""
+msgid "The IRQ lock is thread-specific. If thread A locks out interrupts then performs an operation that puts itself to sleep (e.g. sleeping for N milliseconds), the thread's IRQ lock no longer applies once thread A is swapped out and the next ready thread B starts to run."
+msgstr "IRQ 锁是线程私有的。如果线程 A 屏蔽中断后执行了使自身进入睡眠状态的操作（例如睡眠 N 毫秒），那么一旦线程 A 被切出且下一个就绪线程 B 开始运行，线程 A 的 IRQ 锁便不再生效。"
 
 #: ../src/kernel/services/interrupts.rst:142
-msgid ""
-"This means that interrupts can be processed while thread B is running "
-"unless thread B has also locked out interrupts using its own IRQ lock.  "
-"(Whether interrupts can be processed while the kernel is switching "
-"between two threads that are using the IRQ lock is architecture-"
-"specific.)"
-msgstr ""
+msgid "This means that interrupts can be processed while thread B is running unless thread B has also locked out interrupts using its own IRQ lock.  (Whether interrupts can be processed while the kernel is switching between two threads that are using the IRQ lock is architecture-specific.)"
+msgstr "这意味着在线程 B 运行期间可以处理中断，除非线程 B 也使用自己的 IRQ 锁屏蔽了中断。（当内核在两个均使用 IRQ 锁的线程之间切换时，能否处理中断取决于具体架构。）"
 
 #: ../src/kernel/services/interrupts.rst:148
-msgid ""
-"When thread A eventually becomes the current thread once again, the "
-"kernel re-establishes thread A's IRQ lock. This ensures thread A won't be"
-" interrupted until it has explicitly unlocked its IRQ lock."
-msgstr ""
+msgid "When thread A eventually becomes the current thread once again, the kernel re-establishes thread A's IRQ lock. This ensures thread A won't be interrupted until it has explicitly unlocked its IRQ lock."
+msgstr "当线程 A 再次成为当前线程时，内核会恢复线程 A 的 IRQ 锁。这可确保线程 A 在显式释放其 IRQ 锁之前不会被中断。"
 
 #: ../src/kernel/services/interrupts.rst:152
-msgid ""
-"If thread A does not sleep but does make a higher-priority thread B "
-"ready, the IRQ lock will inhibit any preemption that would otherwise "
-"occur.  Thread B will not run until the next :ref:`reschedule point "
-"<scheduling_v2>` reached after releasing the IRQ lock."
-msgstr ""
+msgid "If thread A does not sleep but does make a higher-priority thread B ready, the IRQ lock will inhibit any preemption that would otherwise occur.  Thread B will not run until the next :ref:`reschedule point <scheduling_v2>` reached after releasing the IRQ lock."
+msgstr "如果线程 A 没有进入睡眠状态，但使优先级更高的线程 B 进入就绪状态，IRQ 锁会阻止原本会发生的抢占。直到释放 IRQ 锁后到达下一个 :ref:`重新调度点 <scheduling_v2>`\\ ，线程 B 才会运行。"
 
 #: ../src/kernel/services/interrupts.rst:157
 msgid "Alternatively, a thread may temporarily **disable** a specified IRQ so its associated ISR does not execute when the IRQ is signaled. The IRQ must be subsequently **enabled** to permit the ISR to execute."
@@ -194,16 +173,8 @@ msgid "Preventing interruptions by applying an IRQ lock may increase the observe
 msgstr "使用 IRQ 锁防止中断可能会增加实际观测到的中断延迟。然而，某些低延迟应用场景可能无法接受较高的中断延迟。"
 
 #: ../src/kernel/services/interrupts.rst:172
-msgid ""
-"The kernel addresses such use-cases by allowing interrupts with critical "
-"latency constraints to execute at a priority level that cannot be blocked"
-" by interrupt locking. These interrupts are defined as *zero-latency "
-"interrupts*. The support for zero-latency interrupts requires "
-":kconfig:option:`CONFIG_ZERO_LATENCY_IRQS` to be enabled. In addition to "
-"that, the flag :c:macro:`IRQ_ZERO_LATENCY` must be passed to "
-":c:macro:`IRQ_CONNECT` or :c:macro:`IRQ_DIRECT_CONNECT` macros to "
-"configure the particular interrupt with zero latency."
-msgstr ""
+msgid "The kernel addresses such use-cases by allowing interrupts with critical latency constraints to execute at a priority level that cannot be blocked by interrupt locking. These interrupts are defined as *zero-latency interrupts*. The support for zero-latency interrupts requires :kconfig:option:`CONFIG_ZERO_LATENCY_IRQS` to be enabled. In addition to that, the flag :c:macro:`IRQ_ZERO_LATENCY` must be passed to :c:macro:`IRQ_CONNECT` or :c:macro:`IRQ_DIRECT_CONNECT` macros to configure the particular interrupt with zero latency."
+msgstr "为满足此类需求，内核允许对延迟有严格要求的中断以中断锁无法屏蔽的优先级执行。此类中断称为 *零延迟中断*\\ 。要支持零延迟中断，必须启用 :kconfig:option:`CONFIG_ZERO_LATENCY_IRQS`\\ 。此外，要将特定中断配置为零延迟中断，还必须向 :c:macro:`IRQ_CONNECT` 或 :c:macro:`IRQ_DIRECT_CONNECT` 宏传入 :c:macro:`IRQ_ZERO_LATENCY` 标志。"
 
 #: ../src/kernel/services/interrupts.rst:181
 msgid "Zero-latency interrupts are expected to be used to manage hardware events directly, and not to interoperate with the kernel code at all. They should treat all kernel APIs as undefined behavior (i.e. an application that uses the APIs inside a zero-latency interrupt context is responsible for directly verifying correct behavior). Zero-latency interrupts may not modify any data inspected by kernel APIs invoked from normal Zephyr contexts and shall not generate exceptions that need to be handled synchronously (e.g. kernel panic)."
@@ -310,30 +281,20 @@ msgid "Although some architectures will do this in hardware, other architectures
 msgstr "某些架构可通过硬件切换到中断栈，而其他架构则需要通过代码完成切换"
 
 #: ../src/kernel/services/interrupts.rst:324
-msgid ""
-"After the interrupt is serviced, the OS then performs some logic to "
-"potentially make a scheduling decision."
-msgstr ""
+msgid "After the interrupt is serviced, the OS then performs some logic to potentially make a scheduling decision."
+msgstr "中断处理完成后，操作系统会执行一些逻辑，以便在必要时作出调度决策。"
 
 #: ../src/kernel/services/interrupts.rst:327
-msgid ""
-"Zephyr supports so-called 'direct' interrupts, which are installed via "
-":c:macro:`IRQ_DIRECT_CONNECT`. These direct interrupts have some special "
-"implementation requirements and a reduced feature set; see the definition"
-" of :c:macro:`IRQ_DIRECT_CONNECT` for details."
-msgstr ""
+msgid "Zephyr supports so-called 'direct' interrupts, which are installed via :c:macro:`IRQ_DIRECT_CONNECT`. These direct interrupts have some special implementation requirements and a reduced feature set; see the definition of :c:macro:`IRQ_DIRECT_CONNECT` for details."
+msgstr "Zephyr 支持通过 :c:macro:`IRQ_DIRECT_CONNECT` 注册的所谓“直接”中断。直接中断有一些特殊的实现要求，支持的功能也较少。有关详细信息，请参阅 :c:macro:`IRQ_DIRECT_CONNECT` 的定义。"
 
 #: ../src/kernel/services/interrupts.rst:332
 msgid "The following code demonstrates a direct ISR:"
 msgstr "以下代码演示了直接 ISR 的用法："
 
 #: ../src/kernel/services/interrupts.rst:356
-msgid ""
-"Installation of dynamic direct interrupts is supported on an "
-"architecture-specific basis. (The feature is currently implemented in ARM"
-" Cortex-M architecture variant. Dynamic direct interrupts feature is "
-"exposed to the user via an ARM-only API.)"
-msgstr ""
+msgid "Installation of dynamic direct interrupts is supported on an architecture-specific basis. (The feature is currently implemented in ARM Cortex-M architecture variant. Dynamic direct interrupts feature is exposed to the user via an ARM-only API.)"
+msgstr "是否支持注册动态直接中断取决于具体架构。（目前，ARM Cortex-M 架构变体已实现此功能。用户可通过 ARM 专用 API 使用动态直接中断功能。）"
 
 #: ../src/kernel/services/interrupts.rst:362
 msgid "Sharing an interrupt line"
@@ -380,30 +341,12 @@ msgid "The invocation of :c:macro:`IRQ_CONNECT` will declare an instance of stru
 msgstr "调用 :c:macro:`IRQ_CONNECT` 会声明一个 struct _isr_list 实例，并将其放入特殊的 .intList 段。该段仅在预编译阶段包含在编译后的代码中，供 Zephyr 脚本生成中断表使用，最终构建时会将其移除。该脚本实现了多种解析器，用于处理 .intList 段中的数据并生成所需的输出。"
 
 #: ../src/kernel/services/interrupts.rst:468
-msgid ""
-"The default parser generates C arrays filled with arguments and interrupt"
-" handlers in a form of addresses directly taken from .intList section "
-"entries. It works with all the architectures and compilers (with the "
-"exception mentioned above). The limitation of this parser is the fact "
-"that after the arrays are generated it is expected for the code not to "
-"relocate. Any relocation on this stage may lead to the situation where "
-"the entry in the interrupt array is no longer pointing to the function "
-"that was expected. It means that this parser, being more compatible is "
-"limiting us from using Link Time Optimization."
-msgstr ""
+msgid "The default parser generates C arrays filled with arguments and interrupt handlers in a form of addresses directly taken from .intList section entries. It works with all the architectures and compilers (with the exception mentioned above). The limitation of this parser is the fact that after the arrays are generated it is expected for the code not to relocate. Any relocation on this stage may lead to the situation where the entry in the interrupt array is no longer pointing to the function that was expected. It means that this parser, being more compatible is limiting us from using Link Time Optimization."
+msgstr "默认解析器生成 C 数组，直接从 .intList 段的条目中提取参数和中断处理程序的地址，并用这些地址填充数组。除上述例外情况外，该解析器适用于所有架构和编译器。其局限在于，数组生成后，代码不能再重定位。在此阶段进行任何重定位，都可能导致中断数组中的条目不再指向预期的函数。因此，尽管该解析器的兼容性更好，却限制了链接时优化的使用。"
 
 #: ../src/kernel/services/interrupts.rst:477
-msgid ""
-"The local isr declaration parser uses different approach to construct the"
-" same arrays at binnary level. All the entries to the arrays are declared"
-" and defined locally, directly in the file where :c:macro:`IRQ_CONNECT` "
-"is used. They are placed in a section with the unique, synthesized name. "
-"The name of the section is then placed in .intList section and it is used"
-" to create linker script to properly place the created entry in the right"
-" place in the memory. This parser is now limited to the supported "
-"architectures and toolchains but in reward it keeps the information about"
-" object relations for linker thus allowing the Link Time Optimization."
-msgstr ""
+msgid "The local isr declaration parser uses different approach to construct the same arrays at binnary level. All the entries to the arrays are declared and defined locally, directly in the file where :c:macro:`IRQ_CONNECT` is used. They are placed in a section with the unique, synthesized name. The name of the section is then placed in .intList section and it is used to create linker script to properly place the created entry in the right place in the memory. This parser is now limited to the supported architectures and toolchains but in reward it keeps the information about object relations for linker thus allowing the Link Time Optimization."
+msgstr "局部 ISR 声明解析器采用不同的方法，在二进制层面构建相同的数组。所有数组条目都直接在使用 :c:macro:`IRQ_CONNECT` 的文件中局部声明和定义，并分别放入具有唯一自动生成名称的段中。随后，将段名写入 .intList 段，并据此生成链接器脚本，将所创建的条目放置到正确的内存位置。目前，该解析器仅适用于受支持的架构和工具链，但它为链接器保留了对象之间的关联信息，因此可以使用链接时优化。"
 
 #: ../src/kernel/services/interrupts.rst:488
 msgid "Implementation using C arrays"
@@ -452,12 +395,8 @@ msgid "For interrupt lines that are not configured at all, the address of the sp
 msgstr "对于完全未配置的中断线，此处存放伪 IRQ 处理函数的地址。一旦调用该处理函数，系统就会发生致命错误。"
 
 #: ../src/kernel/services/interrupts.rst:551
-msgid ""
-"Some architectures (such as the Nios II internal interrupt controller) "
-"have a common entry point for all interrupts and do not support a vector "
-"table, in which case the :kconfig:option:`CONFIG_GEN_IRQ_VECTOR_TABLE` "
-"option should be disabled."
-msgstr ""
+msgid "Some architectures (such as the Nios II internal interrupt controller) have a common entry point for all interrupts and do not support a vector table, in which case the :kconfig:option:`CONFIG_GEN_IRQ_VECTOR_TABLE` option should be disabled."
+msgstr "某些架构（例如使用 Nios II 内部中断控制器的架构）的所有中断共用一个入口点，且不支持向量表。在这种情况下，应禁用 :kconfig:option:`CONFIG_GEN_IRQ_VECTOR_TABLE` 选项。"
 
 #: ../src/kernel/services/interrupts.rst:556
 msgid "Some architectures may reserve some initial vectors for system exceptions and declare this in a table elsewhere, in which case CONFIG_GEN_IRQ_START_VECTOR needs to be set to properly offset the indices in the table."
@@ -492,40 +431,20 @@ msgid "Implementation using linker script"
 msgstr "使用链接器脚本实现"
 
 #: ../src/kernel/services/interrupts.rst:596
-msgid ""
-"This way of prepare and parse .isrList section to implement interrupt "
-"vectors arrays is called local isr declaration. The name comes from the "
-"fact that all the entries to the arrays that would create interrupt "
-"vectors are created locally in place of invocation of "
-":c:macro:`IRQ_CONNECT` macro. Then automatically generated linker scripts"
-" are used to place it in the right place in the memory."
-msgstr ""
+msgid "This way of prepare and parse .isrList section to implement interrupt vectors arrays is called local isr declaration. The name comes from the fact that all the entries to the arrays that would create interrupt vectors are created locally in place of invocation of :c:macro:`IRQ_CONNECT` macro. Then automatically generated linker scripts are used to place it in the right place in the memory."
+msgstr "这种通过准备和解析 .isrList 段来实现中断向量数组的方法称为局部 ISR 声明。之所以这样命名，是因为构成中断向量的所有数组条目都在调用 :c:macro:`IRQ_CONNECT` 宏的位置局部创建。随后，使用自动生成的链接器脚本将这些条目放置到正确的内存位置。"
 
 #: ../src/kernel/services/interrupts.rst:602
-msgid ""
-"This option requires enabling by the choose of "
-":kconfig:option:`ISR_TABLES_LOCAL_DECLARATION`. If this configuration is "
-"supported by the used architecture and toolchaing the "
-":kconfig:option:`ISR_TABLES_LOCAL_DECLARATION_SUPPORTED` is set. See "
-"details of this option for the information about currently supported "
-"configurations."
-msgstr ""
+msgid "This option requires enabling by the choose of :kconfig:option:`ISR_TABLES_LOCAL_DECLARATION`. If this configuration is supported by the used architecture and toolchaing the :kconfig:option:`ISR_TABLES_LOCAL_DECLARATION_SUPPORTED` is set. See details of this option for the information about currently supported configurations."
+msgstr "要启用此选项，必须选择 :kconfig:option:`ISR_TABLES_LOCAL_DECLARATION`\\ 。如果所用的架构和工具链支持此配置，则会设置 :kconfig:option:`ISR_TABLES_LOCAL_DECLARATION_SUPPORTED`\\ 。有关当前支持的配置，请参阅该选项的详细说明。"
 
 #: ../src/kernel/services/interrupts.rst:607
-msgid ""
-"Any invocation of :c:macro:`IRQ_CONNECT` or `IRQ_DIRECT_CONNECT` will "
-"declare an instance of struct _isr_list_sname which is placde in a "
-"special .intList section:"
-msgstr ""
+msgid "Any invocation of :c:macro:`IRQ_CONNECT` or `IRQ_DIRECT_CONNECT` will declare an instance of struct _isr_list_sname which is placde in a special .intList section:"
+msgstr "每次调用 :c:macro:`IRQ_CONNECT` 或 `IRQ_DIRECT_CONNECT` 都会声明一个 struct _isr_list_sname 实例，并将其放入特殊的 .intList 段中："
 
 #: ../src/kernel/services/interrupts.rst:621
-msgid ""
-"Note that the section name is placed in flexible array member. It means "
-"that the size of the initialized structure will warry depending on the "
-"structure name length. The whole entry is used by the script during the "
-"build of the application and has all the information needed for proper "
-"interrupt placement."
-msgstr ""
+msgid "Note that the section name is placed in flexible array member. It means that the size of the initialized structure will warry depending on the structure name length. The whole entry is used by the script during the build of the application and has all the information needed for proper interrupt placement."
+msgstr "请注意，段名存储在柔性数组成员中。这意味着初始化后的结构体大小会随结构体名称的长度而变化。脚本在构建应用程序时会使用整个条目，其中包含正确放置中断所需的全部信息。"
 
 #: ../src/kernel/services/interrupts.rst:627
 msgid "Beside of the _isr_list_sname the :c:macro:`IRQ_CONNECT` macro generates an entry that would be the part of the interrupt array:"
@@ -552,28 +471,16 @@ msgid "Files generated by the script"
 msgstr "脚本生成的文件"
 
 #: ../src/kernel/services/interrupts.rst:661
-msgid ""
-"The interrupt tables generator script creates 3 files: isr_tables.c, "
-"isr_tables_swi.ld, and isr_tables_vt.ld."
-msgstr ""
+msgid "The interrupt tables generator script creates 3 files: isr_tables.c, isr_tables_swi.ld, and isr_tables_vt.ld."
+msgstr "中断表生成脚本会创建 3 个文件：isr_tables.c、isr_tables_swi.ld 和 isr_tables_vt.ld。"
 
 #: ../src/kernel/services/interrupts.rst:664
-msgid ""
-"The isr_tables.c will contain all the structures for interrupts, direct "
-"interrupts and shared interrupts (if enabled). This file implements only "
-"all the structures that are not implemented by the application, leaving a"
-" comment where the interrupt not implemented here can be found."
-msgstr ""
+msgid "The isr_tables.c will contain all the structures for interrupts, direct interrupts and shared interrupts (if enabled). This file implements only all the structures that are not implemented by the application, leaving a comment where the interrupt not implemented here can be found."
+msgstr "isr_tables.c 包含普通中断、直接中断和共享中断（如果已启用）的所有相关结构体。该文件仅实现应用程序尚未实现的结构体，并通过注释指出其余中断的实现位置。"
 
 #: ../src/kernel/services/interrupts.rst:669
-msgid ""
-"Then two linker files are used. The isr_tables_vt.ld file is included in "
-"place where the interrupt vectors are required to be placed in the "
-"selected architecture. The isr_tables_swi.ld file describes the placement"
-" of the software interrupt table elements. The separated file is required"
-" as it might be placed in writable on nonwritable section, depending on "
-"the current configuration."
-msgstr ""
+msgid "Then two linker files are used. The isr_tables_vt.ld file is included in place where the interrupt vectors are required to be placed in the selected architecture. The isr_tables_swi.ld file describes the placement of the software interrupt table elements. The separated file is required as it might be placed in writable on nonwritable section, depending on the current configuration."
+msgstr "随后会用到两个链接器脚本。isr_tables_vt.ld 文件包含在所选架构要求放置中断向量的位置。isr_tables_swi.ld 文件描述软件中断表中各元素的放置位置。由于软件中断表可能根据当前配置放置在可写段或只读段中，因此需要单独的文件。"
 
 #: ../src/kernel/services/interrupts.rst:676
 msgid "x86 Details"
@@ -600,25 +507,8 @@ msgid "Going Beyond the Default Supported Number of Interrupts"
 msgstr "扩展默认支持的中断数量"
 
 #: ../src/kernel/services/interrupts.rst:716
-msgid ""
-"When generating interrupts in the multi-level configuration, 8-bits per "
-"level is the default mask used when determining which level a given "
-"interrupt code belongs to. This can become a problem when dealing with "
-"CPUs that support more than 255 interrupts per single aggregator. In this"
-" case it may be desirable to override these defaults and use a custom "
-"number of bits per level. Regardless of how many bits used for each "
-"level, the sum of the total bits used between all levels must sum to be "
-"less than or equal to 32-bits, fitting into a single 32-bit integer. To "
-"modify the bit total per level, override the default 8 in "
-"`Kconfig.multilevel` by setting "
-":kconfig:option:`CONFIG_1ST_LEVEL_INTERRUPT_BITS` for the  first level, "
-":kconfig:option:`CONFIG_2ND_LEVEL_INTERRUPT_BITS` for the second level "
-"and :kconfig:option:`CONFIG_3RD_LEVEL_INTERRUPT_BITS` for the third "
-"level. These masks control the length of the bit masks and shift to apply"
-" when generating interrupt values, when checking the interrupts level and"
-" converting interrupts to a different level. The logic controlling this "
-"can be found in :file:`irq_multilevel.h`"
-msgstr ""
+msgid "When generating interrupts in the multi-level configuration, 8-bits per level is the default mask used when determining which level a given interrupt code belongs to. This can become a problem when dealing with CPUs that support more than 255 interrupts per single aggregator. In this case it may be desirable to override these defaults and use a custom number of bits per level. Regardless of how many bits used for each level, the sum of the total bits used between all levels must sum to be less than or equal to 32-bits, fitting into a single 32-bit integer. To modify the bit total per level, override the default 8 in `Kconfig.multilevel` by setting :kconfig:option:`CONFIG_1ST_LEVEL_INTERRUPT_BITS` for the  first level, :kconfig:option:`CONFIG_2ND_LEVEL_INTERRUPT_BITS` for the second level and :kconfig:option:`CONFIG_3RD_LEVEL_INTERRUPT_BITS` for the third level. These masks control the length of the bit masks and shift to apply when generating interrupt values, when checking the interrupts level and converting interrupts to a different level. The logic controlling this can be found in :file:`irq_multilevel.h`"
+msgstr "在多级配置下生成中断时，默认使用每级 8 位的掩码来确定给定中断编码所属的级别。对于单个中断聚合器支持超过 255 个中断的 CPU，这可能会导致问题。此时，可以覆盖默认值，自定义每级使用的位数。无论每级使用多少位，所有级别的总位数都必须小于或等于 32 位，以便存入单个 32 位整数。要修改每级的位数，可分别设置第一级的 :kconfig:option:`CONFIG_1ST_LEVEL_INTERRUPT_BITS`\\ 、第二级的 :kconfig:option:`CONFIG_2ND_LEVEL_INTERRUPT_BITS` 和第三级的 :kconfig:option:`CONFIG_3RD_LEVEL_INTERRUPT_BITS`\\ ，以覆盖 `Kconfig.multilevel` 中的默认值 8。这些掩码决定了生成中断值、检查中断级别以及将中断转换到其他级别时所用的掩码长度和移位量。相关控制逻辑见 :file:`irq_multilevel.h`"
 
 #: ../src/kernel/services/interrupts.rst:731
 msgid "Suggested Uses"
@@ -651,3 +541,4 @@ msgstr "此外，还有特定于架构和设备的配置选项。"
 #: ../src/kernel/services/interrupts.rst:752
 msgid "API Reference"
 msgstr "API 参考"
+
