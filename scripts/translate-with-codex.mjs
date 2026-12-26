@@ -205,12 +205,21 @@ async function processBatchFile(batchPath, glossary, options) {
 
 async function main() {
   const flags = parseArgs(process.argv.slice(2));
-  const mod = flags.module;
-  if (!mod) {
+  const mod = flags.module || null;
+  const prefix = flags.prefix || null;
+  const onlyTopIndex = Boolean(flags["only-top-index"]);
+
+  if (!mod && !prefix && !onlyTopIndex) {
     console.log(`用法:
-  node scripts/translate-with-codex.mjs --module <模块名> [--batch-size 35] [--max-batches 5] [--concurrency 2] [--effort low] [--model <model>] [--force]`);
+  node scripts/translate-with-codex.mjs (--module <模块名> | --prefix <路径前缀> | --only-top-index) [--batch-size 35] [--max-batches 5] [--concurrency 2] [--effort low] [--model <model>] [--force]`);
     process.exit(1);
   }
+
+  const label = onlyTopIndex
+    ? "top_index"
+    : prefix
+      ? prefix.replace(/[\\/]+/g, "_")
+      : mod;
 
   const batchSize = String(flags["batch-size"] || 35);
   const maxBatches = String(flags["max-batches"] || 5);
@@ -224,8 +233,6 @@ async function main() {
   const exportArgs = [
     WORKBENCH,
     "export",
-    "--module",
-    mod,
     "--worker",
     "codex",
     "--batch-size",
@@ -233,6 +240,9 @@ async function main() {
     "--max-batches",
     maxBatches,
   ];
+  if (onlyTopIndex) exportArgs.push("--only-top-index");
+  else if (prefix) exportArgs.push("--prefix", prefix);
+  else exportArgs.push("--module", mod);
   if (flags.force) exportArgs.push("--force");
 
   const exp = cp.spawnSync("node", exportArgs, { cwd: REPO_ROOT, encoding: "utf8" });
@@ -247,12 +257,12 @@ async function main() {
 
   const batchFiles = fs
     .readdirSync(codexDir)
-    .filter((f) => f.startsWith(`${mod}_`) && f.endsWith(".json") && !f.includes(".codex_"))
+    .filter((f) => f.startsWith(`${label}_`) && f.endsWith(".json") && !f.includes(".codex_"))
     .sort()
     .map((f) => path.join(codexDir, f));
 
   if (batchFiles.length === 0) {
-    console.log(`模块 "${mod}" 无待翻译批次。`);
+    console.log(`范围 "${label}" 无待翻译批次。`);
     return;
   }
 

@@ -102,6 +102,12 @@ def main() -> None:
 
     inject_override(doc_dir, repo_root)
 
+    # Replace raw HTML landing page cards with localized Chinese version
+    zh_landing_tpl = repo_root / "overlay" / "doc_index_zh.html"
+    if zh_landing_tpl.is_file():
+        zh_landing_html = zh_landing_tpl.read_text(encoding="utf-8").replace("__VERSION__", args.version)
+        (doc_dir / "index.html").write_text(zh_landing_html, encoding="utf-8")
+
     env = os.environ.copy()
     env["ZEPHYR_BASE"] = str(zephyr_dir)
     env["ZEPHYR_ZH_REPO"] = str(repo_root)

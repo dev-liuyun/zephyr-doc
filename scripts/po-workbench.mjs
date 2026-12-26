@@ -452,18 +452,26 @@ function cmdStatus() {
 
 function cmdExport(flags) {
   const mod = flags.module;
+  const prefix = flags.prefix || null;
+  const onlyTopIndex = Boolean(flags["only-top-index"]);
   const worker = flags.worker || "agy";
   const batchSize = Number(flags["batch-size"] || 40);
   const maxBatches = Number(flags["max-batches"] || 10);
   const force = Boolean(flags.force);
 
-  if (!mod) {
-    console.error("错误: 请指定 --module <模块名>（例如 --module introduction）");
+  if (!mod && !prefix && !onlyTopIndex) {
+    console.error("错误: 请指定 --module <模块名>、--prefix <路径前缀> 或 --only-top-index");
     process.exit(1);
   }
 
+  const label = onlyTopIndex
+    ? "top_index"
+    : prefix
+      ? prefix.replace(/[\\/]+/g, "_")
+      : mod;
+
   const claims = loadClaims();
-  if (claims[mod] && claims[mod].worker !== worker && !force) {
+  if (mod && !prefix && !onlyTopIndex && claims[mod] && claims[mod].worker !== worker && !force) {
     console.error(
       `冲突: 模块 "${mod}" 当前已被 worker "${claims[mod].worker}" 领用（${claims[mod].updatedAt}）。` +
         `\n如确认接管请加 --force，或选择其他模块实现 agy / codex 无冲突双开。`
@@ -471,9 +479,21 @@ function cmdExport(flags) {
     process.exit(1);
   }
 
-  const files = walkPoFiles(LOCALE_DIR).filter((f) => getTopModule(getRelPoPath(f)) === mod);
+  let files = walkPoFiles(LOCALE_DIR);
+  if (onlyTopIndex) {
+    files = files.filter((f) => {
+      const rel = getRelPoPath(f);
+      return rel === "index.po" || /^[^/]+\/index\.po$/.test(rel);
+    });
+  } else if (prefix) {
+    const norm = prefix.replace(/\\/g, "/");
+    files = files.filter((f) => getRelPoPath(f).startsWith(norm));
+  } else {
+    files = files.filter((f) => getTopModule(getRelPoPath(f)) === mod);
+  }
+
   if (files.length === 0) {
-    console.error(`未找到模块 "${mod}" 对应的 .po 文件。`);
+    console.error(`未找到匹配 "${label}" 的 .po 文件。`);
     process.exit(1);
   }
 
@@ -497,21 +517,28 @@ function cmdExport(flags) {
   }
 
   if (items.length === 0) {
-    console.log(`模块 "${mod}" 已全部翻译完成，无待导出条目。`);
+    console.log(`范围 "${label}" 已全部翻译完成，无待导出条目。`);
     return;
   }
 
   const outDir = path.join(BATCHES_DIR, worker);
   fs.mkdirSync(outDir, { recursive: true });
 
+  // Clean previous batches with the same label prefix to avoid applying stale files
+  for (const old of fs.readdirSync(outDir)) {
+    if (old.startsWith(`${label}_`) && old.endsWith(".json")) {
+      fs.unlinkSync(path.join(outDir, old));
+    }
+  }
+
   let written = 0;
   for (let i = 0; i < items.length && written < maxBatches; i += batchSize) {
     const slice = items.slice(i, i + batchSize);
     written++;
-    const batchName = `${mod}_${String(written).padStart(3, "0")}.json`;
+    const batchName = `${label}_${String(written).padStart(3, "0")}.json`;
     const batchPath = path.join(outDir, batchName);
     const payload = {
-      module: mod,
+      module: label,
       worker,
       batch: written,
       instructions:
@@ -521,11 +548,13 @@ function cmdExport(flags) {
     fs.writeFileSync(batchPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
   }
 
-  claims[mod] = { worker, updatedAt: new Date().toISOString() };
-  saveClaims(claims);
+  if (mod && !prefix && !onlyTopIndex) {
+    claims[mod] = { worker, updatedAt: new Date().toISOString() };
+    saveClaims(claims);
+  }
 
   console.log(
-    `已为 [${worker}] 导出模块 "${mod}" 共 ${written} 个批次文件到 ${path.relative(REPO_ROOT, outDir)}（总待翻 ${items.length} 条，本次导出 ${Math.min(items.length, written * batchSize)} 条）。`
+    `已为 [${worker}] 导出 "${label}" 共 ${written} 个批次文件到 ${path.relative(REPO_ROOT, outDir)}（总待翻 ${items.length} 条，本次导出 ${Math.min(items.length, written * batchSize)} 条）。`
   );
 }
 
