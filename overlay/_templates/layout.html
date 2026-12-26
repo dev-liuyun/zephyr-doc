@@ -1,130 +1,151 @@
 {% extends "!layout.html" %}
 
 {% block extrahead %}
-{{ super() }}
-{% if zh_enable_pagefind %}
-<link rel="stylesheet" href="{{ pathto('_pagefind/pagefind-ui.css', 1) }}">
-{% endif %}
+  <meta name="color-scheme" content="dark light">
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="{{ pathto('_static/css/light.css', 1) }}" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="{{ pathto('_static/css/dark.css', 1) }}" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="{{ pathto('_static/js/dark-mode-toggle-stylesheets-loader.min.js', 1) }}"></script>
+  <script type="module" src="{{ pathto('_static/js/dark-mode-toggle.min.mjs', 1) }}"></script>
+  {% if zh_enable_pagefind %}
+  <link rel="stylesheet" href="{{ pathto('_pagefind/pagefind-ui.css', 1) }}">
+  {% endif %}
+{% endblock %}
+
+{% block menu %}
+  <div data-nosnippet>
+    {% include "zversions.html" %}
+    {{ super() }}
+    {% if reference_links %}
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        {% for title, url in reference_links.items() %}
+        <li class="toctree-l1">
+          <a class="reference internal" href="{{ url }}"{% if url.startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
 {% endblock %}
 
 {% block document %}
-<div class="zh-notice-bar" role="note">
-  <span class="zh-notice-text">
-    当前为 <strong>Zephyr {{ current_version }}</strong> 非官方中文文档（未译部分自动显示英文原文，遵循 Apache-2.0 协议）。
-  </span>
-  <a class="zh-notice-link"
-     href="{{ zh_upstream_base }}/{{ pagename }}.html"
-     target="_blank"
-     rel="noopener noreferrer">
-    查看英文原版 ↗
-  </a>
-</div>
-
-{% if zh_enable_pagefind %}
-<div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden>
-  <div class="zh-pagefind-backdrop" data-close-search></div>
-  <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
-    <div class="zh-pagefind-header">
-      <span>站内中文搜索（Zephyr {{ current_version }}）</span>
-      <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
-    </div>
-    <div id="zh-pagefind-container"></div>
+  <div class="zh-notice-bar" role="note" data-nosnippet>
+    <span class="zh-notice-text">
+      当前为 <strong>Zephyr {{ current_version }}</strong> 非官方中文文档（未译部分自动显示英文原文，遵循 Apache-2.0 协议）。
+    </span>
+    <a class="zh-notice-link"
+       href="{{ zh_upstream_base }}/{{ pagename }}.html"
+       target="_blank"
+       rel="noopener noreferrer">
+      查看英文原版 ↗
+    </a>
   </div>
-</div>
-{% endif %}
 
-{{ super() }}
-{% endblock %}
-
-{% block footer %}
-{{ super() }}
-<div class="zh-footer-meta">
-  <span>
-    中文镜像站点：<a href="{{ zh_site_url }}/">zephyr.lyiot.cn</a> ·
-    上游原文：<a href="{{ zh_upstream_base }}/" target="_blank" rel="noopener noreferrer">docs.zephyrproject.org/{{ current_version }}</a>
-  </span>
-  {% if zh_icp %}
-  <span class="zh-footer-sep">|</span>
-  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ zh_icp }}</a>
+  {% if zh_enable_pagefind %}
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr {{ current_version }}）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
   {% endif %}
-</div>
 
-{% if zh_enable_pagefind %}
-<script src="{{ pathto('_pagefind/pagefind-ui.js', 1) }}"></script>
-<script>
-(function () {
-  var modal = document.getElementById("zh-pagefind-modal");
-  var container = document.getElementById("zh-pagefind-container");
-  if (!modal || !container || typeof PagefindUI === "undefined") return;
+  {{ super() }}
 
-  var initialized = false;
-  function openSearch(initialQuery) {
-    modal.hidden = false;
-    if (!initialized) {
-      new PagefindUI({
-        element: "#zh-pagefind-container",
-        bundlePath: "{{ pathto('_pagefind/', 1) }}",
-        showSubResults: true,
-        showImages: false,
-        translations: {
-          placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
-          clear_search: "清空",
-          load_more: "加载更多结果",
-          search_label: "搜索文档",
-          zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
-          many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
-          one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
-          searching: "正在搜索 [SEARCH_TERM]..."
-        }
-      });
-      initialized = true;
-    }
-    setTimeout(function () {
-      var input = container.querySelector("input");
-      if (input) {
-        if (initialQuery) {
-          input.value = initialQuery;
-          input.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        input.focus();
+  <div class="zh-footer-meta" data-nosnippet>
+    <span>
+      中文镜像站点：<a href="{{ zh_site_url }}/">zephyr.lyiot.cn</a> ·
+      上游原文：<a href="{{ zh_upstream_base }}/" target="_blank" rel="noopener noreferrer">docs.zephyrproject.org/{{ current_version }}</a>
+    </span>
+    {% if zh_icp %}
+    <span class="zh-footer-sep">|</span>
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ zh_icp }}</a>
+    {% endif %}
+  </div>
+
+  {% if zh_enable_pagefind %}
+  <script src="{{ pathto('_pagefind/pagefind-ui.js', 1) }}"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var initialized = false;
+    function openSearch(initialQuery) {
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          bundlePath: "{{ pathto('_pagefind/', 1) }}",
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
       }
-    }, 30);
-  }
-
-  function closeSearch() {
-    modal.hidden = true;
-  }
-
-  modal.addEventListener("click", function (e) {
-    if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
-  });
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !modal.hidden) closeSearch();
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      openSearch("");
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
     }
-  });
 
-  // Intercept Sphinx sidebar search input to open fast Pagefind modal
-  var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
-  var sphinxSearchForm = document.querySelector("#rtd-search-form");
-  if (sphinxSearchInput) {
-    sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
-    sphinxSearchInput.addEventListener("focus", function (e) {
-      e.preventDefault();
-      sphinxSearchInput.blur();
-      openSearch(sphinxSearchInput.value || "");
+    function closeSearch() {
+      modal.hidden = true;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
     });
-  }
-  if (sphinxSearchForm) {
-    sphinxSearchForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
     });
-  }
-})();
-</script>
-{% endif %}
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  {% endif %}
 {% endblock %}

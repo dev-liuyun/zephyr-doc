@@ -38,15 +38,22 @@ if not _stable_versions:
     _stable_versions = ((_zh_version, f"/{_zh_version}/"),)
 
 html_context = globals().get("html_context", {})
+_upstream_ver_base = f"{_upstream_url}/{_zh_version}"
 html_context.update(
     {
         "current_version": _zh_version,
         "versions": _stable_versions,
         "is_release": True,
         "zh_site_url": _site_url,
-        "zh_upstream_base": f"{_upstream_url}/{_zh_version}",
+        "zh_upstream_base": _upstream_ver_base,
         "zh_icp": _zh_icp,
         "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
+        "reference_links": {
+            "API 参考手册 ↗": f"{_upstream_ver_base}/doxygen/html/index.html",
+            "Kconfig 配置选项 ↗": f"{_upstream_ver_base}/kconfig.html",
+            "Devicetree Bindings ↗": f"{_upstream_ver_base}/build/dts/api/bindings.html",
+            "术语表": f"/{_zh_version}/glossary.html",
+        },
     }
 )
 

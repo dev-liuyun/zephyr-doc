@@ -108,6 +108,16 @@ def main() -> None:
         zh_landing_html = zh_landing_tpl.read_text(encoding="utf-8").replace("__VERSION__", args.version)
         (doc_dir / "index.html").write_text(zh_landing_html, encoding="utf-8")
 
+    # Localize inline raw HTML version selector note in doc/index.rst
+    index_rst = doc_dir / "index.rst"
+    if index_rst.is_file():
+        rst_txt = index_rst.read_text(encoding="utf-8")
+        rst_txt = rst_txt.replace(
+            'Use the <a href="#" onclick="openVersionSelector(); return false;">version selector</a>\n           for the documentation of other Zephyr versions.',
+            '使用 <a href="#" onclick="openVersionSelector(); return false;">版本切换器</a> 查阅其他稳定版本文档。',
+        )
+        index_rst.write_text(rst_txt, encoding="utf-8")
+
     env = os.environ.copy()
     env["ZEPHYR_BASE"] = str(zephyr_dir)
     env["ZEPHYR_ZH_REPO"] = str(repo_root)
