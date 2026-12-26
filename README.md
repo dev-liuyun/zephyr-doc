@@ -1,6 +1,7 @@
 # Zephyr RTOS 中文文档
 
 > 在线阅读：**[https://zephyr.lyiot.cn](https://zephyr.lyiot.cn)**  
+> 离线 PDF：**[zephyr-4.5.0-zh.pdf](https://github.com/lyiot/zephyr-docs-zh/releases/download/pdf-v4.5.0/zephyr-4.5.0-zh.pdf)**（[GitHub Releases](https://github.com/lyiot/zephyr-docs-zh/releases)）  
 > 当前版本：**`v4.5.0`**（同步自 [Zephyr Project 官方文档](https://docs.zephyrproject.org/)，后续计划支持 `v3.7.0 (LTS)` 及新一代 LTS）
 
 Zephyr 是一套非常出色的嵌入式实时操作系统，但官方文档体量庞大，初次查阅门槛不低。本仓库基于 Sphinx 原生 i18n（`.po`）管线维护稳定版中文文档，并集成 Pagefind 中文全文检索，希望让查阅、学习和对照原版文档都变得更轻松一些。

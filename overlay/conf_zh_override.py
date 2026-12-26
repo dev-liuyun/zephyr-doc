@@ -77,6 +77,11 @@ if not _stable_versions:
 
 html_context = globals().get("html_context", {})
 _upstream_ver_base = f"{_upstream_url}/{_zh_version}"
+_zh_repo_url = os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/lyiot/zephyr-docs-zh").rstrip("/")
+_zh_pdf_url = os.environ.get(
+    "ZEPHYR_ZH_PDF_URL",
+    f"{_zh_repo_url}/releases/download/pdf-v{_zh_version}/zephyr-{_zh_version}-zh.pdf",
+)
 html_context.update(
     {
         "current_version": _zh_version,
@@ -84,7 +89,8 @@ html_context.update(
         "is_release": True,
         "zh_site_url": _site_url,
         "zh_upstream_base": _upstream_ver_base,
-        "zh_repo_url": os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/lyiot/zephyr-docs-zh").rstrip("/"),
+        "zh_repo_url": _zh_repo_url,
+        "zh_pdf_url": _zh_pdf_url,
         "zh_icp": _zh_icp,
         "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
         "reference_links": {
@@ -94,6 +100,7 @@ html_context.update(
             "CMake 模块参考": f"/{_zh_version}/build/cmake-ref/index.html",
             "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
             "术语表": f"/{_zh_version}/glossary.html",
+            "下载中文 PDF ↗": _zh_pdf_url,
             **(
                 {"代码示例": f"/{_zh_version}/samples/index.html"}
                 if _zh_include_samples and not _skip_ext_tag
@@ -130,3 +137,48 @@ html_js_files = [
     for js in globals().get("html_js_files", [])
     if "kapa" not in str(js).lower() and "plausible" not in str(js).lower()
 ]
+
+# 6. Chinese PDF (XeLaTeX + xeCJK + Noto CJK) configuration
+latex_engine = "xelatex"
+latex_use_xindy = False
+latex_documents = [
+    (
+        "index-tex",
+        "zephyr.tex",
+        f"Zephyr {_zh_version} 中文文档",
+        "Zephyr Project 社区 · 中文翻译（zephyr.lyiot.cn）",
+        "manual",
+    ),
+]
+latex_elements = dict(globals().get("latex_elements", {}))
+latex_elements.update(
+    {
+        "papersize": "a4paper",
+        "babel": "",
+        "polyglossia": "",
+        "fontpkg": r"""
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\setCJKmainfont{Noto Serif CJK SC}[AutoFakeSlant=0.2]
+\setCJKsansfont{Noto Sans CJK SC}[AutoFakeSlant=0.2]
+\setCJKmonofont{Noto Sans Mono CJK SC}[Scale=0.85]
+\xeCJKsetup{CJKspace=true}
+""",
+        "preamble": r"""
+\usepackage[some]{background}
+\usepackage{sectsty}
+\usepackage{pdflscape}
+\definecolor{bg-color}{HTML}{333f67}
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\allsectionsfont{\color{bg-color}}
+\sloppy
+\emergencystretch=3em
+""",
+    }
+)

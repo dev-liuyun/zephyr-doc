@@ -1,0 +1,120 @@
+name: Build & Release Chinese PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Zephyr stable version (e.g. 4.5.0)"
+        required: true
+        default: "4.5.0"
+      publish_release:
+        description: "自动发布 zephyr-<version>-zh.pdf 至 GitHub Releases"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout translation repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js & verify PO RST syntax
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify PO RST syntax
+        run: node scripts/po-workbench.mjs verify
+
+      - name: Install XeLaTeX, xeCJK, Noto CJK fonts & Sphinx build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build doxygen graphviz librsvg2-bin gperf imagemagick poppler-utils \
+            texlive-latex-base texlive-latex-extra texlive-lang-chinese \
+            texlive-fonts-recommended texlive-fonts-extra texlive-xetex \
+            latexmk fonts-noto-core fonts-noto-cjk fonts-dejavu-core
+          fc-cache -fv
+          fc-list : family | grep -iE 'Noto|DejaVu' | sort -u | head -n 40
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Shallow clone Zephyr v${{ inputs.version }}
+        run: |
+          git clone --depth 1 --branch "v${{ inputs.version }}" \
+            https://github.com/zephyrproject-rtos/zephyr.git .work/zephyr
+
+      - name: Install Python doc dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r .work/zephyr/scripts/requirements-base.txt
+          pip install -r .work/zephyr/doc/requirements.txt
+          test -d .work/.west || west init -l .work/zephyr
+
+      - name: Build Chinese PDF via XeLaTeX + xeCJK + Noto CJK
+        run: |
+          python scripts/build_pdf.py \
+            --zephyr-dir .work/zephyr \
+            --version "${{ inputs.version }}" \
+            --repo-root . \
+            --out-dir dist-pdf
+
+      - name: Upload PDF & LaTeX log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zephyr-${{ inputs.version }}-zh-pdf
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            dist-pdf/zephyr-${{ inputs.version }}-zh.pdf
+            dist-pdf/zephyr-${{ inputs.version }}-zh.pdf.sha256
+            dist-pdf/zephyr-${{ inputs.version }}-zh.log
+            dist-pdf/pdf_meta.json
+
+      - name: Publish PDF to GitHub Releases
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAG="pdf-v${VERSION}"
+          PDF_FILE="dist-pdf/zephyr-${VERSION}-zh.pdf"
+          SHA_FILE="dist-pdf/zephyr-${VERSION}-zh.pdf.sha256"
+          PAGES=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist-pdf/pdf_meta.json','utf8')).pages)")
+          SIZE_MIB=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist-pdf/pdf_meta.json','utf8')).size_mib)")
+          SHA256=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist-pdf/pdf_meta.json','utf8')).sha256)")
+          BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M UTC")
+
+          cat > dist-pdf/release_notes.md <<EOF
+          # Zephyr RTOS v${VERSION} 中文文档（离线 PDF 版）
+
+          基于 Zephyr \`v${VERSION}\` 官方文档与本仓库简体中文译文，通过 Sphinx + XeLaTeX + xeCJK + Noto CJK 字体自动编译生成。
+
+          - **在线阅读**：https://zephyr.lyiot.cn/${VERSION}/
+          - **文件名称**：\`zephyr-${VERSION}-zh.pdf\`
+          - **总页数**：${PAGES} 页
+          - **文件大小**：${SIZE_MIB} MiB
+          - **编译时间**：${BUILD_DATE}
+          - **SHA-256**：\`${SHA256}\`
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" \
+              --title "Zephyr v${VERSION} 中文文档 PDF" \
+              --notes-file dist-pdf/release_notes.md
+            gh release upload "${TAG}" "${PDF_FILE}" "${SHA_FILE}" --clobber
+          else
+            gh release create "${TAG}" "${PDF_FILE}" "${SHA_FILE}" \
+              --title "Zephyr v${VERSION} 中文文档 PDF" \
+              --notes-file dist-pdf/release_notes.md
+          fi

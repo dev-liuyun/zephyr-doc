@@ -247,6 +247,7 @@ async function main() {
   else if (prefix) exportArgs.push("--prefix", prefix);
   else exportArgs.push("--module", mod);
   if (flags.force) exportArgs.push("--force");
+  if (flags.dedupe) exportArgs.push("--dedupe");
 
   const exp = cp.spawnSync("node", exportArgs, { cwd: REPO_ROOT, encoding: "utf8" });
   if (exp.stdout) console.log(exp.stdout.trim());

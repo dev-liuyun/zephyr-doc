@@ -501,6 +501,7 @@ function cmdExport(flags) {
   const batchSize = Number(flags["batch-size"] || 40);
   const maxBatches = Number(flags["max-batches"] || 10);
   const force = Boolean(flags.force);
+  const dedupe = Boolean(flags.dedupe);
 
   if (!mod && !prefix && !onlyTopIndex) {
     console.error("错误: 请指定 --module <模块名>、--prefix <路径前缀> 或 --only-top-index");
@@ -541,6 +542,7 @@ function cmdExport(flags) {
   }
 
   const items = [];
+  const seenKeys = new Set();
   for (const file of files) {
     const rel = getRelPoPath(file);
     const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
@@ -548,6 +550,12 @@ function cmdExport(flags) {
       if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
       if (shouldSkipTranslation(b.msgid)) continue;
       if (b.msgstr && b.msgstr.trim() && !b.isFuzzy) continue;
+
+      if (dedupe) {
+        const dk = `${b.msgctxt ?? ""}\0${b.msgid}`;
+        if (seenKeys.has(dk)) continue;
+        seenKeys.add(dk);
+      }
 
       items.push({
         id: entryKey(rel, b.msgctxt, b.msgid),
@@ -764,6 +772,53 @@ function cmdFix() {
   console.log(`全仓 RST 边界修复完成: 修复 ${fixedCount} 条译文（更新 ${touchedFiles} 个 .po 文件）。`);
 }
 
+function cmdPropagate(flags) {
+  const mod = flags.module || null;
+  let files = walkPoFiles(LOCALE_DIR);
+  if (mod) {
+    files = files.filter((f) => getTopModule(getRelPoPath(f)) === mod);
+  }
+  const dict = new Map();
+  for (const file of files) {
+    const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
+    for (const b of blocks) {
+      if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
+      if (!b.msgstr || !b.msgstr.trim() || b.isFuzzy) continue;
+      const dk = `${b.msgctxt ?? ""}\0${b.msgid}`;
+      if (!dict.has(dk)) dict.set(dk, b.msgstr);
+    }
+  }
+
+  let filled = 0;
+  let touched = 0;
+  for (const file of files) {
+    const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
+    let changed = false;
+    for (const b of blocks) {
+      if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
+      if (shouldSkipTranslation(b.msgid)) continue;
+      if (b.msgstr && b.msgstr.trim() && !b.isFuzzy) continue;
+      const dk = `${b.msgctxt ?? ""}\0${b.msgid}`;
+      if (dict.has(dk)) {
+        const res = validateAndFixRst(b.msgid, dict.get(dk));
+        if (res.ok) {
+          b.msgstr = res.fixed;
+          b.comments = removeFuzzyFlag(b.comments);
+          b.isFuzzy = false;
+          b.modified = true;
+          changed = true;
+          filled++;
+        }
+      }
+    }
+    if (changed) {
+      fs.writeFileSync(file, serializePoBlocks(blocks), "utf8");
+      touched++;
+    }
+  }
+  console.log(`同模块去重回填完成${mod ? ` (${mod})` : ""}: 填充 ${filled} 条重复译文（更新 ${touched} 个 .po 文件）。`);
+}
+
 // ---------------------------------------------------------------------------
 // Entrypoint
 // ---------------------------------------------------------------------------
@@ -774,11 +829,13 @@ else if (cmd === "export") cmdExport(flags);
 else if (cmd === "apply") cmdApply(positional, flags);
 else if (cmd === "verify") cmdVerify();
 else if (cmd === "fix") cmdFix();
+else if (cmd === "propagate") cmdPropagate(flags);
 else {
   console.log(`用法:
   node scripts/po-workbench.mjs status
-  node scripts/po-workbench.mjs export --module <name> --worker <agy|codex> [--batch-size 40] [--max-batches 10]
+  node scripts/po-workbench.mjs export --module <name> --worker <agy|codex> [--batch-size 40] [--max-batches 10] [--dedupe]
   node scripts/po-workbench.mjs apply <batch.json | dir> [--strict]
+  node scripts/po-workbench.mjs propagate [--module <name>]
   node scripts/po-workbench.mjs fix
   node scripts/po-workbench.mjs verify`);
 }
