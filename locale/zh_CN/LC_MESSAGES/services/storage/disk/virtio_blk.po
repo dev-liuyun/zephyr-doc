@@ -22,159 +22,103 @@ msgstr ""
 
 #: ../src/services/storage/disk/virtio_blk.rst:4
 msgid "VirtIO Block"
-msgstr ""
+msgstr "VirtIO 块设备"
 
 #: ../src/services/storage/disk/virtio_blk.rst:6
-msgid ""
-"VirtIO is a standardized interface for exposing virtual devices to a "
-"guest, typically under a hypervisor such as QEMU. The ``virtio,blk`` "
-"driver presents a VirtIO block device as a Zephyr disk: it is reachable "
-"through the :ref:`Disk Access API <disk_access_api>` and, through it, the"
-" :ref:`File System API <file_system_api>`."
-msgstr ""
+msgid "VirtIO is a standardized interface for exposing virtual devices to a guest, typically under a hypervisor such as QEMU. The ``virtio,blk`` driver presents a VirtIO block device as a Zephyr disk: it is reachable through the :ref:`Disk Access API <disk_access_api>` and, through it, the :ref:`File System API <file_system_api>`."
+msgstr "VirtIO 是一种向客户机提供虚拟设备的标准化接口，通常用于 QEMU 等虚拟机监控器环境。\\ ``virtio,blk`` 驱动将 VirtIO 块设备呈现为 Zephyr 磁盘，可通过 :ref:`磁盘访问 API <disk_access_api>` 访问该磁盘，进而通过 :ref:`文件系统 API <file_system_api>` 访问它。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:12
-msgid ""
-"The driver is transport-agnostic and runs unchanged over both VirtIO "
-"transports Zephyr supports, PCI and MMIO (see :ref:`VirtIO <virtio>`). An"
-" instance is created for every enabled ``virtio,blk`` devicetree node."
-msgstr ""
+msgid "The driver is transport-agnostic and runs unchanged over both VirtIO transports Zephyr supports, PCI and MMIO (see :ref:`VirtIO <virtio>`). An instance is created for every enabled ``virtio,blk`` devicetree node."
+msgstr "该驱动不依赖于具体的传输方式，无需修改即可运行在 Zephyr 支持的两种 VirtIO 传输方式（PCI 和 MMIO）之上（参见 :ref:`VirtIO <virtio>`\\ ）。每个已启用的 ``virtio,blk`` Devicetree 节点都会创建一个驱动实例。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:17
 msgid "Driver design"
-msgstr ""
+msgstr "驱动设计"
 
 #: ../src/services/storage/disk/virtio_blk.rst:19
-msgid ""
-"The driver lives in :zephyr_file:`drivers/disk/virtio_blk.c` and is "
-"layered on top of the generic VirtIO API. A ``virtio,blk`` node is a "
-"child of a VirtIO transport device (``DT_INST_PARENT``), so the same code"
-" serves a PCI or an MMIO device without change."
-msgstr ""
+msgid "The driver lives in :zephyr_file:`drivers/disk/virtio_blk.c` and is layered on top of the generic VirtIO API. A ``virtio,blk`` node is a child of a VirtIO transport device (``DT_INST_PARENT``), so the same code serves a PCI or an MMIO device without change."
+msgstr "该驱动位于 :zephyr_file:`drivers/disk/virtio_blk.c`\\ ，基于通用 VirtIO API 实现。\\ ``virtio,blk`` 节点是 VirtIO 传输设备（\\ ``DT_INST_PARENT``\\ ）的子节点，因此同一套代码无需修改即可支持 PCI 或 MMIO 设备。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:25
 msgid "Single in-flight request"
-msgstr ""
+msgstr "单个在途请求"
 
 #: ../src/services/storage/disk/virtio_blk.rst:27
-msgid ""
-"The ``disk_access`` read/write API is synchronous and blocking. The "
-"driver also serializes callers with a mutex, so each device keeps exactly"
-" one request in flight: it adds a single descriptor chain to the request "
-"virtqueue, notifies the device, and blocks on a semaphore that the "
-"completion callback signals from interrupt context."
-msgstr ""
+msgid "The ``disk_access`` read/write API is synchronous and blocking. The driver also serializes callers with a mutex, so each device keeps exactly one request in flight: it adds a single descriptor chain to the request virtqueue, notifies the device, and blocks on a semaphore that the completion callback signals from interrupt context."
+msgstr "``disk_access`` 读写 API 采用同步阻塞方式。驱动还通过互斥锁将调用串行化，因此每个设备一次仅处理一个在途请求。驱动将单条描述符链添加到请求 virtqueue，通知设备，然后阻塞在信号量上，等待完成回调在中断上下文中释放该信号量。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:33
-msgid ""
-"Because there is no request pipelining, the whole virtqueue is spent on a"
-" single request's scatter-gather chain. The user-facing knob is the "
-"maximum number of data segments per request "
-"(:kconfig:option:`CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS`); the driver sizes"
-" the virtqueue by rounding ``MAX_SEGMENTS + 2`` up to a power of two, "
-"leaving room for the request header and the status byte."
-msgstr ""
+msgid "Because there is no request pipelining, the whole virtqueue is spent on a single request's scatter-gather chain. The user-facing knob is the maximum number of data segments per request (:kconfig:option:`CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS`); the driver sizes the virtqueue by rounding ``MAX_SEGMENTS + 2`` up to a power of two, leaving room for the request header and the status byte."
+msgstr "由于不支持请求流水线处理，整个 virtqueue 都用于单个请求的分散/聚集链。用户可配置每个请求的最大数据段数（\\ :kconfig:option:`CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS`\\ ）。驱动将 ``MAX_SEGMENTS + 2`` 向上取整到 2 的幂次方，以此确定 virtqueue 的大小，为请求头和状态字节预留空间。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:41
 msgid "Block size"
-msgstr ""
+msgstr "块大小"
 
 #: ../src/services/storage/disk/virtio_blk.rst:43
-msgid ""
-"The VirtIO block protocol always addresses the device in fixed 512-byte "
-"sectors and reports device capacity in those units. The logical block "
-"size exposed to ``disk_access`` may differ:"
-msgstr ""
+msgid "The VirtIO block protocol always addresses the device in fixed 512-byte sectors and reports device capacity in those units. The logical block size exposed to ``disk_access`` may differ:"
+msgstr "VirtIO 块设备协议始终以固定的 512 字节扇区为单位对设备寻址，并以该单位报告设备容量。提供给 ``disk_access`` 的逻辑块大小可能有所不同："
 
 #: ../src/services/storage/disk/virtio_blk.rst:47
-msgid ""
-"When the device offers ``VIRTIO_BLK_F_BLK_SIZE``, the driver negotiates "
-"it and exposes the device-advertised ``blk_size``."
-msgstr ""
+msgid "When the device offers ``VIRTIO_BLK_F_BLK_SIZE``, the driver negotiates it and exposes the device-advertised ``blk_size``."
+msgstr "如果设备支持 ``VIRTIO_BLK_F_BLK_SIZE``\\ ，驱动会协商启用该特性，并对外提供设备声明的 ``blk_size``\\ 。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:49
-msgid ""
-"Otherwise it falls back to "
-":kconfig:option:`CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE`."
-msgstr ""
+msgid "Otherwise it falls back to :kconfig:option:`CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE`."
+msgstr "否则，驱动回退到 :kconfig:option:`CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE`\\ 。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:52
-msgid ""
-"All addressing is converted to 512-byte VirtIO sectors internally. The "
-"block size must be a multiple of 512 and, under "
-":kconfig:option:`CONFIG_MMU`, must not exceed the MMU page size; an "
-"unsupported value is rejected at initialization."
-msgstr ""
+msgid "All addressing is converted to 512-byte VirtIO sectors internally. The block size must be a multiple of 512 and, under :kconfig:option:`CONFIG_MMU`, must not exceed the MMU page size; an unsupported value is rejected at initialization."
+msgstr "驱动在内部将所有地址转换为以 512 字节 VirtIO 扇区为单位的地址。块大小必须是 512 的整数倍，并且在启用 :kconfig:option:`CONFIG_MMU` 时不得超过 MMU 页大小。驱动会在初始化时拒绝不支持的值。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:57
 msgid "Zero-copy transfers"
-msgstr ""
+msgstr "零拷贝传输"
 
 #: ../src/services/storage/disk/virtio_blk.rst:59
-msgid ""
-"Caller buffers are handed to the device directly, without a bounce "
-"buffer. Under :kconfig:option:`CONFIG_MMU` a buffer may lie outside the "
-"kernel's linear RAM mapping (for example the thread-stack work area "
-"``f_mkfs()`` passes down) and need not be physically contiguous. The "
-"driver walks such a buffer page by page with ``arch_page_phys_get()``, "
-"coalesces physically adjacent runs into scatter-gather segments, and, "
-"when a transfer is more fragmented than the segment budget allows, splits"
-" it across several device requests."
-msgstr ""
+msgid "Caller buffers are handed to the device directly, without a bounce buffer. Under :kconfig:option:`CONFIG_MMU` a buffer may lie outside the kernel's linear RAM mapping (for example the thread-stack work area ``f_mkfs()`` passes down) and need not be physically contiguous. The driver walks such a buffer page by page with ``arch_page_phys_get()``, coalesces physically adjacent runs into scatter-gather segments, and, when a transfer is more fragmented than the segment budget allows, splits it across several device requests."
+msgstr "调用方的缓冲区直接交给设备使用，无需中转缓冲区。启用 :kconfig:option:`CONFIG_MMU` 时，缓冲区可能位于内核的 RAM 线性映射范围之外（例如 ``f_mkfs()`` 向下层传递的线程栈工作区），且物理地址不一定连续。驱动使用 ``arch_page_phys_get()`` 逐页遍历此类缓冲区，将物理地址连续的区域合并为分散/聚集段。如果传输所需的段数超过允许的上限，驱动会将其拆分为多个设备请求。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:68
 msgid "Feature negotiation"
-msgstr ""
+msgstr "特性协商"
 
 #: ../src/services/storage/disk/virtio_blk.rst:70
 msgid "Besides ``VIRTIO_BLK_F_BLK_SIZE`` the driver negotiates:"
-msgstr ""
+msgstr "除 ``VIRTIO_BLK_F_BLK_SIZE`` 外，驱动还会协商以下特性："
 
 #: ../src/services/storage/disk/virtio_blk.rst:72
-msgid ""
-"``VIRTIO_BLK_F_RO`` — a read-only device is reported as "
-"``DISK_STATUS_WR_PROTECT`` and write requests are rejected with "
-"``-EROFS``."
-msgstr ""
+msgid "``VIRTIO_BLK_F_RO`` — a read-only device is reported as ``DISK_STATUS_WR_PROTECT`` and write requests are rejected with ``-EROFS``."
+msgstr "``VIRTIO_BLK_F_RO`` — 对于只读设备，驱动将其状态报告为 ``DISK_STATUS_WR_PROTECT``\\ ，并拒绝写请求，返回 ``-EROFS``\\ 。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:74
-msgid ""
-"``VIRTIO_BLK_F_FLUSH`` — ``DISK_IOCTL_CTRL_SYNC`` issues a flush to the "
-"device. When the device did not offer ``FLUSH`` there is no writeback "
-"cache to flush, so the ioctl is a successful no-op rather than an error."
-msgstr ""
+msgid "``VIRTIO_BLK_F_FLUSH`` — ``DISK_IOCTL_CTRL_SYNC`` issues a flush to the device. When the device did not offer ``FLUSH`` there is no writeback cache to flush, so the ioctl is a successful no-op rather than an error."
+msgstr "``VIRTIO_BLK_F_FLUSH`` — ``DISK_IOCTL_CTRL_SYNC`` 向设备发送缓存刷新请求。如果设备未提供 ``FLUSH`` 特性，则没有需要刷新的回写缓存，因此该 ioctl 不执行任何操作并返回成功。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:78
-msgid ""
-"A completed request whose status byte is not ``OK`` is logged and mapped "
-"to an errno: an unsupported request becomes ``-ENOTSUP`` and an I/O error"
-" ``-EIO``."
-msgstr ""
+msgid "A completed request whose status byte is not ``OK`` is logged and mapped to an errno: an unsupported request becomes ``-ENOTSUP`` and an I/O error ``-EIO``."
+msgstr "如果请求完成时的状态字节不是 ``OK``\\ ，驱动会记录日志，并将状态映射为相应的 errno。不支持的请求映射为 ``-ENOTSUP``\\ ，I/O 错误映射为 ``-EIO``\\ 。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:82
 msgid "VirtIO block configuration"
-msgstr ""
+msgstr "VirtIO 块设备配置"
 
 #: ../src/services/storage/disk/virtio_blk.rst:85
 msgid "DTS"
 msgstr ""
 
 #: ../src/services/storage/disk/virtio_blk.rst:87
-msgid ""
-"A ``virtio,blk`` node is placed under its VirtIO transport parent and "
-"requires a ``disk-name`` used by the ``disk_access`` APIs. Over the PCI "
-"transport:"
-msgstr ""
+msgid "A ``virtio,blk`` node is placed under its VirtIO transport parent and requires a ``disk-name`` used by the ``disk_access`` APIs. Over the PCI transport:"
+msgstr "``virtio,blk`` 节点位于其 VirtIO 传输设备父节点下，必须指定供 ``disk_access`` API 使用的 ``disk-name`` 属性。使用 PCI 传输时，配置如下："
 
 #: ../src/services/storage/disk/virtio_blk.rst:113
-msgid ""
-"Over the MMIO transport the node is a child of an existing "
-"``virtio,mmio`` bus:"
-msgstr ""
+msgid "Over the MMIO transport the node is a child of an existing ``virtio,mmio`` bus:"
+msgstr "使用 MMIO 传输时，该节点是现有 ``virtio,mmio`` 总线的子节点："
 
 #: ../src/services/storage/disk/virtio_blk.rst:128
 msgid "Options"
-msgstr ""
+msgstr "选项"
 
 #: ../src/services/storage/disk/virtio_blk.rst:130
 msgid ":kconfig:option:`CONFIG_DISK_DRIVER_VIRTIO_BLK`"
@@ -190,16 +134,11 @@ msgstr ""
 
 #: ../src/services/storage/disk/virtio_blk.rst:135
 msgid "QEMU options"
-msgstr ""
+msgstr "QEMU 选项"
 
 #: ../src/services/storage/disk/virtio_blk.rst:137
-msgid ""
-"When :kconfig:option:`CONFIG_DISK_DRIVER_VIRTIO_BLK` is enabled on a QEMU"
-" board, the emulation layer creates a raw backing image and attaches it "
-"to the emulated virtio-blk device. PCI transports are attached from the "
-"common QEMU emulation code; the ``qemu_cortex_a53`` board attaches an "
-"MMIO ``virtio-blk-device`` to ``virtio-mmio-bus.4``."
-msgstr ""
+msgid "When :kconfig:option:`CONFIG_DISK_DRIVER_VIRTIO_BLK` is enabled on a QEMU board, the emulation layer creates a raw backing image and attaches it to the emulated virtio-blk device. PCI transports are attached from the common QEMU emulation code; the ``qemu_cortex_a53`` board attaches an MMIO ``virtio-blk-device`` to ``virtio-mmio-bus.4``."
+msgstr "在 QEMU 开发板上启用 :kconfig:option:`CONFIG_DISK_DRIVER_VIRTIO_BLK` 时，仿真层会创建一个 raw 格式的后端镜像，并将其挂接到仿真的 virtio-blk 设备。PCI 传输设备由通用 QEMU 仿真代码挂接。\\ ``qemu_cortex_a53`` 开发板则将 MMIO 设备 ``virtio-blk-device`` 挂接到 ``virtio-mmio-bus.4``\\ 。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:143
 msgid ":kconfig:option:`CONFIG_QEMU_VIRTIO_BLK_LOGICAL_BLOCK_SIZE`"
@@ -211,23 +150,16 @@ msgstr ""
 
 #: ../src/services/storage/disk/virtio_blk.rst:147
 msgid "Limitations"
-msgstr ""
+msgstr "限制"
 
 #: ../src/services/storage/disk/virtio_blk.rst:149
-msgid ""
-"Exactly one request is in flight at a time. This matches the synchronous "
-"``disk_access`` contract, so it costs that consumer no throughput, but "
-"the driver provides no request pipelining."
-msgstr ""
+msgid "Exactly one request is in flight at a time. This matches the synchronous ``disk_access`` contract, so it costs that consumer no throughput, but the driver provides no request pipelining."
+msgstr "一次只能有一个在途请求。这符合 ``disk_access`` 的同步调用约定，因此不会降低该接口调用方的吞吐量，但驱动不支持请求流水线处理。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:152
-msgid ""
-"Like the rest of Zephyr's VirtIO subsystem, the driver assumes coherent "
-"DMA and performs no cache maintenance on descriptors, rings, or data "
-"buffers."
-msgstr ""
+msgid "Like the rest of Zephyr's VirtIO subsystem, the driver assumes coherent DMA and performs no cache maintenance on descriptors, rings, or data buffers."
+msgstr "与 Zephyr VirtIO 子系统的其他部分一样，该驱动假定 DMA 具备缓存一致性，不对描述符、环形队列或数据缓冲区执行缓存维护操作。"
 
 #: ../src/services/storage/disk/virtio_blk.rst:154
 msgid "Under an MMU the logical block size cannot exceed the MMU page size."
-msgstr ""
-
+msgstr "使用 MMU 时，逻辑块大小不得超过 MMU 页大小。"

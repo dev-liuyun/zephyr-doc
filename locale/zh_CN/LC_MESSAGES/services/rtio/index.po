@@ -22,312 +22,185 @@ msgstr ""
 
 #: ../src/services/rtio/index.rst:4
 msgid "Real Time I/O (RTIO)"
-msgstr ""
+msgstr "实时 I/O（RTIO）"
 
 #: ../src/services/rtio/index.rst:10
 msgid "Submissions and Completion Ring Queues"
-msgstr ""
+msgstr "提交与完成环形队列"
 
 #: ../src/services/rtio/index.rst:14
-msgid ""
-"RTIO provides a framework for doing asynchronous operation chains with "
-"event driven I/O. This section covers the RTIO API, queues, executor, "
-"iodev, and common usage patterns with peripheral devices."
-msgstr ""
+msgid "RTIO provides a framework for doing asynchronous operation chains with event driven I/O. This section covers the RTIO API, queues, executor, iodev, and common usage patterns with peripheral devices."
+msgstr "RTIO 提供了一个框架，用于通过事件驱动的 I/O 执行异步操作链。本节介绍 RTIO API、队列、执行器、iodev 以及外设的常见使用模式。"
 
 #: ../src/services/rtio/index.rst:18
-msgid ""
-"RTIO takes a lot of inspiration from Linux's io_uring in its operations "
-"and API as that API matches up well with hardware transfer queues and "
-"descriptions such as DMA transfer lists."
-msgstr ""
+msgid "RTIO takes a lot of inspiration from Linux's io_uring in its operations and API as that API matches up well with hardware transfer queues and descriptions such as DMA transfer lists."
+msgstr "RTIO 的操作方式和 API 设计大量借鉴了 Linux 的 io_uring，因为该 API 与硬件传输队列及 DMA 传输列表等传输描述方式非常契合。"
 
 #: ../src/services/rtio/index.rst:23
 msgid "Problem"
-msgstr ""
+msgstr "问题"
 
 #: ../src/services/rtio/index.rst:25
-msgid ""
-"An application wishing to do complex DMA or interrupt driven operations "
-"today in Zephyr requires direct knowledge of the hardware and how it "
-"works. There is no understanding in the DMA API of other Zephyr devices "
-"and how they relate."
-msgstr ""
+msgid "An application wishing to do complex DMA or interrupt driven operations today in Zephyr requires direct knowledge of the hardware and how it works. There is no understanding in the DMA API of other Zephyr devices and how they relate."
+msgstr "目前，在 Zephyr 中，应用程序要执行复杂的 DMA 或中断驱动操作，就必须直接了解硬件及其工作原理。DMA API 无法感知其他 Zephyr 设备及其相互关系。"
 
 #: ../src/services/rtio/index.rst:29
-msgid ""
-"This means doing complex audio, video, or sensor streaming requires "
-"direct hardware knowledge or leaky abstractions over DMA controllers. "
-"Neither is ideal."
-msgstr ""
+msgid "This means doing complex audio, video, or sensor streaming requires direct hardware knowledge or leaky abstractions over DMA controllers. Neither is ideal."
+msgstr "这意味着，要实现复杂的音频、视频或传感器数据流传输，就必须直接掌握硬件细节，或使用无法完全隐藏 DMA 控制器实现细节的抽象层。这两种方式都不理想。"
 
 #: ../src/services/rtio/index.rst:32
-msgid ""
-"To enable asynchronous operations, especially with DMA, a description of "
-"what to do rather than direct operations through C and callbacks is "
-"needed. Enabling DMA features such as channels with priority, and "
-"sequences of transfers requires more than a simple list of descriptions."
-msgstr ""
+msgid "To enable asynchronous operations, especially with DMA, a description of what to do rather than direct operations through C and callbacks is needed. Enabling DMA features such as channels with priority, and sequences of transfers requires more than a simple list of descriptions."
+msgstr "要支持异步操作，尤其是 DMA 操作，需要描述要执行的任务，而非通过 C 代码和回调直接执行操作。要支持带优先级的通道、传输序列等 DMA 功能，仅靠简单的描述列表还不够。"
 
 #: ../src/services/rtio/index.rst:37
-msgid ""
-"Using DMA and/or interrupt driven I/O shouldn't dictate whether or not "
-"the call is blocking or not."
-msgstr ""
+msgid "Using DMA and/or interrupt driven I/O shouldn't dictate whether or not the call is blocking or not."
+msgstr "调用是否阻塞不应取决于 I/O 是否采用 DMA 和/或中断驱动方式。"
 
 #: ../src/services/rtio/index.rst:41
 msgid "Inspiration, introducing io_uring"
-msgstr ""
+msgstr "设计灵感与 io_uring 简介"
 
 #: ../src/services/rtio/index.rst:43
-msgid ""
-"It's better not to reinvent the wheel (or ring in this case) and io_uring"
-" as an API from the Linux kernel provides a winning model. In io_uring "
-"there are two lock-free ring buffers acting as queues shared between the "
-"kernel and a userland application. One queue for submission entries which"
-" may be chained and flushed to create concurrent sequential requests. A "
-"second queue for completion queue events. Only a single syscall is "
-"actually required to execute many operations, the io_uring_submit call. "
-"This call may block the caller when a number of operations to wait on is "
-"given."
-msgstr ""
+msgid "It's better not to reinvent the wheel (or ring in this case) and io_uring as an API from the Linux kernel provides a winning model. In io_uring there are two lock-free ring buffers acting as queues shared between the kernel and a userland application. One queue for submission entries which may be chained and flushed to create concurrent sequential requests. A second queue for completion queue events. Only a single syscall is actually required to execute many operations, the io_uring_submit call. This call may block the caller when a number of operations to wait on is given."
+msgstr "最好避免重复造轮子（这里指环形缓冲区），而 Linux 内核提供的 io_uring API 正是一个成功的范例。io_uring 使用两个无锁环形缓冲区作为内核与用户空间应用程序共享的队列。一个队列用于存放提交条目，这些条目可以串联成链并批量提交，从而创建可并发执行的有序请求序列。另一个队列用于存放完成队列事件。实际上，只需一次系统调用 io_uring_submit 即可执行多项操作。如果指定了需要等待完成的操作数量，该调用可能会阻塞调用者。"
 
 #: ../src/services/rtio/index.rst:52
-msgid ""
-"This model maps well to DMA and interrupt driven transfers. A request to "
-"do a sequence of operations in an asynchronous way directly relates to "
-"the way hardware typically works with interrupt driven state machines "
-"potentially involving multiple peripheral IPs like bus and DMA "
-"controllers."
-msgstr ""
+msgid "This model maps well to DMA and interrupt driven transfers. A request to do a sequence of operations in an asynchronous way directly relates to the way hardware typically works with interrupt driven state machines potentially involving multiple peripheral IPs like bus and DMA controllers."
+msgstr "该模型非常适合 DMA 和中断驱动的传输。以异步方式执行一系列操作的请求与硬件的典型工作方式直接对应。硬件通常采用中断驱动的状态机，可能涉及总线控制器和 DMA 控制器等多个外设 IP 核。"
 
 #: ../src/services/rtio/index.rst:58
 msgid "Submission Queue"
-msgstr ""
+msgstr "提交队列"
 
 #: ../src/services/rtio/index.rst:60
-msgid ""
-"The submission queue (sq), is the description of the operations to "
-"perform in concurrent chains."
-msgstr ""
+msgid "The submission queue (sq), is the description of the operations to perform in concurrent chains."
+msgstr "提交队列（sq）描述了各个并发操作链中要执行的操作。"
 
 #: ../src/services/rtio/index.rst:63
-msgid ""
-"For example imagine a typical SPI transfer where you wish to write a "
-"register address to then read from. So the sequence of operations might "
-"be..."
-msgstr ""
+msgid "For example imagine a typical SPI transfer where you wish to write a register address to then read from. So the sequence of operations might be..."
+msgstr "以典型的 SPI 传输为例，假设要先写入寄存器地址，再从该地址读取数据。操作序列可能如下……"
 
 #: ../src/services/rtio/index.rst:66
 msgid "Chip Select"
-msgstr ""
+msgstr "使能片选"
 
 #: ../src/services/rtio/index.rst:67
 msgid "Clock Enable"
-msgstr ""
+msgstr "使能时钟"
 
 #: ../src/services/rtio/index.rst:68
 msgid "Write register address into SPI transmit register"
-msgstr ""
+msgstr "将寄存器地址写入 SPI 发送寄存器"
 
 #: ../src/services/rtio/index.rst:69
 msgid "Read from the SPI receive register into a buffer"
-msgstr ""
+msgstr "将 SPI 接收寄存器中的数据读入缓冲区"
 
 #: ../src/services/rtio/index.rst:70
 msgid "Disable clock"
-msgstr ""
+msgstr "禁用时钟"
 
 #: ../src/services/rtio/index.rst:71
 msgid "Disable Chip Select"
-msgstr ""
+msgstr "禁用片选"
 
 #: ../src/services/rtio/index.rst:73
-msgid ""
-"If anything in this chain of operations fails give up. Some of those "
-"operations can be embodied in a device abstraction that understands a "
-"read or write implicitly means setup the clock and chip select. The "
-"transactional nature of the request also needs to be embodied in some "
-"manner. Of the operations above perhaps the read could be done using DMA "
-"as its large enough make sense. That requires an understanding of how to "
-"setup the device's particular DMA to do so."
-msgstr ""
+msgid "If anything in this chain of operations fails give up. Some of those operations can be embodied in a device abstraction that understands a read or write implicitly means setup the clock and chip select. The transactional nature of the request also needs to be embodied in some manner. Of the operations above perhaps the read could be done using DMA as its large enough make sense. That requires an understanding of how to setup the device's particular DMA to do so."
+msgstr "如果操作链中的任一操作失败，则放弃后续操作。其中一些操作可以封装在设备抽象层中，由该抽象层在执行读写操作时隐式设置时钟和片选。请求的事务特性也需要以某种方式体现。在上述操作中，读取的数据量可能足够大，适合使用 DMA。为此，需要了解如何配置该设备所用的特定 DMA 控制器。"
 
 #: ../src/services/rtio/index.rst:80
-msgid ""
-"The above sequence of operations is embodied in RTIO as chain of "
-"submission queue entries (sqe). Chaining is done by setting a bitflag in "
-"an sqe to signify the next sqe must wait on the current one."
-msgstr ""
+msgid "The above sequence of operations is embodied in RTIO as chain of submission queue entries (sqe). Chaining is done by setting a bitflag in an sqe to signify the next sqe must wait on the current one."
+msgstr "在 RTIO 中，上述操作序列表示为一条由提交队列条目（sqe）组成的链。通过在 sqe 中设置一个标志位来实现链式关联，表示下一个 sqe 必须等待当前 sqe 完成。"
 
 #: ../src/services/rtio/index.rst:84
-msgid ""
-"Because the chip select and clocking is common to a particular SPI "
-"controller and device on the bus it is embodied in what RTIO calls an "
-"iodev."
-msgstr ""
+msgid "Because the chip select and clocking is common to a particular SPI controller and device on the bus it is embodied in what RTIO calls an iodev."
+msgstr "由于特定 SPI 控制器与总线上特定设备之间的各项操作共用片选和时钟控制逻辑，因此 RTIO 将这些逻辑封装在称为 iodev 的对象中。"
 
 #: ../src/services/rtio/index.rst:87
-msgid ""
-"Multiple operations against the same iodev are done in the order provided"
-" as soon as possible. If two operation chains have varying points using "
-"the same device its possible one chain will have to wait for another to "
-"complete."
-msgstr ""
+msgid "Multiple operations against the same iodev are done in the order provided as soon as possible. If two operation chains have varying points using the same device its possible one chain will have to wait for another to complete."
+msgstr "针对同一 iodev 的多个操作会按给定顺序尽快执行。如果两条操作链在不同阶段使用同一设备，其中一条链可能必须等待另一条链完成。"
 
 #: ../src/services/rtio/index.rst:92
 msgid "Completion Queue"
-msgstr ""
+msgstr "完成队列"
 
 #: ../src/services/rtio/index.rst:94
-msgid ""
-"In order to know when a sqe has completed there is a completion queue "
-"(cq) with completion queue events (cqe). A sqe once completed results in "
-"a cqe being pushed into the cq. The ordering of cqe may not be the same "
-"order of sqe. A chain of sqe will however ensure ordering and failure "
-"cascading."
-msgstr ""
+msgid "In order to know when a sqe has completed there is a completion queue (cq) with completion queue events (cqe). A sqe once completed results in a cqe being pushed into the cq. The ordering of cqe may not be the same order of sqe. A chain of sqe will however ensure ordering and failure cascading."
+msgstr "为了获知 sqe 何时完成，RTIO 提供了用于存放完成队列事件（cqe）的完成队列（cq）。每当一个 sqe 完成时，就会向 cq 中推入一个 cqe。cqe 的顺序可能与 sqe 的顺序不同。不过，将 sqe 串联成链可保证执行顺序和故障的级联传播。"
 
 #: ../src/services/rtio/index.rst:99
-msgid ""
-"Other potential schemes are possible but a completion queue is a well "
-"trod idea with io_uring and other similar operating system APIs."
-msgstr ""
+msgid "Other potential schemes are possible but a completion queue is a well trod idea with io_uring and other similar operating system APIs."
+msgstr "虽然也可以采用其他方案，但完成队列是 io_uring 和其他类似操作系统 API 中经过充分实践的设计。"
 
 #: ../src/services/rtio/index.rst:103
 msgid "Executor"
-msgstr ""
+msgstr "执行器"
 
 #: ../src/services/rtio/index.rst:105
-msgid ""
-"The RTIO executor is a low overhead concurrent I/O task scheduler. It "
-"ensures certain request flags provide the expected behavior. It takes a "
-"list of submissions working through them in order. Various flags allow "
-"for changing the behavior of how submissions are worked through. Flags to"
-" form in order chains of submissions, transactional sets of submissions, "
-"or create multi-shot (continuously producing) requests are all possible!"
-msgstr ""
+msgid "The RTIO executor is a low overhead concurrent I/O task scheduler. It ensures certain request flags provide the expected behavior. It takes a list of submissions working through them in order. Various flags allow for changing the behavior of how submissions are worked through. Flags to form in order chains of submissions, transactional sets of submissions, or create multi-shot (continuously producing) requests are all possible!"
+msgstr "RTIO 执行器是一个低开销的并发 I/O 任务调度器，确保特定请求标志产生预期的行为。它接收提交条目列表并按顺序处理其中的条目。通过设置不同的标志，可以改变提交条目的处理方式，例如将提交条目组成有序执行的链、将多个提交条目组合为一个事务，或创建多次触发（持续产生结果）的请求。"
 
 #: ../src/services/rtio/index.rst:113
 msgid "IO Device"
-msgstr ""
+msgstr "I/O 设备"
 
 #: ../src/services/rtio/index.rst:115
-msgid ""
-"Turning submission queue entries (sqe) into completion queue events (cqe)"
-" is the job of objects implementing the iodev (IO device) API. This API "
-"accepts requests in the form of the iodev submit API call. It is the io "
-"devices job to work through its internal queue of submissions and convert"
-" them into completions. In effect every io device can be viewed as an "
-"independent, event driven actor like object, that accepts a never ending "
-"queue of I/O like requests. How the iodev does this work is up to the "
-"author of the iodev, perhaps the entire queue of operations can be "
-"converted to a set of DMA transfer descriptors, meaning the hardware does"
-" almost all of the real work."
-msgstr ""
+msgid "Turning submission queue entries (sqe) into completion queue events (cqe) is the job of objects implementing the iodev (IO device) API. This API accepts requests in the form of the iodev submit API call. It is the io devices job to work through its internal queue of submissions and convert them into completions. In effect every io device can be viewed as an independent, event driven actor like object, that accepts a never ending queue of I/O like requests. How the iodev does this work is up to the author of the iodev, perhaps the entire queue of operations can be converted to a set of DMA transfer descriptors, meaning the hardware does almost all of the real work."
+msgstr "实现 iodev（I/O 设备）API 的对象负责将提交队列条目（sqe）转换为完成队列事件（cqe）。该 API 通过 iodev 提交接口调用接收请求。I/O 设备负责处理其内部队列中的提交条目，并将其转换为完成事件。实际上，每个 I/O 设备都可以视为一个独立的、由事件驱动的类 Actor 对象，能够接收源源不断的 I/O 类请求。具体如何完成这些工作由 iodev 的实现者决定。例如，可以将整个操作队列转换为一组 DMA 传输描述符，从而让硬件承担几乎所有实际工作。"
 
 #: ../src/services/rtio/index.rst:126
 msgid "Cancellation"
-msgstr ""
+msgstr "取消操作"
 
 #: ../src/services/rtio/index.rst:128
-msgid ""
-"Canceling an already queued operation is possible but not guaranteed. If "
-"the SQE has not yet started, it's likely that a call to "
-":c:func:`rtio_sqe_cancel` will remove the SQE and never run it. If, "
-"however, the SQE already started running, the cancel request will be "
-"ignored."
-msgstr ""
+msgid "Canceling an already queued operation is possible but not guaranteed. If the SQE has not yet started, it's likely that a call to :c:func:`rtio_sqe_cancel` will remove the SQE and never run it. If, however, the SQE already started running, the cancel request will be ignored."
+msgstr "可以尝试取消已入队的操作，但无法保证取消成功。如果 SQE 尚未开始执行，调用 :c:func:`rtio_sqe_cancel` 很可能会移除该 SQE，使其不再执行。不过，如果 SQE 已开始执行，取消请求将被忽略。"
 
 #: ../src/services/rtio/index.rst:134
 msgid "Memory pools"
-msgstr ""
+msgstr "内存池"
 
 #: ../src/services/rtio/index.rst:136
-msgid ""
-"In some cases requests to read may not know how much data will be "
-"produced. Alternatively, a reader might be handling data from multiple io"
-" devices where the frequency of the data is unpredictable. In these cases"
-" it may be wasteful to bind memory to in flight read requests. Instead "
-"with memory pools the memory to read into is left to the iodev to "
-"allocate from a memory pool associated with the RTIO context that the "
-"read was associated with. To create such an RTIO context the "
-":c:macro:`RTIO_DEFINE_WITH_MEMPOOL` can be used. It allows creating an "
-"RTIO context with a dedicated pool of \"memory blocks\" which can be "
-"consumed by the iodev. Below is a snippet setting up the RTIO context "
-"with a memory pool. The memory pool has 128 blocks, each block has the "
-"size of 16 bytes, and the data is 4 byte aligned."
-msgstr ""
+msgid "In some cases requests to read may not know how much data will be produced. Alternatively, a reader might be handling data from multiple io devices where the frequency of the data is unpredictable. In these cases it may be wasteful to bind memory to in flight read requests. Instead with memory pools the memory to read into is left to the iodev to allocate from a memory pool associated with the RTIO context that the read was associated with. To create such an RTIO context the :c:macro:`RTIO_DEFINE_WITH_MEMPOOL` can be used. It allows creating an RTIO context with a dedicated pool of \"memory blocks\" which can be consumed by the iodev. Below is a snippet setting up the RTIO context with a memory pool. The memory pool has 128 blocks, each block has the size of 16 bytes, and the data is 4 byte aligned."
+msgstr "在某些情况下，发起读取请求时可能无法预知将产生多少数据。另一种情况是，读取方可能需要处理来自多个 I/O 设备的数据，而数据产生的频率难以预测。在这些情况下，为尚未完成的读取请求预留内存可能造成浪费。使用内存池时，由 iodev 从读取请求所属 RTIO 上下文关联的内存池中分配用于接收数据的内存。可以使用 :c:macro:`RTIO_DEFINE_WITH_MEMPOOL` 创建这样的 RTIO 上下文。该宏可创建一个带有专用“内存块”池的 RTIO 上下文，供 iodev 使用。以下代码片段展示了如何设置带内存池的 RTIO 上下文。该内存池包含 128 个块，每块大小为 16 字节，数据按 4 字节对齐。"
 
 #: ../src/services/rtio/index.rst:161
-msgid ""
-"When a read is needed, the caller simply needs to replace the call "
-":c:func:`rtio_sqe_prep_read` (which takes a pointer to a buffer and a "
-"length) with a call to :c:func:`rtio_sqe_prep_read_with_pool`. The iodev "
-"requires only a small change which works with both pre-allocated data "
-"buffers as well as the mempool. When the read is ready, instead of "
-"getting the buffers directly from the :c:struct:`rtio_iodev_sqe`, the "
-"iodev should get the buffer and count by calling "
-":c:func:`rtio_sqe_rx_buf` like so:"
-msgstr ""
+msgid "When a read is needed, the caller simply needs to replace the call :c:func:`rtio_sqe_prep_read` (which takes a pointer to a buffer and a length) with a call to :c:func:`rtio_sqe_prep_read_with_pool`. The iodev requires only a small change which works with both pre-allocated data buffers as well as the mempool. When the read is ready, instead of getting the buffers directly from the :c:struct:`rtio_iodev_sqe`, the iodev should get the buffer and count by calling :c:func:`rtio_sqe_rx_buf` like so:"
+msgstr "需要读取数据时，调用者只需将 :c:func:`rtio_sqe_prep_read`\\ （接受缓冲区指针和长度作为参数）替换为 :c:func:`rtio_sqe_prep_read_with_pool`\\ 。只需对 iodev 稍作修改，即可同时支持预先分配的数据缓冲区和内存池。准备好读取数据时，iodev 应调用 :c:func:`rtio_sqe_rx_buf` 获取缓冲区和字节数，而非直接从 :c:struct:`rtio_iodev_sqe` 获取缓冲区，具体如下："
 
 #: ../src/services/rtio/index.rst:180
-msgid ""
-"Finally, the consumer will be able to access the allocated buffer via "
-":c:func:`rtio_cqe_get_mempool_buffer`."
-msgstr ""
+msgid "Finally, the consumer will be able to access the allocated buffer via :c:func:`rtio_cqe_get_mempool_buffer`."
+msgstr "最后，使用方可以通过 :c:func:`rtio_cqe_get_mempool_buffer` 访问已分配的缓冲区。"
 
 #: ../src/services/rtio/index.rst:203
 msgid "When to Use"
-msgstr ""
+msgstr "适用场景"
 
 #: ../src/services/rtio/index.rst:205
-msgid ""
-"RTIO is useful in cases where concurrent or batch like I/O flows are "
-"useful."
-msgstr ""
+msgid "RTIO is useful in cases where concurrent or batch like I/O flows are useful."
+msgstr "RTIO 适用于需要并发或批量处理 I/O 的场景。"
 
 #: ../src/services/rtio/index.rst:207
-msgid ""
-"From the driver/hardware perspective the API enables batching of I/O "
-"requests, potentially in an optimal way. Many requests to the same SPI "
-"peripheral for example might be translated to hardware command queues or "
-"DMA transfer descriptors entirely. Meaning the hardware can potentially "
-"do more than ever."
-msgstr ""
+msgid "From the driver/hardware perspective the API enables batching of I/O requests, potentially in an optimal way. Many requests to the same SPI peripheral for example might be translated to hardware command queues or DMA transfer descriptors entirely. Meaning the hardware can potentially do more than ever."
+msgstr "从驱动和硬件的角度来看，该 API 支持批量处理 I/O 请求，并有可能以最优方式处理这些请求。例如，针对同一 SPI 外设的多个请求可以全部转换为硬件命令队列或 DMA 传输描述符，从而让硬件承担更多工作。"
 
 #: ../src/services/rtio/index.rst:211
-msgid ""
-"There is a small cost to each RTIO context and iodev. This cost could be "
-"weighed against using a thread for each concurrent I/O operation or "
-"custom queues and threads per peripheral. RTIO is much lower cost than "
-"that."
-msgstr ""
+msgid "There is a small cost to each RTIO context and iodev. This cost could be weighed against using a thread for each concurrent I/O operation or custom queues and threads per peripheral. RTIO is much lower cost than that."
+msgstr "每个 RTIO 上下文和 iodev 都会产生少量开销。可以将其与为每个并发 I/O 操作分配一个线程，或为每个外设单独配置自定义队列和线程的开销进行比较。RTIO 的开销远低于这两种方案。"
 
 #: ../src/services/rtio/index.rst:216
 msgid "Supported Buses"
-msgstr ""
+msgstr "支持的总线"
 
 #: ../src/services/rtio/index.rst:218
-msgid ""
-"To check if your bus supports RTIO natively, you can check the driver API"
-" implementation, if the driver implements the ``iodev_submit`` function "
-"of the bus API, then RTIO is supported. If the driver doesn't support the"
-" RTIO APIs, it will set the submit function to "
-"``i2c_iodev_submit_fallback``."
-msgstr ""
+msgid "To check if your bus supports RTIO natively, you can check the driver API implementation, if the driver implements the ``iodev_submit`` function of the bus API, then RTIO is supported. If the driver doesn't support the RTIO APIs, it will set the submit function to ``i2c_iodev_submit_fallback``."
+msgstr "要检查总线是否原生支持 RTIO，可以查看驱动的 API 实现。如果驱动实现了总线 API 的 ``iodev_submit`` 函数，则表示支持 RTIO。如果驱动不支持 RTIO API，则会将提交函数设置为 ``i2c_iodev_submit_fallback``\\ 。"
 
 #: ../src/services/rtio/index.rst:223
-msgid ""
-"I2C buses have a default implementation which allows apps to leverage the"
-" RTIO work queue while vendors implement the submit function. With this "
-"queue, any I2C bus driver that does not implement the ``iodev_submit`` "
-"function will defer to a work item which will perform a blocking I2C "
-"transaction. To change the pool size, set a different value to "
-":kconfig:option:`CONFIG_RTIO_WORKQ_POOL_ITEMS`."
-msgstr ""
+msgid "I2C buses have a default implementation which allows apps to leverage the RTIO work queue while vendors implement the submit function. With this queue, any I2C bus driver that does not implement the ``iodev_submit`` function will defer to a work item which will perform a blocking I2C transaction. To change the pool size, set a different value to :kconfig:option:`CONFIG_RTIO_WORKQ_POOL_ITEMS`."
+msgstr "I2C 总线提供了默认实现，使应用程序能够在供应商尚未实现提交函数时使用 RTIO 工作队列。借助该队列，任何未实现 ``iodev_submit`` 函数的 I2C 总线驱动都会将操作交由工作项执行，该工作项会执行一次阻塞式 I2C 事务。要调整工作项池的大小，请修改 :kconfig:option:`CONFIG_RTIO_WORKQ_POOL_ITEMS` 的值。"
 
 #: ../src/services/rtio/index.rst:230
 msgid "API Reference"
-msgstr ""
+msgstr "API 参考"
 
