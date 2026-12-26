@@ -148,6 +148,20 @@ def main() -> None:
         g_txt = g_txt.replace("   :sorted:\n", "")
         glossary_rst.write_text(g_txt, encoding="utf-8")
 
+    # Overlay curated localized core SVG diagrams (bilingual / source-term preserving)
+    zh_images_dir = repo_root / "overlay" / "images_zh"
+    if zh_images_dir.is_dir():
+        copied_imgs = 0
+        for src_img in sorted(zh_images_dir.rglob("*")):
+            if not src_img.is_file():
+                continue
+            rel_img = src_img.relative_to(zh_images_dir)
+            dst_img = doc_dir / rel_img
+            if dst_img.parent.is_dir():
+                shutil.copy2(src_img, dst_img)
+                copied_imgs += 1
+        print(f"Applied {copied_imgs} localized SVG diagrams from overlay/images_zh/.", flush=True)
+
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
     upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"
 
