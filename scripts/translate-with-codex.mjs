@@ -141,8 +141,10 @@ function runCodexExec(prompt, outJsonPath, options) {
   });
 }
 
-function applyBatch(batchPath) {
-  const res = cp.spawnSync("node", [WORKBENCH, "apply", batchPath], {
+function applyBatch(batchPath, version) {
+  const args = [WORKBENCH, "apply", batchPath];
+  if (version) args.push("--version", version);
+  const res = cp.spawnSync("node", args, {
     cwd: REPO_ROOT,
     encoding: "utf8",
   });
@@ -159,7 +161,7 @@ async function processBatchFile(batchPath, glossary, options) {
   const pending = (batch.items || []).filter((it) => !it.zh || !it.zh.trim());
   if (pending.length === 0) {
     console.log(`[${name}] 已有译文，直接回写校验...`);
-    const ap = applyBatch(batchPath);
+    const ap = applyBatch(batchPath, options.version);
     console.log(ap.stdout.trim());
     return;
   }
@@ -177,7 +179,7 @@ async function processBatchFile(batchPath, glossary, options) {
   }
   fs.writeFileSync(batchPath, JSON.stringify(batch, null, 2) + "\n", "utf8");
 
-  let ap = applyBatch(batchPath);
+  let ap = applyBatch(batchPath, options.version);
   console.log(`[${name}] ${ap.stdout.trim()}`);
 
   // If any RST validation errors occurred, retry ONLY the failing items once
@@ -196,7 +198,7 @@ async function processBatchFile(batchPath, glossary, options) {
         }
       }
       fs.writeFileSync(batchPath, JSON.stringify(batch, null, 2) + "\n", "utf8");
-      ap = applyBatch(batchPath);
+      ap = applyBatch(batchPath, options.version);
       console.log(`[${name}] 重试后: ${ap.stdout.trim()}`);
       if (ap.stderr.trim()) console.error(ap.stderr.trim());
       if (fs.existsSync(retryOut)) fs.unlinkSync(retryOut);
@@ -208,13 +210,14 @@ async function processBatchFile(batchPath, glossary, options) {
 
 async function main() {
   const flags = parseArgs(process.argv.slice(2));
+  const version = flags.version || "4.5.0";
   const mod = flags.module || null;
   const prefix = flags.prefix || null;
   const onlyTopIndex = Boolean(flags["only-top-index"]);
 
   if (!mod && !prefix && !onlyTopIndex) {
     console.log(`用法:
-  node scripts/translate-with-codex.mjs (--module <模块名> | --prefix <路径前缀> | --only-top-index) [--batch-size 35] [--max-batches 5] [--concurrency 2] [--effort low] [--model <model>] [--force]`);
+  node scripts/translate-with-codex.mjs [--version 4.5.0] (--module <模块名> | --prefix <路径前缀> | --only-top-index) [--batch-size 35] [--max-batches 5] [--concurrency 2] [--effort medium] [--model <model>] [--dedupe] [--force]`);
     process.exit(1);
   }
 
@@ -228,6 +231,7 @@ async function main() {
   const maxBatches = String(flags["max-batches"] || 5);
   const concurrency = Math.max(1, Number(flags.concurrency || 3));
   const options = {
+    version,
     model: flags.model || "gpt-6.3-astra",
     effort: flags.effort || "medium",
   };
@@ -236,6 +240,8 @@ async function main() {
   const exportArgs = [
     WORKBENCH,
     "export",
+    "--version",
+    version,
     "--worker",
     "codex",
     "--batch-size",
@@ -256,7 +262,10 @@ async function main() {
     process.exit(exp.status || 1);
   }
 
-  const codexDir = path.join(REPO_ROOT, "work", "batches", "codex");
+  const codexDir =
+    version === "4.5.0"
+      ? path.join(REPO_ROOT, "work", "batches", "codex")
+      : path.join(REPO_ROOT, "work", "batches", "codex", version);
   if (!fs.existsSync(codexDir)) return;
 
   const batchFiles = fs
@@ -266,14 +275,14 @@ async function main() {
     .map((f) => path.join(codexDir, f));
 
   if (batchFiles.length === 0) {
-    console.log(`范围 "${label}" 无待翻译批次。`);
+    console.log(`[${version}] 范围 "${label}" 无待翻译批次。`);
     return;
   }
 
   const glossary = JSON.parse(fs.readFileSync(GLOSSARY_PATH, "utf8"));
 
   console.log(
-    `启动 Codex 翻译: model=${options.model} | effort=${options.effort} | 批次=${batchFiles.length} | 并发=${concurrency} | --ignore-user-config`
+    `启动 Codex 翻译: version=${version} | model=${options.model} | effort=${options.effort} | 批次=${batchFiles.length} | 并发=${concurrency} | --ignore-user-config`
   );
 
   // 2. Process batches with bounded concurrency and consecutive-failure circuit breaker
@@ -303,7 +312,7 @@ async function main() {
 
   // 3. Print updated module status
   console.log("\n--- 当前翻译进度 ---");
-  cp.spawnSync("node", [WORKBENCH, "status"], { cwd: REPO_ROOT, stdio: "inherit" });
+  cp.spawnSync("node", [WORKBENCH, "status", "--version", version], { cwd: REPO_ROOT, stdio: "inherit" });
   if (aborted || failedBatches > 0) {
     console.error(`\n提示: 本轮共有 ${failedBatches} 个批次未完成，重跑相同命令可从断点自动继续。`);
     process.exitCode = 1;

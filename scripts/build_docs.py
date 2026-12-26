@@ -130,6 +130,8 @@ def main() -> None:
 
     if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
         raise ValueError(f"Invalid version format (expected X.Y.Z): {args.version!r}")
+    ver_parts = tuple(int(p) for p in args.version.split("."))
+    is_v4_plus = ver_parts >= (4, 0, 0)
 
     repo_root = Path(args.repo_root).resolve()
     zephyr_dir = Path(args.zephyr_dir).resolve()
@@ -142,13 +144,16 @@ def main() -> None:
 
     inject_override(doc_dir, repo_root)
 
-    # Replace raw HTML landing page cards with localized Chinese version
+    versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
+    upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"
+
+    # Replace raw HTML landing page cards on Zephyr 4.x (where doc/index.html exists)
     zh_landing_tpl = repo_root / "overlay" / "doc_index_zh.html"
-    if zh_landing_tpl.is_file():
+    if (doc_dir / "index.html").is_file() and zh_landing_tpl.is_file():
         zh_landing_html = zh_landing_tpl.read_text(encoding="utf-8").replace("__VERSION__", args.version)
         (doc_dir / "index.html").write_text(zh_landing_html, encoding="utf-8")
 
-    # Localize inline raw HTML version selector note in doc/index.rst
+    # Localize inline raw HTML blocks in doc/index.rst (4.x version note & 3.7.x landing grid)
     index_rst = doc_dir / "index.rst"
     if index_rst.is_file():
         rst_txt = index_rst.read_text(encoding="utf-8")
@@ -156,6 +161,70 @@ def main() -> None:
             'Use the <a href="#" onclick="openVersionSelector(); return false;">version selector</a>\n           for the documentation of other Zephyr versions.',
             '使用 <a href="#" onclick="openVersionSelector(); return false;">版本切换器</a> 查阅其他稳定版本文档。',
         )
+        if not (doc_dir / "index.html").is_file() and '<ul class="grid">' in rst_txt:
+            boards_href = f"{upstream_base}/boards/index.html" if args.mode == "core" else "boards/index.html"
+            boards_attrs = ' target="_blank" rel="noopener noreferrer"' if args.mode == "core" else ""
+            zh_grid = f"""   <ul class="grid">
+       <li class="grid-item">
+           <a href="introduction/index.html">
+               <img alt="" src="_static/images/kite.png"/>
+               <h2>简介</h2>
+           </a>
+           <p>了解 Zephyr RTOS：项目概览、系统架构、核心特性与开源许可。</p>
+       </li>
+       <li class="grid-item">
+           <a href="develop/getting_started/index.html">
+               <span class="grid-icon fa fa-map-signs"></span>
+               <h2>快速入门指南</h2>
+           </a>
+           <p>按步骤搭建 Zephyr 开发环境，编译并运行你的第一个示例程序。</p>
+       </li>
+       <li class="grid-item">
+           <a href="contribute/index.html">
+               <span class="grid-icon fa fa-github"></span>
+               <h2>贡献指南</h2>
+           </a>
+           <p>作为开源社区项目，欢迎直接向 Zephyr 提交代码补丁与改进。</p>
+       </li>
+       <li class="grid-item">
+           <a href="samples/index.html">
+               <span class="grid-icon fa fa-cogs"></span>
+               <h2>示例与演示</h2>
+           </a>
+           <p>探索可在多种 Zephyr 支持硬件上开箱运行的示例工程与演示。</p>
+       </li>
+       <li class="grid-item">
+           <a href="hardware/index.html">
+               <span class="grid-icon fa fa-sign-in"></span>
+               <h2>硬件支持</h2>
+           </a>
+           <p>查阅受支持的体系架构、外设驱动模型及 SoC/开发板移植指南。</p>
+       </li>
+       <li class="grid-item">
+           <a href="security/index.html">
+               <span class="grid-icon fa fa-lock"></span>
+               <h2>安全性</h2>
+           </a>
+           <p>了解 Zephyr 在信息安全需求、流程规范与安全开发方面的实践。</p>
+       </li>
+       <li class="grid-item">
+           <a href="{boards_href}"{boards_attrs}>
+               <span class="grid-icon fa fa-object-group"></span>
+               <h2>支持的开发板 ↗</h2>
+           </a>
+           <p>前往官网原版浏览受支持的开发板与硬件平台列表。</p>
+       </li>
+       <li class="grid-item">
+           <a href="services/index.html">
+               <span class="grid-icon fa fa-puzzle-piece"></span>
+               <h2>操作系统服务</h2>
+           </a>
+           <p>深入了解 Zephyr 提供的各类子系统服务与使用指南。</p>
+       </li>
+   </ul>"""
+            rst_txt = re.sub(r'   <ul class="grid">.*?   </ul>', zh_grid, rst_txt, count=1, flags=re.DOTALL)
+        if args.mode == "core":
+            rst_txt = rst_txt.replace("   boards/index.rst\n", "")
         index_rst.write_text(rst_txt, encoding="utf-8")
 
     # Preserve upstream A-Z glossary ordering instead of Unicode-reordering translated Chinese terms
@@ -186,9 +255,6 @@ def main() -> None:
             flush=True,
         )
 
-    versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
-    upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"
-
     env = os.environ.copy()
     env["ZEPHYR_BASE"] = str(zephyr_dir)
     env["ZEPHYR_ZH_REPO"] = str(repo_root)
@@ -206,15 +272,16 @@ def main() -> None:
             cache_dir / "objects.inv",
             expected_prefix=b"# Sphinx inventory version",
         )
-        tag_path = download_if_missing(
-            f"{upstream_base}/doxygen/html/zephyr.tag",
-            cache_dir / "zephyr.tag",
-            expected_prefix=b"<?xml",
-        )
         if inv_path:
             env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
-        if tag_path:
-            env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
+        if is_v4_plus:
+            tag_path = download_if_missing(
+                f"{upstream_base}/doxygen/html/zephyr.tag",
+                cache_dir / "zephyr.tag",
+                expected_prefix=b"<?xml",
+            )
+            if tag_path:
+                env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
 
     cmake_args = [
         "cmake",
@@ -226,20 +293,18 @@ def main() -> None:
     ]
 
     if args.mode == "core":
-        cmake_args.extend(
-            [
-                "-DDT_TURBO_MODE=1",
-                "-DHW_FEATURES_TURBO_MODE=1",
-                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig",
-            ]
-        )
+        cmake_args.append("-DDT_TURBO_MODE=1")
+        if is_v4_plus:
+            cmake_args.extend(
+                [
+                    "-DHW_FEATURES_TURBO_MODE=1",
+                    "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig",
+                ]
+            )
     elif args.mode == "fast":
-        cmake_args.extend(
-            [
-                "-DDT_TURBO_MODE=1",
-                "-DHW_FEATURES_TURBO_MODE=1",
-            ]
-        )
+        cmake_args.append("-DDT_TURBO_MODE=1")
+        if is_v4_plus:
+            cmake_args.append("-DHW_FEATURES_TURBO_MODE=1")
 
     run(cmake_args, cwd=doc_dir, env=env)
     run(["cmake", "--build", str(build_dir), "--target", "html"], cwd=doc_dir, env=env)
@@ -258,9 +323,9 @@ def main() -> None:
     if mjs_toggle.is_file():
         shutil.copy2(mjs_toggle, mjs_toggle.with_suffix(".js"))
 
-    # Prune Sphinx build metadata & raw source copies in compact/core mode
+    # Prune Sphinx build metadata, raw source copies & stray doxygen HTML in compact/core mode
     if args.mode == "core":
-        for junk in ("_sources", ".buildinfo", ".doctrees"):
+        for junk in ("_sources", ".buildinfo", ".doctrees", "doxygen"):
             p = version_out / junk
             if p.is_dir():
                 shutil.rmtree(p)
@@ -269,26 +334,28 @@ def main() -> None:
 
     if not args.skip_pagefind:
         pagefind_bin = shutil.which("pagefind")
-        if pagefind_bin:
-            run(
-                [
-                    pagefind_bin,
-                    "--site",
-                    str(version_out),
-                    "--output-subdir",
-                    "_pagefind",
-                    "--force-language",
-                    "zh",
-                ],
-                cwd=repo_root,
-                env=env,
+        if not pagefind_bin:
+            raise RuntimeError(
+                "pagefind binary not found in PATH while ZEPHYR_ZH_PAGEFIND=1. "
+                "Install pagefind or pass --skip-pagefind."
             )
-            # Remove redundant Sphinx English searchindex.js once Pagefind index is ready
-            old_search_idx = version_out / "searchindex.js"
-            if old_search_idx.is_file():
-                old_search_idx.unlink()
-        else:
-            print("WARNING: pagefind binary not found in PATH; skipping Pagefind index.", flush=True)
+        run(
+            [
+                pagefind_bin,
+                "--site",
+                str(version_out),
+                "--output-subdir",
+                "_pagefind",
+                "--force-language",
+                "zh",
+            ],
+            cwd=repo_root,
+            env=env,
+        )
+        # Remove redundant Sphinx English searchindex.js once Pagefind index is ready
+        old_search_idx = version_out / "searchindex.js"
+        if old_search_idx.is_file():
+            old_search_idx.unlink()
 
     # Write root redirect config (EdgeOne HTTP 302), fallback index.html & versions.json
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))

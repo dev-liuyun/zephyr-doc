@@ -23,14 +23,40 @@ _zh_version = os.environ.get("ZEPHYR_ZH_VERSION", globals().get("version", "4.5.
 _zh_icp = os.environ.get("ZEPHYR_ZH_ICP", "").strip()
 _zh_include_samples = os.environ.get("ZEPHYR_ZH_INCLUDE_SAMPLES", "1") == "1"
 _zh_skip_boards = os.environ.get("ZEPHYR_ZH_SKIP_BOARDS", "1") == "1"
+_zh_compact = os.environ.get("ZEPHYR_ZH_COMPACT", "1") == "1"
+_zh_extract_po = os.environ.get("ZEPHYR_ZH_EXTRACT_PO", "0") == "1"
+_zh_pdf = os.environ.get("ZEPHYR_ZH_PDF", "0") == "1"
 _sphinx_tags = globals().get("tags")
 _skip_ext_tag = bool(_sphinx_tags and _sphinx_tags.has("skip_external_content"))
+_has_partial_build = "zephyr.partial_build" in extensions
+
+_zephyr_base_path = Path(globals().get("ZEPHYR_BASE", os.environ.get("ZEPHYR_BASE", "."))).resolve()
+_has_cmake_ref = (_zephyr_base_path / "doc" / "build" / "cmake-ref").is_dir()
+_has_dmt_loader = (
+    _zephyr_base_path / "doc" / "_static" / "js" / "dark-mode-toggle-stylesheets-loader.min.js"
+).is_file()
+
+# Pre-4.0 (e.g. v3.7.0 LTS) compatibility: upstream lacks zephyr.partial_build
+# and -t skip_doxygen / skip_kconfig / skip_external_content tags.
+if not _has_partial_build:
+    if _zh_extract_po or _zh_compact or _zh_pdf:
+        kconfig_generate_db = False
+
+    if _zh_extract_po:
+        # Skip Doxygen & API overview during gettext PO extraction (breathe stays loaded for RST syntax)
+        extensions = [e for e in extensions if e not in ("zephyr.doxyrunner", "zephyr.api_overview")]
+    elif (_zh_compact or _zh_pdf) and "ZEPHYR_BUILD" in globals():
+        # Keep Doxygen output OUTSIDE html/ so Breathe works without bloating EdgeOne Pages file count
+        doxyrunner_outdir = Path(globals()["ZEPHYR_BUILD"]).resolve().parent / "doxygen"
+        if "breathe_projects" in globals() and isinstance(globals()["breathe_projects"], dict):
+            breathe_projects = dict(globals()["breathe_projects"])
+            breathe_projects["Zephyr"] = str(doxyrunner_outdir / "xml")
 
 # Selectively mount samples/ while skipping boards/ and snippets/ to stay well
 # under EdgeOne Pages' 20,000-file limit without disabling zephyr:code-sample*.
-if _zh_skip_boards and not _skip_ext_tag:
+if (_zh_skip_boards or _zh_pdf) and not _skip_ext_tag:
     _skip_prefixes = ("boards/", "snippets/")
-    if not _zh_include_samples:
+    if not _zh_include_samples or _zh_pdf:
         _skip_prefixes = ("boards/", "snippets/", "samples/")
 
     if "external_content_contents" in globals():
@@ -57,20 +83,27 @@ _versions_cfg = json.loads(_versions_file.read_text(encoding="utf-8"))
 _site_url = _versions_cfg.get("site_url", "https://zephyr.lyiot.cn").rstrip("/")
 _upstream_url = _versions_cfg.get("upstream_url", "https://docs.zephyrproject.org").rstrip("/")
 
-# 1. Sphinx i18n configuration
+# 1. Sphinx i18n configuration (strict version isolation; never fallback to another version)
 language = "zh_CN"
-locale_dirs = [str(_zh_repo / "locale")]
+_ver_locale_dir = _zh_repo / "locale" / _zh_version
+if _ver_locale_dir.is_dir():
+    locale_dirs = [str(_ver_locale_dir)]
+elif _zh_version == "4.5.0":
+    locale_dirs = [str(_zh_repo / "locale")]
+else:
+    locale_dirs = [str(_ver_locale_dir)]
 gettext_compact = False
 gettext_uuid = False
 gettext_additional_targets = ["literal-block"] if os.environ.get("ZEPHYR_ZH_TRANSLATE_LITERALS") == "1" else []
 
-# 2. Localized title, baseurl & version selector (stable releases only)
+# 2. Localized title, baseurl & version selector (published stable/LTS releases only)
 html_title = f"Zephyr { _zh_version } 中文文档"
 html_baseurl = f"{_site_url}/{_zh_version}/"
 
 _stable_versions = tuple(
     (item.get("label", item["version"]), item["path"])
     for item in _versions_cfg.get("versions", [])
+    if item.get("published", True)
 )
 if not _stable_versions:
     _stable_versions = ((_zh_version, f"/{_zh_version}/"),)
@@ -82,6 +115,24 @@ _zh_pdf_url = os.environ.get(
     "ZEPHYR_ZH_PDF_URL",
     f"/{_zh_version}/zephyr.pdf",
 )
+
+if not _has_partial_build and _zh_compact:
+    # Point API overview links directly to official Doxygen HTML when local doxygen/ is pruned
+    api_overview_doxygen_base_url = f"{_upstream_ver_base}/doxygen/html"
+
+_reference_links = {
+    "API 参考手册 ↗": f"{_upstream_ver_base}/doxygen/html/index.html",
+    "Kconfig 配置选项 ↗": f"{_upstream_ver_base}/kconfig.html",
+    "Devicetree Bindings ↗": f"{_upstream_ver_base}/build/dts/api/bindings.html",
+}
+if _has_cmake_ref:
+    _reference_links["CMake 模块参考"] = f"/{_zh_version}/build/cmake-ref/index.html"
+_reference_links["West 项目清单"] = f"/{_zh_version}/develop/manifest/index.html"
+_reference_links["术语表"] = f"/{_zh_version}/glossary.html"
+if not (_zh_include_samples and not _skip_ext_tag):
+    _reference_links["代码示例 ↗"] = f"{_upstream_ver_base}/samples/index.html"
+_reference_links["支持的开发板 ↗"] = f"{_upstream_ver_base}/boards/index.html"
+
 html_context.update(
     {
         "current_version": _zh_version,
@@ -92,21 +143,9 @@ html_context.update(
         "zh_repo_url": _zh_repo_url,
         "zh_pdf_url": _zh_pdf_url,
         "zh_icp": _zh_icp,
+        "zh_has_dmt_loader": _has_dmt_loader,
         "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
-        "reference_links": {
-            "API 参考手册 ↗": f"{_upstream_ver_base}/doxygen/html/index.html",
-            "Kconfig 配置选项 ↗": f"{_upstream_ver_base}/kconfig.html",
-            "Devicetree Bindings ↗": f"{_upstream_ver_base}/build/dts/api/bindings.html",
-            "CMake 模块参考": f"/{_zh_version}/build/cmake-ref/index.html",
-            "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
-            "术语表": f"/{_zh_version}/glossary.html",
-            **(
-                {}
-                if _zh_include_samples and not _skip_ext_tag
-                else {"代码示例 ↗": f"{_upstream_ver_base}/samples/index.html"}
-            ),
-            "支持的开发板 ↗": f"{_upstream_ver_base}/boards/index.html",
-        },
+        "reference_links": _reference_links,
     }
 )
 

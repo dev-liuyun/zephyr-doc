@@ -21,19 +21,30 @@ import urllib.request
 from pathlib import Path
 
 
-def download_if_missing(url: str, dest: Path) -> Path | None:
+def download_if_missing(url: str, dest: Path, expected_prefix: bytes | None = None) -> Path | None:
     if dest.is_file() and dest.stat().st_size > 0:
-        print(f"Using cached upstream file: {dest}", flush=True)
-        return dest
+        if not expected_prefix or dest.read_bytes()[: len(expected_prefix)] == expected_prefix:
+            print(f"Using cached upstream file: {dest}", flush=True)
+            return dest
+        print(f"WARNING: cached file failed integrity check, re-downloading: {dest}", flush=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dest = dest.with_suffix(dest.suffix + ".tmp")
     print(f"Downloading upstream index: {url} -> {dest}", flush=True)
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "zephyr-zh-pdf-builder/1.0"})
-        with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as fp:
+        with urllib.request.urlopen(req, timeout=60) as resp, tmp_dest.open("wb") as fp:
             shutil.copyfileobj(resp, fp)
+        head = tmp_dest.read_bytes()[:64]
+        if expected_prefix and not head.startswith(expected_prefix):
+            raise ValueError(f"Unexpected file header from {url}: {head[:32]!r}")
+        if tmp_dest.stat().st_size == 0:
+            raise ValueError(f"Empty download from {url}")
+        os.replace(tmp_dest, dest)
         print(f"Downloaded {dest.name} ({dest.stat().st_size / (1024 * 1024):.2f} MiB)", flush=True)
         return dest
     except Exception as exc:
+        if tmp_dest.exists():
+            tmp_dest.unlink(missing_ok=True)
         print(f"WARNING: failed to download {url}: {exc}", flush=True)
         return None
 
@@ -482,6 +493,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
+        raise ValueError(f"Invalid version format (expected X.Y.Z): {args.version!r}")
+    ver_parts = tuple(int(p) for p in args.version.split("."))
+    is_v4_plus = ver_parts >= (4, 0, 0)
+
     repo_root = Path(args.repo_root).resolve()
     zephyr_dir = Path(args.zephyr_dir).resolve()
     doc_dir = zephyr_dir / "doc"
@@ -498,6 +514,27 @@ def main() -> None:
         g_txt = g_txt.replace("   :sorted:\n", "")
         glossary_rst.write_text(g_txt, encoding="utf-8")
 
+    # Overlay localized core SVG diagrams into PDF source tree as well (only overwrite existing upstream SVGs)
+    zh_images_dir = repo_root / "overlay" / "images_zh"
+    if zh_images_dir.is_dir():
+        copied_imgs = 0
+        skipped_imgs = 0
+        for src_img in sorted(zh_images_dir.rglob("*.svg")):
+            if not src_img.is_file():
+                continue
+            rel_img = src_img.relative_to(zh_images_dir)
+            dst_img = doc_dir / rel_img
+            if dst_img.is_file():
+                shutil.copy2(src_img, dst_img)
+                copied_imgs += 1
+            else:
+                skipped_imgs += 1
+        print(
+            f"Applied {copied_imgs} localized SVG diagrams from overlay/images_zh/ "
+            f"(skipped {skipped_imgs} unmatched).",
+            flush=True,
+        )
+
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
     upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"
 
@@ -511,12 +548,21 @@ def main() -> None:
     env["ZEPHYR_ZH_PDF"] = "1"
 
     cache_dir = repo_root / ".work" / "upstream_cache" / args.version
-    inv_path = download_if_missing(f"{upstream_base}/objects.inv", cache_dir / "objects.inv")
-    tag_path = download_if_missing(f"{upstream_base}/doxygen/html/zephyr.tag", cache_dir / "zephyr.tag")
+    inv_path = download_if_missing(
+        f"{upstream_base}/objects.inv",
+        cache_dir / "objects.inv",
+        expected_prefix=b"# Sphinx inventory version",
+    )
     if inv_path:
         env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
-    if tag_path:
-        env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
+    if is_v4_plus:
+        tag_path = download_if_missing(
+            f"{upstream_base}/doxygen/html/zephyr.tag",
+            cache_dir / "zephyr.tag",
+            expected_prefix=b"<?xml",
+        )
+        if tag_path:
+            env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
 
     cmake_args = [
         "cmake",
@@ -525,11 +571,16 @@ def main() -> None:
         f"-S{doc_dir}",
         "-DDOC_TAG=release",
         "-DDT_TURBO_MODE=1",
-        "-DHW_FEATURES_TURBO_MODE=1",
         "-DSPHINXOPTS=-j auto --keep-going -T",
-        "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig -t skip_external_content",
         "-DLATEXMKOPTS=-interaction=nonstopmode -no-shell-escape",
     ]
+    if is_v4_plus:
+        cmake_args.extend(
+            [
+                "-DHW_FEATURES_TURBO_MODE=1",
+                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig -t skip_external_content",
+            ]
+        )
     run(cmake_args, cwd=doc_dir, env=env)
     run(["cmake", "--build", str(build_dir), "--target", "latex"], cwd=doc_dir, env=env)
 
@@ -584,7 +635,7 @@ def main() -> None:
                 cur_mb = final_pdf.stat().st_size / (1024 * 1024)
                 print(
                     f"PDF size ({cur_mb:.2f} MiB) exceeds {args.max_size_mib:.1f} MiB; "
-                    f"optimizing via Ghostscript ({preset})...",
+                    f"optimizing from master PDF via Ghostscript ({preset})...",
                     flush=True,
                 )
                 opt_pdf = out_dir / f".zephyr-{args.version}-zh.opt.pdf"
@@ -598,7 +649,7 @@ def main() -> None:
                         "-dQUIET",
                         "-dBATCH",
                         f"-sOutputFile={opt_pdf}",
-                        str(final_pdf),
+                        str(built_pdf),
                     ],
                     check=False,
                 )
@@ -623,6 +674,7 @@ def main() -> None:
     sha_file.write_text(f"{digest}  {final_pdf.name}\n", encoding="utf-8")
 
     size_mb = final_pdf.stat().st_size / (1024 * 1024)
+    edgeone_eligible = final_pdf.stat().st_size < 25 * 1024 * 1024
     pages = "unknown"
     pdfinfo_bin = shutil.which("pdfinfo")
     if pdfinfo_bin:
@@ -637,6 +689,7 @@ def main() -> None:
         "filename": final_pdf.name,
         "size_bytes": final_pdf.stat().st_size,
         "size_mib": round(size_mb, 2),
+        "edgeone_eligible": edgeone_eligible,
         "pages": pages,
         "sha256": digest,
     }

@@ -35,9 +35,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Shallow clone Zephyr v${{ inputs.version }}
+      - name: Validate version input & shallow clone Zephyr
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          git clone --depth 1 --branch "v${{ inputs.version }}" \
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version format: $VERSION"
+            exit 1
+          fi
+          git clone --depth 1 --branch "v${VERSION}" \
             https://github.com/zephyrproject-rtos/zephyr.git .work/zephyr
 
       - name: Install Zephyr doc requirements + sphinx-intl
@@ -49,10 +55,12 @@ jobs:
           test -d .work/.west || west init -l .work/zephyr
 
       - name: Extract POT and update zh_CN PO files
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           python scripts/extract_po.py \
             --zephyr-dir .work/zephyr \
-            --version "${{ inputs.version }}" \
+            --version "${VERSION}" \
             --repo-root .
 
       - name: Setup Node.js and print translation status
@@ -61,17 +69,21 @@ jobs:
           node-version: "22"
 
       - name: Print PO status summary
-        run: node scripts/po-workbench.mjs status
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/po-workbench.mjs status --version "${VERSION}"
 
       - name: Commit updated PO files
         if: ${{ inputs.commit_changes }}
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add locale/zh_CN/LC_MESSAGES
+          git add locale/
           if git diff --cached --quiet; then
             echo "No PO changes to commit."
           else
-            git commit -m "chore(i18n): extract/sync Zephyr v${{ inputs.version }} zh_CN PO catalogs"
+            git commit -m "chore(i18n): extract/sync Zephyr v${VERSION} zh_CN PO catalogs"
             git push
           fi

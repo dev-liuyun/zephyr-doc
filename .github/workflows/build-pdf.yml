@@ -26,10 +26,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: zephyr-docs-site-publish
+  cancel-in-progress: false
+
 jobs:
   build-pdf:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout translation repo
         uses: actions/checkout@v4
@@ -40,7 +44,14 @@ jobs:
           node-version: "22"
 
       - name: Verify PO RST syntax
-        run: node scripts/po-workbench.mjs verify
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version format: $VERSION"
+            exit 1
+          fi
+          node scripts/po-workbench.mjs verify --version "${VERSION}"
 
       - name: Install XeLaTeX, xeCJK, Noto CJK fonts & Sphinx build tools
         run: |
@@ -58,9 +69,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Shallow clone Zephyr v${{ inputs.version }}
+      - name: Shallow clone Zephyr
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          git clone --depth 1 --branch "v${{ inputs.version }}" \
+          git clone --depth 1 --branch "v${VERSION}" \
             https://github.com/zephyrproject-rtos/zephyr.git .work/zephyr
 
       - name: Install Python doc dependencies
@@ -94,25 +107,39 @@ jobs:
 
       - name: Publish /<version>/zephyr.pdf to site branch (EdgeOne Pages)
         if: ${{ inputs.publish_site_branch }}
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${{ inputs.version }}"
           PDF_SRC="dist-pdf/zephyr-${VERSION}-zh.pdf"
           SIZE_BYTES=$(stat -c%s "${PDF_SRC}")
           if [ "${SIZE_BYTES}" -ge $((25 * 1024 * 1024)) ]; then
-            echo "ERROR: ${PDF_SRC} is ${SIZE_BYTES} bytes (>= 25 MiB EdgeOne Pages single-file limit)." >&2
-            exit 1
+            echo "::warning::${PDF_SRC} is ${SIZE_BYTES} bytes (>= 25 MiB EdgeOne Pages single-file limit); skipping site branch publish so GitHub Releases/COS can still proceed."
+            exit 0
           fi
 
           mkdir -p site-dist
-          if git ls-remote --exit-code --heads origin site >/dev/null 2>&1; then
-            git fetch --depth 1 origin site
+          set +e
+          git ls-remote --exit-code --heads origin site >/dev/null 2>&1
+          LS_RC=$?
+          set -e
+          if [ "$LS_RC" -eq 0 ]; then
+            git fetch --depth 1 origin +refs/heads/site:refs/remotes/origin/site
             git archive origin/site | tar -x -C site-dist
+          elif [ "$LS_RC" -ne 2 ]; then
+            echo "::error::Failed to query remote site branch (git ls-remote exit=$LS_RC); aborting to protect published versions."
+            exit 1
           fi
           mkdir -p "site-dist/${VERSION}"
           cp "${PDF_SRC}" "site-dist/${VERSION}/zephyr.pdf"
 
           cd site-dist
           touch .nojekyll
+          TOTAL_FILES=$(find . -type f ! -path './.git/*' | wc -l)
+          echo "Final site branch file count (including PDF & .nojekyll): ${TOTAL_FILES}"
+          if [ "${TOTAL_FILES}" -ge 20000 ]; then
+            echo "::error::EdgeOne Pages 20,000-file limit exceeded: ${TOTAL_FILES}"
+            exit 1
+          fi
           git init -b site
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

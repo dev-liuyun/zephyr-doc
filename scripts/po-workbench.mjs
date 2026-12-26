@@ -17,10 +17,61 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
-const LOCALE_DIR = path.join(REPO_ROOT, "locale", "zh_CN", "LC_MESSAGES");
+const VERSIONS_FILE = path.join(REPO_ROOT, "versions.json");
 const WORK_DIR = path.join(REPO_ROOT, "work");
 const BATCHES_DIR = path.join(WORK_DIR, "batches");
 const CLAIMS_FILE = path.join(WORK_DIR, "claims.json");
+
+function getDefaultVersion() {
+  try {
+    const cfg = JSON.parse(fs.readFileSync(VERSIONS_FILE, "utf8"));
+    return cfg.default || "4.5.0";
+  } catch {
+    return "4.5.0";
+  }
+}
+
+function resolveLocaleDir(version) {
+  const ver = version || getDefaultVersion();
+  const verDir = path.join(REPO_ROOT, "locale", ver, "zh_CN", "LC_MESSAGES");
+  if (fs.existsSync(verDir)) return verDir;
+  if (ver === "4.5.0") {
+    return path.join(REPO_ROOT, "locale", "zh_CN", "LC_MESSAGES");
+  }
+  return verDir;
+}
+
+function listAvailableVersions() {
+  const seen = new Set();
+  const list = [];
+  if (fs.existsSync(path.join(REPO_ROOT, "locale", "zh_CN", "LC_MESSAGES"))) {
+    seen.add("4.5.0");
+    list.push("4.5.0");
+  }
+  const localeRoot = path.join(REPO_ROOT, "locale");
+  if (fs.existsSync(localeRoot)) {
+    for (const entry of fs.readdirSync(localeRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name === "zh_CN") continue;
+      if (!/^\d+\.\d+\.\d+$/.test(entry.name)) continue;
+      const lc = path.join(localeRoot, entry.name, "zh_CN", "LC_MESSAGES");
+      if (fs.existsSync(lc) && !seen.has(entry.name)) {
+        seen.add(entry.name);
+        list.push(entry.name);
+      }
+    }
+  }
+  return list.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+}
+
+function claimKey(version, mod) {
+  return version === "4.5.0" ? mod : `${version}:${mod}`;
+}
+
+function resolveBatchOutDir(worker, version) {
+  return version === "4.5.0"
+    ? path.join(BATCHES_DIR, worker)
+    : path.join(BATCHES_DIR, worker, version);
+}
 
 // ---------------------------------------------------------------------------
 // Minimal, lossless GNU gettext .po parser & serializer
@@ -368,8 +419,8 @@ function walkPoFiles(dir, out = []) {
   return out.sort();
 }
 
-function getRelPoPath(absPath) {
-  return path.relative(LOCALE_DIR, absPath).split(path.sep).join("/");
+function getRelPoPath(absPath, localeDir) {
+  return path.relative(localeDir, absPath).split(path.sep).join("/");
 }
 
 function getTopModule(relPoPath) {
@@ -422,11 +473,13 @@ function parseArgs(argv) {
 // Commands
 // ---------------------------------------------------------------------------
 
-function cmdStatus() {
-  const files = walkPoFiles(LOCALE_DIR);
+function cmdStatus(flags = {}) {
+  const version = flags.version || getDefaultVersion();
+  const localeDir = resolveLocaleDir(version);
+  const files = walkPoFiles(localeDir);
   if (files.length === 0) {
-    console.log("当前 locale/zh_CN/LC_MESSAGES 下暂无 .po 文件。");
-    console.log("请先运行 GitHub Actions「Extract PO Catalogs」或本地 scripts/extract_po.py 提取 v4.5.0 模板。");
+    console.log(`当前 ${path.relative(REPO_ROOT, localeDir)} 下暂无 .po 文件（版本 ${version}）。`);
+    console.log(`请先运行 GitHub Actions「Extract PO Catalogs」或本地 scripts/extract_po.py --version ${version} 提取模板。`);
     return;
   }
 
@@ -437,7 +490,7 @@ function cmdStatus() {
   let grandSkipped = 0;
 
   for (const file of files) {
-    const rel = getRelPoPath(file);
+    const rel = getRelPoPath(file, localeDir);
     const mod = getTopModule(rel);
     if (!stats.has(mod)) {
       stats.set(mod, { files: 0, total: 0, translated: 0, todo: 0, skipped: 0 });
@@ -464,12 +517,13 @@ function cmdStatus() {
   }
 
   const claims = loadClaims();
+  console.log(`[Zephyr v${version}] (${path.relative(REPO_ROOT, localeDir)})`);
   console.log("模块".padEnd(18) + "文件".padStart(6) + "已翻".padStart(8) + "待翻".padStart(8) + "跳过".padStart(8) + "进度".padStart(9) + "  领用");
   console.log("-".repeat(70));
   for (const [mod, s] of [...stats.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
     const effective = s.translated + s.todo;
     const pct = effective === 0 ? "100.0%" : `${((s.translated / effective) * 100).toFixed(1)}%`;
-    const owner = claims[mod]?.worker || "-";
+    const owner = claims[claimKey(version, mod)]?.worker || "-";
     console.log(
       mod.padEnd(18) +
         String(s.files).padStart(6) +
@@ -494,6 +548,8 @@ function cmdStatus() {
 }
 
 function cmdExport(flags) {
+  const version = flags.version || getDefaultVersion();
+  const localeDir = resolveLocaleDir(version);
   const mod = flags.module;
   const prefix = flags.prefix || null;
   const onlyTopIndex = Boolean(flags["only-top-index"]);
@@ -515,36 +571,37 @@ function cmdExport(flags) {
       : mod;
 
   const claims = loadClaims();
-  if (mod && !prefix && !onlyTopIndex && claims[mod] && claims[mod].worker !== worker && !force) {
+  const ck = mod ? claimKey(version, mod) : null;
+  if (mod && !prefix && !onlyTopIndex && claims[ck] && claims[ck].worker !== worker && !force) {
     console.error(
-      `冲突: 模块 "${mod}" 当前已被 worker "${claims[mod].worker}" 领用（${claims[mod].updatedAt}）。` +
+      `冲突: [${version}] 模块 "${mod}" 当前已被 worker "${claims[ck].worker}" 领用（${claims[ck].updatedAt}）。` +
         `\n如确认接管请加 --force，或选择其他模块实现 agy / codex 无冲突双开。`
     );
     process.exit(1);
   }
 
-  let files = walkPoFiles(LOCALE_DIR);
+  let files = walkPoFiles(localeDir);
   if (onlyTopIndex) {
     files = files.filter((f) => {
-      const rel = getRelPoPath(f);
+      const rel = getRelPoPath(f, localeDir);
       return rel === "index.po" || /^[^/]+\/index\.po$/.test(rel);
     });
   } else if (prefix) {
     const norm = prefix.replace(/\\/g, "/");
-    files = files.filter((f) => getRelPoPath(f).startsWith(norm));
+    files = files.filter((f) => getRelPoPath(f, localeDir).startsWith(norm));
   } else {
-    files = files.filter((f) => getTopModule(getRelPoPath(f)) === mod);
+    files = files.filter((f) => getTopModule(getRelPoPath(f, localeDir)) === mod);
   }
 
   if (files.length === 0) {
-    console.error(`未找到匹配 "${label}" 的 .po 文件。`);
+    console.error(`[${version}] 未找到匹配 "${label}" 的 .po 文件。`);
     process.exit(1);
   }
 
   const items = [];
   const seenKeys = new Set();
   for (const file of files) {
-    const rel = getRelPoPath(file);
+    const rel = getRelPoPath(file, localeDir);
     const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
     for (const b of blocks) {
       if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
@@ -568,11 +625,11 @@ function cmdExport(flags) {
   }
 
   if (items.length === 0) {
-    console.log(`范围 "${label}" 已全部翻译完成，无待导出条目。`);
+    console.log(`[${version}] 范围 "${label}" 已全部翻译完成，无待导出条目。`);
     return;
   }
 
-  const outDir = path.join(BATCHES_DIR, worker);
+  const outDir = resolveBatchOutDir(worker, version);
   fs.mkdirSync(outDir, { recursive: true });
 
   // Clean previous batches with the same label prefix to avoid applying stale files
@@ -589,6 +646,7 @@ function cmdExport(flags) {
     const batchName = `${label}_${String(written).padStart(3, "0")}.json`;
     const batchPath = path.join(outDir, batchName);
     const payload = {
+      version,
       module: label,
       worker,
       batch: written,
@@ -600,18 +658,19 @@ function cmdExport(flags) {
   }
 
   if (mod && !prefix && !onlyTopIndex) {
-    claims[mod] = { worker, updatedAt: new Date().toISOString() };
+    claims[ck] = { worker, version, updatedAt: new Date().toISOString() };
     saveClaims(claims);
   }
 
   console.log(
-    `已为 [${worker}] 导出 "${label}" 共 ${written} 个批次文件到 ${path.relative(REPO_ROOT, outDir)}（总待翻 ${items.length} 条，本次导出 ${Math.min(items.length, written * batchSize)} 条）。`
+    `[${version}] 已为 [${worker}] 导出 "${label}" 共 ${written} 个批次文件到 ${path.relative(REPO_ROOT, outDir)}（总待翻 ${items.length} 条，本次导出 ${Math.min(items.length, written * batchSize)} 条）。`
   );
 }
 
 function cmdApply(positional, flags) {
   const target = positional[0];
   const strict = Boolean(flags.strict);
+  const explicitVersion = flags.version || null;
   if (!target) {
     console.error("错误: 请指定要回写的批次文件或目录，例如: apply work/batches/agy");
     process.exit(1);
@@ -631,8 +690,8 @@ function cmdApply(positional, flags) {
         .map((f) => path.join(absTarget, f))
     : [absTarget];
 
-  // Group valid translations by relative .po path
-  const updatesByFile = new Map();
+  // Group valid translations by (version, relative .po path)
+  const updatesByVersion = new Map();
   let totalChecked = 0;
   let totalValid = 0;
   let totalFailed = 0;
@@ -641,6 +700,16 @@ function cmdApply(positional, flags) {
 
   for (const bf of batchFiles) {
     const data = JSON.parse(fs.readFileSync(bf, "utf8"));
+    const batchVersion = data.version || explicitVersion || getDefaultVersion();
+    if (explicitVersion && data.version && explicitVersion !== data.version) {
+      console.error(
+        `错误: 批次文件 ${path.relative(REPO_ROOT, bf)} 属于版本 ${data.version}，与 --version ${explicitVersion} 冲突！`
+      );
+      process.exit(1);
+    }
+    if (!updatesByVersion.has(batchVersion)) updatesByVersion.set(batchVersion, new Map());
+    const updatesByFile = updatesByVersion.get(batchVersion);
+
     for (const item of data.items || []) {
       if (!item.zh || !item.zh.trim()) {
         totalUnfilled++;
@@ -681,32 +750,35 @@ function cmdApply(positional, flags) {
   let writtenEntries = 0;
   let touchedFiles = 0;
 
-  for (const [relPo, idMap] of updatesByFile.entries()) {
-    const absPo = path.join(LOCALE_DIR, relPo);
-    if (!fs.existsSync(absPo)) {
-      console.warn(`警告: 目标 .po 不存在，已跳过: ${relPo}`);
-      continue;
-    }
-    const blocks = parsePoFile(fs.readFileSync(absPo, "utf8"));
-    let changed = false;
-    for (const b of blocks) {
-      if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
-      const k = entryKey(relPo, b.msgctxt, b.msgid);
-      if (idMap.has(k)) {
-        const nextStr = idMap.get(k);
-        if (b.msgstr !== nextStr || b.isFuzzy) {
-          b.msgstr = nextStr;
-          b.comments = removeFuzzyFlag(b.comments);
-          b.isFuzzy = false;
-          b.modified = true;
-          changed = true;
-          writtenEntries++;
+  for (const [ver, updatesByFile] of updatesByVersion.entries()) {
+    const localeDir = resolveLocaleDir(ver);
+    for (const [relPo, idMap] of updatesByFile.entries()) {
+      const absPo = path.join(localeDir, relPo);
+      if (!fs.existsSync(absPo)) {
+        console.warn(`警告: [${ver}] 目标 .po 不存在，已跳过: ${relPo}`);
+        continue;
+      }
+      const blocks = parsePoFile(fs.readFileSync(absPo, "utf8"));
+      let changed = false;
+      for (const b of blocks) {
+        if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
+        const k = entryKey(relPo, b.msgctxt, b.msgid);
+        if (idMap.has(k)) {
+          const nextStr = idMap.get(k);
+          if (b.msgstr !== nextStr || b.isFuzzy) {
+            b.msgstr = nextStr;
+            b.comments = removeFuzzyFlag(b.comments);
+            b.isFuzzy = false;
+            b.modified = true;
+            changed = true;
+            writtenEntries++;
+          }
         }
       }
-    }
-    if (changed) {
-      fs.writeFileSync(absPo, serializePoBlocks(blocks), "utf8");
-      touchedFiles++;
+      if (changed) {
+        fs.writeFileSync(absPo, serializePoBlocks(blocks), "utf8");
+        touchedFiles++;
+      }
     }
   }
 
@@ -716,13 +788,14 @@ function cmdApply(positional, flags) {
   if (totalFailed > 0) process.exitCode = 2;
 }
 
-function cmdVerify() {
-  const files = walkPoFiles(LOCALE_DIR);
+function verifySingleVersion(version) {
+  const localeDir = resolveLocaleDir(version);
+  const files = walkPoFiles(localeDir);
   let checked = 0;
   let failed = 0;
 
   for (const file of files) {
-    const rel = getRelPoPath(file);
+    const rel = getRelPoPath(file, localeDir);
     const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
     for (const b of blocks) {
       if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
@@ -734,18 +807,35 @@ function cmdVerify() {
       if (allErrors.length > 0) {
         failed++;
         if (failed <= 50) {
-          console.error(`[FAIL] ${rel} #${entryKey(rel, b.msgctxt, b.msgid)}: ${allErrors.join(" ; ")}`);
+          console.error(`[FAIL][${version}] ${rel} #${entryKey(rel, b.msgctxt, b.msgid)}: ${allErrors.join(" ; ")}`);
         }
       }
     }
   }
 
-  console.log(`全仓校验完成: 共检查 ${files.length} 个 .po 文件 / ${checked} 条译文，失败 ${failed} 条。`);
+  console.log(`[${version}] 全仓校验完成: 共检查 ${files.length} 个 .po 文件 / ${checked} 条译文，失败 ${failed} 条。`);
+  return failed;
+}
+
+function cmdVerify(flags = {}) {
+  if (flags.all) {
+    const versions = listAvailableVersions();
+    let totalFailed = 0;
+    for (const ver of versions) {
+      totalFailed += verifySingleVersion(ver);
+    }
+    if (totalFailed > 0) process.exit(1);
+    return;
+  }
+  const version = flags.version || getDefaultVersion();
+  const failed = verifySingleVersion(version);
   if (failed > 0) process.exit(1);
 }
 
-function cmdFix() {
-  const files = walkPoFiles(LOCALE_DIR);
+function cmdFix(flags = {}) {
+  const version = flags.version || getDefaultVersion();
+  const localeDir = resolveLocaleDir(version);
+  const files = walkPoFiles(localeDir);
   let fixedCount = 0;
   let touchedFiles = 0;
 
@@ -769,14 +859,16 @@ function cmdFix() {
     }
   }
 
-  console.log(`全仓 RST 边界修复完成: 修复 ${fixedCount} 条译文（更新 ${touchedFiles} 个 .po 文件）。`);
+  console.log(`[${version}] 全仓 RST 边界修复完成: 修复 ${fixedCount} 条译文（更新 ${touchedFiles} 个 .po 文件）。`);
 }
 
-function cmdPropagate(flags) {
+function cmdPropagate(flags = {}) {
+  const version = flags.version || getDefaultVersion();
+  const localeDir = resolveLocaleDir(version);
   const mod = flags.module || null;
-  let files = walkPoFiles(LOCALE_DIR);
+  let files = walkPoFiles(localeDir);
   if (mod) {
-    files = files.filter((f) => getTopModule(getRelPoPath(f)) === mod);
+    files = files.filter((f) => getTopModule(getRelPoPath(f, localeDir)) === mod);
   }
   const dict = new Map();
   for (const file of files) {
@@ -816,7 +908,127 @@ function cmdPropagate(flags) {
       touched++;
     }
   }
-  console.log(`同模块去重回填完成${mod ? ` (${mod})` : ""}: 填充 ${filled} 条重复译文（更新 ${touched} 个 .po 文件）。`);
+  console.log(`[${version}] 同模块去重回填完成${mod ? ` (${mod})` : ""}: 填充 ${filled} 条重复译文（更新 ${touched} 个 .po 文件）。`);
+}
+
+function cmdSeedTm(flags = {}) {
+  const fromVer = flags.from || "4.5.0";
+  const toVer = flags.to;
+  if (!toVer) {
+    console.error("错误: 请指定目标版本，例如: seed-tm --from 4.5.0 --to 3.7.0");
+    process.exit(1);
+  }
+  const fromDir = resolveLocaleDir(fromVer);
+  const toDir = resolveLocaleDir(toVer);
+  const fromFiles = walkPoFiles(fromDir);
+  const toFiles = walkPoFiles(toDir);
+
+  if (fromFiles.length === 0) {
+    console.error(`错误: 来源版本 ${fromVer} 在 ${path.relative(REPO_ROOT, fromDir)} 下无 .po 文件。`);
+    process.exit(1);
+  }
+  if (toFiles.length === 0) {
+    console.error(`错误: 目标版本 ${toVer} 在 ${path.relative(REPO_ROOT, toDir)} 下无 .po 文件。`);
+    process.exit(1);
+  }
+
+  // Build verified Translation Memory from source version (never read fuzzy/empty)
+  const exactDocTm = new Map(); // relPo\0ctx\0msgid -> msgstr
+  const crossDocTm = new Map(); // ctx\0msgid -> Set<msgstr>
+  let tmSourceEntries = 0;
+
+  for (const file of fromFiles) {
+    const rel = getRelPoPath(file, fromDir);
+    const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
+    for (const b of blocks) {
+      if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
+      if (!b.msgstr || !b.msgstr.trim() || b.isFuzzy) continue;
+      tmSourceEntries++;
+      const exactKey = `${rel}\0${b.msgctxt ?? ""}\0${b.msgid}`;
+      if (!exactDocTm.has(exactKey)) exactDocTm.set(exactKey, b.msgstr);
+
+      const crossKey = `${b.msgctxt ?? ""}\0${b.msgid}`;
+      if (!crossDocTm.has(crossKey)) crossDocTm.set(crossKey, new Set());
+      crossDocTm.get(crossKey).add(b.msgstr);
+    }
+  }
+
+  let exactMatched = 0;
+  let crossUniqueMatched = 0;
+  let crossAmbiguousSkipped = 0;
+  let validationRejected = 0;
+  let unmatched = 0;
+  let alreadyTranslated = 0;
+  let touchedFiles = 0;
+
+  for (const file of toFiles) {
+    const rel = getRelPoPath(file, toDir);
+    const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
+    let changed = false;
+
+    for (const b of blocks) {
+      if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
+      if (shouldSkipTranslation(b.msgid)) continue;
+      if (b.msgstr && b.msgstr.trim() && !b.isFuzzy) {
+        alreadyTranslated++;
+        continue;
+      }
+
+      const exactKey = `${rel}\0${b.msgctxt ?? ""}\0${b.msgid}`;
+      const crossKey = `${b.msgctxt ?? ""}\0${b.msgid}`;
+      let candidate = null;
+      let matchType = null;
+
+      if (exactDocTm.has(exactKey)) {
+        candidate = exactDocTm.get(exactKey);
+        matchType = "exact";
+      } else if (crossDocTm.has(crossKey)) {
+        const candidates = crossDocTm.get(crossKey);
+        if (candidates.size === 1) {
+          candidate = [...candidates][0];
+          matchType = "cross";
+        } else {
+          crossAmbiguousSkipped++;
+          continue;
+        }
+      } else {
+        unmatched++;
+        continue;
+      }
+
+      const res = validateAndFixRst(b.msgid, candidate);
+      if (!res.ok || findRstBoundaryIssues(res.fixed).length > 0) {
+        validationRejected++;
+        continue;
+      }
+
+      b.msgstr = res.fixed;
+      b.comments = removeFuzzyFlag(b.comments);
+      b.isFuzzy = false;
+      b.modified = true;
+      changed = true;
+      if (matchType === "exact") exactMatched++;
+      else crossUniqueMatched++;
+    }
+
+    if (changed) {
+      fs.writeFileSync(file, serializePoBlocks(blocks), "utf8");
+      touchedFiles++;
+    }
+  }
+
+  const totalSeeded = exactMatched + crossUniqueMatched;
+  const totalCandidates = totalSeeded + crossAmbiguousSkipped + validationRejected + unmatched;
+  const reusePct = totalCandidates === 0 ? "0.0%" : `${((totalSeeded / totalCandidates) * 100).toFixed(1)}%`;
+
+  console.log(`\n翻译记忆库迁移完成: v${fromVer} (${tmSourceEntries} 条已审译文) -> v${toVer}`);
+  console.log(`  - 同文档精确复用: ${exactMatched}`);
+  console.log(`  - 跨文档唯一复用: ${crossUniqueMatched}`);
+  console.log(`  - 跨文档多义跳过: ${crossAmbiguousSkipped}`);
+  console.log(`  - RST 校验拦截:   ${validationRejected}`);
+  console.log(`  - 未匹配待翻译:   ${unmatched}`);
+  console.log(`  - 原已译跳过:     ${alreadyTranslated}`);
+  console.log(`  - 本轮总复用率:   ${reusePct}（写入 ${totalSeeded} 条，更新 ${touchedFiles} 个 .po 文件）`);
 }
 
 // ---------------------------------------------------------------------------
@@ -824,18 +1036,20 @@ function cmdPropagate(flags) {
 // ---------------------------------------------------------------------------
 
 const { cmd, positional, flags } = parseArgs(process.argv.slice(2));
-if (cmd === "status") cmdStatus();
+if (cmd === "status") cmdStatus(flags);
 else if (cmd === "export") cmdExport(flags);
 else if (cmd === "apply") cmdApply(positional, flags);
-else if (cmd === "verify") cmdVerify();
-else if (cmd === "fix") cmdFix();
+else if (cmd === "verify") cmdVerify(flags);
+else if (cmd === "fix") cmdFix(flags);
 else if (cmd === "propagate") cmdPropagate(flags);
+else if (cmd === "seed-tm") cmdSeedTm(flags);
 else {
   console.log(`用法:
-  node scripts/po-workbench.mjs status
-  node scripts/po-workbench.mjs export --module <name> --worker <agy|codex> [--batch-size 40] [--max-batches 10] [--dedupe]
-  node scripts/po-workbench.mjs apply <batch.json | dir> [--strict]
-  node scripts/po-workbench.mjs propagate [--module <name>]
-  node scripts/po-workbench.mjs fix
-  node scripts/po-workbench.mjs verify`);
+  node scripts/po-workbench.mjs status [--version 4.5.0]
+  node scripts/po-workbench.mjs export [--version 4.5.0] --module <name> --worker <agy|codex> [--batch-size 40] [--max-batches 10] [--dedupe]
+  node scripts/po-workbench.mjs apply <batch.json | dir> [--version 4.5.0] [--strict]
+  node scripts/po-workbench.mjs propagate [--version 4.5.0] [--module <name>]
+  node scripts/po-workbench.mjs seed-tm --from 4.5.0 --to 3.7.0
+  node scripts/po-workbench.mjs fix [--version 4.5.0]
+  node scripts/po-workbench.mjs verify [--version 4.5.0 | --all]`);
 }
