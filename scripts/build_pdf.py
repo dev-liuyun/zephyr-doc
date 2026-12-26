@@ -11,9 +11,12 @@ import hashlib
 import json
 import os
 import re
+import select
 import shutil
+import signal
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -54,7 +57,330 @@ def run(
     return proc.returncode
 
 
-def dump_latex_diagnostics(latex_dir: Path) -> None:
+def run_with_idle_watchdog(
+    cmd: list[str],
+    cwd: Path,
+    env: dict,
+    idle_timeout: int = 120,
+    total_timeout: int = 900,
+) -> tuple[int, bool, str, int | None]:
+    """Run a command while streaming output and aborting if silent for idle_timeout seconds."""
+    print(f"+ {' '.join(cmd)}", flush=True)
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(cwd),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    assert proc.stdout is not None
+    fd = proc.stdout.fileno()
+    os.set_blocking(fd, False)
+
+    start_ts = time.monotonic()
+    last_out_ts = start_ts
+    tail_buf = ""
+    last_line_no: int | None = None
+    timed_out = False
+    reason = ""
+
+    def _kill_group() -> None:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+
+    try:
+        while True:
+            now = time.monotonic()
+            if now - total_timeout > start_ts:
+                timed_out = True
+                reason = f"total timeout ({total_timeout}s)"
+                _kill_group()
+                break
+            if now - last_out_ts > idle_timeout:
+                timed_out = True
+                reason = f"no output for {idle_timeout}s (likely TeX infinite loop)"
+                _kill_group()
+                break
+
+            ready, _, _ = select.select([fd], [], [], 1.0)
+            if ready:
+                try:
+                    chunk = os.read(fd, 8192)
+                except BlockingIOError:
+                    chunk = b""
+                if chunk:
+                    last_out_ts = time.monotonic()
+                    text = chunk.decode("utf-8", errors="replace")
+                    sys.stdout.write(text)
+                    sys.stdout.flush()
+                    tail_buf = (tail_buf + text)[-16384:]
+                    for m in re.finditer(
+                        r"(?:zephyr\.tex:(\d+):|^l\.(\d+)\b|input line (\d+)|lines (\d+)--(\d+))",
+                        text,
+                        flags=re.MULTILINE,
+                    ):
+                        nums = [int(g) for g in m.groups() if g]
+                        if nums:
+                            last_line_no = max(nums)
+                else:
+                    # EOF
+                    break
+            elif proc.poll() is not None:
+                break
+    finally:
+        try:
+            proc.wait(timeout=10)
+        except Exception:
+            _kill_group()
+            proc.wait(timeout=5)
+
+    return proc.returncode if not timed_out else -1, timed_out, reason, last_line_no
+
+
+def _probe_xelatex_text(
+    latex_dir: Path,
+    env: dict,
+    tex_text: str,
+    probe_name: str = "_probe_hang",
+    timeout_s: int = 35,
+    no_pdf: bool = True,
+) -> tuple[bool, int, str]:
+    """Run a single xelatex pass on tex_text. Returns (timed_out, rc, tail_stdout)."""
+    probe_tex = latex_dir / f"{probe_name}.tex"
+    probe_tex.write_text(tex_text, encoding="utf-8")
+    for ext in (".aux", ".toc", ".out", ".idx", ".log", ".xdv", ".pdf"):
+        (latex_dir / f"{probe_name}{ext}").unlink(missing_ok=True)
+
+    cmd = [
+        "xelatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-no-shell-escape",
+    ]
+    if no_pdf:
+        cmd.append("-no-pdf")
+    cmd.append(probe_tex.name)
+
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(latex_dir),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    try:
+        out, _ = proc.communicate(timeout=timeout_s)
+        return False, proc.returncode, out.decode("utf-8", errors="replace")[-3000:]
+    except subprocess.TimeoutExpired as exc:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except Exception:
+            proc.kill()
+        out_b = exc.output or b""
+        try:
+            rem, _ = proc.communicate(timeout=5)
+            out_b += rem or b""
+        except Exception:
+            pass
+        return True, -1, out_b.decode("utf-8", errors="replace")[-3000:]
+
+
+def diagnose_tex_hang(latex_dir: Path, env: dict, hint_line: int | None) -> None:
+    tex_file = latex_dir / "zephyr.tex"
+    if not tex_file.is_file():
+        return
+    tex_lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
+    n_lines = len(tex_lines)
+    print(f"\n=== TeX Hang Diagnostics (total lines={n_lines}, hint_line={hint_line}) ===", flush=True)
+
+    latexmkrc = latex_dir / "latexmkrc"
+    if latexmkrc.is_file():
+        print("--- latexmkrc ---\n" + latexmkrc.read_text(encoding="utf-8", errors="replace"), flush=True)
+
+    # First check if -no-pdf reproduces the hang (separates xelatex vs xdvipdfmx)
+    base_hi = min(n_lines, (hint_line or 27600) + 250)
+    probe_text = "".join(tex_lines[:base_hi]) + "\n\\makeatletter\\@@end\n"
+    t0 = time.monotonic()
+    hung_nopdf, rc_nopdf, out_nopdf = _probe_xelatex_text(
+        latex_dir, env, probe_text, "_probe_nopdf", timeout_s=35, no_pdf=True
+    )
+    print(
+        f"[probe -no-pdf @ line {base_hi}] hung={hung_nopdf} rc={rc_nopdf} dt={time.monotonic()-t0:.1f}s",
+        flush=True,
+    )
+    if not hung_nopdf:
+        # Try wider cutoff or full file
+        for cand in (min(n_lines, base_hi + 1000), n_lines):
+            t0 = time.monotonic()
+            cand_text = "".join(tex_lines[:cand]) + ("\n\\makeatletter\\@@end\n" if cand < n_lines else "")
+            hung_nopdf, rc_nopdf, out_nopdf = _probe_xelatex_text(
+                latex_dir, env, cand_text, "_probe_nopdf", timeout_s=45, no_pdf=True
+            )
+            print(
+                f"[probe -no-pdf @ line {cand}] hung={hung_nopdf} rc={rc_nopdf} dt={time.monotonic()-t0:.1f}s",
+                flush=True,
+            )
+            if hung_nopdf:
+                base_hi = cand
+                break
+
+    if not hung_nopdf:
+        print("NOTE: -no-pdf did NOT hang! Checking with PDF output (xdvipdfmx)...", flush=True)
+        print("Last -no-pdf output:\n" + out_nopdf[-1500:], flush=True)
+        return
+
+    # Find lower bound that finishes cleanly
+    lo = max(1, (hint_line or 27600) - 50)
+    lo_text = "".join(tex_lines[:lo]) + "\n\\makeatletter\\@@end\n"
+    hung_lo, rc_lo, _ = _probe_xelatex_text(latex_dir, env, lo_text, "_probe_lo", timeout_s=35, no_pdf=True)
+    if hung_lo:
+        lo = 1
+
+    hi = base_hi
+    print(f"Binary searching hang line in ({lo}, {hi}]...", flush=True)
+    steps = 0
+    while hi - lo > 1 and steps < 14:
+        steps += 1
+        mid = (lo + hi) // 2
+        mid_text = "".join(tex_lines[:mid]) + "\n\\makeatletter\\@@end\n"
+        t0 = time.monotonic()
+        hung_mid, rc_mid, _ = _probe_xelatex_text(
+            latex_dir, env, mid_text, "_probe_mid", timeout_s=30, no_pdf=True
+        )
+        print(
+            f"  step {steps:2d}: mid={mid} hung={hung_mid} rc={rc_mid} dt={time.monotonic()-t0:.1f}s",
+            flush=True,
+        )
+        if hung_mid:
+            hi = mid
+        else:
+            lo = mid
+
+    print(f"\n>>> EXACT HANG LINE: {hi} (passes at {lo}, hangs at {hi}) <<<", flush=True)
+    ctx_lo = max(0, hi - 45)
+    ctx_hi = min(n_lines, hi + 45)
+    print(f"--- zephyr.tex lines {ctx_lo + 1}..{ctx_hi} ---", flush=True)
+    for idx in range(ctx_lo, ctx_hi):
+        mark = ">>>" if (idx + 1 == hi) else "   "
+        print(f"{mark} {idx + 1:6d}: {tex_lines[idx].rstrip()}", flush=True)
+
+    # Short bounded macro trace right before the hang line (avoid injecting inside sphinxVerbatim)
+    trace_pos = max(0, hi - 3)
+    in_verb = False
+    last_verb_start = None
+    for idx in range(trace_pos):
+        ln = tex_lines[idx]
+        if "\\begin{sphinxVerbatim}" in ln:
+            in_verb = True
+            last_verb_start = idx
+        elif "\\end{sphinxVerbatim}" in ln:
+            in_verb = False
+    if in_verb and last_verb_start is not None:
+        trace_pos = last_verb_start
+    trace_lines = (
+        tex_lines[:trace_pos]
+        + ["\\tracingmacros=1\\tracingonline=1\n"]
+        + tex_lines[trace_pos : min(n_lines, hi + 5)]
+        + ["\n\\makeatletter\\@@end\n"]
+    )
+    print(f"\n--- Macro trace starting at line {trace_pos + 1} (bounded 2 MiB / 20s) ---", flush=True)
+    trace_tex = latex_dir / "_probe_trace.tex"
+    trace_tex.write_text("".join(trace_lines), encoding="utf-8")
+    tproc = subprocess.Popen(
+        [
+            "xelatex",
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            "-no-shell-escape",
+            "-no-pdf",
+            trace_tex.name,
+        ],
+        cwd=str(latex_dir),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    assert tproc.stdout is not None
+    tfd = tproc.stdout.fileno()
+    os.set_blocking(tfd, False)
+    chunks: list[bytes] = []
+    total_bytes = 0
+    t_deadline = time.monotonic() + 25.0
+    max_trace_bytes = 2 * 1024 * 1024
+    try:
+        while time.monotonic() < t_deadline and total_bytes < max_trace_bytes:
+            rdy, _, _ = select.select([tfd], [], [], 0.5)
+            if rdy:
+                try:
+                    c = os.read(tfd, 16384)
+                except BlockingIOError:
+                    c = b""
+                if not c:
+                    break
+                chunks.append(c)
+                total_bytes += len(c)
+            elif tproc.poll() is not None:
+                break
+    finally:
+        try:
+            os.killpg(tproc.pid, signal.SIGKILL)
+        except Exception:
+            try:
+                tproc.kill()
+            except Exception:
+                pass
+        try:
+            tproc.wait(timeout=5)
+        except Exception:
+            pass
+    ttext = b"".join(chunks).decode("utf-8", errors="replace").splitlines()
+    t_start = 0
+    for i, ln in enumerate(ttext):
+        if "->" in ln and i > 20:
+            t_start = max(0, i - 5)
+            break
+    print(f"Trace captured {total_bytes} bytes ({len(ttext)} lines):", flush=True)
+    for ln in ttext[t_start : t_start + 80]:
+        print("  T1| " + ln, flush=True)
+    print("  ...", flush=True)
+    for ln in ttext[-100:]:
+        print("  T2| " + ln, flush=True)
+
+    # Quick A/B workaround probes on the hanging prefix
+    cut_end = min(n_lines, hi + 40)
+    base_prefix = "".join(tex_lines[:cut_end]) + "\n\\makeatletter\\@@end\n"
+    variants = [
+        ("remove_sloppy", base_prefix.replace("\\sloppy\n", "").replace("\\emergencystretch=3em\n", "")),
+        ("verbatimwithframe_true", base_prefix.replace("verbatimwithframe=false", "verbatimwithframe=true")),
+        ("remove_background", base_prefix.replace("\\usepackage[some]{background}", "% no background")),
+        ("remove_xeCJKVerbAddon", base_prefix.replace(",formatcom=\\xeCJKVerbAddon", "")),
+        ("remove_CJKspace", base_prefix.replace("\\xeCJKsetup{CJKspace=true}", "")),
+    ]
+    print("\n--- Quick A/B Workaround Probes ---", flush=True)
+    for name, vtext in variants:
+        if vtext == base_prefix:
+            print(f"  [{name}] skipped (pattern not present)", flush=True)
+            continue
+        t0 = time.monotonic()
+        vhung, vrc, _ = _probe_xelatex_text(
+            latex_dir, env, vtext, f"_probe_{name}", timeout_s=30, no_pdf=True
+        )
+        print(f"  [{name}] hung={vhung} rc={vrc} dt={time.monotonic()-t0:.1f}s", flush=True)
+
+
+def dump_latex_diagnostics(latex_dir: Path, hint_line: int | None = None) -> None:
     log_file = latex_dir / "zephyr.log"
     tex_file = latex_dir / "zephyr.tex"
     if not log_file.is_file():
@@ -64,16 +390,17 @@ def dump_latex_diagnostics(latex_dir: Path) -> None:
     print("\n".join(log_lines[-120:]), flush=True)
 
     # Try to locate the last referenced line number in zephyr.tex
-    last_line_no = None
-    for ln in reversed(log_lines[-300:]):
-        m = (
-            re.search(r"zephyr\.tex:(\d+):", ln)
-            or re.search(r"^l\.(\d+)\b", ln)
-            or re.search(r"input line (\d+)", ln)
-        )
-        if m:
-            last_line_no = int(m.group(1))
-            break
+    last_line_no = hint_line
+    if not last_line_no:
+        for ln in reversed(log_lines[-300:]):
+            m = (
+                re.search(r"zephyr\.tex:(\d+):", ln)
+                or re.search(r"^l\.(\d+)\b", ln)
+                or re.search(r"input line (\d+)", ln)
+            )
+            if m:
+                last_line_no = int(m.group(1))
+                break
     if last_line_no and tex_file.is_file():
         tex_lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines()
         lo = max(0, last_line_no - 25)
@@ -176,31 +503,35 @@ def main() -> None:
     if not tex_file.is_file():
         raise RuntimeError(f"Expected generated LaTeX file not found: {tex_file}")
 
-    # Run latexmk with halt-on-error + nonstopmode + file-line-error + bounded timeout
+    # Run latexmk with halt-on-error + nonstopmode + file-line-error + idle/total watchdog
     make_env = env.copy()
     make_env["LATEXMKOPTS"] = "-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape"
-    timed_out = False
-    rc = -1
-    try:
-        rc = run(["make", "all-pdf"], cwd=latex_dir, env=make_env, check=False, timeout=900)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        print("ERROR: make all-pdf timed out after 900s (possible TeX infinite loop).", flush=True)
-    finally:
-        log_file = latex_dir / "zephyr.log"
-        if log_file.is_file():
-            shutil.copy2(log_file, out_dir / f"zephyr-{args.version}-zh.log")
+    rc, timed_out, timeout_reason, hint_line = run_with_idle_watchdog(
+        ["make", "all-pdf"],
+        cwd=latex_dir,
+        env=make_env,
+        idle_timeout=120,
+        total_timeout=900,
+    )
+    if timed_out:
+        print(f"\nERROR: make all-pdf aborted: {timeout_reason} (last_line={hint_line}).", flush=True)
+
+    log_file = latex_dir / "zephyr.log"
+    if log_file.is_file():
+        shutil.copy2(log_file, out_dir / f"zephyr-{args.version}-zh.log")
 
     built_pdf = latex_dir / "zephyr.pdf"
     if timed_out or not built_pdf.is_file() or built_pdf.stat().st_size < 512 * 1024:
-        dump_latex_diagnostics(latex_dir)
+        dump_latex_diagnostics(latex_dir, hint_line=hint_line)
+        if timed_out:
+            diagnose_tex_hang(latex_dir, make_env, hint_line)
         raise RuntimeError(
             f"XeLaTeX PDF build failed (exit={rc}, timed_out={timed_out}): "
             f"{built_pdf} missing or too small."
         )
 
     if rc != 0:
-        dump_latex_diagnostics(latex_dir)
+        dump_latex_diagnostics(latex_dir, hint_line=hint_line)
         raise RuntimeError(f"make all-pdf failed with exit code {rc}.")
 
     final_pdf = out_dir / f"zephyr-{args.version}-zh.pdf"
