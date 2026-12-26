@@ -105,7 +105,7 @@ html_context.update(
                 if _zh_include_samples and not _skip_ext_tag
                 else {"代码示例 ↗": f"{_upstream_ver_base}/samples/index.html"}
             ),
-            "开发板与 Shield ↗": f"{_upstream_ver_base}/boards/index.html",
+            "支持的开发板 ↗": f"{_upstream_ver_base}/boards/index.html",
         },
     }
 )
