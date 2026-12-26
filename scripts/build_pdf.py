@@ -510,8 +510,8 @@ def main() -> None:
         ["make", "all-pdf"],
         cwd=latex_dir,
         env=make_env,
-        idle_timeout=120,
-        total_timeout=900,
+        idle_timeout=180,
+        total_timeout=1800,
     )
     if timed_out:
         print(f"\nERROR: make all-pdf aborted: {timeout_reason} (last_line={hint_line}).", flush=True)

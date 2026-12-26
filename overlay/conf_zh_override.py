@@ -179,6 +179,49 @@ latex_elements.update(
 \allsectionsfont{\color{bg-color}}
 \sloppy
 \emergencystretch=3em
+% Fix xeCJK infinite loop when full-width opening punctuation immediately follows
+% a non-removable hlist inside a \discretionary (e.g. Sphinx \sphinxupquote{...\textbackslash{}}（Windows）),
+% where \lastbox returns a void box while \lastnodetype stays hlist_node (1).
+\ExplSyntaxOn
+\int_new:N \l__zephyr_xecjk_guard_int
+\cs_if_exist:cT { __xeCJK_bound_type_1_glue:Nn }
+  {
+    \cs_set_protected:cpn { __xeCJK_bound_type_1_glue:Nn } #1
+      {
+        \int_zero:N \l__zephyr_xecjk_guard_int
+        \bool_while_do:nn
+          {
+            \int_compare_p:nNn { \tex_lastnodetype:D } = { \c__xeCJK_hlist_node }
+            &&
+            \int_compare_p:nNn { \l__zephyr_xecjk_guard_int } < { 32 }
+          }
+          {
+            \box_set_to_last:N \l__xeCJK_tmp_box
+            \ifvoid \l__xeCJK_tmp_box
+              \int_set:Nn \l__zephyr_xecjk_guard_int { 32 }
+            \else
+              \int_incr:N \l__zephyr_xecjk_guard_int
+              \hbox_set:Nn \l__xeCJK_indent_box
+                {
+                  \box_use:N \l__xeCJK_tmp_box
+                  \hbox_unpack:N \l__xeCJK_indent_box
+                }
+            \fi
+          }
+        \__xeCJK_if_last_none:TF
+          {
+            \dim_case:nnF { \box_wd:N \l__xeCJK_indent_box }
+              {
+                { \tex_parindent:D } { \__xeCJK_bound_hbox_auxii:nn }
+                { \c_zero_dim }      { \use_i:nn }
+              }
+              { \use:nn }
+          }
+          { \use:nn }
+          { \hbox_unpack_drop:N \l__xeCJK_indent_box }
+      }
+  }
+\ExplSyntaxOff
 """,
     }
 )
