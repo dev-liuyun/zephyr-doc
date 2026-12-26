@@ -30,6 +30,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: zephyr-docs-site-publish
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -46,11 +50,12 @@ jobs:
       - name: Verify PO RST syntax
         run: node scripts/po-workbench.mjs verify
 
-      - name: Install system tools (CMake, Ninja, Doxygen, Graphviz)
+      - name: Install system tools (CMake, Ninja, Doxygen, Graphviz, Noto CJK)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build doxygen graphviz librsvg2-bin gperf
+            cmake ninja-build doxygen graphviz librsvg2-bin gperf fonts-noto-cjk
+          fc-cache -f
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -74,16 +79,29 @@ jobs:
 
       - name: Preserve other already-published versions and PDF from site branch
         if: ${{ inputs.publish_site_branch }}
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version format: $VERSION"
+            exit 1
+          fi
           mkdir -p dist
-          if git ls-remote --exit-code --heads origin site >/dev/null 2>&1; then
-            git fetch --depth 1 origin site
+          set +e
+          git ls-remote --exit-code --heads origin site >/dev/null 2>&1
+          LS_RC=$?
+          set -e
+          if [ "$LS_RC" -eq 0 ]; then
+            git fetch --depth 1 origin +refs/heads/site:refs/remotes/origin/site
             git archive origin/site | tar -x -C dist
-            if [ -f "dist/${{ inputs.version }}/zephyr.pdf" ]; then
+            if [ -f "dist/${VERSION}/zephyr.pdf" ]; then
               mkdir -p .work/preserved
-              cp "dist/${{ inputs.version }}/zephyr.pdf" ".work/preserved/zephyr.pdf"
+              cp "dist/${VERSION}/zephyr.pdf" ".work/preserved/zephyr.pdf"
             fi
-            rm -rf "dist/${{ inputs.version }}"
+            rm -rf "dist/${VERSION}"
+          elif [ "$LS_RC" -ne 2 ]; then
+            echo "::error::Failed to query remote site branch (git ls-remote exit=$LS_RC); aborting to protect published versions."
+            exit 1
           fi
 
       - name: Build Chinese HTML & Pagefind index

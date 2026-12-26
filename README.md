@@ -2,7 +2,7 @@
 
 > 在线阅读：**[https://zephyr.lyiot.cn](https://zephyr.lyiot.cn)**  
 > 离线 PDF：**[zephyr-4.5.0-zh.pdf](https://github.com/lyiot/zephyr-docs-zh/releases/download/pdf-v4.5.0/zephyr-4.5.0-zh.pdf)**（[GitHub Releases](https://github.com/lyiot/zephyr-docs-zh/releases)）  
-> 当前版本：**`v4.5.0`**（同步自 [Zephyr Project 官方文档](https://docs.zephyrproject.org/)，后续计划支持 `v3.7.0 (LTS)` 及新一代 LTS）
+> 当前版本：**`v4.5.0`**（同步自 [Zephyr Project 官方文档](https://docs.zephyrproject.org/)，长期跟踪**最新稳定版**与**当前 LTS 版**）
 
 Zephyr 是一套非常出色的嵌入式实时操作系统，但官方文档体量庞大，初次查阅门槛不低。本仓库基于 Sphinx 原生 i18n（`.po`）管线维护稳定版中文文档，并集成 Pagefind 中文全文检索，希望让查阅、学习和对照原版文档都变得更轻松一些。
 
@@ -10,7 +10,7 @@ Zephyr 是一套非常出色的嵌入式实时操作系统，但官方文档体�
 
 ## 版本与翻译范围
 
-- **版本路线**：当前集中完成最新稳定版 **`v4.5.0`**；完成后计划复用已有译文补充支持 **`v3.7.0 (LTS)`**，并在下一代 LTS 发布后继续跟进。
+- **版本路线**：长期同步维护两个版本——**最新稳定版**与**当前 LTS 长期支持版**。当前已上线最新稳定版 **`v4.5.0`**，下一步将复用已有译文补齐当前 LTS 版 **`v3.7.0 (LTS)`**，后续随官方发布滚动跟进。
 - **核心章节优先**：优先译好 `introduction`、`develop`、`kernel`、`build`、`services`、`connectivity`、`hardware`、`security`、`safety`、`releases`、`project`、`contribute`、`glossary` 等日常最常查阅的核心内容。
 - **参考类页面保留英文**：自动生成的 API 手册、Kconfig / Devicetree 绑定与开发板列表保留英文原文或指向官方页面，保证结构完整、不断链，也方便直接对照源码与社区资料。
 

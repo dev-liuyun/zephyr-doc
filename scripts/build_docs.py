@@ -10,6 +10,7 @@ Intended to run on Linux (GitHub Actions or WSL).
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,19 +21,30 @@ EDGEONE_MAX_FILES = 20_000
 EDGEONE_MAX_FILE_BYTES = 25 * 1024 * 1024
 
 
-def download_if_missing(url: str, dest: Path) -> Path | None:
+def download_if_missing(url: str, dest: Path, expected_prefix: bytes | None = None) -> Path | None:
     if dest.is_file() and dest.stat().st_size > 0:
-        print(f"Using cached upstream file: {dest}", flush=True)
-        return dest
+        if not expected_prefix or dest.read_bytes()[: len(expected_prefix)] == expected_prefix:
+            print(f"Using cached upstream file: {dest}", flush=True)
+            return dest
+        print(f"WARNING: cached file failed integrity check, re-downloading: {dest}", flush=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dest = dest.with_suffix(dest.suffix + ".tmp")
     print(f"Downloading upstream index: {url} -> {dest}", flush=True)
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "zephyr-zh-doc-builder/1.0"})
-        with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as fp:
+        with urllib.request.urlopen(req, timeout=60) as resp, tmp_dest.open("wb") as fp:
             shutil.copyfileobj(resp, fp)
+        head = tmp_dest.read_bytes()[:64]
+        if expected_prefix and not head.startswith(expected_prefix):
+            raise ValueError(f"Unexpected file header from {url}: {head[:32]!r}")
+        if tmp_dest.stat().st_size == 0:
+            raise ValueError(f"Empty download from {url}")
+        os.replace(tmp_dest, dest)
         print(f"Downloaded {dest.name} ({dest.stat().st_size / (1024 * 1024):.2f} MiB)", flush=True)
         return dest
     except Exception as exc:
+        if tmp_dest.exists():
+            tmp_dest.unlink(missing_ok=True)
         print(f"WARNING: failed to download {url}: {exc}", flush=True)
         return None
 
@@ -116,12 +128,17 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
+        raise ValueError(f"Invalid version format (expected X.Y.Z): {args.version!r}")
+
     repo_root = Path(args.repo_root).resolve()
     zephyr_dir = Path(args.zephyr_dir).resolve()
     doc_dir = zephyr_dir / "doc"
     build_dir = doc_dir / f"_build_zh_{args.version}"
     out_root = Path(args.out_dir).resolve()
-    version_out = out_root / args.version
+    version_out = (out_root / args.version).resolve()
+    if version_out.parent != out_root:
+        raise ValueError(f"Unsafe output path derived from version: {version_out}")
 
     inject_override(doc_dir, repo_root)
 
@@ -148,19 +165,26 @@ def main() -> None:
         g_txt = g_txt.replace("   :sorted:\n", "")
         glossary_rst.write_text(g_txt, encoding="utf-8")
 
-    # Overlay curated localized core SVG diagrams (bilingual / source-term preserving)
+    # Overlay curated localized core SVG diagrams (only overwrite existing upstream SVGs)
     zh_images_dir = repo_root / "overlay" / "images_zh"
     if zh_images_dir.is_dir():
         copied_imgs = 0
-        for src_img in sorted(zh_images_dir.rglob("*")):
+        skipped_imgs = 0
+        for src_img in sorted(zh_images_dir.rglob("*.svg")):
             if not src_img.is_file():
                 continue
             rel_img = src_img.relative_to(zh_images_dir)
             dst_img = doc_dir / rel_img
-            if dst_img.parent.is_dir():
+            if dst_img.is_file():
                 shutil.copy2(src_img, dst_img)
                 copied_imgs += 1
-        print(f"Applied {copied_imgs} localized SVG diagrams from overlay/images_zh/.", flush=True)
+            else:
+                skipped_imgs += 1
+        print(
+            f"Applied {copied_imgs} localized SVG diagrams from overlay/images_zh/ "
+            f"(skipped {skipped_imgs} unmatched).",
+            flush=True,
+        )
 
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
     upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"
@@ -177,8 +201,16 @@ def main() -> None:
 
     if args.mode == "core":
         cache_dir = repo_root / ".work" / "upstream_cache" / args.version
-        inv_path = download_if_missing(f"{upstream_base}/objects.inv", cache_dir / "objects.inv")
-        tag_path = download_if_missing(f"{upstream_base}/doxygen/html/zephyr.tag", cache_dir / "zephyr.tag")
+        inv_path = download_if_missing(
+            f"{upstream_base}/objects.inv",
+            cache_dir / "objects.inv",
+            expected_prefix=b"# Sphinx inventory version",
+        )
+        tag_path = download_if_missing(
+            f"{upstream_base}/doxygen/html/zephyr.tag",
+            cache_dir / "zephyr.tag",
+            expected_prefix=b"<?xml",
+        )
         if inv_path:
             env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
         if tag_path:

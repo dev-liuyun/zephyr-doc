@@ -10,6 +10,7 @@ maintaining 100% clickable cross-references with zero degraded plain text.
 
 from __future__ import annotations
 
+import json
 import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -19,7 +20,7 @@ from docutils.transforms import references as _docutils_refs
 from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.transforms.post_transforms import SphinxPostTransform
-from sphinx.util import logging
+from sphinx.util import docname_join, logging
 from sphinx.util.inventory import InventoryFile
 
 logger = logging.getLogger(__name__)
@@ -194,8 +195,15 @@ def _resolve_missing_reference(app: Sphinx, env, node: addnodes.pending_xref, co
             continue
         url = bucket.get(target) or bucket.get(target.lower())
         if not url and key == "std:doc":
+            refdoc = node.get("refdoc") or ""
+            joined = docname_join(refdoc, target) if refdoc else target.lstrip("/")
             stripped = target.lstrip("/")
-            url = bucket.get(stripped) or bucket.get(stripped.lower())
+            url = (
+                bucket.get(joined)
+                or bucket.get(joined.lower())
+                or bucket.get(stripped)
+                or bucket.get(stripped.lower())
+            )
         if url:
             return _make_ext_ref(url, contnode)
 
@@ -278,12 +286,45 @@ def _sync_translated_sample_categories(app: Sphinx, env) -> None:
         logger.info(f"zh_upstream_xref: synced {updated} translated sample category titles into zephyr domain")
 
 
+def _load_diagram_blocks(repo_root: Path) -> dict[str, list[dict[str, str]]]:
+    cfg_path = repo_root / "overlay" / "diagram_blocks_zh.json"
+    if not cfg_path.is_file():
+        return {}
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+        total = sum(len(v) for v in data.values() if isinstance(v, list))
+        logger.info(f"zh_upstream_xref: loaded {total} localized Graphviz/Mermaid blocks across {len(data)} docs")
+        return data
+    except Exception as exc:
+        logger.warning(f"zh_upstream_xref: failed to load diagram_blocks_zh.json: {exc}")
+        return {}
+
+
+def _localize_diagram_blocks(app: Sphinx, docname: str, source: list[str]) -> None:
+    blocks_by_doc = getattr(app, "_zh_diagram_blocks", None)
+    if not blocks_by_doc or docname not in blocks_by_doc or not source:
+        return
+
+    text = source[0].replace("\r\n", "\n")
+    replaced = 0
+    for entry in blocks_by_doc[docname]:
+        orig = (entry.get("original") or "").replace("\r\n", "\n")
+        zh = (entry.get("zh") or "").replace("\r\n", "\n")
+        if orig and zh and orig in text:
+            text = text.replace(orig, zh, 1)
+            replaced += 1
+    if replaced:
+        source[0] = text
+
+
 def _on_builder_inited(app: Sphinx) -> None:
     upstream_base = os.environ.get("ZEPHYR_ZH_UPSTREAM_BASE", "https://docs.zephyrproject.org/4.5.0")
     inv_path_str = os.environ.get("ZEPHYR_ZH_OBJECTS_INV", "").strip()
     tag_path_str = os.environ.get("ZEPHYR_ZH_DOXY_TAG", "").strip()
+    repo_root = Path(os.environ.get("ZEPHYR_ZH_REPO", ".")).resolve()
 
     app._zh_upstream_base = upstream_base
+    app._zh_diagram_blocks = _load_diagram_blocks(repo_root)
     app._zh_upstream_inv = _load_objects_inv(Path(inv_path_str), upstream_base) if inv_path_str else {}
     if tag_path_str and app.tags.has("skip_doxygen"):
         app._zh_doxy_by_kind, app._zh_doxy_by_any = _load_doxy_tag(Path(tag_path_str), upstream_base)
@@ -291,9 +332,28 @@ def _on_builder_inited(app: Sphinx) -> None:
         app._zh_doxy_by_kind, app._zh_doxy_by_any = {}, {}
 
 
+def _on_html_page_context(app: Sphinx, pagename: str, templatename: str, context: dict, doctree) -> None:
+    """Expose whether a real .po file exists for this page so breadcrumbs never link to GitHub 404."""
+    repo_root = Path(os.environ.get("ZEPHYR_ZH_REPO", ".")).resolve()
+    version = os.environ.get("ZEPHYR_ZH_VERSION", "4.5.0")
+    candidates = [
+        Path("locale") / version / "zh_CN" / "LC_MESSAGES" / f"{pagename}.po",
+        Path("locale") / "zh_CN" / "LC_MESSAGES" / f"{pagename}.po",
+    ]
+    po_rel = None
+    for cand in candidates:
+        if (repo_root / cand).is_file():
+            po_rel = cand.as_posix()
+            break
+    context["zh_po_exists"] = po_rel is not None
+    context["zh_po_path"] = po_rel or candidates[-1].as_posix()
+
+
 def setup(app: Sphinx) -> dict:
     app.connect("builder-inited", _on_builder_inited)
+    app.connect("source-read", _localize_diagram_blocks)
     app.connect("env-updated", _sync_translated_sample_categories, priority=600)
+    app.connect("html-page-context", _on_html_page_context)
     app.connect("missing-reference", _resolve_missing_reference, priority=100)
     app.connect("missing-reference", _degrade_skipped_boards, priority=500)
     app.add_post_transform(_UpstreamCReferences)

@@ -345,11 +345,68 @@ function localizeSvg(content, spec) {
   return out;
 }
 
+function applyDictionarySvg(content, dictEntries) {
+  let savedContentAttr = null;
+  let out = content.replace(/ content="[^"]*"/, (m) => {
+    savedContentAttr = m;
+    return " __DRAWIOCONTENT__";
+  });
+
+  // Only replace inside <foreignObject>...</foreignObject> and <text>...</text>,
+  // leaving <style>, <script>, <!-- comments --> and attributes untouched.
+  const replaceInMarkup = (segment) => {
+    return segment.replace(/>([^<]+)</g, (match, inner) => {
+      const normalized = inner.replace(/\s+/g, " ").trim();
+      if (!normalized) return match;
+      // Direct exact match first
+      if (Object.prototype.hasOwnProperty.call(dictEntries, normalized)) {
+        const zh = dictEntries[normalized];
+        if (!zh || zh === normalized) return match;
+        // Guard XML special chars in translated output (only allow existing XML entities)
+        const safeZh = zh
+          .replace(/&(?!lt;|gt;|amp;|quot;|apos;|#x?[0-9a-fA-F]+;)/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        const lead = inner.match(/^\s*/)[0];
+        const trail = inner.match(/\s*$/)[0];
+        return `>${lead}${safeZh}${trail}<`;
+      }
+      return match;
+    });
+  };
+
+  out = out.replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/g, replaceInMarkup);
+  out = out.replace(/<text\b[^>]*>[\s\S]*?<\/text>/g, replaceInMarkup);
+
+  // Strip base64 PNG fallback inside <switch> ONLY if SVG has <foreignObject> with Chinese text
+  if (/<foreignObject\b/.test(out) && /[\u4e00-\u9fff]/.test(out) && !/<text\b/.test(out)) {
+    out = out.replace(/<image\b[^>]*xlink:href="data:image\/png;base64,[^"]*"[^>]*\/>/g, "");
+  }
+
+  // Center Visio SVG text labels if Visio export
+  if (out.includes("<v:textRect")) {
+    out = centerVisioTexts(out);
+  }
+
+  out = addCjkFonts(out);
+
+  if (savedContentAttr !== null) {
+    out = out.replace(" __DRAWIOCONTENT__", savedContentAttr);
+  }
+  return out;
+}
+
 function main() {
   const args = process.argv.slice(2);
   let srcDir = path.join(REPO_ROOT, ".work", "svg_audit");
+  let dictSrcDir = path.join(REPO_ROOT, ".work", "diagrams_audit", "svgs");
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--src-dir" && args[i + 1]) srcDir = path.resolve(REPO_ROOT, args[++i]);
+    if (args[i] === "--src-dir" && args[i + 1]) {
+      srcDir = path.resolve(REPO_ROOT, args[++i]);
+      dictSrcDir = srcDir;
+    } else if (args[i] === "--dict-src-dir" && args[i + 1]) {
+      dictSrcDir = path.resolve(REPO_ROOT, args[++i]);
+    }
   }
 
   let count = 0;
@@ -366,12 +423,45 @@ function main() {
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, localized, "utf8");
     count++;
-
-    // Quick sanity report: verify how many labels changed
-    const changed = localized !== raw;
-    console.log(`[OK] ${rel} (changed=${changed}, ${(localized.length / 1024).toFixed(1)} KB)`);
+    console.log(`[CURATED] ${rel} (changed=${localized !== raw}, ${(localized.length / 1024).toFixed(1)} KB)`);
   }
-  console.log(`\nGenerated ${count} localized core SVG diagrams into overlay/images_zh/`);
+
+  // Apply dictionary-based localization to remaining editable text SVGs
+  const dictPath = path.join(REPO_ROOT, "config", "svg_i18n_zh.json");
+  const skipSet = new Set([
+    ...Object.keys(SVG_SPECS),
+    "build/dts/zephyr_dt_i2c_example.svg",
+    "services/input/diodes-cr.svg",
+    "services/input/diodes-rc.svg",
+    "services/input/no-diodes.svg",
+    "services/input/no-sw4.svg",
+  ]);
+  let dictCount = 0;
+  if (fs.existsSync(dictPath) && fs.existsSync(dictSrcDir)) {
+    const dict = JSON.parse(fs.readFileSync(dictPath, "utf8"));
+    const walk = (d, out = []) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) walk(p, out);
+        else if (e.name.endsWith(".svg")) out.push(p);
+      }
+      return out;
+    };
+    for (const full of walk(dictSrcDir).sort()) {
+      const rel = path.relative(dictSrcDir, full).replace(/\\/g, "/");
+      if (skipSet.has(rel)) continue;
+      const raw = fs.readFileSync(full, "utf8");
+      const localized = applyDictionarySvg(raw, dict);
+      if (localized !== raw && /[\u4e00-\u9fff]/.test(localized)) {
+        const outPath = path.join(OUT_ROOT, rel);
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, localized, "utf8");
+        dictCount++;
+        console.log(`[DICT]    ${rel} (${(localized.length / 1024).toFixed(1)} KB)`);
+      }
+    }
+  }
+  console.log(`\nGenerated ${count} curated + ${dictCount} dictionary = ${count + dictCount} localized SVG diagrams into overlay/images_zh/`);
 }
 
 main();

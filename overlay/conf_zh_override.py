@@ -137,6 +137,16 @@ html_js_files = [
     if "kapa" not in str(js).lower() and "plausible" not in str(js).lower()
 ]
 
+# 5b. Enable Noto Sans CJK SC font fallback for Graphviz SVG diagrams
+graphviz_dot_args = [
+    (
+        arg.replace("fontname=", "fontname=Noto Sans CJK SC,PingFang SC,Microsoft YaHei,", 1)
+        if isinstance(arg, str) and "fontname=" in arg and "Noto Sans CJK SC" not in arg
+        else arg
+    )
+    for arg in globals().get("graphviz_dot_args", [])
+]
+
 # 6. Chinese PDF (XeLaTeX + xeCJK + Noto CJK) configuration
 latex_engine = "xelatex"
 latex_use_xindy = False
