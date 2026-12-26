@@ -7,11 +7,21 @@ on:
         description: "Zephyr stable version (e.g. 4.5.0)"
         required: true
         default: "4.5.0"
-      publish_release:
-        description: "自动发布 zephyr-<version>-zh.pdf 至 GitHub Releases"
+      publish_site_branch:
+        description: "将 /<version>/zephyr.pdf 发布到 site 分支（随中文文档站直接托管）"
         required: true
         type: boolean
         default: true
+      deploy_cos:
+        description: "可选：增量同步到腾讯云 COS"
+        required: true
+        type: boolean
+        default: false
+      publish_release:
+        description: "可选：同时发布一份到 GitHub Releases 备份"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,7 +29,7 @@ permissions:
 jobs:
   build-pdf:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
     steps:
       - name: Checkout translation repo
         uses: actions/checkout@v4
@@ -36,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build doxygen graphviz librsvg2-bin gperf imagemagick poppler-utils \
+            cmake ninja-build doxygen graphviz librsvg2-bin gperf imagemagick poppler-utils ghostscript \
             texlive-latex-base texlive-latex-extra texlive-lang-chinese \
             texlive-fonts-recommended texlive-fonts-extra texlive-xetex \
             latexmk fonts-noto-core fonts-noto-cjk fonts-dejavu-core
@@ -80,8 +90,54 @@ jobs:
             dist-pdf/zephyr-${{ inputs.version }}-zh.pdf.sha256
             dist-pdf/zephyr-${{ inputs.version }}-zh.log
             dist-pdf/pdf_meta.json
+            .work/zephyr/doc/_build_pdf_zh_${{ inputs.version }}/latex/zephyr.log
 
-      - name: Publish PDF to GitHub Releases
+      - name: Publish /<version>/zephyr.pdf to site branch (EdgeOne Pages)
+        if: ${{ inputs.publish_site_branch }}
+        run: |
+          VERSION="${{ inputs.version }}"
+          PDF_SRC="dist-pdf/zephyr-${VERSION}-zh.pdf"
+          SIZE_BYTES=$(stat -c%s "${PDF_SRC}")
+          if [ "${SIZE_BYTES}" -ge $((25 * 1024 * 1024)) ]; then
+            echo "ERROR: ${PDF_SRC} is ${SIZE_BYTES} bytes (>= 25 MiB EdgeOne Pages single-file limit)." >&2
+            exit 1
+          fi
+
+          mkdir -p site-dist
+          if git ls-remote --exit-code --heads origin site >/dev/null 2>&1; then
+            git fetch --depth 1 origin site
+            git archive origin/site | tar -x -C site-dist
+          fi
+          mkdir -p "site-dist/${VERSION}"
+          cp "${PDF_SRC}" "site-dist/${VERSION}/zephyr.pdf"
+
+          cd site-dist
+          touch .nojekyll
+          git init -b site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "deploy(pdf): Zephyr v${VERSION} Chinese PDF"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin site
+
+      - name: Incremental deploy PDF to Tencent Cloud COS (optional)
+        if: ${{ inputs.deploy_cos }}
+        env:
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+          COS_REGION: ${{ secrets.COS_REGION }}
+          COS_BUCKET: ${{ secrets.COS_BUCKET }}
+          EDGEONE_ZONE_ID: ${{ secrets.EDGEONE_ZONE_ID }}
+          SITE_URL: https://zephyr.lyiot.cn
+        run: |
+          VERSION="${{ inputs.version }}"
+          mkdir -p "cos-dist/${VERSION}"
+          cp "dist-pdf/zephyr-${VERSION}-zh.pdf" "cos-dist/${VERSION}/zephyr.pdf"
+          pip install cos-python-sdk-v5 tencentcloud-sdk-python-teo
+          python scripts/deploy_cos.py --dist-dir cos-dist --version "${VERSION}"
+
+      - name: Publish PDF to GitHub Releases (optional)
         if: ${{ inputs.publish_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -34,10 +35,53 @@ def download_if_missing(url: str, dest: Path) -> Path | None:
         return None
 
 
-def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None, check: bool = True) -> int:
+def run(
+    cmd: list[str],
+    cwd: Path | None = None,
+    env: dict | None = None,
+    check: bool = True,
+    timeout: int | None = None,
+) -> int:
     print(f"+ {' '.join(cmd)}", flush=True)
-    proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, env=env, check=check)
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        check=check,
+        timeout=timeout,
+    )
     return proc.returncode
+
+
+def dump_latex_diagnostics(latex_dir: Path) -> None:
+    log_file = latex_dir / "zephyr.log"
+    tex_file = latex_dir / "zephyr.tex"
+    if not log_file.is_file():
+        return
+    log_lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
+    print("\n--- zephyr.log (last 120 lines) ---", flush=True)
+    print("\n".join(log_lines[-120:]), flush=True)
+
+    # Try to locate the last referenced line number in zephyr.tex
+    last_line_no = None
+    for ln in reversed(log_lines[-300:]):
+        m = (
+            re.search(r"zephyr\.tex:(\d+):", ln)
+            or re.search(r"^l\.(\d+)\b", ln)
+            or re.search(r"input line (\d+)", ln)
+        )
+        if m:
+            last_line_no = int(m.group(1))
+            break
+    if last_line_no and tex_file.is_file():
+        tex_lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        lo = max(0, last_line_no - 25)
+        hi = min(len(tex_lines), last_line_no + 35)
+        print(f"\n--- zephyr.tex around line {last_line_no} ({lo + 1}..{hi}) ---", flush=True)
+        for idx in range(lo, hi):
+            marker = ">>>" if idx + 1 == last_line_no else "   "
+            print(f"{marker} {idx + 1:6d}: {tex_lines[idx]}", flush=True)
 
 
 def inject_override(zephyr_doc_dir: Path, repo_root: Path) -> None:
@@ -68,6 +112,12 @@ def main() -> None:
     parser.add_argument("--version", default="4.5.0", help="Target stable version, e.g. 4.5.0")
     parser.add_argument("--repo-root", default=".", help="Path to this translation repo")
     parser.add_argument("--out-dir", default="dist-pdf", help="Output directory for generated PDF")
+    parser.add_argument(
+        "--max-size-mib",
+        type=float,
+        default=24.5,
+        help="If >0 and PDF exceeds this size (MiB), optimize with Ghostscript to fit static host limits (e.g. EdgeOne 25 MiB)",
+    )
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
@@ -126,34 +176,77 @@ def main() -> None:
     if not tex_file.is_file():
         raise RuntimeError(f"Expected generated LaTeX file not found: {tex_file}")
 
-    # Run latexmk / make in nonstopmode so minor LaTeX warnings do not abort the full manual
+    # Run latexmk with halt-on-error + nonstopmode + file-line-error + bounded timeout
     make_env = env.copy()
-    make_env["LATEXMKOPTS"] = "-interaction=nonstopmode -no-shell-escape"
-    rc = run(["make", "all-pdf"], cwd=latex_dir, env=make_env, check=False)
+    make_env["LATEXMKOPTS"] = "-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape"
+    timed_out = False
+    rc = -1
+    try:
+        rc = run(["make", "all-pdf"], cwd=latex_dir, env=make_env, check=False, timeout=900)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        print("ERROR: make all-pdf timed out after 900s (possible TeX infinite loop).", flush=True)
+    finally:
+        log_file = latex_dir / "zephyr.log"
+        if log_file.is_file():
+            shutil.copy2(log_file, out_dir / f"zephyr-{args.version}-zh.log")
 
     built_pdf = latex_dir / "zephyr.pdf"
-    log_file = latex_dir / "zephyr.log"
-    if log_file.is_file():
-        shutil.copy2(log_file, out_dir / f"zephyr-{args.version}-zh.log")
-
-    if not built_pdf.is_file() or built_pdf.stat().st_size < 512 * 1024:
-        if log_file.is_file():
-            tail = log_file.read_text(encoding="utf-8", errors="replace").splitlines()[-80:]
-            print("\n--- zephyr.log (last 80 lines) ---", flush=True)
-            print("\n".join(tail), flush=True)
+    if timed_out or not built_pdf.is_file() or built_pdf.stat().st_size < 512 * 1024:
+        dump_latex_diagnostics(latex_dir)
         raise RuntimeError(
-            f"XeLaTeX PDF build failed (exit={rc}): {built_pdf} missing or too small."
+            f"XeLaTeX PDF build failed (exit={rc}, timed_out={timed_out}): "
+            f"{built_pdf} missing or too small."
         )
 
     if rc != 0:
-        print(
-            f"WARNING: make all-pdf exited with code {rc}, but produced valid PDF "
-            f"({built_pdf.stat().st_size / (1024 * 1024):.2f} MiB). Proceeding.",
-            flush=True,
-        )
+        dump_latex_diagnostics(latex_dir)
+        raise RuntimeError(f"make all-pdf failed with exit code {rc}.")
 
     final_pdf = out_dir / f"zephyr-{args.version}-zh.pdf"
     shutil.copy2(built_pdf, final_pdf)
+
+    max_bytes = int(args.max_size_mib * 1024 * 1024) if args.max_size_mib > 0 else 0
+    if max_bytes and final_pdf.stat().st_size > max_bytes:
+        gs_bin = shutil.which("gs")
+        if gs_bin:
+            for preset in ("/ebook", "/screen"):
+                cur_mb = final_pdf.stat().st_size / (1024 * 1024)
+                print(
+                    f"PDF size ({cur_mb:.2f} MiB) exceeds {args.max_size_mib:.1f} MiB; "
+                    f"optimizing via Ghostscript ({preset})...",
+                    flush=True,
+                )
+                opt_pdf = out_dir / f".zephyr-{args.version}-zh.opt.pdf"
+                gs_rc = run(
+                    [
+                        gs_bin,
+                        "-sDEVICE=pdfwrite",
+                        "-dCompatibilityLevel=1.5",
+                        f"-dPDFSETTINGS={preset}",
+                        "-dNOPAUSE",
+                        "-dQUIET",
+                        "-dBATCH",
+                        f"-sOutputFile={opt_pdf}",
+                        str(final_pdf),
+                    ],
+                    check=False,
+                )
+                if gs_rc == 0 and opt_pdf.is_file() and opt_pdf.stat().st_size > 512 * 1024:
+                    if opt_pdf.stat().st_size < final_pdf.stat().st_size:
+                        shutil.move(str(opt_pdf), str(final_pdf))
+                    else:
+                        opt_pdf.unlink(missing_ok=True)
+                    if final_pdf.stat().st_size <= max_bytes:
+                        break
+                else:
+                    opt_pdf.unlink(missing_ok=True)
+        else:
+            print(
+                f"WARNING: PDF ({final_pdf.stat().st_size / (1024 * 1024):.2f} MiB) exceeds "
+                f"{args.max_size_mib:.1f} MiB, but Ghostscript (gs) is not installed.",
+                flush=True,
+            )
 
     digest = sha256_file(final_pdf)
     sha_file = out_dir / f"zephyr-{args.version}-zh.pdf.sha256"

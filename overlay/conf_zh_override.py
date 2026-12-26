@@ -80,7 +80,7 @@ _upstream_ver_base = f"{_upstream_url}/{_zh_version}"
 _zh_repo_url = os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/lyiot/zephyr-docs-zh").rstrip("/")
 _zh_pdf_url = os.environ.get(
     "ZEPHYR_ZH_PDF_URL",
-    f"{_zh_repo_url}/releases/download/pdf-v{_zh_version}/zephyr-{_zh_version}-zh.pdf",
+    f"/{_zh_version}/zephyr.pdf",
 )
 html_context.update(
     {
@@ -100,7 +100,6 @@ html_context.update(
             "CMake 模块参考": f"/{_zh_version}/build/cmake-ref/index.html",
             "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
             "术语表": f"/{_zh_version}/glossary.html",
-            "下载中文 PDF ↗": _zh_pdf_url,
             **(
                 {"代码示例": f"/{_zh_version}/samples/index.html"}
                 if _zh_include_samples and not _skip_ext_tag
@@ -172,6 +171,7 @@ latex_elements.update(
 \usepackage{sectsty}
 \usepackage{pdflscape}
 \definecolor{bg-color}{HTML}{333f67}
+\setlength{\headheight}{14pt}
 \setcounter{tocdepth}{2}
 \renewcommand{\contentsname}{目录}
 \renewcommand{\figurename}{图}

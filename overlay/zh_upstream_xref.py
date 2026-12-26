@@ -71,7 +71,7 @@ def _load_objects_inv(inv_path: Path, upstream_base: str) -> dict[str, dict[str,
     for objtype, entries in inv.items():
         bucket = index.setdefault(objtype, {})
         for name, item in entries.items():
-            uri = getattr(item, "uri", item[2])
+            uri = item.uri if hasattr(item, "uri") else item[2]
             bucket[name] = uri
             bucket[name.lower()] = uri
     logger.info(f"zh_upstream_xref: loaded {len(inv)} inventory domains from {inv_path.name}")
