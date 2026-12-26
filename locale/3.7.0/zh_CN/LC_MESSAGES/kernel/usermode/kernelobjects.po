@@ -22,27 +22,23 @@ msgstr ""
 
 #: ../src/kernel/usermode/kernelobjects.rst:4
 msgid "Kernel Objects"
-msgstr ""
+msgstr "内核对象"
 
 #: ../src/kernel/usermode/kernelobjects.rst:6
 msgid "A kernel object can be one of three classes of data:"
-msgstr ""
+msgstr "内核对象可以是以下三类数据之一："
 
 #: ../src/kernel/usermode/kernelobjects.rst:8
 msgid "A core kernel object, such as a semaphore, thread, pipe, etc."
-msgstr ""
+msgstr "核心内核对象，如信号量、线程、管道等。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:9
-msgid ""
-"A thread stack, which is an array of :c:struct:`z_thread_stack_element` "
-"and declared with :c:macro:`K_THREAD_STACK_DEFINE()`"
-msgstr ""
+msgid "A thread stack, which is an array of :c:struct:`z_thread_stack_element` and declared with :c:macro:`K_THREAD_STACK_DEFINE()`"
+msgstr "线程栈，即使用 :c:macro:`K_THREAD_STACK_DEFINE()` 声明的 :c:struct:`z_thread_stack_element` 数组。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:11
-msgid ""
-"A device driver instance (const struct device) that belongs to one of a "
-"defined set of subsystems"
-msgstr ""
+msgid "A device driver instance (const struct device) that belongs to one of a defined set of subsystems"
+msgstr "属于一组预定义子系统之一的设备驱动实例（const struct device）。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:14
 msgid ""
@@ -51,403 +47,240 @@ msgid ""
 msgstr ""
 
 #: ../src/kernel/usermode/kernelobjects.rst:17
-msgid ""
-"Kernel objects are completely opaque to user threads. User threads work "
-"with addresses to kernel objects when making API calls, but may never "
-"dereference these addresses, doing so will cause a memory protection "
-"fault. All kernel objects must be placed in memory that is not accessible"
-" by user threads."
-msgstr ""
+msgid "Kernel objects are completely opaque to user threads. User threads work with addresses to kernel objects when making API calls, but may never dereference these addresses, doing so will cause a memory protection fault. All kernel objects must be placed in memory that is not accessible by user threads."
+msgstr "内核对象对用户线程完全不透明。用户线程在调用 API 时使用内核对象的地址，但绝不能对这些地址解引用，否则会触发内存保护故障。所有内核对象都必须放置在用户线程无法访问的内存中。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:23
-msgid ""
-"Since user threads may not directly manipulate kernel objects, all use of"
-" them must go through system calls. In order to perform a system call on "
-"a kernel object, checks are performed by system call handler functions "
-"that the kernel object address is valid and that the calling thread has "
-"sufficient permissions to work with it."
-msgstr ""
+msgid "Since user threads may not directly manipulate kernel objects, all use of them must go through system calls. In order to perform a system call on a kernel object, checks are performed by system call handler functions that the kernel object address is valid and that the calling thread has sufficient permissions to work with it."
+msgstr "由于用户线程不能直接操作内核对象，因此对内核对象的所有操作都必须通过系统调用完成。对内核对象执行系统调用时，系统调用处理函数会检查内核对象的地址是否有效，以及调用线程是否具有操作该对象所需的权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:29
-msgid ""
-"Permission on an object also has the semantics of a reference to an "
-"object. This is significant for certain object APIs which do temporary "
-"allocations, or objects which themselves have been allocated from a "
-"runtime memory pool."
-msgstr ""
+msgid "Permission on an object also has the semantics of a reference to an object. This is significant for certain object APIs which do temporary allocations, or objects which themselves have been allocated from a runtime memory pool."
+msgstr "持有对象的访问权限也意味着持有对该对象的引用。这一点对于某些会临时分配内存的对象 API，以及本身从运行时内存池中分配的对象尤为重要。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:33
 msgid "If an object loses all references, two events may happen:"
-msgstr ""
+msgstr "当对象失去所有引用时，可能会发生以下两件事："
 
 #: ../src/kernel/usermode/kernelobjects.rst:35
-msgid ""
-"If the object has an associated cleanup function, the cleanup function "
-"may be called to release any runtime-allocated buffers the object was "
-"using."
-msgstr ""
+msgid "If the object has an associated cleanup function, the cleanup function may be called to release any runtime-allocated buffers the object was using."
+msgstr "如果对象有关联的清理函数，则可能会调用该函数，释放该对象使用的、在运行时分配的所有缓冲区。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:38
-msgid ""
-"If the object itself was dynamically allocated, the memory for the object"
-" will be freed."
-msgstr ""
+msgid "If the object itself was dynamically allocated, the memory for the object will be freed."
+msgstr "如果对象本身是动态分配的，则会释放该对象占用的内存。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:42
 msgid "Object Placement"
-msgstr ""
+msgstr "对象的放置位置"
 
 #: ../src/kernel/usermode/kernelobjects.rst:44
-msgid ""
-"Kernel objects that are only used by supervisor threads have no "
-"restrictions and can be located anywhere in the binary, or even declared "
-"on stacks. However, to prevent accidental or intentional corruption by "
-"user threads, they must not be located in any memory that user threads "
-"have direct access to."
-msgstr ""
+msgid "Kernel objects that are only used by supervisor threads have no restrictions and can be located anywhere in the binary, or even declared on stacks. However, to prevent accidental or intentional corruption by user threads, they must not be located in any memory that user threads have direct access to."
+msgstr "仅供特权模式线程使用的内核对象没有特殊的放置限制，可以位于二进制映像中的任意位置，甚至可以在栈上声明。但是，为防止用户线程意外或故意破坏这些对象，绝不能将其放置在用户线程可直接访问的任何内存区域中。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:49
-msgid ""
-"In order for a static kernel object to be usable by a user thread via "
-"system call APIs, several conditions must be met on how the kernel object"
-" is declared:"
-msgstr ""
+msgid "In order for a static kernel object to be usable by a user thread via system call APIs, several conditions must be met on how the kernel object is declared:"
+msgstr "要使用户线程能够通过系统调用 API 使用静态内核对象，声明该对象时必须满足以下条件："
 
 #: ../src/kernel/usermode/kernelobjects.rst:52
-msgid ""
-"The object must be declared as a top-level global at build time, such "
-"that it appears in the ELF symbol table. It is permitted to declare "
-"kernel objects with static scope. The post-build script "
-":ref:`gen_kobject_list.py` scans the generated ELF file to find kernel "
-"objects and places their memory addresses in a special table of kernel "
-"object metadata.  Kernel objects may be members of arrays or embedded "
-"within other data structures."
-msgstr ""
+msgid "The object must be declared as a top-level global at build time, such that it appears in the ELF symbol table. It is permitted to declare kernel objects with static scope. The post-build script :ref:`gen_kobject_list.py` scans the generated ELF file to find kernel objects and places their memory addresses in a special table of kernel object metadata.  Kernel objects may be members of arrays or embedded within other data structures."
+msgstr "对象必须在构建时声明为顶层全局变量，以便出现在 ELF 符号表中。允许将内核对象声明为具有静态作用域的变量。构建后脚本 :ref:`gen_kobject_list.py` 会扫描生成的 ELF 文件，查找内核对象，并将其内存地址存入专用的内核对象元数据表中。内核对象可以是数组元素，也可以嵌入其他数据结构中。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:59
-msgid ""
-"Kernel objects must be located in memory reserved for the kernel. They "
-"must not be located in any memory partitions that are user-accessible."
-msgstr ""
+msgid "Kernel objects must be located in memory reserved for the kernel. They must not be located in any memory partitions that are user-accessible."
+msgstr "内核对象必须位于为内核保留的内存中，不得位于用户可访问的任何内存分区中。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:62
-msgid ""
-"Any memory reserved for a kernel object must be used exclusively for that"
-" object. Kernel objects may not be members of a union data type."
-msgstr ""
+msgid "Any memory reserved for a kernel object must be used exclusively for that object. Kernel objects may not be members of a union data type."
+msgstr "为内核对象保留的内存必须由该对象独占。内核对象不得作为联合体的成员。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:65
-msgid ""
-"Kernel objects that are found but do not meet the above conditions will "
-"not be included in the generated table that is used to validate kernel "
-"object pointers passed in from user mode."
-msgstr ""
+msgid "Kernel objects that are found but do not meet the above conditions will not be included in the generated table that is used to validate kernel object pointers passed in from user mode."
+msgstr "生成的表用于验证从用户模式传入的内核对象指针。已找到但不满足上述条件的内核对象不会被纳入该表。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:69
-msgid ""
-"The debug output of the :ref:`gen_kobject_list.py` script may be useful "
-"when debugging why some object was unexpectedly not being tracked. This "
-"information will be printed if the script is run with the ``--verbose`` "
-"flag, or if the build system is invoked with verbose output."
-msgstr ""
+msgid "The debug output of the :ref:`gen_kobject_list.py` script may be useful when debugging why some object was unexpectedly not being tracked. This information will be printed if the script is run with the ``--verbose`` flag, or if the build system is invoked with verbose output."
+msgstr "如果某个对象未按预期受到跟踪，\\ :ref:`gen_kobject_list.py` 脚本的调试输出可能有助于排查原因。运行脚本时指定 ``--verbose`` 标志，或调用构建系统时启用详细输出，均可打印这些信息。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:75
 msgid "Dynamic Objects"
-msgstr ""
+msgstr "动态对象"
 
 #: ../src/kernel/usermode/kernelobjects.rst:77
-msgid ""
-"Kernel objects may also be allocated at runtime if "
-":kconfig:option:`CONFIG_DYNAMIC_OBJECTS` is enabled. In this case, the "
-":c:func:`k_object_alloc` API may be used to instantiate an object from "
-"the calling thread's resource pool. Such allocations may be freed in two "
-"ways:"
-msgstr ""
+msgid "Kernel objects may also be allocated at runtime if :kconfig:option:`CONFIG_DYNAMIC_OBJECTS` is enabled. In this case, the :c:func:`k_object_alloc` API may be used to instantiate an object from the calling thread's resource pool. Such allocations may be freed in two ways:"
+msgstr "启用 :kconfig:option:`CONFIG_DYNAMIC_OBJECTS` 后，也可以在运行时分配内核对象。此时，可使用 :c:func:`k_object_alloc` API 从调用线程的资源池中分配并创建对象实例。通过这种方式分配的对象可通过以下两种方式释放："
 
 #: ../src/kernel/usermode/kernelobjects.rst:83
-msgid ""
-"Supervisor threads may call :c:func:`k_object_free` to force a dynamic "
-"object to be released."
-msgstr ""
+msgid "Supervisor threads may call :c:func:`k_object_free` to force a dynamic object to be released."
+msgstr "特权线程可调用 :c:func:`k_object_free` 强制释放动态对象。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:86
-msgid ""
-"If an object's references drop to zero (which happens when no threads "
-"have permissions on it) the object will be automatically freed. User "
-"threads may drop their own permission on an object with "
-":c:func:`k_object_release`, and their permissions are automatically "
-"cleared when a thread terminates. Supervisor threads may additionally "
-"revoke references for another thread using "
-":c:func:`k_object_access_revoke`."
-msgstr ""
+msgid "If an object's references drop to zero (which happens when no threads have permissions on it) the object will be automatically freed. User threads may drop their own permission on an object with :c:func:`k_object_release`, and their permissions are automatically cleared when a thread terminates. Supervisor threads may additionally revoke references for another thread using :c:func:`k_object_access_revoke`."
+msgstr "当对象的引用计数降至零（即没有任何线程拥有该对象的访问权限）时，对象会自动释放。用户线程可通过 :c:func:`k_object_release` 放弃自身对某个对象的访问权限。线程终止时，其权限会自动清除。特权线程还可使用 :c:func:`k_object_access_revoke` 撤销其他线程对对象的引用。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:94
-msgid ""
-"Because permissions are also used for reference counting, it is important"
-" for supervisor threads to acquire permissions on objects they are using "
-"even though the access control aspects of the permission system are not "
-"enforced."
-msgstr ""
+msgid "Because permissions are also used for reference counting, it is important for supervisor threads to acquire permissions on objects they are using even though the access control aspects of the permission system are not enforced."
+msgstr "由于权限还用于引用计数，因此即使权限系统不对特权线程强制执行访问控制，特权线程仍应获取其所用对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:99
 msgid "Implementation Details"
-msgstr ""
+msgstr "实现细节"
 
 #: ../src/kernel/usermode/kernelobjects.rst:101
-msgid ""
-"The :ref:`gen_kobject_list.py` script is a post-build step which finds "
-"all the valid kernel object instances in the binary. It accomplishes this"
-" by parsing the DWARF debug information present in the generated ELF file"
-" for the kernel."
-msgstr ""
+msgid "The :ref:`gen_kobject_list.py` script is a post-build step which finds all the valid kernel object instances in the binary. It accomplishes this by parsing the DWARF debug information present in the generated ELF file for the kernel."
+msgstr ":ref:`gen_kobject_list.py` 脚本在构建完成后运行，通过解析生成的内核 ELF 文件中的 DWARF 调试信息，查找二进制文件中的所有有效内核对象实例。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:105
-msgid ""
-"Any instances of structs or arrays corresponding to kernel objects that "
-"meet the object placement criteria will have their memory addresses "
-"placed in a special perfect hash table of kernel objects generated by the"
-" 'gperf' tool. When a system call is made and the kernel is presented "
-"with a memory address of what may or may not be a valid kernel object, "
-"the address can be validated with a constant-time lookup in this table."
-msgstr ""
+msgid "Any instances of structs or arrays corresponding to kernel objects that meet the object placement criteria will have their memory addresses placed in a special perfect hash table of kernel objects generated by the 'gperf' tool. When a system call is made and the kernel is presented with a memory address of what may or may not be a valid kernel object, the address can be validated with a constant-time lookup in this table."
+msgstr "对于与内核对象对应且满足对象放置条件的所有结构体或数组实例，其内存地址都会存入由 gperf 工具生成的内核对象专用完美哈希表中。执行系统调用时，内核收到的内存地址可能指向有效的内核对象，也可能不指向有效的内核对象。内核可通过在此表中进行常数时间查找来验证该地址。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:112
-msgid ""
-"Drivers are a special case. All drivers are instances of "
-":c:struct:`device`, but it is important to know what subsystem a driver "
-"belongs to so that incorrect operations, such as calling a UART API on a "
-"sensor driver object, can be prevented. When a device struct is found, "
-"its API pointer is examined to determine what subsystem the driver "
-"belongs to."
-msgstr ""
+msgid "Drivers are a special case. All drivers are instances of :c:struct:`device`, but it is important to know what subsystem a driver belongs to so that incorrect operations, such as calling a UART API on a sensor driver object, can be prevented. When a device struct is found, its API pointer is examined to determine what subsystem the driver belongs to."
+msgstr "驱动是一个特例。所有驱动都是 :c:struct:`device` 的实例，但必须明确驱动所属的子系统，才能防止错误操作，例如对传感器驱动对象调用 UART API。找到设备结构体后，会检查其 API 指针，以确定驱动所属的子系统。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:118
-msgid ""
-"The table itself maps kernel object memory addresses to instances of "
-":c:struct:`z_object`, which has all the metadata for that object. This "
-"includes:"
-msgstr ""
+msgid "The table itself maps kernel object memory addresses to instances of :c:struct:`z_object`, which has all the metadata for that object. This includes:"
+msgstr "该表将内核对象的内存地址映射到 :c:struct:`z_object` 实例，后者包含该对象的全部元数据，包括："
 
 #: ../src/kernel/usermode/kernelobjects.rst:122
-msgid ""
-"A bitfield indicating permissions on that object. All threads have a "
-"numerical ID assigned to them at build time, used to index the permission"
-" bitfield for an object to see if that thread has permission on it. The "
-"size of this bitfield is controlled by the "
-":kconfig:option:`CONFIG_MAX_THREAD_BYTES` option and the build system "
-"will generate an error if this value is too low."
-msgstr ""
+msgid "A bitfield indicating permissions on that object. All threads have a numerical ID assigned to them at build time, used to index the permission bitfield for an object to see if that thread has permission on it. The size of this bitfield is controlled by the :kconfig:option:`CONFIG_MAX_THREAD_BYTES` option and the build system will generate an error if this value is too low."
+msgstr "表示对象访问权限的位域。构建时会为每个线程分配一个数字 ID，用于索引对象的权限位域，以确定该线程是否拥有该对象的访问权限。此位域的大小由 :kconfig:option:`CONFIG_MAX_THREAD_BYTES` 选项控制。如果该值过小，构建系统会报错。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:127
-msgid ""
-"A type field indicating what kind of object this is, which is some "
-"instance of :c:enum:`k_objects`."
-msgstr ""
+msgid "A type field indicating what kind of object this is, which is some instance of :c:enum:`k_objects`."
+msgstr "表示对象类型的类型字段，其值为 :c:enum:`k_objects` 中的某个枚举值。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:129
-msgid ""
-"A set of flags for that object. This is currently used to track "
-"initialization state and whether an object is public or not."
-msgstr ""
+msgid "A set of flags for that object. This is currently used to track initialization state and whether an object is public or not."
+msgstr "对象的一组标志。目前用于跟踪对象的初始化状态以及对象是否公开。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:131
-msgid ""
-"An extra data field. The semantics of this field vary by object type, see"
-" the definition of :c:union:`z_object_data`."
-msgstr ""
+msgid "An extra data field. The semantics of this field vary by object type, see the definition of :c:union:`z_object_data`."
+msgstr "附加数据字段。该字段的含义因对象类型而异，详见 :c:union:`z_object_data` 的定义。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:134
-msgid ""
-"Dynamic objects allocated at runtime are tracked in a runtime red/black "
-"tree which is used in parallel to the gperf table when validating object "
-"pointers."
-msgstr ""
+msgid "Dynamic objects allocated at runtime are tracked in a runtime red/black tree which is used in parallel to the gperf table when validating object pointers."
+msgstr "运行时分配的动态对象由运行时维护的红黑树跟踪。验证对象指针时，会同时使用该红黑树和 gperf 表。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:138
 msgid "Supervisor Thread Access Permission"
-msgstr ""
+msgstr "特权线程的访问权限"
 
 #: ../src/kernel/usermode/kernelobjects.rst:140
-msgid ""
-"Supervisor threads can access any kernel object. However, permissions for"
-" supervisor threads are still tracked for two reasons:"
-msgstr ""
+msgid "Supervisor threads can access any kernel object. However, permissions for supervisor threads are still tracked for two reasons:"
+msgstr "特权线程可以访问任何内核对象。不过，出于以下两个原因，内核仍会跟踪特权线程的权限："
 
 #: ../src/kernel/usermode/kernelobjects.rst:143
-msgid ""
-"If a supervisor thread calls :c:func:`k_thread_user_mode_enter`, the "
-"thread will then run in user mode with any permissions it had been "
-"granted (in many cases, by itself) when it was a supervisor thread."
-msgstr ""
+msgid "If a supervisor thread calls :c:func:`k_thread_user_mode_enter`, the thread will then run in user mode with any permissions it had been granted (in many cases, by itself) when it was a supervisor thread."
+msgstr "如果特权线程调用 :c:func:`k_thread_user_mode_enter`\\ ，该线程随后将在用户模式下运行，并保留其作为特权线程时获授的所有权限（在许多情况下，这些权限由线程自身授予）。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:147
-msgid ""
-"If a supervisor thread creates a user thread with the "
-":c:macro:`K_INHERIT_PERMS` option, the child thread will be granted the "
-"same permissions as the parent thread, except the parent thread object."
-msgstr ""
+msgid "If a supervisor thread creates a user thread with the :c:macro:`K_INHERIT_PERMS` option, the child thread will be granted the same permissions as the parent thread, except the parent thread object."
+msgstr "如果特权线程使用 :c:macro:`K_INHERIT_PERMS` 选项创建用户线程，子线程将获得与父线程相同的权限，但不包括对父线程对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:152
 msgid "User Thread Access Permission"
-msgstr ""
+msgstr "用户线程的访问权限"
 
 #: ../src/kernel/usermode/kernelobjects.rst:154
-msgid ""
-"By default, when a user thread is created, it will only have access "
-"permissions on its own thread object. Other kernel objects by default are"
-" not usable. Access to them needs to be explicitly or implicitly granted."
-" There are several ways to do this."
-msgstr ""
+msgid "By default, when a user thread is created, it will only have access permissions on its own thread object. Other kernel objects by default are not usable. Access to them needs to be explicitly or implicitly granted. There are several ways to do this."
+msgstr "默认情况下，新创建的用户线程仅拥有对自身线程对象的访问权限，无法使用其他内核对象。必须显式或隐式授予该线程对其他内核对象的访问权限。授权方式有以下几种。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:159
-msgid ""
-"If a thread is created with the :c:macro:`K_INHERIT_PERMS`, that thread "
-"will inherit all the permissions of the parent thread, except the parent "
-"thread object."
-msgstr ""
+msgid "If a thread is created with the :c:macro:`K_INHERIT_PERMS`, that thread will inherit all the permissions of the parent thread, except the parent thread object."
+msgstr "如果创建线程时指定了 :c:macro:`K_INHERIT_PERMS`\\ ，该线程将继承父线程的所有权限，但不包括对父线程对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:163
-msgid ""
-"A thread that has permission on an object, or is running in supervisor "
-"mode, may grant permission on that object to another thread via the "
-":c:func:`k_object_access_grant` API. The convenience pseudo-function "
-":c:func:`k_thread_access_grant` may also be used, which accepts an "
-"arbitrary number of pointers to kernel objects and calls "
-":c:func:`k_object_access_grant` on each of them. The thread being granted"
-" permission, or the object whose access is being granted, do not need to "
-"be in an initialized state. If the caller is from user mode, the caller "
-"must have permissions on both the kernel object and the target thread "
-"object."
-msgstr ""
+msgid "A thread that has permission on an object, or is running in supervisor mode, may grant permission on that object to another thread via the :c:func:`k_object_access_grant` API. The convenience pseudo-function :c:func:`k_thread_access_grant` may also be used, which accepts an arbitrary number of pointers to kernel objects and calls :c:func:`k_object_access_grant` on each of them. The thread being granted permission, or the object whose access is being granted, do not need to be in an initialized state. If the caller is from user mode, the caller must have permissions on both the kernel object and the target thread object."
+msgstr "拥有某个对象访问权限或在特权模式下运行的线程，可通过 :c:func:`k_object_access_grant` API 将该对象的访问权限授予其他线程。也可使用便捷的伪函数 :c:func:`k_thread_access_grant`\\ ，它接受任意数量的内核对象指针，并对每个指针调用 :c:func:`k_object_access_grant`\\ 。获授权限的线程和授予访问权限所涉及的对象均无须处于已初始化状态。如果调用者在用户模式下运行，则必须同时拥有对该内核对象和目标线程对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:173
-msgid ""
-"Supervisor threads may declare a particular kernel object to be a public "
-"object, usable by all current and future threads with the "
-":c:func:`k_object_access_all_grant` API. You must assume that any "
-"untrusted or exploited code will then be able to access the object. Use "
-"this API with caution!"
-msgstr ""
+msgid "Supervisor threads may declare a particular kernel object to be a public object, usable by all current and future threads with the :c:func:`k_object_access_all_grant` API. You must assume that any untrusted or exploited code will then be able to access the object. Use this API with caution!"
+msgstr "特权线程可通过 :c:func:`k_object_access_all_grant` API 将特定内核对象声明为公开对象，供所有现有线程及今后创建的线程使用。此时，必须假定任何不受信任或已被攻击者利用的代码都能访问该对象。请谨慎使用此 API！"
 
 #: ../src/kernel/usermode/kernelobjects.rst:179
-msgid ""
-"If a thread was declared statically with :c:macro:`K_THREAD_DEFINE()`, "
-"then the :c:macro:`K_THREAD_ACCESS_GRANT()` may be used to grant that "
-"thread access to a set of kernel objects at boot time."
-msgstr ""
+msgid "If a thread was declared statically with :c:macro:`K_THREAD_DEFINE()`, then the :c:macro:`K_THREAD_ACCESS_GRANT()` may be used to grant that thread access to a set of kernel objects at boot time."
+msgstr "如果使用 :c:macro:`K_THREAD_DEFINE()` 静态声明了线程，则可使用 :c:macro:`K_THREAD_ACCESS_GRANT()` 在启动时授予该线程对一组内核对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:183
-msgid ""
-"Once a thread has been granted access to an object, such access may be "
-"removed with the :c:func:`k_object_access_revoke` API. This API is not "
-"available to user threads, however user threads may use "
-":c:func:`k_object_release` to relinquish their own permissions on an "
-"object."
-msgstr ""
+msgid "Once a thread has been granted access to an object, such access may be removed with the :c:func:`k_object_access_revoke` API. This API is not available to user threads, however user threads may use :c:func:`k_object_release` to relinquish their own permissions on an object."
+msgstr "授予线程对某个对象的访问权限后，可使用 :c:func:`k_object_access_revoke` API 撤销该权限。用户线程无法使用此 API，但可使用 :c:func:`k_object_release` 放弃自身对某个对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:189
-msgid ""
-"API calls from supervisor mode to set permissions on kernel objects that "
-"are not being tracked by the kernel will be no-ops. Doing the same from "
-"user mode will result in a fatal error for the calling thread."
-msgstr ""
+msgid "API calls from supervisor mode to set permissions on kernel objects that are not being tracked by the kernel will be no-ops. Doing the same from user mode will result in a fatal error for the calling thread."
+msgstr "在特权模式下调用 API 为内核未跟踪的内核对象设置权限时，调用不会产生任何效果。在用户模式下执行相同操作则会导致调用线程发生致命错误。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:193
-msgid ""
-"Objects allocated with :c:func:`k_object_alloc` implicitly grant "
-"permission on the allocated object to the calling thread."
-msgstr ""
+msgid "Objects allocated with :c:func:`k_object_alloc` implicitly grant permission on the allocated object to the calling thread."
+msgstr "使用 :c:func:`k_object_alloc` 分配对象时，调用线程会隐式获得对所分配对象的访问权限。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:197
 msgid "Initialization State"
-msgstr ""
+msgstr "初始化状态"
 
 #: ../src/kernel/usermode/kernelobjects.rst:199
-msgid ""
-"Most operations on kernel objects will fail if the object is considered "
-"to be in an uninitialized state. The appropriate init function for the "
-"object must be performed first."
-msgstr ""
+msgid "Most operations on kernel objects will fail if the object is considered to be in an uninitialized state. The appropriate init function for the object must be performed first."
+msgstr "如果内核对象被视为处于未初始化状态，对该对象的大多数操作都会失败。必须先调用该对象相应的初始化函数。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:203
 msgid "Some objects will be implicitly initialized at boot:"
-msgstr ""
+msgstr "某些对象会在启动时隐式初始化："
 
 #: ../src/kernel/usermode/kernelobjects.rst:205
-msgid ""
-"Kernel objects that were declared with static initialization macros (such"
-" as :c:macro:`K_SEM_DEFINE` for semaphores) will be in an initialized "
-"state at build time."
-msgstr ""
+msgid "Kernel objects that were declared with static initialization macros (such as :c:macro:`K_SEM_DEFINE` for semaphores) will be in an initialized state at build time."
+msgstr "使用静态初始化宏（例如用于信号量的 :c:macro:`K_SEM_DEFINE`\\ ）声明的内核对象在构建时即处于已初始化状态。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:209
-msgid ""
-"Device driver objects are considered initialized after their init "
-"function is run by the kernel early in the boot process."
-msgstr ""
+msgid "Device driver objects are considered initialized after their init function is run by the kernel early in the boot process."
+msgstr "内核在启动早期执行设备驱动对象的初始化函数后，该对象即被视为已初始化。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:212
-msgid ""
-"If a kernel object is initialized with a private static initializer, the "
-"object must have :c:func:`k_object_init` called on it at some point by a "
-"supervisor thread, otherwise the kernel will consider the object "
-"uninitialized if accessed by a user thread. This is very uncommon, "
-"typically only for kernel objects that are embedded within some larger "
-"struct and initialized statically."
-msgstr ""
+msgid "If a kernel object is initialized with a private static initializer, the object must have :c:func:`k_object_init` called on it at some point by a supervisor thread, otherwise the kernel will consider the object uninitialized if accessed by a user thread. This is very uncommon, typically only for kernel objects that are embedded within some larger struct and initialized statically."
+msgstr "如果使用私有静态初始化器初始化内核对象，特权线程必须在某个时刻对该对象调用 :c:func:`k_object_init`\\ ，否则用户线程访问该对象时，内核会将其视为未初始化。这种情况非常少见，通常仅出现在嵌入较大结构体中并进行静态初始化的内核对象上。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:236
 msgid "Creating New Kernel Object Types"
-msgstr ""
+msgstr "创建新的内核对象类型"
 
 #: ../src/kernel/usermode/kernelobjects.rst:238
-msgid ""
-"When implementing new kernel features or driver subsystems, it may be "
-"necessary to define some new kernel object types. There are different "
-"steps needed for creating core kernel objects and new driver subsystems."
-msgstr ""
+msgid "When implementing new kernel features or driver subsystems, it may be necessary to define some new kernel object types. There are different steps needed for creating core kernel objects and new driver subsystems."
+msgstr "实现新的内核功能或驱动子系统时，可能需要定义一些新的内核对象类型。创建核心内核对象与创建新的驱动子系统所需的步骤有所不同。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:243
 msgid "Creating New Core Kernel Objects"
-msgstr ""
+msgstr "创建新的核心内核对象"
 
 #: ../src/kernel/usermode/kernelobjects.rst:245
-msgid ""
-"In ``scripts/build/gen_kobject_list.py``, add the name of the struct to "
-"the :py:data:`kobjects` list."
-msgstr ""
+msgid "In ``scripts/build/gen_kobject_list.py``, add the name of the struct to the :py:data:`kobjects` list."
+msgstr "在 ``scripts/build/gen_kobject_list.py`` 中，将结构体名称添加到 :py:data:`kobjects` 列表中。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:248
 msgid "Instances of the new struct should now be tracked."
-msgstr ""
+msgstr "现在应该可以跟踪新结构体的实例了。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:251
 msgid "Creating New Driver Subsystem Kernel Objects"
-msgstr ""
+msgstr "为新驱动子系统创建内核对象"
 
 #: ../src/kernel/usermode/kernelobjects.rst:253
-msgid ""
-"All driver instances are :c:struct:`device`. They are differentiated by "
-"what API struct they are set to."
-msgstr ""
+msgid "All driver instances are :c:struct:`device`. They are differentiated by what API struct they are set to."
+msgstr "所有驱动实例都是 :c:struct:`device` 结构体，通过各自配置的 API 结构体加以区分。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:256
-msgid ""
-"In ``scripts/build/gen_kobject_list.py``, add the name of the API struct "
-"for the new subsystem to the :py:data:`subsystems` list."
-msgstr ""
+msgid "In ``scripts/build/gen_kobject_list.py``, add the name of the API struct for the new subsystem to the :py:data:`subsystems` list."
+msgstr "在 ``scripts/build/gen_kobject_list.py`` 中，将新子系统的 API 结构体名称添加到 :py:data:`subsystems` 列表中。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:259
 msgid "Driver instances of the new subsystem should now be tracked."
-msgstr ""
+msgstr "现在应该可以跟踪新子系统的驱动实例了。"
 
 #: ../src/kernel/usermode/kernelobjects.rst:262
 msgid "Configuration Options"
-msgstr ""
+msgstr "配置选项"
 
 #: ../src/kernel/usermode/kernelobjects.rst:264
 msgid "Related configuration options:"
-msgstr ""
+msgstr "相关配置选项："
 
 #: ../src/kernel/usermode/kernelobjects.rst:266
 msgid ":kconfig:option:`CONFIG_USERSPACE`"
@@ -459,5 +292,4 @@ msgstr ""
 
 #: ../src/kernel/usermode/kernelobjects.rst:270
 msgid "API Reference"
-msgstr ""
-
+msgstr "API 参考"
