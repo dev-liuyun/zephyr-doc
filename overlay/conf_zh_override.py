@@ -46,6 +46,7 @@ html_context.update(
         "is_release": True,
         "zh_site_url": _site_url,
         "zh_upstream_base": _upstream_ver_base,
+        "zh_repo_url": os.environ.get("ZEPHYR_ZH_REPO_URL", "https://github.com/dev-liuyun/zephyr-doc").rstrip("/"),
         "zh_icp": _zh_icp,
         "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
         "reference_links": {
