@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""
+Build Zephyr Chinese HTML documentation for a stable version, generate
+Pagefind Chinese search index, validate EdgeOne Pages limits, and prepare
+the multi-version dist/ tree.
+
+Intended to run on Linux (GitHub Actions or WSL).
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+EDGEONE_MAX_FILES = 20_000
+EDGEONE_MAX_FILE_BYTES = 25 * 1024 * 1024
+
+
+def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None) -> None:
+    print(f"+ {' '.join(cmd)}", flush=True)
+    subprocess.run(cmd, cwd=str(cwd) if cwd else None, env=env, check=True)
+
+
+def inject_override(zephyr_doc_dir: Path, repo_root: Path) -> None:
+    conf_py = zephyr_doc_dir / "conf.py"
+    marker = "# --- ZEPHYR_ZH_OVERRIDE ---"
+    text = conf_py.read_text(encoding="utf-8")
+    if marker in text:
+        return
+    override_path = (repo_root / "overlay" / "conf_zh_override.py").resolve()
+    snippet = (
+        f"\n{marker}\n"
+        f"exec(open({str(override_path)!r}, encoding='utf-8').read(), globals())\n"
+    )
+    conf_py.write_text(text + snippet, encoding="utf-8")
+
+
+def audit_dist(out_root: Path, enforce_edgeone: bool) -> None:
+    files = [p for p in out_root.rglob("*") if p.is_file()]
+    total_files = len(files)
+    total_bytes = 0
+    largest_size = 0
+    largest_rel = ""
+    oversized: list[tuple[str, int]] = []
+
+    for p in files:
+        sz = p.stat().st_size
+        total_bytes += sz
+        rel = p.relative_to(out_root).as_posix()
+        if sz > largest_size:
+            largest_size = sz
+            largest_rel = rel
+        if sz >= EDGEONE_MAX_FILE_BYTES:
+            oversized.append((rel, sz))
+
+    print(
+        f"Dist audit: files={total_files} | total={total_bytes / (1024 * 1024):.1f} MiB | "
+        f"largest={largest_rel} ({largest_size / (1024 * 1024):.2f} MiB)",
+        flush=True,
+    )
+
+    if enforce_edgeone:
+        if total_files >= EDGEONE_MAX_FILES:
+            raise RuntimeError(
+                f"EdgeOne Pages limit exceeded: {total_files} files >= {EDGEONE_MAX_FILES}. "
+                "Consider pruning boards/samples or switching to COS + EdgeOne."
+            )
+        if oversized:
+            summary = ", ".join(f"{r} ({s / (1024 * 1024):.1f} MiB)" for r, s in oversized[:5])
+            raise RuntimeError(f"EdgeOne Pages 25 MiB single-file limit exceeded: {summary}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--zephyr-dir", required=True, help="Path to cloned Zephyr repo")
+    parser.add_argument("--version", default="4.5.0", help="Target stable version, e.g. 4.5.0")
+    parser.add_argument(
+        "--mode",
+        choices=["core", "fast", "full"],
+        default="core",
+        help="core=EdgeOne Pages friendly (skips doxygen/kconfig/boards & _sources); fast=turbo DT; full=complete release build",
+    )
+    parser.add_argument("--repo-root", default=".", help="Path to this translation repo")
+    parser.add_argument("--out-dir", default="dist", help="Output multi-version site root")
+    parser.add_argument("--skip-pagefind", action="store_true", help="Skip Pagefind index generation")
+    parser.add_argument(
+        "--check-edgeone-limits",
+        action="store_true",
+        help="Fail build if dist exceeds EdgeOne Pages limits (20,000 files / 25 MiB per file)",
+    )
+    args = parser.parse_args()
+
+    repo_root = Path(args.repo_root).resolve()
+    zephyr_dir = Path(args.zephyr_dir).resolve()
+    doc_dir = zephyr_dir / "doc"
+    build_dir = doc_dir / f"_build_zh_{args.version}"
+    out_root = Path(args.out_dir).resolve()
+    version_out = out_root / args.version
+
+    inject_override(doc_dir, repo_root)
+
+    env = os.environ.copy()
+    env["ZEPHYR_BASE"] = str(zephyr_dir)
+    env["ZEPHYR_ZH_REPO"] = str(repo_root)
+    env["ZEPHYR_ZH_VERSION"] = args.version
+    env["ZEPHYR_ZH_PAGEFIND"] = "0" if args.skip_pagefind else "1"
+    env["ZEPHYR_ZH_COMPACT"] = "1" if args.mode == "core" else "0"
+
+    cmake_args = [
+        "cmake",
+        "-GNinja",
+        f"-B{build_dir}",
+        f"-S{doc_dir}",
+        "-DDOC_TAG=release",
+        "-DSPHINXOPTS=-j auto --keep-going -T",
+    ]
+
+    if args.mode == "core":
+        cmake_args.extend(
+            [
+                "-DDT_TURBO_MODE=1",
+                "-DHW_FEATURES_TURBO_MODE=1",
+                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig -t skip_external_content",
+            ]
+        )
+    elif args.mode == "fast":
+        cmake_args.extend(
+            [
+                "-DDT_TURBO_MODE=1",
+                "-DHW_FEATURES_TURBO_MODE=1",
+            ]
+        )
+
+    run(cmake_args, cwd=doc_dir, env=env)
+    run(["cmake", "--build", str(build_dir), "--target", "html"], cwd=doc_dir, env=env)
+
+    built_html = build_dir / "html"
+    if not built_html.exists():
+        raise RuntimeError(f"Expected built HTML directory not found: {built_html}")
+
+    if version_out.exists():
+        shutil.rmtree(version_out)
+    out_root.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(built_html, version_out)
+
+    # Prune Sphinx build metadata & raw source copies in compact/core mode
+    if args.mode == "core":
+        for junk in ("_sources", ".buildinfo", ".doctrees"):
+            p = version_out / junk
+            if p.is_dir():
+                shutil.rmtree(p)
+            elif p.is_file():
+                p.unlink()
+
+    if not args.skip_pagefind:
+        pagefind_bin = shutil.which("pagefind")
+        if pagefind_bin:
+            run(
+                [
+                    pagefind_bin,
+                    "--site",
+                    str(version_out),
+                    "--output-subdir",
+                    "_pagefind",
+                    "--force-language",
+                    "zh",
+                ],
+                cwd=repo_root,
+                env=env,
+            )
+            # Remove redundant Sphinx English searchindex.js once Pagefind index is ready
+            old_search_idx = version_out / "searchindex.js"
+            if old_search_idx.is_file():
+                old_search_idx.unlink()
+        else:
+            print("WARNING: pagefind binary not found in PATH; skipping Pagefind index.", flush=True)
+
+    # Write root redirect index.html & versions.json
+    versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
+    default_ver = versions_cfg.get("default", args.version)
+    root_tpl = (repo_root / "overlay" / "root_index.html").read_text(encoding="utf-8")
+    (out_root / "index.html").write_text(
+        root_tpl.replace("__DEFAULT_VERSION__", default_ver),
+        encoding="utf-8",
+    )
+    shutil.copy2(repo_root / "versions.json", out_root / "versions.json")
+
+    audit_dist(out_root, enforce_edgeone=(args.check_edgeone_limits or args.mode == "core"))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        sys.exit(exc.returncode)

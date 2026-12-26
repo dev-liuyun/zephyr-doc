@@ -1,0 +1,78 @@
+"""
+Injected at the end of Zephyr's doc/conf.py during Chinese documentation builds.
+Reads environment variables:
+  ZEPHYR_ZH_REPO    - Root path of this translation repository
+  ZEPHYR_ZH_VERSION - Target stable version string, e.g. "4.5.0"
+  ZEPHYR_ZH_ICP     - Optional ICP filing text for footer
+"""
+
+import json
+import os
+from pathlib import Path
+
+_zh_repo = Path(os.environ.get("ZEPHYR_ZH_REPO", ".")).resolve()
+_zh_version = os.environ.get("ZEPHYR_ZH_VERSION", globals().get("version", "4.5.0"))
+_zh_icp = os.environ.get("ZEPHYR_ZH_ICP", "").strip()
+
+_versions_file = _zh_repo / "versions.json"
+_versions_cfg = json.loads(_versions_file.read_text(encoding="utf-8"))
+_site_url = _versions_cfg.get("site_url", "https://zephyr.lyiot.cn").rstrip("/")
+_upstream_url = _versions_cfg.get("upstream_url", "https://docs.zephyrproject.org").rstrip("/")
+
+# 1. Sphinx i18n configuration
+language = "zh_CN"
+locale_dirs = [str(_zh_repo / "locale")]
+gettext_compact = False
+gettext_uuid = False
+gettext_additional_targets = ["literal-block"] if os.environ.get("ZEPHYR_ZH_TRANSLATE_LITERALS") == "1" else []
+
+# 2. Localized title, baseurl & version selector (stable releases only)
+html_title = f"Zephyr { _zh_version } 中文文档"
+html_baseurl = f"{_site_url}/{_zh_version}/"
+
+_stable_versions = tuple(
+    (item.get("label", item["version"]), item["path"])
+    for item in _versions_cfg.get("versions", [])
+)
+if not _stable_versions:
+    _stable_versions = ((_zh_version, f"/{_zh_version}/"),)
+
+html_context = globals().get("html_context", {})
+html_context.update(
+    {
+        "current_version": _zh_version,
+        "versions": _stable_versions,
+        "is_release": True,
+        "zh_site_url": _site_url,
+        "zh_upstream_base": f"{_upstream_url}/{_zh_version}",
+        "zh_icp": _zh_icp,
+        "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
+    }
+)
+
+# 3. Prepend custom templates & static assets
+_overlay_templates = str(_zh_repo / "overlay" / "_templates")
+_overlay_static = str(_zh_repo / "overlay" / "_static")
+
+templates_path = [_overlay_templates] + [
+    p for p in globals().get("templates_path", []) if p != _overlay_templates
+]
+html_static_path = list(globals().get("html_static_path", []))
+if _overlay_static not in html_static_path:
+    html_static_path.append(_overlay_static)
+
+html_css_files = list(globals().get("html_css_files", []))
+if "zh_custom.css" not in html_css_files:
+    html_css_files.append("zh_custom.css")
+
+# 4. EdgeOne Pages compact mode: avoid copying thousands of raw .rst.txt files into _sources/
+if os.environ.get("ZEPHYR_ZH_COMPACT", "1") == "1":
+    html_copy_source = False
+    html_show_sourcelink = False
+
+# 5. Strip official-domain-only third-party widgets (e.g. Kapa AI / external trackers)
+html_js_files = [
+    js
+    for js in globals().get("html_js_files", [])
+    if "kapa" not in str(js).lower() and "plausible" not in str(js).lower()
+]
