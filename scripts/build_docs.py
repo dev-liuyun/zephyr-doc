@@ -162,6 +162,11 @@ def main() -> None:
     out_root.mkdir(parents=True, exist_ok=True)
     shutil.copytree(built_html, version_out)
 
+    # Work around CDNs (e.g. EdgeOne) serving .mjs as application/octet-stream
+    mjs_toggle = version_out / "_static" / "js" / "dark-mode-toggle.min.mjs"
+    if mjs_toggle.is_file():
+        shutil.copy2(mjs_toggle, mjs_toggle.with_suffix(".js"))
+
     # Prune Sphinx build metadata & raw source copies in compact/core mode
     if args.mode == "core":
         for junk in ("_sources", ".buildinfo", ".doctrees"):
