@@ -112,6 +112,10 @@ def main() -> None:
     # 3. Extract .pot via sphinx-build -b gettext
     sphinx_env = env.copy()
     sphinx_env["OUTPUT_DIR"] = str(pot_dir)
+    sphinx_env["DOXYGEN_EXECUTABLE"] = shutil.which("doxygen") or "doxygen"
+    sphinx_env["DOT_EXECUTABLE"] = shutil.which("dot") or "dot"
+    sphinx_env["DOCS_HTML_DIR"] = str(build_dir / "html")
+    sphinx_env["DOXY_REQ_INPUT"] = str(build_dir / "requirements" / "dox")
     run(
         [
             "sphinx-build",
