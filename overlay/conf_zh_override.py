@@ -41,6 +41,10 @@ _has_dmt_loader = (
 if not _has_partial_build:
     if _zh_extract_po or _zh_compact or _zh_pdf:
         kconfig_generate_db = False
+        exclude_patterns = list(globals().get("exclude_patterns", []))
+        for _pat in ("kconfig.rst", "reference/kconfig/*"):
+            if _pat not in exclude_patterns:
+                exclude_patterns.append(_pat)
 
     if _zh_extract_po:
         # Skip Doxygen & API overview during gettext PO extraction (breathe stays loaded for RST syntax)
