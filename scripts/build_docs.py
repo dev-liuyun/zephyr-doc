@@ -13,10 +13,28 @@ import os
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 EDGEONE_MAX_FILES = 20_000
 EDGEONE_MAX_FILE_BYTES = 25 * 1024 * 1024
+
+
+def download_if_missing(url: str, dest: Path) -> Path | None:
+    if dest.is_file() and dest.stat().st_size > 0:
+        print(f"Using cached upstream file: {dest}", flush=True)
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Downloading upstream index: {url} -> {dest}", flush=True)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "zephyr-zh-doc-builder/1.0"})
+        with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as fp:
+            shutil.copyfileobj(resp, fp)
+        print(f"Downloaded {dest.name} ({dest.stat().st_size / (1024 * 1024):.2f} MiB)", flush=True)
+        return dest
+    except Exception as exc:
+        print(f"WARNING: failed to download {url}: {exc}", flush=True)
+        return None
 
 
 def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None) -> None:
@@ -118,12 +136,32 @@ def main() -> None:
         )
         index_rst.write_text(rst_txt, encoding="utf-8")
 
+    # Preserve upstream A-Z glossary ordering instead of Unicode-reordering translated Chinese terms
+    glossary_rst = doc_dir / "glossary.rst"
+    if glossary_rst.is_file():
+        g_txt = glossary_rst.read_text(encoding="utf-8")
+        g_txt = g_txt.replace("   :sorted:\n", "")
+        glossary_rst.write_text(g_txt, encoding="utf-8")
+
+    versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
+    upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"
+
     env = os.environ.copy()
     env["ZEPHYR_BASE"] = str(zephyr_dir)
     env["ZEPHYR_ZH_REPO"] = str(repo_root)
     env["ZEPHYR_ZH_VERSION"] = args.version
+    env["ZEPHYR_ZH_UPSTREAM_BASE"] = upstream_base
     env["ZEPHYR_ZH_PAGEFIND"] = "0" if args.skip_pagefind else "1"
     env["ZEPHYR_ZH_COMPACT"] = "1" if args.mode == "core" else "0"
+
+    if args.mode == "core":
+        cache_dir = repo_root / ".work" / "upstream_cache" / args.version
+        inv_path = download_if_missing(f"{upstream_base}/objects.inv", cache_dir / "objects.inv")
+        tag_path = download_if_missing(f"{upstream_base}/doxygen/html/zephyr.tag", cache_dir / "zephyr.tag")
+        if inv_path:
+            env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
+        if tag_path:
+            env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
 
     cmake_args = [
         "cmake",

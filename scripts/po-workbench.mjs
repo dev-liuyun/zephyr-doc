@@ -203,26 +203,68 @@ function shouldSkipTranslation(msgid) {
 const TOKEN_REGEX =
   /(``[^`]+``|:[a-zA-Z0-9_:-]+:`[^`]+`|`[^`]+`_?_?|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
 
+const CJK_CHAR_RE = /[\u4e00-\u9fff]/;
+const CJK_PUNCT_RE = /[（）、，。：；《》“”‘’【】！？—…]/;
+
 /**
- * Automatically inserts required RST whitespace between CJK characters
- * and inline markup delimiters without touching interior token text.
+ * Automatically inserts required RST whitespace between CJK characters /
+ * full-width CJK punctuation and inline markup delimiters without touching
+ * interior token text.
+ * - Between Han characters and markup: insert a normal ASCII space " ".
+ * - Between full-width CJK punctuation and markup: insert an escaped RST
+ *   space "\ " (valid Docutils boundary that renders with zero visible gap).
  */
 function fixCjkRstSpacing(text) {
   const parts = text.split(TOKEN_REGEX);
-  const cjk = /[\u4e00-\u9fff]/;
 
   for (let i = 1; i < parts.length; i += 2) {
-    const prev = parts[i - 1] ?? "";
-    const next = parts[i + 1] ?? "";
+    let prev = parts[i - 1] ?? "";
+    let next = parts[i + 1] ?? "";
 
-    if (prev.length > 0 && cjk.test(prev[prev.length - 1])) {
-      parts[i - 1] = prev + " ";
+    if (prev.length > 0) {
+      const lastChar = prev[prev.length - 1];
+      if (CJK_CHAR_RE.test(lastChar)) {
+        prev = prev + " ";
+      } else if (CJK_PUNCT_RE.test(lastChar)) {
+        prev = prev + "\\ ";
+      }
+      parts[i - 1] = prev;
     }
-    if (next.length > 0 && cjk.test(next[0])) {
-      parts[i + 1] = " " + next;
+
+    if (next.length > 0) {
+      const firstChar = next[0];
+      if (CJK_CHAR_RE.test(firstChar)) {
+        next = " " + next;
+      } else if (CJK_PUNCT_RE.test(firstChar)) {
+        next = "\\ " + next;
+      }
+      parts[i + 1] = next;
     }
   }
   return parts.join("");
+}
+
+function findRstBoundaryIssues(text) {
+  const issues = [];
+  const parts = text.split(TOKEN_REGEX);
+  for (let i = 1; i < parts.length; i += 2) {
+    const token = parts[i];
+    const prev = parts[i - 1] ?? "";
+    const next = parts[i + 1] ?? "";
+    if (prev.length > 0) {
+      const last = prev[prev.length - 1];
+      if (CJK_CHAR_RE.test(last) || CJK_PUNCT_RE.test(last)) {
+        issues.push(`标记前缺少空格或 \\ : "${last}${token.slice(0, 20)}"`);
+      }
+    }
+    if (next.length > 0) {
+      const first = next[0];
+      if (CJK_CHAR_RE.test(first) || CJK_PUNCT_RE.test(first)) {
+        issues.push(`标记后缺少空格或 \\ : "${token.slice(-20)}${first}"`);
+      }
+    }
+  }
+  return issues;
 }
 
 function extractRoleTargets(text) {
@@ -678,10 +720,12 @@ function cmdVerify() {
       if (!b.msgstr || !b.msgstr.trim() || b.isFuzzy) continue;
       checked++;
       const res = validateAndFixRst(b.msgid, b.msgstr);
-      if (!res.ok) {
+      const boundaryIssues = findRstBoundaryIssues(b.msgstr);
+      const allErrors = [...res.errors, ...boundaryIssues];
+      if (allErrors.length > 0) {
         failed++;
         if (failed <= 50) {
-          console.error(`[FAIL] ${rel} #${entryKey(rel, b.msgctxt, b.msgid)}: ${res.errors.join(" ; ")}`);
+          console.error(`[FAIL] ${rel} #${entryKey(rel, b.msgctxt, b.msgid)}: ${allErrors.join(" ; ")}`);
         }
       }
     }
@@ -689,6 +733,34 @@ function cmdVerify() {
 
   console.log(`全仓校验完成: 共检查 ${files.length} 个 .po 文件 / ${checked} 条译文，失败 ${failed} 条。`);
   if (failed > 0) process.exit(1);
+}
+
+function cmdFix() {
+  const files = walkPoFiles(LOCALE_DIR);
+  let fixedCount = 0;
+  let touchedFiles = 0;
+
+  for (const file of files) {
+    const blocks = parsePoFile(fs.readFileSync(file, "utf8"));
+    let changed = false;
+    for (const b of blocks) {
+      if (b.isObsolete || b.hasPlural || b.msgid === null || b.msgid === "") continue;
+      if (!b.msgstr || !b.msgstr.trim() || b.isFuzzy) continue;
+      const fixed = fixCjkRstSpacing(b.msgstr);
+      if (fixed !== b.msgstr) {
+        b.msgstr = fixed;
+        b.modified = true;
+        changed = true;
+        fixedCount++;
+      }
+    }
+    if (changed) {
+      fs.writeFileSync(file, serializePoBlocks(blocks), "utf8");
+      touchedFiles++;
+    }
+  }
+
+  console.log(`全仓 RST 边界修复完成: 修复 ${fixedCount} 条译文（更新 ${touchedFiles} 个 .po 文件）。`);
 }
 
 // ---------------------------------------------------------------------------
@@ -700,10 +772,12 @@ if (cmd === "status") cmdStatus();
 else if (cmd === "export") cmdExport(flags);
 else if (cmd === "apply") cmdApply(positional, flags);
 else if (cmd === "verify") cmdVerify();
+else if (cmd === "fix") cmdFix();
 else {
   console.log(`用法:
   node scripts/po-workbench.mjs status
   node scripts/po-workbench.mjs export --module <name> --worker <agy|codex> [--batch-size 40] [--max-batches 10]
   node scripts/po-workbench.mjs apply <batch.json | dir> [--strict]
+  node scripts/po-workbench.mjs fix
   node scripts/po-workbench.mjs verify`);
 }

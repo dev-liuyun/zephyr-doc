@@ -8,9 +8,17 @@ Reads environment variables:
 
 import json
 import os
+import sys
 from pathlib import Path
 
 _zh_repo = Path(os.environ.get("ZEPHYR_ZH_REPO", ".")).resolve()
+_zh_overlay_dir = str(_zh_repo / "overlay")
+if _zh_overlay_dir not in sys.path:
+    sys.path.insert(0, _zh_overlay_dir)
+
+extensions = list(globals().get("extensions", []))
+if "zh_upstream_xref" not in extensions:
+    extensions.append("zh_upstream_xref")
 _zh_version = os.environ.get("ZEPHYR_ZH_VERSION", globals().get("version", "4.5.0"))
 _zh_icp = os.environ.get("ZEPHYR_ZH_ICP", "").strip()
 
@@ -50,9 +58,13 @@ html_context.update(
         "zh_icp": _zh_icp,
         "zh_enable_pagefind": os.environ.get("ZEPHYR_ZH_PAGEFIND", "1") == "1",
         "reference_links": {
+            "代码示例 ↗": f"{_upstream_ver_base}/samples/index.html",
+            "开发板与 Shield ↗": f"{_upstream_ver_base}/boards/index.html",
             "API 参考手册 ↗": f"{_upstream_ver_base}/doxygen/html/index.html",
             "Kconfig 配置选项 ↗": f"{_upstream_ver_base}/kconfig.html",
             "Devicetree Bindings ↗": f"{_upstream_ver_base}/build/dts/api/bindings.html",
+            "CMake 模块参考": f"/{_zh_version}/build/cmake-ref/index.html",
+            "West 项目清单": f"/{_zh_version}/develop/manifest/index.html",
             "术语表": f"/{_zh_version}/glossary.html",
         },
     }
