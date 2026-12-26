@@ -22,141 +22,87 @@ msgstr ""
 
 #: ../src/hardware/peripherals/clock_monitor.rst:4
 msgid "Clock Monitor"
-msgstr ""
+msgstr "时钟监测器"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:7
 msgid "Overview"
-msgstr ""
+msgstr "概述"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:9
-msgid ""
-"The clock monitor API provides access to hardware peripherals that "
-"observe a clock signal at runtime and report when its frequency drifts "
-"outside expected bounds or stops entirely. It is intended for functional-"
-"safety and diagnostic use cases — detecting failed oscillators, lost "
-"reference clocks, or out-of-spec frequency drift on critical clock trees."
-msgstr ""
+msgid "The clock monitor API provides access to hardware peripherals that observe a clock signal at runtime and report when its frequency drifts outside expected bounds or stops entirely. It is intended for functional-safety and diagnostic use cases — detecting failed oscillators, lost reference clocks, or out-of-spec frequency drift on critical clock trees."
+msgstr "时钟监测器 API 提供对硬件外设的访问，这些外设在运行时监测时钟信号，并在频率漂移超出预期范围或时钟完全停止时发出报告。该 API 适用于功能安全和诊断场景，可用于检测振荡器故障、参考时钟丢失或关键时钟树中的频率漂移超出规格范围等问题。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:16
 msgid "Operating Modes"
-msgstr ""
+msgstr "工作模式"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:18
-msgid ""
-"Both modes share one lifecycle: configure with "
-":c:func:`clock_monitor_configure`, begin operation with "
-":c:func:`clock_monitor_start`, end it with :c:func:`clock_monitor_stop`."
-msgstr ""
+msgid "Both modes share one lifecycle: configure with :c:func:`clock_monitor_configure`, begin operation with :c:func:`clock_monitor_start`, end it with :c:func:`clock_monitor_stop`."
+msgstr "两种模式具有相同的生命周期：使用 :c:func:`clock_monitor_configure` 进行配置，使用 :c:func:`clock_monitor_start` 启动，使用 :c:func:`clock_monitor_stop` 停止。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:22
 msgid "The API exposes two operating modes:"
-msgstr ""
+msgstr "该 API 提供两种工作模式："
 
 #: ../src/hardware/peripherals/clock_monitor.rst:24
 msgid "``CLOCK_MONITOR_MODE_WINDOW``"
 msgstr ""
 
 #: ../src/hardware/peripherals/clock_monitor.rst:25
-msgid ""
-"Continuous threshold check. The hardware compares the monitored clock's "
-"frequency against programmable high and low bounds derived from "
-":c:member:`clock_monitor_window_cfg.expected_hz` and "
-":c:member:`clock_monitor_window_cfg.tolerance_ppm`. Threshold crossings "
-"are delivered asynchronously through the user callback installed at "
-"configure time."
-msgstr ""
+msgid "Continuous threshold check. The hardware compares the monitored clock's frequency against programmable high and low bounds derived from :c:member:`clock_monitor_window_cfg.expected_hz` and :c:member:`clock_monitor_window_cfg.tolerance_ppm`. Threshold crossings are delivered asynchronously through the user callback installed at configure time."
+msgstr "连续阈值检查。硬件将被监测时钟的频率与可编程的上下限进行比较，上下限由 :c:member:`clock_monitor_window_cfg.expected_hz` 和 :c:member:`clock_monitor_window_cfg.tolerance_ppm` 确定。频率越过阈值时，硬件通过配置时注册的用户回调异步通知应用程序。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:32
 msgid "``CLOCK_MONITOR_MODE_MEASURE``"
 msgstr ""
 
 #: ../src/hardware/peripherals/clock_monitor.rst:33
-msgid ""
-"One frequency measurement per :c:func:`clock_monitor_start`, delivered "
-"through the configure-time callback (``CLOCK_MONITOR_EVT_MEASURE_DONE`` "
-"plus the measured value in Hz). The device automatically returns to the "
-"configured (stopped) state before the callback runs, so no "
-":c:func:`clock_monitor_stop` is needed on the happy path. To repeat the "
-"measurement, call :c:func:`clock_monitor_start` again from the callback —"
-" both :c:func:`clock_monitor_start` and :c:func:`clock_monitor_stop` are "
-"ISR-safe (the same idiom as re-arming a counter alarm from its callback)."
-msgstr ""
+msgid "One frequency measurement per :c:func:`clock_monitor_start`, delivered through the configure-time callback (``CLOCK_MONITOR_EVT_MEASURE_DONE`` plus the measured value in Hz). The device automatically returns to the configured (stopped) state before the callback runs, so no :c:func:`clock_monitor_stop` is needed on the happy path. To repeat the measurement, call :c:func:`clock_monitor_start` again from the callback — both :c:func:`clock_monitor_start` and :c:func:`clock_monitor_stop` are ISR-safe (the same idiom as re-arming a counter alarm from its callback)."
+msgstr "每次调用 :c:func:`clock_monitor_start` 执行一次频率测量，并通过配置时注册的回调传递结果（\\ ``CLOCK_MONITOR_EVT_MEASURE_DONE`` 事件及以 Hz 为单位的测量值）。设备在执行回调前自动返回已配置（已停止）状态，因此正常情况下无需调用 :c:func:`clock_monitor_stop`\\ 。如需重复测量，可在回调中再次调用 :c:func:`clock_monitor_start`\\ 。\\ :c:func:`clock_monitor_start` 和 :c:func:`clock_monitor_stop` 均可在 ISR 中安全调用（与在计数器闹钟回调中重新设置闹钟的用法相同）。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:43
-msgid ""
-"For MEASURE mode, the API provides no blocking wait: the application owns"
-" the timeout. The usual pattern is to wait on a semaphore given from the "
-"callback with an application-chosen timeout and call "
-":c:func:`clock_monitor_stop` on the timeout path to abort the in-flight "
-"measurement. Alternatively, the most recent result can be polled with "
-":c:func:`clock_monitor_get_rate` — also the retrieval path for user-mode "
-"threads, where callbacks may not be installed."
-msgstr ""
+msgid "For MEASURE mode, the API provides no blocking wait: the application owns the timeout. The usual pattern is to wait on a semaphore given from the callback with an application-chosen timeout and call :c:func:`clock_monitor_stop` on the timeout path to abort the in-flight measurement. Alternatively, the most recent result can be polled with :c:func:`clock_monitor_get_rate` — also the retrieval path for user-mode threads, where callbacks may not be installed."
+msgstr "在 MEASURE 模式下，该 API 不提供阻塞等待功能，超时由应用程序自行管理。通常的做法是按应用程序设定的超时时间等待回调释放信号量，若等待超时，则调用 :c:func:`clock_monitor_stop` 中止正在进行的测量。也可以通过轮询 :c:func:`clock_monitor_get_rate` 获取最近一次测量结果。用户模式线程无法注册回调，也通过此方式获取结果。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:52
 msgid "Events"
-msgstr ""
+msgstr "事件"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:54
-msgid ""
-"Events are delivered as a bitmask in "
-":c:member:`clock_monitor_event_data.events`:"
-msgstr ""
+msgid "Events are delivered as a bitmask in :c:member:`clock_monitor_event_data.events`:"
+msgstr "事件以位掩码的形式通过 :c:member:`clock_monitor_event_data.events` 传递\\ ："
 
 #: ../src/hardware/peripherals/clock_monitor.rst:56
-msgid ""
-"``CLOCK_MONITOR_EVT_FREQ_HIGH`` — monitored frequency exceeded the upper "
-"threshold (WINDOW mode)."
-msgstr ""
+msgid "``CLOCK_MONITOR_EVT_FREQ_HIGH`` — monitored frequency exceeded the upper threshold (WINDOW mode)."
+msgstr "``CLOCK_MONITOR_EVT_FREQ_HIGH`` — 被监测频率超过上限阈值（WINDOW 模式）。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:58
-msgid ""
-"``CLOCK_MONITOR_EVT_FREQ_LOW`` — monitored frequency fell below the lower"
-" threshold (WINDOW mode)."
-msgstr ""
+msgid "``CLOCK_MONITOR_EVT_FREQ_LOW`` — monitored frequency fell below the lower threshold (WINDOW mode)."
+msgstr "``CLOCK_MONITOR_EVT_FREQ_LOW`` — 被监测频率低于下限阈值（WINDOW 模式）。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:60
-msgid ""
-"``CLOCK_MONITOR_EVT_CLOCK_LOST`` — monitored clock stopped producing "
-"edges within the measurement window (MEASURE mode hardware failure)."
-msgstr ""
+msgid "``CLOCK_MONITOR_EVT_CLOCK_LOST`` — monitored clock stopped producing edges within the measurement window (MEASURE mode hardware failure)."
+msgstr "``CLOCK_MONITOR_EVT_CLOCK_LOST`` — 被监测时钟在测量窗口内停止产生边沿（MEASURE 模式下的硬件故障）。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:62
-msgid ""
-"``CLOCK_MONITOR_EVT_MEASURE_DONE`` — measurement completed successfully "
-"(MEASURE mode); :c:member:`clock_monitor_event_data.measured_hz` holds "
-"the result."
-msgstr ""
+msgid "``CLOCK_MONITOR_EVT_MEASURE_DONE`` — measurement completed successfully (MEASURE mode); :c:member:`clock_monitor_event_data.measured_hz` holds the result."
+msgstr "``CLOCK_MONITOR_EVT_MEASURE_DONE`` — 测量成功完成（MEASURE 模式），结果保存在 :c:member:`clock_monitor_event_data.measured_hz` 中。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:66
-msgid ""
-"The configure-time callback is the only event delivery path. For MEASURE "
-"mode the most recent completed result additionally remains retrievable by"
-" polling :c:func:`clock_monitor_get_rate`. WINDOW-mode user-mode "
-"observers, where callbacks may not be installed, receive events via a "
-"supervisor-side relay (e.g. :c:struct:`k_msgq` fed from the callback)."
-msgstr ""
+msgid "The configure-time callback is the only event delivery path. For MEASURE mode the most recent completed result additionally remains retrievable by polling :c:func:`clock_monitor_get_rate`. WINDOW-mode user-mode observers, where callbacks may not be installed, receive events via a supervisor-side relay (e.g. :c:struct:`k_msgq` fed from the callback)."
+msgstr "配置时注册的回调是传递事件的唯一途径。在 MEASURE 模式下，还可以通过轮询 :c:func:`clock_monitor_get_rate` 获取最近一次已完成的测量结果。在 WINDOW 模式下，用户模式下的监测程序无法注册回调，需通过特权模式下的中转机制接收事件（例如，由回调向 :c:struct:`k_msgq` 发送消息）。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:73
 msgid "Configuration"
-msgstr ""
+msgstr "配置"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:75
-msgid ""
-"A clock monitor must be configured via :c:func:`clock_monitor_configure` "
-"before it is started. The configuration carries the operating mode, the "
-"mode-specific parameters (expected frequency, tolerance, measurement "
-"window) and an optional asynchronous callback. Configuring is only "
-"possible while the monitor is stopped; reconfiguration is done by calling"
-" :c:func:`clock_monitor_configure` again with a new mode/parameter set — "
-"there is no separate teardown operation. See "
-":c:func:`clock_monitor_configure` in the `API Reference`_ for the full "
-"list of return codes."
-msgstr ""
+msgid "A clock monitor must be configured via :c:func:`clock_monitor_configure` before it is started. The configuration carries the operating mode, the mode-specific parameters (expected frequency, tolerance, measurement window) and an optional asynchronous callback. Configuring is only possible while the monitor is stopped; reconfiguration is done by calling :c:func:`clock_monitor_configure` again with a new mode/parameter set — there is no separate teardown operation. See :c:func:`clock_monitor_configure` in the `API Reference`_ for the full list of return codes."
+msgstr "启动时钟监测器之前，必须先通过 :c:func:`clock_monitor_configure` 进行配置。配置包括工作模式、模式特定参数（预期频率、容差、测量窗口）以及可选的异步回调。仅当监测器停止时才能进行配置。要重新配置，只需使用新的模式和参数集再次调用 :c:func:`clock_monitor_configure`\\ ，无需单独执行拆除操作。完整的返回码列表请参阅 `API 参考`_ 中的 :c:func:`clock_monitor_configure`\\ 。"
 
 #: ../src/hardware/peripherals/clock_monitor.rst:84
 msgid "Related configuration options:"
-msgstr ""
+msgstr "相关配置选项："
 
 #: ../src/hardware/peripherals/clock_monitor.rst:86
 msgid ":kconfig:option:`CONFIG_CLOCK_MONITOR`"
@@ -164,5 +110,4 @@ msgstr ""
 
 #: ../src/hardware/peripherals/clock_monitor.rst:89
 msgid "API Reference"
-msgstr ""
-
+msgstr "API 参考"
