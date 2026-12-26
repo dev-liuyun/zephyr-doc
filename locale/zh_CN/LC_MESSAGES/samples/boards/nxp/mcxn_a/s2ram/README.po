@@ -22,91 +22,53 @@ msgstr ""
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:9
 msgid "Overview"
-msgstr ""
+msgstr "概述"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:11
-msgid ""
-"This sample exercises :c:enumerator:`PM_STATE_SUSPEND_TO_RAM` on NXP MCXA"
-" and MCXN SoCs, where it is mapped to the SoC Deep Power Down mode. The "
-"CORE power domain is gated and the chip wakes through the reset routine; "
-"the :ref:`pm_s2ram <pm-guide>` resume path then returns directly to the "
-"suspend call site without re-running kernel or CPU initialization, so on "
-"both families the resume is transparent (resume-in-place) to the "
-"application."
-msgstr ""
+msgid "This sample exercises :c:enumerator:`PM_STATE_SUSPEND_TO_RAM` on NXP MCXA and MCXN SoCs, where it is mapped to the SoC Deep Power Down mode. The CORE power domain is gated and the chip wakes through the reset routine; the :ref:`pm_s2ram <pm-guide>` resume path then returns directly to the suspend call site without re-running kernel or CPU initialization, so on both families the resume is transparent (resume-in-place) to the application."
+msgstr "本示例在 NXP MCXA 和 MCXN 系列 SoC 上测试 :c:enumerator:`PM_STATE_SUSPEND_TO_RAM`\\ ，该状态映射到 SoC 的深度掉电模式。在此模式下，CORE 电源域断电，芯片通过复位例程唤醒。随后，\\ :ref:`pm_s2ram <pm-guide>` 恢复路径直接返回挂起调用点，无需重新执行内核或 CPU 初始化。因此，在这两个系列上，恢复过程对应用程序均透明（原地恢复）。"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:18
-msgid ""
-"A stand-in application thread models a real workload: it does its work "
-"and then blocks waiting for its next event, with no knowledge of Deep "
-"Power Down. The thread suspends the SoC to RAM and the wakeup resumes it "
-"transparently, right where it blocked. A counter incremented before every"
-" suspend survives the cycle, so the printed value demonstrates the "
-"retained RAM."
-msgstr ""
+msgid "A stand-in application thread models a real workload: it does its work and then blocks waiting for its next event, with no knowledge of Deep Power Down. The thread suspends the SoC to RAM and the wakeup resumes it transparently, right where it blocked. A counter incremented before every suspend survives the cycle, so the printed value demonstrates the retained RAM."
+msgstr "示例使用一个应用程序线程模拟实际工作负载：线程完成工作后阻塞，等待下一个事件，无需感知深度掉电模式。该线程使 SoC 挂起到 RAM，唤醒后线程从阻塞处透明地恢复运行。每次挂起前递增的计数器在整个挂起和唤醒过程中保持其值，因此打印的计数值可验证 RAM 数据得到了保留。"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:24
-msgid ""
-"The thread repeats for ``CONFIG_SAMPLE_APP_TEST_CYCLES`` cycles (default "
-"10) and then stops, printing a final ``Completed N suspend-to-RAM "
-"cycles`` line so a test harness can confirm every wakeup happened. No "
-"console input is needed. Once the run is over the SoC stays awake (every "
-"PM state is locked, so it only ever suspends when the sample explicitly "
-"asks it to)."
-msgstr ""
+msgid "The thread repeats for ``CONFIG_SAMPLE_APP_TEST_CYCLES`` cycles (default 10) and then stops, printing a final ``Completed N suspend-to-RAM cycles`` line so a test harness can confirm every wakeup happened. No console input is needed. Once the run is over the SoC stays awake (every PM state is locked, so it only ever suspends when the sample explicitly asks it to)."
+msgstr "线程执行 ``CONFIG_SAMPLE_APP_TEST_CYCLES`` 次循环（默认为 10 次）后停止，最后打印一行 ``Completed N suspend-to-RAM cycles``\\ ，以便测试框架确认每次唤醒均已完成。无需在控制台输入任何内容。运行结束后，SoC 保持唤醒状态（所有电源管理状态均已锁定，因此只有在示例显式请求时才会挂起）。"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:30
-msgid ""
-"The wakeup source is configured through the :ref:`WUC (Wakeup Controller)"
-" <wuc_api>` subsystem and is selectable at build time:"
-msgstr ""
+msgid "The wakeup source is configured through the :ref:`WUC (Wakeup Controller) <wuc_api>` subsystem and is selectable at build time:"
+msgstr "唤醒源通过 :ref:`WUC（唤醒控制器） <wuc_api>` 子系统配置，可在构建时选择："
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:33
-msgid ""
-"``CONFIG_SAMPLE_S2RAM_WAKEUP_TIMER`` (default) arms LPTMR0 through the "
-"counter alarm API and routes it to the core as a WUU internal-module "
-"wakeup source. The worker thread blocks in :c:func:`k_sleep`, so the "
-"cycle repeats automatically."
-msgstr ""
+msgid "``CONFIG_SAMPLE_S2RAM_WAKEUP_TIMER`` (default) arms LPTMR0 through the counter alarm API and routes it to the core as a WUU internal-module wakeup source. The worker thread blocks in :c:func:`k_sleep`, so the cycle repeats automatically."
+msgstr "``CONFIG_SAMPLE_S2RAM_WAKEUP_TIMER``\\ （默认选项）通过计数器闹钟 API 设置并启用 LPTMR0，将其作为 WUU 内部模块唤醒源路由到处理器内核。工作线程阻塞在 :c:func:`k_sleep` 中，因此循环会自动重复。"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:37
-msgid ""
-"``CONFIG_SAMPLE_S2RAM_WAKEUP_BUTTON`` resumes on a WUU external pin "
-"transition (the board's ``wakeup-button``, SW2). Deep Power Down resets "
-"the GPIO, so there is no live GPIO edge to catch on resume - the press is"
-" latched only by the WUU. The sample therefore treats the suspend-to-RAM "
-"resume itself as the wake signal (no other wakeup source is armed), "
-"observed from a PM notifier that releases the worker thread. Press SW2 to"
-" advance each cycle."
-msgstr ""
+msgid "``CONFIG_SAMPLE_S2RAM_WAKEUP_BUTTON`` resumes on a WUU external pin transition (the board's ``wakeup-button``, SW2). Deep Power Down resets the GPIO, so there is no live GPIO edge to catch on resume - the press is latched only by the WUU. The sample therefore treats the suspend-to-RAM resume itself as the wake signal (no other wakeup source is armed), observed from a PM notifier that releases the worker thread. Press SW2 to advance each cycle."
+msgstr "``CONFIG_SAMPLE_S2RAM_WAKEUP_BUTTON`` 在 WUU 外部引脚发生电平跳变时恢复运行（对应开发板的 ``wakeup-button``\\ ，即 SW2）。深度掉电会复位 GPIO，因此恢复时已无法捕获 GPIO 边沿，只有 WUU 会锁存按键事件。由于未启用其他唤醒源，示例将从挂起到 RAM 状态恢复这一事件本身视为唤醒信号。电源管理通知器检测到该事件后解除工作线程的阻塞。每按一次 SW2 即进入下一轮循环。"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:46
-msgid ""
-"On MCXN SoCs only SRAMA (the first 32 KB, retained by the VBAT RAM LDO) "
-"survives Deep Power Down, so the whole retained working set must fit in "
-"SRAMA and ``zephyr,sram`` must point to it. On MCXA SoCs all SRAM is "
-"retained by the SPC SRAM retention LDO, so no placement constraint "
-"applies."
-msgstr ""
+msgid "On MCXN SoCs only SRAMA (the first 32 KB, retained by the VBAT RAM LDO) survives Deep Power Down, so the whole retained working set must fit in SRAMA and ``zephyr,sram`` must point to it. On MCXA SoCs all SRAM is retained by the SPC SRAM retention LDO, so no placement constraint applies."
+msgstr "在 MCXN 系列 SoC 上，深度掉电期间只有 SRAMA（由 VBAT RAM LDO 维持供电的前 32 KB）能保留数据，因此需要保留的整个工作集都必须放入 SRAMA，且 ``zephyr,sram`` 必须指向该区域。在 MCXA 系列 SoC 上，SPC SRAM 保持 LDO 可保留全部 SRAM 的数据，因此没有存放位置限制。"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:52
 msgid "Building and Running"
-msgstr ""
+msgstr "构建与运行"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:61
 msgid "Sample Output"
-msgstr ""
+msgstr "示例输出"
 
 #: ../src/samples/boards/nxp/mcxn_a/s2ram/README.rst:76
-msgid ""
-"With ``CONFIG_SAMPLE_S2RAM_WAKEUP_BUTTON`` each cycle instead waits for "
-"an SW2 press:"
-msgstr ""
+msgid "With ``CONFIG_SAMPLE_S2RAM_WAKEUP_BUTTON`` each cycle instead waits for an SW2 press:"
+msgstr "启用 ``CONFIG_SAMPLE_S2RAM_WAKEUP_BUTTON`` 后，每轮循环都会等待按下 SW2："
 
 #: :-1
 msgid ""
-"Suspend an NXP MCXA/MCXN SoC to RAM and resume on an LPTMR timer (or "
-"button)\n"
+"Suspend an NXP MCXA/MCXN SoC to RAM and resume on an LPTMR timer (or button)\n"
 "wakeup delivered through the WUU wakeup controller."
 msgstr ""
+"将 NXP MCXA/MCXN SoC 挂起到 RAM，并在 WUU 唤醒控制器传递 LPTMR 定时器（或按键）\n"
+"唤醒信号后恢复运行。"
 
