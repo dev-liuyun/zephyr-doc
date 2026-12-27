@@ -272,16 +272,24 @@ def main() -> None:
             cache_dir / "objects.inv",
             expected_prefix=b"# Sphinx inventory version",
         )
-        if inv_path:
-            env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
+        if not inv_path:
+            raise RuntimeError(
+                f"Required upstream objects.inv could not be downloaded from {upstream_base}/objects.inv; "
+                "aborting to avoid shipping broken cross-references."
+            )
+        env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
         if is_v4_plus:
             tag_path = download_if_missing(
                 f"{upstream_base}/doxygen/html/zephyr.tag",
                 cache_dir / "zephyr.tag",
                 expected_prefix=b"<?xml",
             )
-            if tag_path:
-                env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
+            if not tag_path:
+                raise RuntimeError(
+                    f"Required upstream zephyr.tag could not be downloaded from {upstream_base}/doxygen/html/zephyr.tag; "
+                    "aborting to avoid shipping degraded C API references."
+                )
+            env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
 
     cmake_args = [
         "cmake",
@@ -399,7 +407,49 @@ def main() -> None:
                 flush=True,
             )
 
+    verify_built_html(version_out, args.version, enable_pagefind=(not args.skip_pagefind))
     audit_dist(out_root, enforce_edgeone=(args.check_edgeone_limits or args.mode == "core"))
+
+
+def verify_built_html(version_out: Path, version: str, enable_pagefind: bool) -> None:
+    """Post-build HTML quality gate catching legacy PO links, Python tracebacks,
+    malformed upstream URLs, and untranslated placeholders."""
+    errors: list[str] = []
+    bad_legacy_po = 0
+    bad_traceback = 0
+    bad_url = 0
+    bad_placeholder = 0
+    bad_mjs = 0
+
+    for html_file in version_out.rglob("*.html"):
+        txt = html_file.read_text(encoding="utf-8", errors="replace")
+        if "/blob/main/locale/zh_CN/" in txt:
+            bad_legacy_po += 1
+        if "ModuleNotFoundError:" in txt:
+            bad_traceback += 1
+        if "https:/docs.zephyrproject.org/" in txt:
+            bad_url += 1
+        if "The API overview was skipped in this build." in txt:
+            bad_placeholder += 1
+        if "dark-mode-toggle.min.mjs" in txt:
+            bad_mjs += 1
+
+    if bad_legacy_po:
+        errors.append(f"Found {bad_legacy_po} HTML file(s) with legacy locale/zh_CN/ GitHub links.")
+    if bad_traceback:
+        errors.append(f"Found {bad_traceback} HTML file(s) containing Python ModuleNotFoundError tracebacks.")
+    if bad_url:
+        errors.append(f"Found {bad_url} HTML file(s) with malformed 'https:/docs.zephyrproject.org/' URLs.")
+    if bad_placeholder:
+        errors.append(f"Found {bad_placeholder} HTML file(s) with untranslated English API overview placeholder.")
+    if bad_mjs:
+        errors.append(f"Found {bad_mjs} HTML file(s) still referencing dark-mode-toggle.min.mjs.")
+    if enable_pagefind and not (version_out / "_pagefind" / "pagefind-ui.js").is_file():
+        errors.append("Pagefind UI bundle (_pagefind/pagefind-ui.js) missing.")
+
+    if errors:
+        raise RuntimeError(f"HTML quality gate failed for v{version}:\n  - " + "\n  - ".join(errors))
+    print(f"HTML quality gate PASSED for v{version}: 0 legacy links, 0 tracebacks, 0 malformed URLs.", flush=True)
 
 
 if __name__ == "__main__":

@@ -18,10 +18,10 @@ on:
         type: boolean
         default: false
       publish_release:
-        description: "可选：同时发布一份到 GitHub Releases 备份"
+        description: "同时发布一份到 GitHub Releases 归档备份"
         required: true
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -77,16 +77,27 @@ jobs:
             https://github.com/zephyrproject-rtos/zephyr.git .work/zephyr
 
       - name: Install Python doc dependencies
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           python -m pip install --upgrade pip
           pip install -r .work/zephyr/scripts/requirements-base.txt
           pip install -r .work/zephyr/doc/requirements.txt
           pip install natsort junitparser tabulate psutil colorama pyserial
+          if [[ "$VERSION" == 3.7.* ]]; then
+            pip install 'setuptools<82' ply
+          fi
           ZEPHYR_BASE="$(pwd)/.work/zephyr" python .work/zephyr/scripts/twister --help >/dev/null
           test -d .work/.west || west init -l .work/zephyr
 
       - name: Install Mermaid CLI (mmdc) using preinstalled Chrome
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
+          if [[ "$VERSION" == 3.* ]]; then
+            echo "Skipping Mermaid CLI on Zephyr v${VERSION} (pre-4.0 docs do not use sphinxcontrib-mermaid)."
+            exit 0
+          fi
           CHROME_BIN=$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)
           if [ -n "${CHROME_BIN}" ]; then
             PUPPETEER_SKIP_DOWNLOAD=true npm install -g @mermaid-js/mermaid-cli

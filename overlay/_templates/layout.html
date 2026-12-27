@@ -2,6 +2,7 @@
 
 {% block extrahead %}
   <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="{{ zh_upstream_page_url | default(zh_upstream_base ~ '/' ~ pagename ~ '.html') }}">
   {% if zh_has_dmt_loader is not defined or zh_has_dmt_loader %}
   <noscript id="dark-mode-toggle-stylesheets">
     <link rel="stylesheet" href="{{ pathto('_static/css/light.css', 1) }}" type="text/css" media="(prefers-color-scheme: light)"/>
@@ -63,7 +64,7 @@
   <div class="zh-footer-meta" data-nosnippet>
     <span>
       Zephyr {{ current_version }} 非官方中文文档（Apache-2.0）·
-      <a href="{{ zh_upstream_base }}/{{ pagename }}.html" target="_blank" rel="noopener noreferrer">查看本页英文原版 ↗</a> ·
+      <a href="{{ zh_upstream_page_url | default(zh_upstream_base ~ '/' ~ pagename ~ '.html') }}" data-zh-upstream-link="1" target="_blank" rel="noopener noreferrer">查看本页英文原版 ↗</a> ·
       <a href="{{ zh_repo_url }}" target="_blank" rel="noopener noreferrer">GitHub 翻译仓库</a>
     </span>
     {% if zh_icp %}
@@ -85,7 +86,9 @@
     var bundlePath = versionBase + "_pagefind/";
 
     var initialized = false;
+    var lastFocusedEl = null;
     function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
       modal.hidden = false;
       if (!initialized) {
         new PagefindUI({
@@ -121,6 +124,10 @@
 
     function closeSearch() {
       modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
     }
 
     modal.addEventListener("click", function (e) {

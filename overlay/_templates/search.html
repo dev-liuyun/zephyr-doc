@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% set title = "站内搜索" %}
+
+{% block body %}
+  <section id="zh-search-page">
+    <h1>站内中文搜索（Zephyr {{ current_version }}）</h1>
+    <p>支持中文、英文、Kconfig 配置项、设备树属性与 C API 名称全文检索（也可在任意页面按 <kbd>Ctrl</kbd>+<kbd>K</kbd> 呼出快捷搜索）。</p>
+    <div id="zh-search-page-container" style="margin-top: 16px;"></div>
+    <noscript>
+      <div class="admonition warning">
+        <p class="admonition-title">提示</p>
+        <p>站内全文搜索需要启用 JavaScript。</p>
+      </div>
+    </noscript>
+  </section>
+  {% if zh_enable_pagefind %}
+  <script>
+  (function () {
+    function mountSearchPage() {
+      var el = document.getElementById("zh-search-page-container");
+      if (!el || typeof PagefindUI === "undefined") return;
+      var scriptPath = new URL("{{ pathto('_pagefind/pagefind-ui.js', 1) }}", window.location.href).pathname;
+      var versionBase = scriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+      new PagefindUI({
+        element: "#zh-search-page-container",
+        baseUrl: versionBase,
+        bundlePath: versionBase + "_pagefind/",
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+          clear_search: "清空",
+          load_more: "加载更多结果",
+          search_label: "搜索文档",
+          zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+          many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+          one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+          searching: "正在搜索 [SEARCH_TERM]..."
+        }
+      });
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get("q") || "";
+      setTimeout(function () {
+        var input = el.querySelector("input");
+        if (input) {
+          if (q) {
+            input.value = q;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 40);
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mountSearchPage);
+    } else {
+      mountSearchPage();
+    }
+  })();
+  </script>
+  {% endif %}
+{% endblock %}

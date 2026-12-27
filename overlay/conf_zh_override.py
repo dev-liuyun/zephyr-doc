@@ -187,6 +187,8 @@ html_js_files = [
     for js in globals().get("html_js_files", [])
     if "kapa" not in str(js).lower() and "plausible" not in str(js).lower()
 ]
+if "zh_upstream.js" not in html_js_files:
+    html_js_files.append("zh_upstream.js")
 
 # 5b. Enable Noto Sans CJK SC font fallback for Graphviz SVG diagrams
 graphviz_dot_args = [
@@ -198,8 +200,8 @@ graphviz_dot_args = [
     for arg in globals().get("graphviz_dot_args", [])
 ]
 
-# 5c. Render Mermaid diagrams as crisp 2x PNG via mmdc in PDF builds (avoids rsvg-convert
-# dropping HTML <foreignObject> labels from Mermaid SVGs)
+# 5c. Render Mermaid diagrams via mmdc + preinstalled Chrome in PDF builds (Sphinx LaTeX
+# builder invokes mmdc to emit crisp vector PDFs with embedded Noto Sans CJK SC labels)
 _mermaid_puppeteer_cfg = os.environ.get("ZEPHYR_ZH_MERMAID_PUPPETEER_CFG", "").strip()
 if _zh_pdf and _mermaid_puppeteer_cfg and Path(_mermaid_puppeteer_cfg).is_file():
     mermaid_output_format = "png"
@@ -251,6 +253,12 @@ if "TitleColor=" not in _existing_sphinxsetup:
         f"{_existing_sphinxsetup},TitleColor={{HTML}}{{333f67}}"
         if _existing_sphinxsetup
         else "TitleColor={HTML}{333f67}"
+    )
+if "verbatimforcewraps=" not in _existing_sphinxsetup:
+    _existing_sphinxsetup = (
+        f"{_existing_sphinxsetup},verbatimforcewraps=true"
+        if _existing_sphinxsetup
+        else "verbatimforcewraps=true"
     )
 
 _zh_tex_macros = (
@@ -340,12 +348,27 @@ _zh_preamble_body = r"""
 \setcounter{tocdepth}{2}
 \linespread{1.2}
 \AtBeginEnvironment{sphinxVerbatim}{\linespread{1.0}\selectfont}
-\AtBeginEnvironment{sphinxadmonition}{\needspace{4\baselineskip}}
-\AtBeginEnvironment{sphinxnote}{\needspace{4\baselineskip}}
-\AtBeginEnvironment{sphinxwarning}{\needspace{4\baselineskip}}
-\AtBeginEnvironment{sphinxtip}{\needspace{4\baselineskip}}
-\AtBeginEnvironment{sphinximportant}{\needspace{4\baselineskip}}
-\AtBeginEnvironment{sphinxcaution}{\needspace{4\baselineskip}}
+\BeforeBeginEnvironment{sphinxadmonition}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinxnote}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinxwarning}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinxtip}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinximportant}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinxcaution}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinxLightBox}{\needspace{6\baselineskip}}
+\BeforeBeginEnvironment{sphinxHeavyBox}{\needspace{6\baselineskip}}
+% Allow long underscore-joined macros (CONFIG_*, NET_BUF_*) inside tables to wrap cleanly at '_'
+\NewCommandCopy{\zephyrzhorigtextunderscore}{\textunderscore}
+\newcommand{\zephyrzhtableunderscore}{\zephyrzhorigtextunderscore\hspace{0pt}}
+\AtBeginEnvironment{tabulary}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
+\AtBeginEnvironment{tabular}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
+\AtBeginEnvironment{longtable}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
+% Subtle, bookmark-safe English original link emitted at every document boundary in PDF
+\newcommand{\ZephyrEnglishLink}[1]{%
+  \par\nopagebreak\vspace{-0.3em}%
+  {\noindent\raggedleft\footnotesize\sffamily\color{black!50}%
+   \href{#1}{\textcolor{black!50}{英文原版\,\ensuremath{\nearrow}}}\par}%
+  \vspace{0.2em}\nopagebreak
+}
 \renewcommand{\contentsname}{目录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
@@ -372,6 +395,7 @@ _zh_preamble_body = r"""
     {\sffamily\Huge\bfseries}%
 }
 \makeatletter
+\renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{4.0em}}
 \appto\ps@normal{%
   \renewcommand{\chaptermark}[1]{%
     \markboth{\ifnum\value{chapter}>0 第~\thechapter~章\quad #1\else #1\fi}{}%

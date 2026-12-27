@@ -345,10 +345,17 @@ def _register_localized_skip_stubs(app: Sphinx) -> None:
         else:
             app.add_directive_to_domain(domain, name, stub, override=True)
 
+    is_pdf = os.environ.get("ZEPHYR_ZH_PDF") == "1"
+
     if _should_skip_doxygen(app):
         def _run_api_overview(self):
             para = nodes.paragraph()
-            para += nodes.Text("完整的 API 概览表未内置在离线 PDF 中，请查阅在线版本：")
+            prefix = (
+                "完整的 API 概览表未内置在离线 PDF 中，请查阅在线版本："
+                if is_pdf
+                else "本站精简版未内置完整 API 概览表，请查阅官方在线版本："
+            )
+            para += nodes.Text(prefix)
             para += _make_ext_ref(f"{upstream_base}/develop/api/overview.html", nodes.Text("在线 API 概览"))
             para += nodes.Text(" 或 ")
             para += _make_ext_ref(doxy_index_url, nodes.Text("Doxygen API 参考手册"))
@@ -360,14 +367,19 @@ def _register_localized_skip_stubs(app: Sphinx) -> None:
     if app.tags.has("skip_kconfig"):
         def _run_kconfig_search(self):
             para = nodes.paragraph()
-            para += nodes.Text("交互式 Kconfig 配置搜索未内置在离线 PDF 中，请查阅：")
+            prefix = (
+                "交互式 Kconfig 配置搜索未内置在离线 PDF 中，请查阅："
+                if is_pdf
+                else "本站精简版未内置交互式 Kconfig 搜索，请查阅："
+            )
+            para += nodes.Text(prefix)
             para += _make_ext_ref(f"{upstream_base}/kconfig.html", nodes.Text("在线 Kconfig 配置选项参考"))
             para += nodes.Text("。")
             return [nodes.note("", para)]
 
         _override_directive("kconfig", "search", _run_kconfig_search)
 
-    if os.environ.get("ZEPHYR_ZH_PDF") == "1" and not app.tags.has("skip_external_content"):
+    if is_pdf and not app.tags.has("skip_external_content"):
         def _run_empty(self):
             return []
 
@@ -509,14 +521,108 @@ def _on_builder_inited(app: Sphinx) -> None:
     _register_localized_skip_stubs(app)
 
 
+class _StripPdfSampleListings(SphinxPostTransform):
+    """Remove any remaining code-sample listing nodes in PDF mode before zephyr.domain resolves them."""
+
+    default_priority = 4
+
+    def run(self, **kwargs) -> None:
+        if os.environ.get("ZEPHYR_ZH_PDF") != "1":
+            return
+        for node in list(self.document.findall()):
+            if "codesamplelisting" in type(node).__name__.lower():
+                node.parent.remove(node)
+
+
+class _NormalizeUpstreamLinks(SphinxPostTransform):
+    """Fix malformed upstream URLs (e.g. v3.7.0 api_overview.py collapsing https:// -> https:/)
+    and inherited upstream anchor typos (e.g. #_stlink-adapter-firmware-update)."""
+
+    default_priority = 25
+
+    def run(self, **kwargs) -> None:
+        for ref in self.document.findall(nodes.reference):
+            refuri = ref.get("refuri")
+            if isinstance(refuri, str):
+                fixed = refuri
+                if fixed.startswith("https:/") and not fixed.startswith("https://"):
+                    fixed = "https://" + fixed[len("https:/") :].lstrip("/")
+                    ref["internal"] = False
+                elif fixed.startswith("http:/") and not fixed.startswith("http://"):
+                    fixed = "http://" + fixed[len("http:/") :].lstrip("/")
+                    ref["internal"] = False
+                if "/releases/tag//" in fixed:
+                    fixed = fixed.replace("/releases/tag//", "/releases/tag/")
+                if "#_stlink-adapter-firmware-update" in fixed:
+                    fixed = fixed.replace("#_stlink-adapter-firmware-update", "#stlink-adapter-firmware-update")
+                if fixed != refuri:
+                    ref["refuri"] = fixed
+            refid = ref.get("refid")
+            if refid == "_stlink-adapter-firmware-update":
+                ref["refid"] = "stlink-adapter-firmware-update"
+
+
+class _AutoLongtableForPdf(SphinxPostTransform):
+    """Promote tall top-level tables to Sphinx longtable in PDF mode so multi-row Kconfig/API
+    tables break cleanly across A4 pages instead of overflowing through the page footer."""
+
+    default_priority = 30
+
+    def run(self, **kwargs) -> None:
+        if os.environ.get("ZEPHYR_ZH_PDF") != "1":
+            return
+        unsafe_ancestors = (nodes.Admonition, nodes.footnote, nodes.citation, nodes.figure, nodes.table)
+        for tbl in self.document.findall(nodes.table):
+            classes = list(tbl.get("classes", []))
+            if "longtable" in classes or "tabular" in classes:
+                continue
+            parent = tbl.parent
+            nested = False
+            while parent is not None:
+                if isinstance(parent, unsafe_ancestors):
+                    nested = True
+                    break
+                parent = parent.parent
+            if nested:
+                continue
+            rows = list(tbl.findall(nodes.row))
+            if len(rows) >= 10 or len(tbl.astext()) >= 1200:
+                classes.append("longtable")
+                tbl["classes"] = classes
+
+
 def _on_html_page_context(app: Sphinx, pagename: str, templatename: str, context: dict, doctree) -> None:
-    """Expose whether a real .po file exists for this page so breadcrumbs never link to GitHub 404."""
+    """Expose validated .po path, exact upstream English page URL, and strip duplicate .mjs scripts."""
     repo_root = Path(os.environ.get("ZEPHYR_ZH_REPO", ".")).resolve()
     version = os.environ.get("ZEPHYR_ZH_VERSION", "4.5.0")
+    upstream_base = getattr(app, "_zh_upstream_base", f"https://docs.zephyrproject.org/{version}").rstrip("/")
+
     po_rel = Path("locale") / version / "zh_CN" / "LC_MESSAGES" / f"{pagename}.po"
-    exists = (repo_root / po_rel).is_file()
-    context["zh_po_exists"] = exists
+    context["zh_po_exists"] = (repo_root / po_rel).is_file()
     context["zh_po_path"] = po_rel.as_posix()
+
+    if pagename == "404":
+        upstream_url = f"{upstream_base}/index.html"
+    elif pagename == "genindex" or pagename.startswith("genindex-"):
+        upstream_url = f"{upstream_base}/genindex.html"
+    elif pagename == "search":
+        upstream_url = f"{upstream_base}/search.html"
+    else:
+        inv_docs = (getattr(app, "_zh_upstream_inv", None) or {}).get("std:doc") or {}
+        if inv_docs:
+            upstream_url = inv_docs.get(pagename) or inv_docs.get(pagename.lower()) or f"{upstream_base}/{pagename}.html"
+        else:
+            upstream_url = f"{upstream_base}/{pagename}.html"
+    context["zh_upstream_page_url"] = upstream_url
+
+    # Strip upstream v3.7.0 duplicate dark-mode-toggle.min.mjs (EdgeOne serves .mjs as octet-stream)
+    for key in ("script_files", "js_files"):
+        files = context.get(key)
+        if isinstance(files, list):
+            context[key] = [
+                f for f in files
+                if "dark-mode-toggle.min.mjs" not in str(getattr(f, "filename", f))
+            ]
 
 
 def setup(app: Sphinx) -> dict:
@@ -526,9 +632,12 @@ def setup(app: Sphinx) -> dict:
     app.connect("html-page-context", _on_html_page_context)
     app.connect("missing-reference", _resolve_missing_reference, priority=100)
     app.connect("missing-reference", _degrade_skipped_boards, priority=500)
+    app.add_post_transform(_StripPdfSampleListings)
     app.add_post_transform(_UpstreamCReferences)
     app.add_post_transform(_Pre4PlainTextCReferences)
     app.add_post_transform(_LocalizeZephyrDomainUI)
+    app.add_post_transform(_NormalizeUpstreamLinks)
+    app.add_post_transform(_AutoLongtableForPdf)
     return {
         "version": "0.1",
         "parallel_read_safe": True,

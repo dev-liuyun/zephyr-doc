@@ -536,6 +536,9 @@ def wrap_cortex_m_wide_table(doc_dir: Path) -> None:
             break
     if sec_idx is None:
         return
+    # Idempotency guard in case build_pdf.py is re-run against an existing checkout
+    if any(r"\begin{landscape}" in ln for ln in lines[max(0, sec_idx) : min(len(lines), sec_idx + 20)]):
+        return
     tbl_start = None
     for i in range(sec_idx + 1, min(len(lines), sec_idx + 30)):
         if re.match(r"^\+[-+]+\+\s*$", lines[i]):
@@ -554,13 +557,13 @@ def wrap_cortex_m_wide_table(doc_dir: Path) -> None:
     n_cols = lines[tbl_start].count("+") - 1
     if n_cols < 8:
         return
-    # Build proportional \X column spec summing to 100 (col 0 = 20%, rest shared equally)
+    # Build proportional ragged-right \X column spec summing to 100 (col 0 = 20%, rest shared equally)
     first_w = 20
     rem = 100 - first_w
     other_cols = n_cols - 1
     base_w, extra = divmod(rem, other_cols)
     widths = [first_w] + [base_w + (1 if k < extra else 0) for k in range(other_cols)]
-    colspec = "|" + "|".join(f"\\X{{{w}}}{{100}}" for w in widths) + "|"
+    colspec = "|" + "|".join(f">{{\\raggedright\\arraybackslash}}\\X{{{w}}}{{100}}" for w in widths) + "|"
     prefix_block = (
         "\n.. raw:: latex\n\n"
         "   \\begin{landscape}\\begingroup\\scriptsize\\setlength{\\tabcolsep}{2.5pt}\n\n"
@@ -575,48 +578,111 @@ def wrap_cortex_m_wide_table(doc_dir: Path) -> None:
     print(f"Wrapped {n_cols}-column Arm Cortex-M feature table in landscape ({colspec}).", flush=True)
 
 
-def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> None:
-    """Hard post-build quality gate verifying zero missing chars, zero LaTeX errors,
-    single-page Preface integrity, and zero raw TeX macro leaks."""
-    errors: list[str] = []
+def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
+    """Inject a subtle, bookmark-safe \\ZephyrEnglishLink{url} right after each
+    source document boundary (\\label{\\detokenize{<docname>::doc}}) in zephyr.tex."""
+    base = upstream_base.rstrip("/")
+    doc_label_re = re.compile(r"\\label\{\\detokenize\{([A-Za-z0-9_./-]+)::doc\}\}")
+    lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
+    out: list[str] = []
+    seen_docs: set[str] = set()
+    injected = 0
+    in_verbatim = False
+    skip_docs = {"index-tex", "security/security-citations", "build/dts/api/bindings"}
 
-    if log_file.is_file():
+    for ln in lines:
+        if "\\begin{sphinxVerbatim}" in ln or "\\begin{sphinxalltt}" in ln:
+            in_verbatim = True
+        elif "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
+            in_verbatim = False
+
+        out.append(ln)
+        if in_verbatim:
+            continue
+        m = doc_label_re.search(ln)
+        if not m:
+            continue
+        docname = m.group(1)
+        if docname in seen_docs or docname in skip_docs or docname.startswith("index-tex"):
+            continue
+        seen_docs.add(docname)
+        url = f"{base}/{docname}.html"
+        out.append(f"\\ZephyrEnglishLink{{{url}}}\n")
+        injected += 1
+
+    if injected:
+        tex_file.write_text("".join(out), encoding="utf-8")
+        print(f"Injected {injected} document-level English-original links into {tex_file.name}.", flush=True)
+
+
+def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> dict[str, int]:
+    """Hard post-build quality gate verifying zero missing chars, zero LaTeX errors,
+    zero undefined citations/references, single-page Preface integrity, and zero macro leaks."""
+    errors: list[str] = []
+    stats: dict[str, int] = {
+        "missing_chars": 0,
+        "latex_errors": 0,
+        "undefined_citations": 0,
+        "undefined_refs": 0,
+        "overfull_hbox_gt50": 0,
+        "overfull_vbox_gt50": 0,
+    }
+
+    if not log_file.is_file():
+        errors.append(f"Expected XeLaTeX log file missing: {log_file}")
+    else:
         log_txt = log_file.read_text(encoding="utf-8", errors="replace")
         missing_chars = re.findall(r"^Missing character:.*$", log_txt, flags=re.MULTILINE)
         latex_errs = re.findall(r"^! .*$", log_txt, flags=re.MULTILINE)
+        undef_cits = re.findall(r"LaTeX Warning: Citation `[^']+' .* undefined", log_txt)
+        undef_refs = re.findall(r"LaTeX Warning: (?:Hyper )?[Rr]eference `[^']+' .* undefined", log_txt)
+        hbox_vals = [float(x) for x in re.findall(r"Overfull \\hbox \(([0-9.]+)pt too wide\)", log_txt)]
+        vbox_vals = [float(x) for x in re.findall(r"Overfull \\vbox \(([0-9.]+)pt too high\)", log_txt)]
+
+        stats["missing_chars"] = len(missing_chars)
+        stats["latex_errors"] = len(latex_errs)
+        stats["undefined_citations"] = len(undef_cits)
+        stats["undefined_refs"] = len(undef_refs)
+        stats["overfull_hbox_gt50"] = sum(1 for v in hbox_vals if v > 50.0)
+        stats["overfull_vbox_gt50"] = sum(1 for v in vbox_vals if v > 50.0)
+
         if missing_chars:
             errors.append(f"Found {len(missing_chars)} Missing character warning(s), e.g.: {missing_chars[0]}")
         if latex_errs:
             errors.append(f"Found {len(latex_errs)} LaTeX error line(s), e.g.: {latex_errs[0]}")
+        if undef_cits:
+            errors.append(f"Found {len(undef_cits)} undefined citation(s), e.g.: {undef_cits[0]}")
+        if undef_refs:
+            errors.append(f"Found {len(undef_refs)} undefined reference(s), e.g.: {undef_refs[0]}")
 
     pdftotext_bin = shutil.which("pdftotext")
-    if pdftotext_bin:
+    if not pdftotext_bin:
+        errors.append("Required pdftotext binary not found in PATH for PDF content verification.")
+    else:
         p2 = subprocess.run(
             [pdftotext_bin, "-f", "2", "-l", "2", str(final_pdf), "-"],
             capture_output=True,
             text=True,
             check=False,
         )
+        if p2.returncode != 0:
+            errors.append(f"pdftotext failed on Page 2 (rc={p2.returncode}).")
         p2_txt = p2.stdout or ""
         if "译者序" not in p2_txt or "工程师流云" not in p2_txt:
             errors.append(
                 "Single-page Preface check failed on Page 2 (expected both '译者序' and '工程师流云' on Page 2)."
             )
-        p_sample = subprocess.run(
-            [pdftotext_bin, "-f", "15", "-l", "35", str(final_pdf), "-"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if r"\unhbox\voidb@x" in (p_sample.stdout or ""):
-            errors.append("Detected raw TeX macro leak '\\unhbox\\voidb@x' in Getting Started pages (15..35).")
         p_full = subprocess.run(
             [pdftotext_bin, str(final_pdf), "-"],
             capture_output=True,
             text=True,
             check=False,
         )
+        if p_full.returncode != 0:
+            errors.append(f"pdftotext failed on full PDF (rc={p_full.returncode}).")
         full_txt = p_full.stdout or ""
+        if r"\unhbox\voidb@x" in full_txt:
+            errors.append("Detected raw TeX macro leak '\\unhbox\\voidb@x' inside PDF!")
         if "ModuleNotFoundError:" in full_txt:
             errors.append("Detected Python ModuleNotFoundError traceback rendered inside PDF!")
         if "The API overview was skipped in this build." in full_txt:
@@ -624,7 +690,13 @@ def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> None:
 
     if errors:
         raise RuntimeError(f"PDF quality gate failed for v{version}:\n  - " + "\n  - ".join(errors))
-    print(f"PDF quality gate PASSED for v{version}: 0 missing chars, 0 LaTeX errors, single-page Preface OK, 0 macro leaks.", flush=True)
+    print(
+        f"PDF quality gate PASSED for v{version}: 0 missing chars, 0 LaTeX errors, "
+        f"0 undef refs/cits, single-page Preface OK, 0 macro leaks "
+        f"(hbox>50pt={stats['overfull_hbox_gt50']}, vbox>50pt={stats['overfull_vbox_gt50']}).",
+        flush=True,
+    )
+    return stats
 
 
 def wrap_oversized_tex_lines(tex_file: Path, threshold: int = 40_000) -> None:
@@ -774,7 +846,7 @@ def optimize_diagram_pdfs(latex_dir: Path, min_bytes: int = 30 * 1024) -> None:
     skip_names = {"zephyr.pdf", "logo-latex.pdf"}
     optimized = 0
     saved_bytes = 0
-    for pdf_path in sorted(latex_dir.glob("*.pdf")):
+    for pdf_path in sorted(latex_dir.rglob("*.pdf")):
         if pdf_path.name in skip_names or pdf_path.name.startswith("."):
             continue
         orig_size = pdf_path.stat().st_size
@@ -821,6 +893,14 @@ def optimize_diagram_pdfs(latex_dir: Path, min_bytes: int = 30 * 1024) -> None:
             f"(saved {saved_bytes / (1024 * 1024):.2f} MiB).",
             flush=True,
         )
+    remaining = sorted(
+        (p.stat().st_size, p.relative_to(latex_dir).as_posix())
+        for p in latex_dir.rglob("*.pdf")
+        if p.name not in skip_names and not p.name.startswith(".")
+    )
+    if remaining:
+        top_str = ", ".join(f"{name} ({sz / 1024:.0f} KiB)" for sz, name in remaining[-5:][::-1])
+        print(f"Top diagram PDFs after outlining: {top_str}", flush=True)
 
 
 def main() -> None:
@@ -946,6 +1026,7 @@ def main() -> None:
         raise RuntimeError(f"Expected generated LaTeX file not found: {tex_file}")
 
     fix_sphinxurl_hyphens(tex_file)
+    inject_pdf_english_links(tex_file, upstream_base)
     wrap_oversized_tex_lines(tex_file)
     install_zh_index_sanitizer(latex_dir)
     optimize_diagram_pdfs(latex_dir)
@@ -1035,7 +1116,7 @@ def main() -> None:
             )
 
     digest = sha256_file(final_pdf)
-    verify_built_pdf(final_pdf, log_file, args.version)
+    quality_stats = verify_built_pdf(final_pdf, log_file, args.version)
     sha_file = out_dir / f"zephyr-{args.version}-zh.pdf.sha256"
     sha_file.write_text(f"{digest}  {final_pdf.name}\n", encoding="utf-8")
 
@@ -1058,6 +1139,7 @@ def main() -> None:
         "edgeone_eligible": edgeone_eligible,
         "pages": pages,
         "sha256": digest,
+        "quality": quality_stats,
     }
     (out_dir / "pdf_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(

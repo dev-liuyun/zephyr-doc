@@ -805,6 +805,10 @@ function verifySingleVersion(version) {
   }
 
   console.log(`[${version}] 全仓校验完成: 共检查 ${files.length} 个 .po 文件 / ${checked} 条译文，失败 ${failed} 条。`);
+  if (files.length === 0 || checked === 0) {
+    console.error(`[FAIL][${version}] 未找到有效 .po 译文目录或译文条数为 0: ${path.relative(REPO_ROOT, localeDir)}`);
+    return failed + 1;
+  }
   return failed;
 }
 
@@ -812,6 +816,19 @@ function cmdVerify(flags = {}) {
   if (flags.all) {
     const versions = listAvailableVersions();
     let totalFailed = 0;
+    try {
+      const cfg = JSON.parse(fs.readFileSync(VERSIONS_FILE, "utf8"));
+      for (const item of cfg.versions || []) {
+        if (item.published !== false && item.version && !versions.includes(item.version)) {
+          console.error(`[FAIL] versions.json 已发布版本 ${item.version} 缺少 locale/${item.version}/zh_CN/LC_MESSAGES/ 目录。`);
+          totalFailed++;
+        }
+      }
+    } catch {}
+    if (versions.length === 0) {
+      console.error("[FAIL] locale/ 下未发现任何版本目录。");
+      process.exit(1);
+    }
     for (const ver of versions) {
       totalFailed += verifySingleVersion(ver);
     }

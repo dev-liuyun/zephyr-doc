@@ -44,7 +44,7 @@ fs.mkdirSync(workDir, { recursive: true });
 const zipPath = path.join(workDir, "site-dist.zip");
 
 console.log("1/3 拉取最新 origin/site 分支...");
-run("git", ["fetch", "--depth", "1", "origin", "site"], { GIT_TERMINAL_PROMPT: "0" });
+run("git", ["fetch", "--depth", "1", "origin", "+refs/heads/site:refs/remotes/origin/site"], { GIT_TERMINAL_PROMPT: "0" });
 
 console.log("2/3 打包静态站点 zip...");
 run("git", ["archive", "--format=zip", "-o", zipPath, "origin/site"]);
