@@ -463,13 +463,13 @@ def fix_sphinxurl_hyphens(tex_file: Path) -> None:
             fixed_urls += 1
         return f"{m.group(1)}{{{cleaned}}}"
 
-    def _escape_alltt_display(s: str) -> str:
-        # Escape LaTeX specials in display text inside sphinxalltt (already monospace)
+    def _format_alltt_url(s: str) -> str:
+        # Inside sphinxalltt, emit plain monospace text matching Sphinx's own token
+        # style (\sphinxhyphen{} for '-') so neither url.sty nor hyperref collides with
+        # alltt/xeCJK active characters (which otherwise leak \unhbox\voidb@x or fail
+        # with "Argument of \TU\. has an extra }").
         s = s.replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
-        s = re.sub(r"(?<!\\)_", r"\_", s)
-        s = re.sub(r"(?<!\\)%", r"\%", s)
-        s = re.sub(r"(?<!\\)#", r"\#", s)
-        s = re.sub(r"(?<!\\)&", r"\&", s)
+        s = s.replace("-", r"\sphinxhyphen{}")
         return s
 
     href_nolink_re = re.compile(
@@ -483,19 +483,12 @@ def fix_sphinxurl_hyphens(tex_file: Path) -> None:
         def _replace_href_nolink(m: re.Match) -> str:
             nonlocal fixed_urls
             fixed_urls += 1
-            href = m.group(1).replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
-            disp = _escape_alltt_display(m.group(2))
-            return f"\\sphinxhref{{{href}}}{{{disp}}}"
+            return _format_alltt_url(m.group(2))
 
         def _replace_in_alltt(m: re.Match) -> str:
             nonlocal fixed_urls
             fixed_urls += 1
-            cmd = m.group(1)
-            raw_url = m.group(2).replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
-            disp = _escape_alltt_display(raw_url)
-            if cmd == r"\sphinxnolinkurl":
-                return disp
-            return f"\\href{{{raw_url}}}{{{disp}}}"
+            return _format_alltt_url(m.group(2))
 
         block = href_nolink_re.sub(_replace_href_nolink, block)
         return url_re.sub(_replace_in_alltt, block)
