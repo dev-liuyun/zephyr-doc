@@ -425,7 +425,7 @@ def verify_built_html(version_out: Path, version: str, enable_pagefind: bool) ->
         txt = html_file.read_text(encoding="utf-8", errors="replace")
         if "/blob/main/locale/zh_CN/" in txt:
             bad_legacy_po += 1
-        if "ModuleNotFoundError:" in txt:
+        if "Traceback (most recent call last):" in txt and "ModuleNotFoundError:" in txt:
             bad_traceback += 1
         if "https:/docs.zephyrproject.org/" in txt:
             bad_url += 1

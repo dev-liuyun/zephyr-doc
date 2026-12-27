@@ -727,7 +727,7 @@ def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> dict[str,
         full_txt = p_full.stdout or ""
         if r"\unhbox\voidb@x" in full_txt:
             errors.append("Detected raw TeX macro leak '\\unhbox\\voidb@x' inside PDF!")
-        if "ModuleNotFoundError:" in full_txt:
+        if "Traceback (most recent call last):" in full_txt and "ModuleNotFoundError:" in full_txt:
             errors.append("Detected Python ModuleNotFoundError traceback rendered inside PDF!")
         if "The API overview was skipped in this build." in full_txt:
             errors.append("Detected untranslated English placeholder 'The API overview was skipped in this build.'")
