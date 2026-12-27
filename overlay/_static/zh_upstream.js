@@ -135,10 +135,155 @@
     );
   }
 
+  function waitForThemeSheet(mode) {
+    return new Promise(function (resolve) {
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      var target = null;
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute("href") || "";
+        if ((mode === "dark" && href.indexOf("dark.css") !== -1) ||
+            (mode === "light" && href.indexOf("light.css") !== -1)) {
+          target = links[i];
+          break;
+        }
+      }
+      if (!target || target.sheet) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { resolve(); });
+        });
+        return;
+      }
+      var done = false;
+      var finish = function () {
+        if (done) return;
+        done = true;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { resolve(); });
+        });
+      };
+      target.addEventListener("load", finish, { once: true });
+      target.addEventListener("error", finish, { once: true });
+      setTimeout(finish, 250);
+    });
+  }
+
+  function enhanceThemeToggle() {
+    var attach = function () {
+      var toggle = document.getElementById("dark-mode-toggle");
+      if (!toggle || !toggle.shadowRoot || toggle._zhRippleBound) return;
+      toggle._zhRippleBound = true;
+
+      // Pre-warm both theme CSS files in browser cache so switching never flashes unstyled white
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute("href") || "";
+        if (href.indexOf("light.css") !== -1 || href.indexOf("dark.css") !== -1) {
+          try { fetch(href, { credentials: "same-origin" }).catch(function () {}); } catch (err) {}
+        }
+      }
+
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      toggle.shadowRoot.addEventListener(
+        "click",
+        function (e) {
+          var el = e.target && e.target.closest ? e.target.closest("label[part]") : null;
+          if (!el) return;
+          var part = el.getAttribute("part") || "";
+          var nextMode = null;
+          var nextPermanent = null;
+          if (part === "lightThreeWayLabel" || part === "lightLabel") {
+            nextMode = "light";
+            nextPermanent = true;
+          } else if (part === "darkThreeWayLabel" || part === "darkLabel") {
+            nextMode = "dark";
+            nextPermanent = true;
+          } else if (part === "systemThreeWayLabel") {
+            nextMode = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+            nextPermanent = false;
+          } else if (part === "toggleLabel") {
+            nextMode = toggle.mode === "dark" ? "light" : "dark";
+            nextPermanent = true;
+          } else {
+            return;
+          }
+
+          var applyChange = function () {
+            toggle.permanent = nextPermanent;
+            toggle.mode = nextMode;
+            var radioPart = !nextPermanent
+              ? "systemThreeWayRadio"
+              : (nextMode === "dark" ? "darkThreeWayRadio" : "lightThreeWayRadio");
+            var radio = toggle.shadowRoot.querySelector('[part="' + radioPart + '"]');
+            if (radio) radio.checked = true;
+            toggle.dispatchEvent(new CustomEvent("colorschemechange", {
+              bubbles: true,
+              composed: true,
+              detail: { colorScheme: toggle.mode }
+            }));
+            toggle.dispatchEvent(new CustomEvent("permanentcolorscheme", {
+              bubbles: true,
+              composed: true,
+              detail: { permanent: toggle.permanent }
+            }));
+          };
+
+          var rect = el.getBoundingClientRect();
+          var x = rect.left + rect.width / 2;
+          var y = rect.top + rect.height / 2;
+          var endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          var visualChanged = toggle.mode !== nextMode;
+          if (!visualChanged || typeof document.startViewTransition !== "function" ||
+              (reducedMotion && reducedMotion.matches)) {
+            applyChange();
+            return;
+          }
+
+          var transition = document.startViewTransition(function () {
+            applyChange();
+            return waitForThemeSheet(nextMode);
+          });
+
+          transition.ready.then(function () {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  "circle(0px at " + x + "px " + y + "px)",
+                  "circle(" + endRadius + "px at " + x + "px " + y + "px)"
+                ]
+              },
+              {
+                duration: 460,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          }).catch(function () {});
+        },
+        true
+      );
+    };
+
+    if (window.customElements && customElements.whenDefined) {
+      customElements.whenDefined("dark-mode-toggle").then(function () {
+        setTimeout(attach, 0);
+      });
+    }
+    attach();
+  }
+
   function init() {
     injectHeadingEnglishLinks();
     injectMobileTopbarLink();
     injectFloatingLink();
+    enhanceThemeToggle();
     syncUpstreamLinks();
 
     window.addEventListener("hashchange", syncUpstreamLinks);
