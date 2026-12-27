@@ -366,8 +366,6 @@ _zh_preamble_body = r"""
 \newmarks\zephyrzhenurlmark
 \newcommand{\ZephyrSetEnUrl}[1]{\marks\zephyrzhenurlmark{\detokenize{#1}}}
 \newcommand{\ZephyrClearEnUrl}{\marks\zephyrzhenurlmark{\detokenize{NONE}}}
-\AtBeginEnvironment{sphinxthebibliography}{\ZephyrClearEnUrl}
-\AtBeginEnvironment{sphinxtheindex}{\ZephyrClearEnUrl}
 \makeatletter
 \newcommand{\zephyrzh@chapurl}{}
 \newcommand{\ZephyrSetChapterEnUrl}[1]{\xdef\zephyrzh@chapurl{\detokenize{#1}}}
@@ -411,7 +409,7 @@ _zh_preamble_body = r"""
   \fi
   \ifx\zephyrzh@enurl\@empty\else
     \ifx\zephyrzh@enurl\zephyrzh@none\else
-      {\footnotesize\sffamily\normalfont\href{\zephyrzh@enurl}{\textcolor{black!50}{英文原版\,\ensuremath{\nearrow}}}}%
+      {\normalfont\footnotesize\sffamily\href{\zephyrzh@enurl}{\textcolor{black!50}{英文原版\,\ensuremath{\nearrow}}}}%
     \fi
   \fi
 }

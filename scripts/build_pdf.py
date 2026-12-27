@@ -595,18 +595,18 @@ def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
     for idx, ln in enumerate(lines):
         if "\\begin{sphinxVerbatim}" in ln or "\\begin{sphinxalltt}" in ln:
             in_verb_scan = True
-        elif "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
-            in_verb_scan = False
-        if in_verb_scan:
-            continue
-        if ln.lstrip().startswith("\\chapter{"):
+        if not in_verb_scan and ln.lstrip().startswith("\\chapter{"):
             for look in range(idx, min(len(lines), idx + 5)):
+                if look > idx and lines[look].lstrip().startswith(("\\chapter{", "\\section{")):
+                    break
                 m = doc_label_re.search(lines[look])
                 if m:
                     docname = m.group(1)
                     if docname not in skip_docs and not docname.startswith("index-tex"):
                         chapter_url_by_line[idx] = f"{base}/{docname}.html"
                     break
+        if "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
+            in_verb_scan = False
 
     out: list[str] = []
     seen_docs: set[str] = set()
@@ -616,14 +616,18 @@ def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
     for idx, ln in enumerate(lines):
         if "\\begin{sphinxVerbatim}" in ln or "\\begin{sphinxalltt}" in ln:
             in_verbatim = True
-        elif "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
-            in_verbatim = False
 
         if idx in chapter_url_by_line:
             out.append(f"\\ZephyrSetChapterEnUrl{{{chapter_url_by_line[idx]}}}\n")
 
         if in_verbatim:
             out.append(ln)
+            if "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
+                in_verbatim = False
+            continue
+        if "\\begin{sphinxthebibliography}" in ln:
+            out.append(ln)
+            out.append("\\ZephyrClearEnUrl\n")
             continue
         m = doc_label_re.search(ln)
         if not m:
@@ -818,6 +822,10 @@ def sanitize_ind_bytes(data: bytes) -> bytes:
             del out[idx:]
 
     for line in lines:
+        if b"\\begin{sphinxtheindex}" in line:
+            out.append(line)
+            out.append(b"\\ZephyrClearEnUrl\n")
+            continue
         m_big = BIGLETTER_RE.match(line)
         if m_big and is_corrupt_or_non_ascii_heading(m_big.group(2)):
             if not emitted_zh:
