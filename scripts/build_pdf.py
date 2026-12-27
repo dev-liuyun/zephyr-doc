@@ -579,15 +579,19 @@ def wrap_cortex_m_wide_table(doc_dir: Path) -> None:
 
 
 def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
-    """Inject a subtle, bookmark-safe \\ZephyrEnglishLink{url} right after each
-    source document boundary (\\label{\\detokenize{<docname>::doc}}) in zephyr.tex."""
+    """Emit e-TeX \\ZephyrSetEnUrl{url} marks at every source document boundary
+    (\\label{\\detokenize{<docname>::doc}}) so every body page running header shows
+    a live 1-click '英文原版 ↗' link to that exact document, and emit \\ZephyrEnglishLink{url}
+    once under \\chapter headings (whose opening page uses headerless plain style)."""
     base = upstream_base.rstrip("/")
     doc_label_re = re.compile(r"\\label\{\\detokenize\{([A-Za-z0-9_./-]+)::doc\}\}")
     lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
     out: list[str] = []
     seen_docs: set[str] = set()
-    injected = 0
+    marked_docs = 0
+    chapter_links = 0
     in_verbatim = False
+    last_nonempty = ""
     skip_docs = {"index-tex", "security/security-citations", "build/dts/api/bindings"}
 
     for ln in lines:
@@ -602,26 +606,41 @@ def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
         m = doc_label_re.search(ln)
         if not m:
             out.append(ln)
+            if ln.strip():
+                last_nonempty = ln.strip()
             continue
         docname = m.group(1)
         if docname in seen_docs or docname in skip_docs or docname.startswith("index-tex"):
             out.append(ln)
+            if ln.strip():
+                last_nonempty = ln.strip()
             continue
         seen_docs.add(docname)
         url = f"{base}/{docname}.html"
-        # Insert right after the ::doc \label{...} and BEFORE any trailing \begin{description}/etc. on the same line
+        is_chapter = last_nonempty.startswith("\\chapter{")
+        inject_cmd = f"\\ZephyrSetEnUrl{{{url}}}"
+        if is_chapter:
+            inject_cmd += f"\n\\ZephyrEnglishLink{{{url}}}"
+            chapter_links += 1
+        # Insert right after ::doc \label{...} and BEFORE any trailing \begin{description}/etc. on the same line
         insert_pos = m.end()
         tail = ln[insert_pos:]
         if tail.strip():
-            out.append(ln[:insert_pos] + f"\n\\ZephyrEnglishLink{{{url}}}\n" + tail.lstrip())
+            out.append(ln[:insert_pos] + f"\n{inject_cmd}\n" + tail.lstrip())
         else:
             out.append(ln)
-            out.append(f"\\ZephyrEnglishLink{{{url}}}\n")
-        injected += 1
+            out.append(f"{inject_cmd}\n")
+        marked_docs += 1
+        if ln.strip():
+            last_nonempty = ln.strip()
 
-    if injected:
+    if marked_docs:
         tex_file.write_text("".join(out), encoding="utf-8")
-        print(f"Injected {injected} document-level English-original links into {tex_file.name}.", flush=True)
+        print(
+            f"Injected {marked_docs} running-header English URL marks "
+            f"(+ {chapter_links} chapter-page links) into {tex_file.name}.",
+            flush=True,
+        )
 
 
 def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> dict[str, int]:

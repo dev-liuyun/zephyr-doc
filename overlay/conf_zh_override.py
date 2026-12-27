@@ -362,7 +362,12 @@ _zh_preamble_body = r"""
 \AtBeginEnvironment{tabulary}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
 \AtBeginEnvironment{tabular}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
 \AtBeginEnvironment{longtable}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
-% Subtle, bookmark-safe English original link emitted at every document boundary in PDF
+% Running-header & chapter-page English original link (page-break exact via e-TeX \marks)
+\newmarks\zephyrzhenurlmark
+\newcommand{\ZephyrSetEnUrl}[1]{\marks\zephyrzhenurlmark{\detokenize{#1}}}
+\newcommand{\ZephyrClearEnUrl}{\marks\zephyrzhenurlmark{\detokenize{NONE}}}
+\AtBeginEnvironment{sphinxthebibliography}{\ZephyrClearEnUrl}
+\AtBeginEnvironment{sphinxtheindex}{\ZephyrClearEnUrl}
 \newcommand{\ZephyrEnglishLink}[1]{%
   \par\nopagebreak\vspace{-0.3em}%
   {\noindent\raggedleft\footnotesize\sffamily\color{black!50}%
@@ -395,11 +400,28 @@ _zh_preamble_body = r"""
     {\sffamily\Huge\bfseries}%
 }
 \makeatletter
+\edef\zephyrzh@none{\detokenize{NONE}}
+\newcommand{\zephyrzhheaderenlink}{%
+  \edef\zephyrzh@enurl{\firstmarks\zephyrzhenurlmark}%
+  \ifx\zephyrzh@enurl\@empty
+    \edef\zephyrzh@enurl{\topmarks\zephyrzhenurlmark}%
+  \fi
+  \ifx\zephyrzh@enurl\@empty\else
+    \ifx\zephyrzh@enurl\zephyrzh@none\else
+      {\footnotesize\sffamily\normalfont\href{\zephyrzh@enurl}{\textcolor{black!50}{英文原版\,\ensuremath{\nearrow}}}}%
+    \fi
+  \fi
+}
 \renewcommand*\l@subsection{\@dottedtocline{2}{3.8em}{4.0em}}
 \appto\ps@normal{%
   \renewcommand{\chaptermark}[1]{%
     \markboth{\ifnum\value{chapter}>0 第~\thechapter~章\quad #1\else #1\fi}{}%
   }%
+  \if@twoside
+    \fancyhead[RE,LO]{\zephyrzhheaderenlink}%
+  \else
+    \fancyhead[R]{\zephyrzhheaderenlink}%
+  \fi
 }
 \newcommand{\zephyrzhtableofcontents}{%
   \pagenumbering{roman}%
