@@ -33,7 +33,7 @@ Zephyr 是一套非常出色的嵌入式实时操作系统，但官方文档体�
 
 如果你愿意顺手改几句译文，或帮忙补全某个章节，随时欢迎提交 Pull Request：
 
-1. `v4.5.0` 译文位于 `locale/zh_CN/LC_MESSAGES/`，`v3.7.0 (LTS)` 译文位于 `locale/3.7.0/zh_CN/LC_MESSAGES/`，直接修改对应 `.po` 文件即可。
+1. `v4.5.0` 译文位于 `locale/4.5.0/zh_CN/LC_MESSAGES/`，`v3.7.0 (LTS)` 译文位于 `locale/3.7.0/zh_CN/LC_MESSAGES/`，直接修改对应 `.po` 文件即可。
 2. 校对与翻译时请参考术语表 [`config/glossary.json`](config/glossary.json)，并留意几条排版约定：
    - 保留 Sphinx 引用角色（如 `:ref:`、`:doc:`、`:c:func:`、`:kconfig:option:`、`:dtcompatible:`）中的目标标识，只翻译展示文字；
    - 行内代码与占位符（如 `%s`、`%(name)s`、`|version|`）保持原样；
@@ -56,7 +56,7 @@ node scripts/po-workbench.mjs verify --all
 ```text
 .
 ├── locale/
-│   ├── zh_CN/LC_MESSAGES/        # v4.5.0 中文 .po 翻译文件
+│   ├── 4.5.0/zh_CN/LC_MESSAGES/  # v4.5.0 中文 .po 翻译文件
 │   └── 3.7.0/zh_CN/LC_MESSAGES/  # v3.7.0 (LTS) 中文 .po 翻译文件
 ├── config/
 │   ├── glossary.json             # 术语表与不翻译清单

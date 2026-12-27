@@ -33,25 +33,16 @@ function getDefaultVersion() {
 
 function resolveLocaleDir(version) {
   const ver = version || getDefaultVersion();
-  const verDir = path.join(REPO_ROOT, "locale", ver, "zh_CN", "LC_MESSAGES");
-  if (fs.existsSync(verDir)) return verDir;
-  if (ver === "4.5.0") {
-    return path.join(REPO_ROOT, "locale", "zh_CN", "LC_MESSAGES");
-  }
-  return verDir;
+  return path.join(REPO_ROOT, "locale", ver, "zh_CN", "LC_MESSAGES");
 }
 
 function listAvailableVersions() {
   const seen = new Set();
   const list = [];
-  if (fs.existsSync(path.join(REPO_ROOT, "locale", "zh_CN", "LC_MESSAGES"))) {
-    seen.add("4.5.0");
-    list.push("4.5.0");
-  }
   const localeRoot = path.join(REPO_ROOT, "locale");
   if (fs.existsSync(localeRoot)) {
     for (const entry of fs.readdirSync(localeRoot, { withFileTypes: true })) {
-      if (!entry.isDirectory() || entry.name === "zh_CN") continue;
+      if (!entry.isDirectory()) continue;
       if (!/^\d+\.\d+\.\d+$/.test(entry.name)) continue;
       const lc = path.join(localeRoot, entry.name, "zh_CN", "LC_MESSAGES");
       if (fs.existsSync(lc) && !seen.has(entry.name)) {

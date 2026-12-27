@@ -99,13 +99,7 @@ _upstream_url = _versions_cfg.get("upstream_url", "https://docs.zephyrproject.or
 
 # 1. Sphinx i18n configuration (strict version isolation; never fallback to another version)
 language = "zh_CN"
-_ver_locale_dir = _zh_repo / "locale" / _zh_version
-if _ver_locale_dir.is_dir():
-    locale_dirs = [str(_ver_locale_dir)]
-elif _zh_version == "4.5.0":
-    locale_dirs = [str(_zh_repo / "locale")]
-else:
-    locale_dirs = [str(_ver_locale_dir)]
+locale_dirs = [str(_zh_repo / "locale" / _zh_version)]
 gettext_compact = False
 gettext_uuid = False
 gettext_additional_targets = ["literal-block"] if os.environ.get("ZEPHYR_ZH_TRANSLATE_LITERALS") == "1" else []

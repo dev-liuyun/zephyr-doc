@@ -513,11 +513,7 @@ def _on_html_page_context(app: Sphinx, pagename: str, templatename: str, context
     """Expose whether a real .po file exists for this page so breadcrumbs never link to GitHub 404."""
     repo_root = Path(os.environ.get("ZEPHYR_ZH_REPO", ".")).resolve()
     version = os.environ.get("ZEPHYR_ZH_VERSION", "4.5.0")
-    ver_dir = repo_root / "locale" / version
-    if ver_dir.is_dir() or version != "4.5.0":
-        po_rel = Path("locale") / version / "zh_CN" / "LC_MESSAGES" / f"{pagename}.po"
-    else:
-        po_rel = Path("locale") / "zh_CN" / "LC_MESSAGES" / f"{pagename}.po"
+    po_rel = Path("locale") / version / "zh_CN" / "LC_MESSAGES" / f"{pagename}.po"
     exists = (repo_root / po_rel).is_file()
     context["zh_po_exists"] = exists
     context["zh_po_path"] = po_rel.as_posix()

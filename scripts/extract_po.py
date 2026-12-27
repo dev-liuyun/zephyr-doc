@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Extract Sphinx gettext (.pot) from a Zephyr stable tag and sync filtered
-core catalogs into locale/zh_CN/LC_MESSAGES/*.po via sphinx-intl.
+core catalogs into locale/<version>/zh_CN/LC_MESSAGES/*.po via sphinx-intl.
 
 Intended to run on Linux (GitHub Actions or WSL).
 """
@@ -24,12 +24,7 @@ def parse_version_tuple(version: str) -> tuple[int, int, int]:
 
 
 def resolve_locale_root(repo_root: Path, version: str) -> Path:
-    ver_dir = repo_root / "locale" / version
-    if ver_dir.is_dir():
-        return ver_dir
-    if version == "4.5.0":
-        return repo_root / "locale"
-    return ver_dir
+    return repo_root / "locale" / version
 
 
 def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None) -> None:
@@ -192,7 +187,7 @@ def main() -> None:
 
     print(f"Filtered POT catalogs: kept={kept}, skipped={skipped}", flush=True)
 
-    # 5. Update locale/(<version>/)zh_CN/LC_MESSAGES/*.po
+    # 5. Update locale/<version>/zh_CN/LC_MESSAGES/*.po
     locale_dir = resolve_locale_root(repo_root, args.version)
     locale_dir.mkdir(parents=True, exist_ok=True)
     run(
