@@ -596,18 +596,27 @@ def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
         elif "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
             in_verbatim = False
 
-        out.append(ln)
         if in_verbatim:
+            out.append(ln)
             continue
         m = doc_label_re.search(ln)
         if not m:
+            out.append(ln)
             continue
         docname = m.group(1)
         if docname in seen_docs or docname in skip_docs or docname.startswith("index-tex"):
+            out.append(ln)
             continue
         seen_docs.add(docname)
         url = f"{base}/{docname}.html"
-        out.append(f"\\ZephyrEnglishLink{{{url}}}\n")
+        # Insert right after the ::doc \label{...} and BEFORE any trailing \begin{description}/etc. on the same line
+        insert_pos = m.end()
+        tail = ln[insert_pos:]
+        if tail.strip():
+            out.append(ln[:insert_pos] + f"\n\\ZephyrEnglishLink{{{url}}}\n" + tail.lstrip())
+        else:
+            out.append(ln)
+            out.append(f"\\ZephyrEnglishLink{{{url}}}\n")
         injected += 1
 
     if injected:
