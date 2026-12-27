@@ -7,6 +7,7 @@ Intended to run on Linux (GitHub Actions or WSL).
 """
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -479,6 +480,103 @@ def wrap_oversized_tex_lines(tex_file: Path, threshold: int = 40_000) -> None:
         )
 
 
+def install_zh_index_sanitizer(latex_dir: Path) -> None:
+    """Wrap makeindex in latexmkrc so invalid single-byte UTF-8 group headings
+    emitted by ASCII makeindex (e.g. '\\bigletter \\xe7') are merged into a
+    single valid UTF-8 '中文条目' group heading."""
+    helper = latex_dir / "fix_zh_index.py"
+    helper.write_text(
+        r'''#!/usr/bin/env python3
+"""Sanitize ASCII makeindex UTF-8 lead-byte headings in Sphinx .ind files."""
+
+import re
+import sys
+from pathlib import Path
+
+ZH_GROUP_BYTES = "中文条目".encode("utf-8")
+BIGLETTER_RE = re.compile(rb"^([ \t]*\\bigletter[ \t]+)(.+?)(\r?\n?)$")
+STYLEGROUP_RE = re.compile(rb"^([ \t]*\\sphinxstyleindexlettergroup\{)(.*?)(\}[ \t]*)(\r?\n?)$")
+
+
+def is_corrupt_or_non_ascii_heading(payload: bytes) -> bool:
+    stripped = payload.strip()
+    if stripped.startswith(b"{") and stripped.endswith(b"}"):
+        stripped = stripped[1:-1].strip()
+    if not stripped:
+        return False
+    # Valid ASCII headings (A-Z, Symbols, Numbers, \sphinxsymbolsname, etc.) stay untouched
+    if all(b < 0x80 for b in stripped):
+        return False
+    return True
+
+
+def sanitize_ind_bytes(data: bytes) -> bytes:
+    lines = data.splitlines(keepends=True)
+    out: list[bytes] = []
+    emitted_zh = False
+
+    def drop_trailing_indexspace() -> None:
+        # Remove whitespace + lone \indexspace immediately preceding a merged duplicate ZH group
+        idx = len(out) - 1
+        while idx >= 0 and out[idx].strip() == b"":
+            idx -= 1
+        if idx >= 0 and out[idx].strip() == b"\\indexspace":
+            del out[idx:]
+
+    for line in lines:
+        m_big = BIGLETTER_RE.match(line)
+        if m_big and is_corrupt_or_non_ascii_heading(m_big.group(2)):
+            if not emitted_zh:
+                out.append(m_big.group(1) + b"{" + ZH_GROUP_BYTES + b"}" + m_big.group(3))
+                emitted_zh = True
+            else:
+                drop_trailing_indexspace()
+            continue
+
+        m_grp = STYLEGROUP_RE.match(line)
+        if m_grp and is_corrupt_or_non_ascii_heading(m_grp.group(2)):
+            if not emitted_zh:
+                out.append(m_grp.group(1) + ZH_GROUP_BYTES + m_grp.group(3) + m_grp.group(4))
+                emitted_zh = True
+            else:
+                drop_trailing_indexspace()
+            continue
+
+        out.append(line)
+
+    return b"".join(out)
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        return
+    ind_path = Path(sys.argv[1])
+    if not ind_path.is_file():
+        return
+    raw = ind_path.read_bytes()
+    cleaned = sanitize_ind_bytes(raw)
+    if cleaned != raw:
+        ind_path.write_bytes(cleaned)
+
+
+if __name__ == "__main__":
+    main()
+''',
+        encoding="utf-8",
+    )
+
+    latexmkrc = latex_dir / "latexmkrc"
+    marker = "# --- ZEPHYR_ZH_INDEX_FIX ---"
+    existing = latexmkrc.read_text(encoding="utf-8") if latexmkrc.is_file() else ""
+    if marker not in existing:
+        patch = (
+            f"\n{marker}\n"
+            "$makeindex = 'makeindex -s python.ist %O -o %D %S && python3 fix_zh_index.py %D';\n"
+        )
+        latexmkrc.write_text(existing + patch, encoding="utf-8")
+        print("Installed UTF-8 index sanitizer hook into latexmkrc.", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--zephyr-dir", required=True, help="Path to cloned Zephyr repo")
@@ -546,6 +644,7 @@ def main() -> None:
     env["ZEPHYR_ZH_PAGEFIND"] = "0"
     env["ZEPHYR_ZH_COMPACT"] = "1"
     env["ZEPHYR_ZH_PDF"] = "1"
+    env["ZEPHYR_ZH_BUILD_DATE"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     cache_dir = repo_root / ".work" / "upstream_cache" / args.version
     inv_path = download_if_missing(
@@ -555,14 +654,13 @@ def main() -> None:
     )
     if inv_path:
         env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
-    if is_v4_plus:
-        tag_path = download_if_missing(
-            f"{upstream_base}/doxygen/html/zephyr.tag",
-            cache_dir / "zephyr.tag",
-            expected_prefix=b"<?xml",
-        )
-        if tag_path:
-            env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
+    tag_path = download_if_missing(
+        f"{upstream_base}/doxygen/html/zephyr.tag",
+        cache_dir / "zephyr.tag",
+        expected_prefix=b"<?xml",
+    )
+    if tag_path:
+        env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
 
     cmake_args = [
         "cmake",
@@ -590,6 +688,7 @@ def main() -> None:
         raise RuntimeError(f"Expected generated LaTeX file not found: {tex_file}")
 
     wrap_oversized_tex_lines(tex_file)
+    install_zh_index_sanitizer(latex_dir)
 
     # Run latexmk with halt-on-error + nonstopmode + file-line-error + idle/total watchdog
     make_env = env.copy()

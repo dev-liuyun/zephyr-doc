@@ -16,11 +16,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from docutils import nodes
+from docutils.parsers.rst import Directive as _RstDirective
+from docutils.parsers.rst import directives as _rst_directives
 from docutils.transforms import references as _docutils_refs
 from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.transforms.post_transforms import SphinxPostTransform
 from sphinx.util import docname_join, logging
+from sphinx.util.docutils import SphinxDirective
 from sphinx.util.inventory import InventoryFile
 
 logger = logging.getLogger(__name__)
@@ -146,13 +149,103 @@ def _make_ext_ref(url: str, contnode: nodes.Node) -> nodes.reference:
     return ref
 
 
+_BREATHE_DIRECTIVES = (
+    "doxygengroup",
+    "doxygenfunction",
+    "doxygenstruct",
+    "doxygenenum",
+    "doxygenunion",
+    "doxygentypedef",
+    "doxygenvariable",
+    "doxygendefine",
+    "doxygenfile",
+    "doxygenindex",
+    "doxygenpage",
+    "doxygennamespace",
+    "doxygenclass",
+    "autodoxygenindex",
+    "autodoxygenfile",
+)
+
+
+def _should_skip_doxygen(app: Sphinx) -> bool:
+    return bool(app.tags.has("skip_doxygen") or os.environ.get("ZEPHYR_ZH_SKIP_DOXYGEN") == "1")
+
+
+def _is_pre4_skip_doxygen(app: Sphinx) -> bool:
+    """True when running our pre-4.0 Doxygen skip fallback (without upstream zephyr.partial_build)."""
+    return (
+        os.environ.get("ZEPHYR_ZH_SKIP_DOXYGEN") == "1"
+        and "zephyr.partial_build" not in getattr(app, "extensions", {})
+    )
+
+
+def _register_pre4_doxygen_stubs(app: Sphinx) -> None:
+    """Stub Breathe directives & api-overview-table for pre-4.0 (e.g. v3.7.0 LTS) PDF builds."""
+    if not _is_pre4_skip_doxygen(app):
+        return
+
+    upstream_base = getattr(app, "_zh_upstream_base", "https://docs.zephyrproject.org/3.7.0").rstrip("/")
+    doxy_index_url = f"{upstream_base}/doxygen/html/index.html"
+
+    def _stub_directive(name: str, run_fn) -> None:
+        original = _rst_directives._directives.get(name)
+        if original is None:
+            std_domain = getattr(app.registry, "domains", {}).get("std")
+            if std_domain is not None:
+                original = getattr(std_domain, "directives", {}).get(name)
+        if isinstance(original, type) and issubclass(original, _RstDirective):
+            attrs = {"run": run_fn}
+        else:
+            original = SphinxDirective
+            attrs = {
+                "optional_arguments": 10,
+                "final_argument_whitespace": True,
+                "has_content": True,
+                "run": run_fn,
+            }
+        stub = type(f"ZhSkipped_{name.replace('-', '_')}", (original,), attrs)
+        app.add_directive(name, stub, override=True)
+
+    def _run_doxygengroup(self):
+        group_name = self.arguments[0].strip() if self.arguments else ""
+        url = _lookup_doxy(app, "group", group_name) if group_name else None
+        if not url:
+            url = doxy_index_url
+        label = f"在线 Doxygen API 参考（{group_name}）" if group_name else "在线 Doxygen API 参考"
+        para = nodes.paragraph()
+        para += nodes.Text("完整的 C API 签名与数据结构定义请查阅：")
+        para += _make_ext_ref(url, nodes.Text(label))
+        para += nodes.Text("。")
+        return [nodes.note("", para)]
+
+    def _run_empty(self):
+        return []
+
+    def _run_api_overview(self):
+        para = nodes.paragraph()
+        para += nodes.Text("完整 API 概览表未内置在离线 PDF 中，请查阅：")
+        para += _make_ext_ref(f"{upstream_base}/develop/api/overview.html", nodes.Text("在线 API 概览"))
+        para += nodes.Text(" 或 ")
+        para += _make_ext_ref(doxy_index_url, nodes.Text("Doxygen API 参考手册"))
+        para += nodes.Text("。")
+        return [nodes.note("", para)]
+
+    for dname in _BREATHE_DIRECTIVES:
+        _stub_directive(dname, _run_doxygengroup if dname == "doxygengroup" else _run_empty)
+    _stub_directive("api-overview-table", _run_api_overview)
+    logger.info(
+        f"zh_upstream_xref: stubbed {len(_BREATHE_DIRECTIVES)} Breathe directives + api-overview-table for pre-4.0 PDF"
+    )
+
+
 class _UpstreamCReferences(SphinxPostTransform):
     """Resolve C/C++ domain references via upstream Doxygen tag before partial_build strips them."""
 
     default_priority = 4
 
     def run(self, **kwargs) -> None:
-        if not self.app.tags.has("skip_doxygen"):
+        if not _should_skip_doxygen(self.app):
             return
 
         for node in list(self.document.findall(addnodes.pending_xref)):
@@ -163,6 +256,20 @@ class _UpstreamCReferences(SphinxPostTransform):
             url = _lookup_doxy(self.app, reftype, target)
             if url:
                 node.replace_self(_make_ext_ref(url, node[0].deepcopy()))
+
+
+class _Pre4PlainTextCReferences(SphinxPostTransform):
+    """Fallback for pre-4.0 skip_doxygen builds: degrade any unresolved C/C++ xref to plain text."""
+
+    default_priority = 6
+
+    def run(self, **kwargs) -> None:
+        if not _is_pre4_skip_doxygen(self.app):
+            return
+
+        for node in list(self.document.findall(addnodes.pending_xref)):
+            if node.get("refdomain") in ("c", "cpp"):
+                node.replace_self(node[0].deepcopy())
 
 
 def _resolve_missing_reference(app: Sphinx, env, node: addnodes.pending_xref, contnode: nodes.Node):
@@ -326,10 +433,11 @@ def _on_builder_inited(app: Sphinx) -> None:
     app._zh_upstream_base = upstream_base
     app._zh_diagram_blocks = _load_diagram_blocks(repo_root)
     app._zh_upstream_inv = _load_objects_inv(Path(inv_path_str), upstream_base) if inv_path_str else {}
-    if tag_path_str and app.tags.has("skip_doxygen"):
+    if tag_path_str and _should_skip_doxygen(app):
         app._zh_doxy_by_kind, app._zh_doxy_by_any = _load_doxy_tag(Path(tag_path_str), upstream_base)
     else:
         app._zh_doxy_by_kind, app._zh_doxy_by_any = {}, {}
+    _register_pre4_doxygen_stubs(app)
 
 
 def _on_html_page_context(app: Sphinx, pagename: str, templatename: str, context: dict, doctree) -> None:
@@ -354,6 +462,7 @@ def setup(app: Sphinx) -> dict:
     app.connect("missing-reference", _resolve_missing_reference, priority=100)
     app.connect("missing-reference", _degrade_skipped_boards, priority=500)
     app.add_post_transform(_UpstreamCReferences)
+    app.add_post_transform(_Pre4PlainTextCReferences)
     app.add_post_transform(_LocalizeZephyrDomainUI)
     return {
         "version": "0.1",
