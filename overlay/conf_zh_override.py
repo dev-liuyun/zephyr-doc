@@ -362,12 +362,21 @@ _zh_preamble_body = r"""
 \AtBeginEnvironment{tabulary}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
 \AtBeginEnvironment{tabular}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
 \AtBeginEnvironment{longtable}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
-% Running-header (normal pages) & footer (chapter plain pages) English original link via e-TeX \marks
+% Running-header (normal pages) & chapter-number line English original link via e-TeX \marks
 \newmarks\zephyrzhenurlmark
 \newcommand{\ZephyrSetEnUrl}[1]{\marks\zephyrzhenurlmark{\detokenize{#1}}}
 \newcommand{\ZephyrClearEnUrl}{\marks\zephyrzhenurlmark{\detokenize{NONE}}}
 \AtBeginEnvironment{sphinxthebibliography}{\ZephyrClearEnUrl}
 \AtBeginEnvironment{sphinxtheindex}{\ZephyrClearEnUrl}
+\makeatletter
+\newcommand{\zephyrzh@chapurl}{}
+\newcommand{\ZephyrSetChapterEnUrl}[1]{\xdef\zephyrzh@chapurl{\detokenize{#1}}}
+\newcommand{\zephyrzhchapenlink}{%
+  \ifx\zephyrzh@chapurl\@empty\else
+    \hfill{\footnotesize\sffamily\mdseries\href{\zephyrzh@chapurl}{\textcolor{black!50}{英文原版\,\ensuremath{\nearrow}}}}%
+  \fi
+}
+\makeatother
 \renewcommand{\contentsname}{目录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
@@ -377,7 +386,7 @@ _zh_preamble_body = r"""
 \renewcommand{\chaptername}{第}
 \titleformat{\chapter}[display]
   {\sffamily\Huge\bfseries\color{bg-color}}
-  {\sffamily\huge\bfseries 第~\thechapter~章}
+  {\sffamily\huge\bfseries 第~\thechapter~章\zephyrzhchapenlink}
   {20pt}
   {\sffamily\Huge\bfseries}
 \titleformat{name=\chapter,numberless}[block]
@@ -389,7 +398,7 @@ _zh_preamble_body = r"""
 \appto\appendix{%
   \titleformat{\chapter}[display]
     {\sffamily\Huge\bfseries\color{bg-color}}
-    {\sffamily\huge\bfseries 附录~\thechapter}
+    {\sffamily\huge\bfseries 附录~\thechapter\zephyrzhchapenlink}
     {20pt}
     {\sffamily\Huge\bfseries}%
 }
@@ -415,13 +424,6 @@ _zh_preamble_body = r"""
     \fancyhead[RE,LO]{\zephyrzhheaderenlink}%
   \else
     \fancyhead[R]{\zephyrzhheaderenlink}%
-  \fi
-}
-\appto\ps@plain{%
-  \if@twoside
-    \fancyfoot[RE,LO]{\zephyrzhheaderenlink}%
-  \else
-    \fancyfoot[L]{\zephyrzhheaderenlink}%
   \fi
 }
 \newcommand{\zephyrzhtableofcontents}{%

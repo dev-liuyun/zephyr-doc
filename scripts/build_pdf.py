@@ -580,22 +580,47 @@ def wrap_cortex_m_wide_table(doc_dir: Path) -> None:
 
 def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
     """Emit e-TeX \\ZephyrSetEnUrl{url} marks at every source document boundary
-    (\\label{\\detokenize{<docname>::doc}}) so every body page running header (and
-    chapter-opening plain footer) shows a 1-click '英文原版 ↗' link with zero body clutter."""
+    (\\label{\\detokenize{<docname>::doc}}) so every body page running header shows
+    a 1-click '英文原版 ↗' link, and emit \\ZephyrSetChapterEnUrl{url} right before
+    \\chapter{...} so headerless chapter-opening pages display '英文原版 ↗' flush-right
+    on the same baseline as '第 X 章' with zero vertical rhythm change."""
     base = upstream_base.rstrip("/")
     doc_label_re = re.compile(r"\\label\{\\detokenize\{([A-Za-z0-9_./-]+)::doc\}\}")
     lines = tex_file.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
+    skip_docs = {"index-tex", "security/security-citations", "build/dts/api/bindings"}
+
+    # Pre-scan \chapter{...} lines to pair each chapter with its upcoming ::doc docname
+    chapter_url_by_line: dict[int, str] = {}
+    in_verb_scan = False
+    for idx, ln in enumerate(lines):
+        if "\\begin{sphinxVerbatim}" in ln or "\\begin{sphinxalltt}" in ln:
+            in_verb_scan = True
+        elif "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
+            in_verb_scan = False
+        if in_verb_scan:
+            continue
+        if ln.lstrip().startswith("\\chapter{"):
+            for look in range(idx, min(len(lines), idx + 5)):
+                m = doc_label_re.search(lines[look])
+                if m:
+                    docname = m.group(1)
+                    if docname not in skip_docs and not docname.startswith("index-tex"):
+                        chapter_url_by_line[idx] = f"{base}/{docname}.html"
+                    break
+
     out: list[str] = []
     seen_docs: set[str] = set()
     marked_docs = 0
     in_verbatim = False
-    skip_docs = {"index-tex", "security/security-citations", "build/dts/api/bindings"}
 
-    for ln in lines:
+    for idx, ln in enumerate(lines):
         if "\\begin{sphinxVerbatim}" in ln or "\\begin{sphinxalltt}" in ln:
             in_verbatim = True
         elif "\\end{sphinxVerbatim}" in ln or "\\end{sphinxalltt}" in ln:
             in_verbatim = False
+
+        if idx in chapter_url_by_line:
+            out.append(f"\\ZephyrSetChapterEnUrl{{{chapter_url_by_line[idx]}}}\n")
 
         if in_verbatim:
             out.append(ln)
@@ -610,7 +635,7 @@ def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
             continue
         seen_docs.add(docname)
         url = f"{base}/{docname}.html"
-        inject_cmd = f"\\ZephyrSetEnUrl{{{url}}}"
+        inject_cmd = f"\\ZephyrSetEnUrl{{{url}}}\\ZephyrSetChapterEnUrl{{}}"
         # Insert right after ::doc \label{...} and BEFORE any trailing \begin{description}/etc. on the same line
         insert_pos = m.end()
         tail = ln[insert_pos:]
@@ -624,7 +649,8 @@ def inject_pdf_english_links(tex_file: Path, upstream_base: str) -> None:
     if marked_docs:
         tex_file.write_text("".join(out), encoding="utf-8")
         print(
-            f"Injected {marked_docs} running-header/footer English URL marks into {tex_file.name}.",
+            f"Injected {marked_docs} running-header English URL marks "
+            f"(+ {len(chapter_url_by_line)} chapter-line links) into {tex_file.name}.",
             flush=True,
         )
 
