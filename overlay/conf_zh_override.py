@@ -362,18 +362,12 @@ _zh_preamble_body = r"""
 \AtBeginEnvironment{tabulary}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
 \AtBeginEnvironment{tabular}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
 \AtBeginEnvironment{longtable}{\renewcommand{\textunderscore}{\zephyrzhtableunderscore}}
-% Running-header & chapter-page English original link (page-break exact via e-TeX \marks)
+% Running-header (normal pages) & footer (chapter plain pages) English original link via e-TeX \marks
 \newmarks\zephyrzhenurlmark
 \newcommand{\ZephyrSetEnUrl}[1]{\marks\zephyrzhenurlmark{\detokenize{#1}}}
 \newcommand{\ZephyrClearEnUrl}{\marks\zephyrzhenurlmark{\detokenize{NONE}}}
 \AtBeginEnvironment{sphinxthebibliography}{\ZephyrClearEnUrl}
 \AtBeginEnvironment{sphinxtheindex}{\ZephyrClearEnUrl}
-\newcommand{\ZephyrEnglishLink}[1]{%
-  \par\nopagebreak\vspace{-0.3em}%
-  {\noindent\raggedleft\footnotesize\sffamily\color{black!50}%
-   \href{#1}{\textcolor{black!50}{英文原版\,\ensuremath{\nearrow}}}\par}%
-  \vspace{0.2em}\nopagebreak
-}
 \renewcommand{\contentsname}{目录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
@@ -421,6 +415,13 @@ _zh_preamble_body = r"""
     \fancyhead[RE,LO]{\zephyrzhheaderenlink}%
   \else
     \fancyhead[R]{\zephyrzhheaderenlink}%
+  \fi
+}
+\appto\ps@plain{%
+  \if@twoside
+    \fancyfoot[RE,LO]{\zephyrzhheaderenlink}%
+  \else
+    \fancyfoot[L]{\zephyrzhheaderenlink}%
   \fi
 }
 \newcommand{\zephyrzhtableofcontents}{%
