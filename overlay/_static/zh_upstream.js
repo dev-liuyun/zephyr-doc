@@ -1,16 +1,22 @@
-/* Chinese <-> English original section-level jump helpers for Zephyr Chinese Docs */
+/* Chinese <-> English section-level jump & zero-flash circular ripple theme toggle */
 (function () {
-  var meta = document.querySelector('meta[name="zh-upstream-page"]');
-  if (!meta) return;
-  var baseUrl = (meta.getAttribute("content") || "").trim();
-  if (!baseUrl) return;
+  var baseUrl = "";
+  var isSpecialPage = false;
 
-  var isSpecialPage = /\/(index|genindex|search)\.html$/.test(baseUrl) &&
-    /(genindex|search|404)/.test(window.location.pathname);
+  function readMeta() {
+    var meta = document.querySelector('meta[name="zh-upstream-page"]');
+    if (!meta) return false;
+    baseUrl = (meta.getAttribute("content") || "").trim();
+    if (!baseUrl) return false;
+    isSpecialPage =
+      /\/(index|genindex|search)\.html$/.test(baseUrl) &&
+      /(genindex|search|404)/.test(window.location.pathname);
+    return true;
+  }
 
   function getSections() {
     return Array.prototype.slice.call(
-      document.querySelectorAll('.rst-content section[id], .rst-content div.section[id]')
+      document.querySelectorAll(".rst-content section[id], .rst-content div.section[id]")
     );
   }
 
@@ -31,7 +37,6 @@
     for (var i = 0; i < sections.length; i++) {
       var sec = sections[i];
       if (!sec.id) continue;
-      // Skip top-level page wrapper section (first h1) so top of page jumps cleanly without hash
       if (i === 0 && sec.querySelector(":scope > h1")) continue;
       var rect = sec.getBoundingClientRect();
       if (rect.top <= 120) {
@@ -49,6 +54,7 @@
   }
 
   function syncUpstreamLinks() {
+    if (!baseUrl) return "";
     var secId = getActiveSectionId();
     var url = buildTargetUrl(secId);
     var links = document.querySelectorAll("[data-zh-upstream-link]");
@@ -59,7 +65,7 @@
   }
 
   function injectHeadingEnglishLinks() {
-    if (isSpecialPage) return;
+    if (!baseUrl || isSpecialPage) return;
     var headings = document.querySelectorAll(
       ".rst-content section[id] > h1, .rst-content section[id] > h2, " +
       ".rst-content section[id] > h3, .rst-content section[id] > h4"
@@ -88,6 +94,7 @@
   }
 
   function injectMobileTopbarLink() {
+    if (!baseUrl) return;
     var navTop = document.querySelector(".wy-nav-top");
     if (!navTop || navTop.querySelector(".zh-mobile-en-link")) return;
     var a = document.createElement("a");
@@ -102,7 +109,7 @@
   }
 
   function injectFloatingLink() {
-    if (document.getElementById("zh-floating-en-btn")) return;
+    if (!baseUrl || document.getElementById("zh-floating-en-btn")) return;
     var a = document.createElement("a");
     a.id = "zh-floating-en-btn";
     a.className = "zh-floating-en-btn";
@@ -135,35 +142,48 @@
     );
   }
 
+  function findThemeLink(mode) {
+    var needle = mode === "dark" ? "dark.css" : "light.css";
+    var links = document.querySelectorAll('link[rel="stylesheet"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute("href") || "";
+      if (href.indexOf(needle) !== -1) return links[i];
+    }
+    return null;
+  }
+
   function waitForThemeSheet(mode) {
     return new Promise(function (resolve) {
-      var links = document.querySelectorAll('link[rel="stylesheet"]');
-      var target = null;
-      for (var i = 0; i < links.length; i++) {
-        var href = links[i].getAttribute("href") || "";
-        if ((mode === "dark" && href.indexOf("dark.css") !== -1) ||
-            (mode === "light" && href.indexOf("light.css") !== -1)) {
-          target = links[i];
-          break;
-        }
-      }
-      if (!target || target.sheet) {
+      var target = findThemeLink(mode);
+      var ready = function () {
         requestAnimationFrame(function () {
           requestAnimationFrame(function () { resolve(); });
         });
+      };
+      if (!target) {
+        ready();
+        return;
+      }
+      // Checking cssRules confirms the stylesheet is actually parsed & applied, not merely linked
+      var isLoaded = false;
+      try {
+        isLoaded = Boolean(target.sheet && target.sheet.cssRules && target.sheet.cssRules.length > 0);
+      } catch (err) {
+        isLoaded = Boolean(target.sheet);
+      }
+      if (isLoaded) {
+        ready();
         return;
       }
       var done = false;
       var finish = function () {
         if (done) return;
         done = true;
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () { resolve(); });
-        });
+        ready();
       };
       target.addEventListener("load", finish, { once: true });
       target.addEventListener("error", finish, { once: true });
-      setTimeout(finish, 250);
+      setTimeout(finish, 300);
     });
   }
 
@@ -174,13 +194,12 @@
       toggle._zhRippleBound = true;
 
       // Pre-warm both theme CSS files in browser cache so switching never flashes unstyled white
-      var links = document.querySelectorAll('link[rel="stylesheet"]');
-      for (var i = 0; i < links.length; i++) {
-        var href = links[i].getAttribute("href") || "";
-        if (href.indexOf("light.css") !== -1 || href.indexOf("dark.css") !== -1) {
-          try { fetch(href, { credentials: "same-origin" }).catch(function () {}); } catch (err) {}
+      ["light", "dark"].forEach(function (m) {
+        var lnk = findThemeLink(m);
+        if (lnk && lnk.href) {
+          try { fetch(lnk.href, { credentials: "same-origin" }).catch(function () {}); } catch (err) {}
         }
-      }
+      });
 
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -247,8 +266,16 @@
           }
 
           var transition = document.startViewTransition(function () {
-            applyChange();
-            return waitForThemeSheet(nextMode);
+            // Enable incoming stylesheet first, wait until parsed, then finalize toggle state
+            var incoming = findThemeLink(nextMode);
+            if (incoming) {
+              incoming.media = "all";
+              incoming.disabled = false;
+            }
+            return waitForThemeSheet(nextMode).then(function () {
+              applyChange();
+              return new Promise(function (r) { requestAnimationFrame(r); });
+            });
           });
 
           transition.ready.then(function () {
@@ -273,17 +300,20 @@
 
     if (window.customElements && customElements.whenDefined) {
       customElements.whenDefined("dark-mode-toggle").then(function () {
-        setTimeout(attach, 0);
+        attach();
+        setTimeout(attach, 50);
       });
     }
     attach();
   }
 
   function init() {
+    enhanceThemeToggle();
+    if (!readMeta()) return;
+
     injectHeadingEnglishLinks();
     injectMobileTopbarLink();
     injectFloatingLink();
-    enhanceThemeToggle();
     syncUpstreamLinks();
 
     window.addEventListener("hashchange", syncUpstreamLinks);
@@ -299,15 +329,19 @@
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if ((e.key || "").toLowerCase() !== "e") return;
       var tag = document.activeElement ? document.activeElement.tagName : "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
-          (document.activeElement && document.activeElement.isContentEditable)) {
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        (document.activeElement && document.activeElement.isContentEditable)
+      ) {
         return;
       }
       var modal = document.getElementById("zh-pagefind-modal");
       if (modal && !modal.hidden) return;
       e.preventDefault();
       var url = syncUpstreamLinks();
-      window.open(url, "_blank", "noopener,noreferrer");
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
     });
   }
 
