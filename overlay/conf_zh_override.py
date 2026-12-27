@@ -267,8 +267,6 @@ _zh_maketitle = r"""
   pdfsubject={Zephyr RTOS v\ZephyrZhVersion{}（\ZephyrZhChannel）简体中文技术文档},
 }
 \newgeometry{top=3cm,left=0cm,right=0cm,bottom=2.5cm}
-\begingroup
-\linespread{1.0}\selectfont
 
 \backgroundsetup{
   scale=2.3,
@@ -280,6 +278,9 @@ _zh_maketitle = r"""
 
 \thispagestyle{empty}
 \BgThispage
+
+\begingroup
+\linespread{1.0}\selectfont
 
 \noindent
 \begin{minipage}{2cm}

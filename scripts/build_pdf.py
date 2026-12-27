@@ -445,6 +445,26 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def fix_sphinxurl_hyphens(tex_file: Path) -> None:
+    """Fix upstream Sphinx parsed-literal bug where '-' inside \\sphinxurl{...} /
+    \\sphinxnolinkurl{...} is emitted as \\sphinxhyphen{} or \\- and leaks raw TeX macros."""
+    text = tex_file.read_text(encoding="utf-8", errors="replace")
+    fixed_count = 0
+
+    def _clean_url(m: re.Match) -> str:
+        nonlocal fixed_count
+        body = m.group(2)
+        cleaned = body.replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
+        if cleaned != body:
+            fixed_count += 1
+        return f"{m.group(1)}{{{cleaned}}}"
+
+    new_text = re.sub(r"(\\sphinx(?:no)?link?url|\\sphinxurl)\{([^{}]+)\}", _clean_url, text)
+    if fixed_count:
+        tex_file.write_text(new_text, encoding="utf-8")
+        print(f"Fixed {fixed_count} corrupted hyphen macro(s) inside \\sphinxurl in {tex_file.name}.", flush=True)
+
+
 def wrap_oversized_tex_lines(tex_file: Path, threshold: int = 40_000) -> None:
     """Break mega-long generated TeX lines (e.g. DT_TURBO_MODE dummy bindings labels)
     using '%\\n' so XeLaTeX never exceeds TeX's input buf_size."""
@@ -743,6 +763,7 @@ def main() -> None:
     if not tex_file.is_file():
         raise RuntimeError(f"Expected generated LaTeX file not found: {tex_file}")
 
+    fix_sphinxurl_hyphens(tex_file)
     wrap_oversized_tex_lines(tex_file)
     install_zh_index_sanitizer(latex_dir)
     optimize_diagram_pdfs(latex_dir)
