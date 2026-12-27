@@ -447,14 +447,15 @@ def sha256_file(path: Path) -> str:
 
 def fix_sphinxurl_hyphens(tex_file: Path) -> None:
     """Fix upstream Sphinx parsed-literal bug where '-' inside \\sphinxurl{...} /
-    \\sphinxnolinkurl{...} is emitted as \\sphinxhyphen{} or \\- and leaks raw TeX macros."""
+    \\sphinxnolinkurl{...} is active inside \\begin{sphinxalltt} (expanding to raw
+    '\\unhbox\\voidb@x...' tokens) or emitted as \\sphinxhyphen{}."""
     text = tex_file.read_text(encoding="utf-8", errors="replace")
     fixed_urls = 0
-    pattern = re.compile(
+    url_re = re.compile(
         r"(\\sphinx(?:nolink|link)?url)\{((?:\\sphinxhyphen\{\}|\\-|[^{}])+)\}"
     )
 
-    def _clean_url(m: re.Match) -> str:
+    def _clean_general(m: re.Match) -> str:
         nonlocal fixed_urls
         body = m.group(2)
         cleaned = body.replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
@@ -462,10 +463,52 @@ def fix_sphinxurl_hyphens(tex_file: Path) -> None:
             fixed_urls += 1
         return f"{m.group(1)}{{{cleaned}}}"
 
-    new_text = pattern.sub(_clean_url, text)
+    def _escape_alltt_display(s: str) -> str:
+        # Escape LaTeX specials in display text inside sphinxalltt (already monospace)
+        s = s.replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
+        s = re.sub(r"(?<!\\)_", r"\_", s)
+        s = re.sub(r"(?<!\\)%", r"\%", s)
+        s = re.sub(r"(?<!\\)#", r"\#", s)
+        s = re.sub(r"(?<!\\)&", r"\&", s)
+        return s
+
+    href_nolink_re = re.compile(
+        r"\\sphinxhref\{([^{}]+)\}\{\\sphinxnolinkurl\{((?:\\sphinxhyphen\{\}|\\-|[^{}])+)\}\}"
+    )
+
+    def _clean_alltt_block(block_match: re.Match) -> str:
+        nonlocal fixed_urls
+        block = block_match.group(0)
+
+        def _replace_href_nolink(m: re.Match) -> str:
+            nonlocal fixed_urls
+            fixed_urls += 1
+            href = m.group(1).replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
+            disp = _escape_alltt_display(m.group(2))
+            return f"\\sphinxhref{{{href}}}{{{disp}}}"
+
+        def _replace_in_alltt(m: re.Match) -> str:
+            nonlocal fixed_urls
+            fixed_urls += 1
+            cmd = m.group(1)
+            raw_url = m.group(2).replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
+            disp = _escape_alltt_display(raw_url)
+            if cmd == r"\sphinxnolinkurl":
+                return disp
+            return f"\\href{{{raw_url}}}{{{disp}}}"
+
+        block = href_nolink_re.sub(_replace_href_nolink, block)
+        return url_re.sub(_replace_in_alltt, block)
+
+    new_text = re.sub(
+        r"\\begin\{sphinxalltt\}[\s\S]*?\\end\{sphinxalltt\}",
+        _clean_alltt_block,
+        text,
+    )
+    new_text = url_re.sub(_clean_general, new_text)
     if fixed_urls:
         tex_file.write_text(new_text, encoding="utf-8")
-        print(f"Fixed corrupted hyphen macros in {fixed_urls} \\sphinxurl occurrence(s) in {tex_file.name}.", flush=True)
+        print(f"Fixed {fixed_urls} \\sphinxurl occurrence(s) in {tex_file.name}.", flush=True)
 
 
 def include_security_citations_for_pdf(doc_dir: Path) -> None:
@@ -574,6 +617,17 @@ def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> None:
         )
         if r"\unhbox\voidb@x" in (p_sample.stdout or ""):
             errors.append("Detected raw TeX macro leak '\\unhbox\\voidb@x' in Getting Started pages (15..35).")
+        p_full = subprocess.run(
+            [pdftotext_bin, str(final_pdf), "-"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        full_txt = p_full.stdout or ""
+        if "ModuleNotFoundError:" in full_txt:
+            errors.append("Detected Python ModuleNotFoundError traceback rendered inside PDF!")
+        if "The API overview was skipped in this build." in full_txt:
+            errors.append("Detected untranslated English placeholder 'The API overview was skipped in this build.'")
 
     if errors:
         raise RuntimeError(f"PDF quality gate failed for v{version}:\n  - " + "\n  - ".join(errors))
@@ -854,15 +908,24 @@ def main() -> None:
         cache_dir / "objects.inv",
         expected_prefix=b"# Sphinx inventory version",
     )
-    if inv_path:
-        env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
+    if not inv_path:
+        raise RuntimeError(
+            f"Required upstream objects.inv could not be downloaded from {upstream_base}/objects.inv; "
+            "aborting to avoid shipping broken cross-references."
+        )
+    env["ZEPHYR_ZH_OBJECTS_INV"] = str(inv_path)
+
     tag_path = download_if_missing(
         f"{upstream_base}/doxygen/html/zephyr.tag",
         cache_dir / "zephyr.tag",
         expected_prefix=b"<?xml",
     )
-    if tag_path:
-        env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
+    if not tag_path:
+        raise RuntimeError(
+            f"Required upstream zephyr.tag could not be downloaded from {upstream_base}/doxygen/html/zephyr.tag; "
+            "aborting to avoid shipping degraded C API references."
+        )
+    env["ZEPHYR_ZH_DOXY_TAG"] = str(tag_path)
 
     cmake_args = [
         "cmake",
@@ -878,7 +941,7 @@ def main() -> None:
         cmake_args.extend(
             [
                 "-DHW_FEATURES_TURBO_MODE=1",
-                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig -t skip_external_content",
+                "-DSPHINXOPTS_EXTRA=-t skip_doxygen -t skip_kconfig",
             ]
         )
     run(cmake_args, cwd=doc_dir, env=env)

@@ -62,12 +62,16 @@ if not _has_partial_build:
             breathe_projects = dict(globals()["breathe_projects"])
             breathe_projects["Zephyr"] = str(doxyrunner_outdir / "xml")
 
-# Selectively mount samples/ while skipping boards/ and snippets/ to stay well
-# under EdgeOne Pages' 20,000-file limit without disabling zephyr:code-sample*.
+# Selectively mount samples/ (HTML) or snippets/ (PDF) while skipping boards/ to stay
+# well under EdgeOne Pages' 20,000-file / 25 MiB limits without disabling zephyr:code-sample*.
 if (_zh_skip_boards or _zh_pdf) and not _skip_ext_tag:
-    _skip_prefixes = ("boards/", "snippets/")
-    if not _zh_include_samples or _zh_pdf:
-        _skip_prefixes = ("boards/", "snippets/", "samples/")
+    if _zh_pdf:
+        # Keep snippets/ (~12 pages) so 5.5.2 Built-in snippets stays 100% intact in PDF
+        _skip_prefixes = ("boards/", "samples/")
+    else:
+        _skip_prefixes = ("boards/", "snippets/")
+        if not _zh_include_samples:
+            _skip_prefixes = ("boards/", "snippets/", "samples/")
 
     if "external_content_contents" in globals():
         external_content_contents = [
@@ -199,6 +203,13 @@ graphviz_dot_args = [
     )
     for arg in globals().get("graphviz_dot_args", [])
 ]
+
+# 5c. Render Mermaid diagrams as crisp 2x PNG via mmdc in PDF builds (avoids rsvg-convert
+# dropping HTML <foreignObject> labels from Mermaid SVGs)
+_mermaid_puppeteer_cfg = os.environ.get("ZEPHYR_ZH_MERMAID_PUPPETEER_CFG", "").strip()
+if _zh_pdf and _mermaid_puppeteer_cfg and Path(_mermaid_puppeteer_cfg).is_file():
+    mermaid_output_format = "png"
+    mermaid_params = ["-p", _mermaid_puppeteer_cfg, "-b", "white", "-s", "2"]
 
 # 6. Chinese PDF (XeLaTeX + xeCJK + Noto CJK) configuration
 _zh_channel_key = str(_ver_item.get("channel", "stable")).strip().lower()

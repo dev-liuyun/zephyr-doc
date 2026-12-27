@@ -317,9 +317,77 @@ def _resolve_missing_reference(app: Sphinx, env, node: addnodes.pending_xref, co
     return None
 
 
+def _register_localized_skip_stubs(app: Sphinx) -> None:
+    """Replace English partial_build placeholders with concise Chinese notes + clickable
+    official links (works on both v4.5.0+ and v3.7.0), and stub code-sample-listing in PDF."""
+    upstream_base = getattr(app, "_zh_upstream_base", "https://docs.zephyrproject.org/4.5.0").rstrip("/")
+    doxy_index_url = f"{upstream_base}/doxygen/html/index.html"
+
+    def _override_directive(domain: str | None, name: str, run_fn) -> None:
+        if domain is None:
+            original = _rst_directives._directives.get(name)
+        else:
+            dom = getattr(app.registry, "domains", {}).get(domain)
+            original = getattr(dom, "directives", {}).get(name) if dom is not None else None
+        if isinstance(original, type) and issubclass(original, _RstDirective):
+            attrs = {"run": run_fn}
+        else:
+            original = SphinxDirective
+            attrs = {
+                "optional_arguments": 10,
+                "final_argument_whitespace": True,
+                "has_content": True,
+                "run": run_fn,
+            }
+        stub = type(f"ZhLocalized_{name.replace('-', '_')}", (original,), attrs)
+        if domain is None:
+            app.add_directive(name, stub, override=True)
+        else:
+            app.add_directive_to_domain(domain, name, stub, override=True)
+
+    if _should_skip_doxygen(app):
+        def _run_api_overview(self):
+            para = nodes.paragraph()
+            para += nodes.Text("完整的 API 概览表未内置在离线 PDF 中，请查阅在线版本：")
+            para += _make_ext_ref(f"{upstream_base}/develop/api/overview.html", nodes.Text("在线 API 概览"))
+            para += nodes.Text(" 或 ")
+            para += _make_ext_ref(doxy_index_url, nodes.Text("Doxygen API 参考手册"))
+            para += nodes.Text("。")
+            return [nodes.note("", para)]
+
+        _override_directive(None, "api-overview-table", _run_api_overview)
+
+    if app.tags.has("skip_kconfig"):
+        def _run_kconfig_search(self):
+            para = nodes.paragraph()
+            para += nodes.Text("交互式 Kconfig 配置搜索未内置在离线 PDF 中，请查阅：")
+            para += _make_ext_ref(f"{upstream_base}/kconfig.html", nodes.Text("在线 Kconfig 配置选项参考"))
+            para += nodes.Text("。")
+            return [nodes.note("", para)]
+
+        _override_directive("kconfig", "search", _run_kconfig_search)
+
+    if os.environ.get("ZEPHYR_ZH_PDF") == "1" and not app.tags.has("skip_external_content"):
+        def _run_empty(self):
+            return []
+
+        _override_directive("zephyr", "code-sample-listing", _run_empty)
+
+
 def _degrade_skipped_boards(app: Sphinx, env, node: addnodes.pending_xref, contnode: nodes.Node):
-    """Fallback degradation for board references when boards/ is selectively skipped."""
-    if os.environ.get("ZEPHYR_ZH_SKIP_BOARDS") != "1" or app.tags.has("skip_external_content"):
+    """Fallback degradation for board/sample references when boards/ or samples/ are skipped."""
+    if app.tags.has("skip_external_content"):
+        return None
+    if os.environ.get("ZEPHYR_ZH_PDF") == "1":
+        if node.get("refdomain") == "zephyr" and node.get("reftype") in (
+            "board",
+            "board-catalog",
+            "code-sample",
+            "code-sample-category",
+        ):
+            return contnode
+        return None
+    if os.environ.get("ZEPHYR_ZH_SKIP_BOARDS") != "1":
         return None
     if node.get("refdomain") == "zephyr" and node.get("reftype") in ("board", "board-catalog"):
         return contnode
@@ -438,6 +506,7 @@ def _on_builder_inited(app: Sphinx) -> None:
     else:
         app._zh_doxy_by_kind, app._zh_doxy_by_any = {}, {}
     _register_pre4_doxygen_stubs(app)
+    _register_localized_skip_stubs(app)
 
 
 def _on_html_page_context(app: Sphinx, pagename: str, templatename: str, context: dict, doctree) -> None:

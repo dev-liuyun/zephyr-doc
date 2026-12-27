@@ -81,7 +81,26 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r .work/zephyr/scripts/requirements-base.txt
           pip install -r .work/zephyr/doc/requirements.txt
+          pip install natsort
           test -d .work/.west || west init -l .work/zephyr
+
+      - name: Install Mermaid CLI (mmdc) using preinstalled Chrome
+        run: |
+          CHROME_BIN=$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)
+          if [ -n "${CHROME_BIN}" ]; then
+            PUPPETEER_SKIP_DOWNLOAD=true npm install -g @mermaid-js/mermaid-cli
+            mkdir -p .work
+            cat > .work/puppeteer-config.json <<EOF
+          {
+            "executablePath": "${CHROME_BIN}",
+            "args": ["--no-sandbox", "--disable-setuid-sandbox"]
+          }
+          EOF
+            echo "ZEPHYR_ZH_MERMAID_PUPPETEER_CFG=$(pwd)/.work/puppeteer-config.json" >> "$GITHUB_ENV"
+            mmdc --version
+          else
+            echo "::warning::No Chrome/Chromium binary found; Mermaid diagrams will be skipped."
+          fi
 
       - name: Build Chinese PDF via XeLaTeX + xeCJK + Noto CJK
         run: |
