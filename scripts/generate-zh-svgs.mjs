@@ -302,6 +302,19 @@ function centerDrawioForeignObjects(svg) {
   );
 }
 
+function addWhiteHaloToEdgeTexts(svg) {
+  // For Draw.io SVGs, <foreignObject> labels on arrows use background-color:#ffffff in browsers,
+  // while rsvg-convert (PDF) falls back to the sibling <text> element which lacks a background box.
+  // Add a crisp white stroke halo behind those <text> labels so arrow lines never cut through text.
+  return svg.replace(
+    /(<foreignObject\b[^>]*>[\s\S]*?background-color:#ffffff;[\s\S]*?<\/foreignObject>\s*<text\b)([^>]*>)/g,
+    (full, before, rest) => {
+      if (rest.includes("paint-order=")) return full;
+      return `${before} paint-order="stroke" stroke="#ffffff" stroke-width="5px" stroke-linejoin="round"${rest}`;
+    }
+  );
+}
+
 function localizeSvg(content, spec) {
   // Never mutate draw.io's embedded content="..." attribute (keep original metadata untouched)
   let savedContentAttr = null;
@@ -331,6 +344,7 @@ function localizeSvg(content, spec) {
 
   if (spec.centerDrawioLabels) {
     out = centerDrawioForeignObjects(out);
+    out = addWhiteHaloToEdgeTexts(out);
   }
 
   if (spec.visioCenterText) {

@@ -202,14 +202,16 @@ graphviz_dot_args = [
 
 # 6. Chinese PDF (XeLaTeX + xeCJK + Noto CJK) configuration
 _zh_channel_key = str(_ver_item.get("channel", "stable")).strip().lower()
-_zh_channel_text = "长期支持版 LTS" if _zh_channel_key == "lts" else "最新稳定版"
+_zh_channel_text = "长期支持版 LTS" if _zh_channel_key == "lts" else "稳定版"
 _zh_release_label = f"{_zh_version} (LTS)" if _zh_channel_key == "lts" else _zh_version
 _zh_build_date = (
     os.environ.get("ZEPHYR_ZH_BUILD_DATE", "").strip()
     or datetime.now(timezone.utc).strftime("%Y-%m-%d")
 )
-if _zh_pdf and _zh_channel_key == "lts":
-    release = _zh_release_label
+if _zh_pdf:
+    today = _zh_build_date
+    if _zh_channel_key == "lts":
+        release = _zh_release_label
 
 latex_engine = "xelatex"
 latex_use_xindy = False
@@ -263,7 +265,7 @@ _zh_maketitle = r"""
 \hypersetup{
   pageanchor=false,
   pdftitle={Zephyr Project 中文文档（v\ZephyrZhVersion）},
-  pdfauthor={The Zephyr Project Contributors · 中文翻译：工程师流云（zephyr.lyiot.cn）},
+  pdfauthor={The Zephyr Project Contributors · 中文翻译：工程师流云},
   pdfsubject={Zephyr RTOS v\ZephyrZhVersion{}（\ZephyrZhChannel）简体中文技术文档},
 }
 \newgeometry{top=3cm,left=0cm,right=0cm,bottom=2.5cm}
@@ -302,7 +304,7 @@ _zh_maketitle = r"""
   \begin{minipage}{9.6cm}
     \raggedleft
     \large \@author\\
-    中文翻译：工程师流云（zephyr.lyiot.cn）\\
+    中文翻译：工程师流云\\
     \@date
   \end{minipage}
   \hspace{0.3cm}%
@@ -324,6 +326,7 @@ _zh_preamble_body = r"""
 \usepackage[some]{background}
 \usepackage{booktabs}
 \usepackage{etoolbox}
+\usepackage{needspace}
 \usepackage{titlesec}
 \usepackage{pdflscape}
 \usepackage{newunicodechar}
@@ -332,6 +335,12 @@ _zh_preamble_body = r"""
 \setcounter{tocdepth}{2}
 \linespread{1.2}
 \AtBeginEnvironment{sphinxVerbatim}{\linespread{1.0}\selectfont}
+\AtBeginEnvironment{sphinxadmonition}{\needspace{4\baselineskip}}
+\AtBeginEnvironment{sphinxnote}{\needspace{4\baselineskip}}
+\AtBeginEnvironment{sphinxwarning}{\needspace{4\baselineskip}}
+\AtBeginEnvironment{sphinxtip}{\needspace{4\baselineskip}}
+\AtBeginEnvironment{sphinximportant}{\needspace{4\baselineskip}}
+\AtBeginEnvironment{sphinxcaution}{\needspace{4\baselineskip}}
 \renewcommand{\contentsname}{目录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
@@ -350,6 +359,13 @@ _zh_preamble_body = r"""
   {0pt}
   {\sffamily\Huge\bfseries}
 \titlespacing*{\chapter}{0pt}{50pt}{40pt}
+\appto\appendix{%
+  \titleformat{\chapter}[display]
+    {\sffamily\Huge\bfseries\color{bg-color}}
+    {\sffamily\huge\bfseries 附录~\thechapter}
+    {20pt}
+    {\sffamily\Huge\bfseries}%
+}
 \makeatletter
 \appto\ps@normal{%
   \renewcommand{\chaptermark}[1]{%
@@ -383,24 +399,25 @@ _zh_preamble_body = r"""
 \newunicodechar{×}{\texorpdfstring{\ensuremath{\times}}{×}}
 \newunicodechar{μ}{\texorpdfstring{\ensuremath{\mu}}{μ}}
 \newunicodechar{Ω}{\texorpdfstring{\ensuremath{\Omega}}{Ω}}
-% Strip decorative emoji bullets & modifiers from introduction/index.rst to eliminate tofu boxes
-\newunicodechar{🌐}{}
-\newunicodechar{📧}{}
-\newunicodechar{📖}{}
-\newunicodechar{🚀}{}
-\newunicodechar{🙋}{}
+% Replace decorative emoji bullets from introduction/index.rst with clean uniform bullets
+% (modifiers U+1F3FD & U+FE0F map to empty so multi-codepoint emojis emit a single bullet)
+\newunicodechar{🌐}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{📧}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{📖}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{🚀}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{🙋}{{\color{bg-color}\textbullet}\ }
 \newunicodechar{🏽}{}
-\newunicodechar{💻}{}
-\newunicodechar{📦}{}
-\newunicodechar{🤝}{}
-\newunicodechar{💬}{}
-\newunicodechar{📬}{}
-\newunicodechar{📚}{}
-\newunicodechar{🐛}{}
-\newunicodechar{🔒}{}
-\newunicodechar{🛡}{}
-\newunicodechar{⚠}{}
-\newunicodechar{📺}{}
+\newunicodechar{💻}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{📦}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{🤝}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{💬}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{📬}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{📚}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{🐛}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{🔒}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{🛡}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{⚠}{{\color{bg-color}\textbullet}\ }
+\newunicodechar{📺}{{\color{bg-color}\textbullet}\ }
 \newunicodechar{^^^^fe0f}{}
 \sloppy
 \emergencystretch=3em

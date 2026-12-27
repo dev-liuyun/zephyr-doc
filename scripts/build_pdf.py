@@ -449,20 +449,135 @@ def fix_sphinxurl_hyphens(tex_file: Path) -> None:
     """Fix upstream Sphinx parsed-literal bug where '-' inside \\sphinxurl{...} /
     \\sphinxnolinkurl{...} is emitted as \\sphinxhyphen{} or \\- and leaks raw TeX macros."""
     text = tex_file.read_text(encoding="utf-8", errors="replace")
-    fixed_count = 0
+    fixed_urls = 0
+    pattern = re.compile(
+        r"(\\sphinx(?:nolink|link)?url)\{((?:\\sphinxhyphen\{\}|\\-|[^{}])+)\}"
+    )
 
     def _clean_url(m: re.Match) -> str:
-        nonlocal fixed_count
+        nonlocal fixed_urls
         body = m.group(2)
         cleaned = body.replace(r"\sphinxhyphen{}", "-").replace(r"\-", "-")
         if cleaned != body:
-            fixed_count += 1
+            fixed_urls += 1
         return f"{m.group(1)}{{{cleaned}}}"
 
-    new_text = re.sub(r"(\\sphinx(?:no)?link?url|\\sphinxurl)\{([^{}]+)\}", _clean_url, text)
-    if fixed_count:
+    new_text = pattern.sub(_clean_url, text)
+    if fixed_urls:
         tex_file.write_text(new_text, encoding="utf-8")
-        print(f"Fixed {fixed_count} corrupted hyphen macro(s) inside \\sphinxurl in {tex_file.name}.", flush=True)
+        print(f"Fixed corrupted hyphen macros in {fixed_urls} \\sphinxurl occurrence(s) in {tex_file.name}.", flush=True)
+
+
+def include_security_citations_for_pdf(doc_dir: Path) -> None:
+    """Include orphan security/security-citations.rst in PDF toctree so Sphinx LaTeX emits
+    \\bibitem entries instead of leaving 26 broken [?] citations in Chapter 9."""
+    cit_rst = doc_dir / "security" / "security-citations.rst"
+    sec_idx = doc_dir / "security" / "index.rst"
+    if not (cit_rst.is_file() and sec_idx.is_file()):
+        return
+    cit_txt = cit_rst.read_text(encoding="utf-8")
+    if cit_txt.startswith(":orphan:\n"):
+        cit_rst.write_text(cit_txt[len(":orphan:\n") :].lstrip("\n"), encoding="utf-8")
+    idx_txt = sec_idx.read_text(encoding="utf-8")
+    if "security-citations" not in idx_txt:
+        idx_txt = idx_txt.rstrip() + "\n   security-citations.rst\n"
+        sec_idx.write_text(idx_txt, encoding="utf-8")
+        print("Included security/security-citations.rst in security/index.rst for PDF citations.", flush=True)
+
+
+def wrap_cortex_m_wide_table(doc_dir: Path) -> None:
+    """Wrap the mega-wide Arm Cortex-M feature matrix grid table in landscape + scaled columns
+    so all Cortex-M0..M85 columns render cleanly inside A4 PDF instead of clipping 822pt off-page."""
+    rst_path = doc_dir / "hardware" / "arch" / "arm_cortex_m.rst"
+    if not rst_path.is_file():
+        return
+    lines = rst_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    # Locate the "Key supported features" heading and the grid table immediately following it
+    sec_idx = None
+    for i, ln in enumerate(lines):
+        if ln.strip() == "Key supported features":
+            sec_idx = i
+            break
+    if sec_idx is None:
+        return
+    tbl_start = None
+    for i in range(sec_idx + 1, min(len(lines), sec_idx + 30)):
+        if re.match(r"^\+[-+]+\+\s*$", lines[i]):
+            tbl_start = i
+            break
+    if tbl_start is None:
+        return
+    tbl_end = tbl_start
+    for i in range(tbl_start, len(lines)):
+        if lines[i].startswith(("+", "|")):
+            tbl_end = i
+        elif lines[i].strip() == "":
+            break
+        else:
+            break
+    n_cols = lines[tbl_start].count("+") - 1
+    if n_cols < 8:
+        return
+    # Build proportional \X column spec summing to 100 (col 0 = 20%, rest shared equally)
+    first_w = 20
+    rem = 100 - first_w
+    other_cols = n_cols - 1
+    base_w, extra = divmod(rem, other_cols)
+    widths = [first_w] + [base_w + (1 if k < extra else 0) for k in range(other_cols)]
+    colspec = "|" + "|".join(f"\\X{{{w}}}{{100}}" for w in widths) + "|"
+    prefix_block = (
+        "\n.. raw:: latex\n\n"
+        "   \\begin{landscape}\\begingroup\\scriptsize\\setlength{\\tabcolsep}{2.5pt}\n\n"
+        f".. tabularcolumns:: {colspec}\n\n"
+    )
+    suffix_block = (
+        "\n.. raw:: latex\n\n"
+        "   \\endgroup\\end{landscape}\n\n"
+    )
+    new_lines = lines[:tbl_start] + [prefix_block] + lines[tbl_start : tbl_end + 1] + [suffix_block] + lines[tbl_end + 1 :]
+    rst_path.write_text("".join(new_lines), encoding="utf-8")
+    print(f"Wrapped {n_cols}-column Arm Cortex-M feature table in landscape ({colspec}).", flush=True)
+
+
+def verify_built_pdf(final_pdf: Path, log_file: Path, version: str) -> None:
+    """Hard post-build quality gate verifying zero missing chars, zero LaTeX errors,
+    single-page Preface integrity, and zero raw TeX macro leaks."""
+    errors: list[str] = []
+
+    if log_file.is_file():
+        log_txt = log_file.read_text(encoding="utf-8", errors="replace")
+        missing_chars = re.findall(r"^Missing character:.*$", log_txt, flags=re.MULTILINE)
+        latex_errs = re.findall(r"^! .*$", log_txt, flags=re.MULTILINE)
+        if missing_chars:
+            errors.append(f"Found {len(missing_chars)} Missing character warning(s), e.g.: {missing_chars[0]}")
+        if latex_errs:
+            errors.append(f"Found {len(latex_errs)} LaTeX error line(s), e.g.: {latex_errs[0]}")
+
+    pdftotext_bin = shutil.which("pdftotext")
+    if pdftotext_bin:
+        p2 = subprocess.run(
+            [pdftotext_bin, "-f", "2", "-l", "2", str(final_pdf), "-"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        p2_txt = p2.stdout or ""
+        if "译者序" not in p2_txt or "工程师流云" not in p2_txt:
+            errors.append(
+                "Single-page Preface check failed on Page 2 (expected both '译者序' and '工程师流云' on Page 2)."
+            )
+        p_sample = subprocess.run(
+            [pdftotext_bin, "-f", "15", "-l", "35", str(final_pdf), "-"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r"\unhbox\voidb@x" in (p_sample.stdout or ""):
+            errors.append("Detected raw TeX macro leak '\\unhbox\\voidb@x' in Getting Started pages (15..35).")
+
+    if errors:
+        raise RuntimeError(f"PDF quality gate failed for v{version}:\n  - " + "\n  - ".join(errors))
+    print(f"PDF quality gate PASSED for v{version}: 0 missing chars, 0 LaTeX errors, single-page Preface OK, 0 macro leaks.", flush=True)
 
 
 def wrap_oversized_tex_lines(tex_file: Path, threshold: int = 40_000) -> None:
@@ -619,21 +734,27 @@ def optimize_diagram_pdfs(latex_dir: Path, min_bytes: int = 30 * 1024) -> None:
         if orig_size < min_bytes:
             continue
         opt_path = pdf_path.with_suffix(".opt.pdf")
-        res = subprocess.run(
-            [
-                gs_bin,
-                "-sDEVICE=pdfwrite",
-                "-dNoOutputFonts",
-                "-dNOPAUSE",
-                "-dBATCH",
-                "-dQUIET",
-                f"-sOutputFile={opt_path}",
-                str(pdf_path),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            res = subprocess.run(
+                [
+                    gs_bin,
+                    "-sDEVICE=pdfwrite",
+                    "-dNoOutputFonts",
+                    "-dNOPAUSE",
+                    "-dBATCH",
+                    "-dQUIET",
+                    f"-sOutputFile={opt_path}",
+                    str(pdf_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=60,
+            )
+        except subprocess.TimeoutExpired:
+            print(f"WARNING: Ghostscript -dNoOutputFonts timed out on {pdf_path.name}; keeping original.", flush=True)
+            opt_path.unlink(missing_ok=True)
+            continue
         if res.returncode == 0 and opt_path.is_file():
             new_size = opt_path.stat().st_size
             if 512 < new_size < orig_size:
@@ -643,6 +764,8 @@ def optimize_diagram_pdfs(latex_dir: Path, min_bytes: int = 30 * 1024) -> None:
             else:
                 opt_path.unlink(missing_ok=True)
         else:
+            if res.returncode != 0:
+                print(f"WARNING: Ghostscript failed on {pdf_path.name} (rc={res.returncode}); keeping original.", flush=True)
             opt_path.unlink(missing_ok=True)
 
     if optimized:
@@ -687,6 +810,9 @@ def main() -> None:
         g_txt = glossary_rst.read_text(encoding="utf-8")
         g_txt = g_txt.replace("   :sorted:\n", "")
         glossary_rst.write_text(g_txt, encoding="utf-8")
+
+    include_security_citations_for_pdf(doc_dir)
+    wrap_cortex_m_wide_table(doc_dir)
 
     # Overlay localized core SVG diagrams into PDF source tree as well (only overwrite existing upstream SVGs)
     zh_images_dir = repo_root / "overlay" / "images_zh"
@@ -769,9 +895,10 @@ def main() -> None:
     optimize_diagram_pdfs(latex_dir)
 
     preface_src = repo_root / "overlay" / "pdf_preface_zh.tex"
-    if preface_src.is_file():
-        shutil.copy2(preface_src, latex_dir / "pdf_preface_zh.inc")
-        print("Staged overlay/pdf_preface_zh.tex -> pdf_preface_zh.inc.", flush=True)
+    if not preface_src.is_file():
+        raise RuntimeError(f"Required PDF preface file not found: {preface_src}")
+    shutil.copy2(preface_src, latex_dir / "pdf_preface_zh.inc")
+    print("Staged overlay/pdf_preface_zh.tex -> pdf_preface_zh.inc.", flush=True)
 
     # Run latexmk with halt-on-error + nonstopmode + file-line-error + idle/total watchdog
     make_env = env.copy()
@@ -852,6 +979,7 @@ def main() -> None:
             )
 
     digest = sha256_file(final_pdf)
+    verify_built_pdf(final_pdf, log_file, args.version)
     sha_file = out_dir / f"zephyr-{args.version}-zh.pdf.sha256"
     sha_file.write_text(f"{digest}  {final_pdf.name}\n", encoding="utf-8")
 
