@@ -251,57 +251,47 @@ _zh_maketitle = r"""
 \ifHy@pageanchor\def\sphinxrestorepageanchorsetting{\Hy@pageanchortrue}\fi
 \hypersetup{
   pageanchor=false,
-  pdftitle={Zephyr RTOS v\ZephyrZhVersion\ 中文文档},
-  pdfauthor={Zephyr Project 社区 · 中文翻译（zephyr.lyiot.cn）},
+  pdftitle={Zephyr Project 中文文档（v\ZephyrZhVersion）},
+  pdfauthor={The Zephyr Project Contributors · 中文翻译（zephyr.lyiot.cn）},
   pdfsubject={Zephyr RTOS v\ZephyrZhVersion{}（\ZephyrZhChannel）简体中文技术文档},
 }
-\newgeometry{top=2.6cm,left=2.4cm,right=2.4cm,bottom=2.4cm}
+\newgeometry{top=3cm,left=0cm,right=0cm,bottom=2.5cm}
 \begin{titlepage}
 \thispagestyle{empty}
-\noindent{\color{bg-color}\rule{\textwidth}{5pt}}\par
-\vspace{1.2cm}
 \noindent
-\begin{minipage}[c]{3.6cm}
-  \IfFileExists{logo-latex.pdf}{\includegraphics[width=3.4cm]{logo-latex.pdf}}{\sphinxlogo}
-\end{minipage}
-\hfill
-\begin{minipage}[c]{11.6cm}
-  \raggedleft
-  {\color{bg-color}\large\bfseries\sffamily ZEPHYR RTOS DOCUMENTATION}\\[0.35em]
-  {\color{black!55}\normalsize 非官方简体中文翻译版}
-\end{minipage}
-\par
-\vspace{2.8cm}
-{\color{bg-color}\fontsize{32}{40}\selectfont\bfseries Zephyr RTOS 中文文档\par}
-\vspace{0.9cm}
-\noindent\colorbox{bg-color}{%
-  \parbox{0.96\textwidth}{%
-    \vspace{0.45em}\hspace{0.7em}%
-    {\color{white}\Large\bfseries v\ZephyrZhVersion\quad ·\quad \ZephyrZhChannel}%
-    \vspace{0.45em}%
-  }%
-}\par
-\vspace{1.2cm}
-{\color{black!75}\large 面向嵌入式与物联网开发者的开源实时操作系统技术手册\par}
-\vspace{0.5cm}
-{\color{black!55}\normalsize 涵盖内核调度、设备树、Kconfig、构建系统、连接性协议栈、驱动与功能安全\par}
-\vfill
-{\color{bg-color!40}\rule{\textwidth}{0.6pt}}\par
-\vspace{0.7cm}
-\noindent
-\begin{minipage}[b]{0.62\textwidth}
+\begin{minipage}[c]{2cm}
+  {\color{bg-color}\rule{2cm}{1.7cm}}
+\end{minipage}%
+\hspace{0.25cm}%
+\begin{minipage}[c]{3cm}
+  \IfFileExists{logo-latex.pdf}{\includegraphics[width=3cm]{logo-latex.pdf}}{\sphinxlogo}
+\end{minipage}%
+\hspace{0.35cm}%
+\begin{minipage}[c]{14.6cm}
   \raggedright
-  {\color{black!80}\normalsize\textbf{在线阅读}：\href{\ZephyrZhSiteUrl/\ZephyrZhVersion/}{\texttt{\ZephyrZhSiteUrl/\ZephyrZhVersion/}}}\\[0.35em]
-  {\color{black!70}\small 译文仓库：\href{\ZephyrZhRepoUrl}{\texttt{\ZephyrZhRepoUrl}}}\\[0.25em]
-  {\color{black!55}\footnotesize 基于 Zephyr 官方文档翻译 · 沿用 Apache-2.0 开源协议}
+  {\Huge\bfseries Zephyr Project 中文文档}\\[0.3em]
+  {\LARGE 发行版本 \ZephyrZhReleaseLabel}
 \end{minipage}
-\hfill
-\begin{minipage}[b]{0.35\textwidth}
-  \raggedleft
-  {\color{bg-color}\normalsize\bfseries Zephyr 中文文档维护团队}\\[0.35em]
-  {\color{black!65}\small 构建日期：\ZephyrZhBuildDate}\\[0.25em]
-  {\color{black!55}\footnotesize 发行版本：\ZephyrZhReleaseLabel}
-\end{minipage}
+
+\vspace{5.2cm}
+\noindent\hspace*{0.2cm}%
+\IfFileExists{logo-latex.pdf}{%
+  \includegraphics[width=19.6cm,trim=0pt 141.5pt 350pt 0pt,clip]{logo-latex.pdf}%
+}{}
+
+\vfill
+\begin{flushright}
+  \begin{minipage}[c]{9.5cm}
+    \raggedleft
+    {\large The Zephyr Project Contributors}\\[0.2em]
+    {\normalsize 中文翻译 · \href{\ZephyrZhSiteUrl}{\texttt{zephyr.lyiot.cn}}}\\[0.2em]
+    {\normalsize \ZephyrZhBuildDate}
+  \end{minipage}%
+  \hspace{0.35cm}%
+  \begin{minipage}[c]{1.5cm}
+    {\color{bg-color}\rule{1.5cm}{1.3cm}}
+  \end{minipage}
+\end{flushright}
 \end{titlepage}
 \restoregeometry
 \setcounter{footnote}{0}
@@ -329,17 +319,15 @@ _zh_preamble_body = r"""
 \renewcommand{\chaptername}{第}
 \titleformat{\chapter}[display]
   {\normalfont\Huge\bfseries\color{bg-color}}
-  {\Large 第~\thechapter~章}
-  {0.4em}
+  {\huge\bfseries 第~\thechapter~章}
+  {18pt}
   {\Huge\bfseries}
-  [\vspace{0.35em}{\color{bg-color}\titlerule[0.8pt]}]
 \titleformat{name=\chapter,numberless}[block]
   {\normalfont\Huge\bfseries\color{bg-color}}
   {}
   {0pt}
   {\Huge\bfseries}
-  [\vspace{0.35em}{\color{bg-color}\titlerule[0.8pt]}]
-\titlespacing*{\chapter}{0pt}{8pt}{22pt}
+\titlespacing*{\chapter}{0pt}{20pt}{30pt}
 \makeatletter
 \appto\ps@normal{%
   \renewcommand{\chaptermark}[1]{%
