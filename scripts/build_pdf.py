@@ -690,13 +690,18 @@ def main() -> None:
     wrap_oversized_tex_lines(tex_file)
     install_zh_index_sanitizer(latex_dir)
 
+    preface_src = repo_root / "overlay" / "pdf_preface_zh.tex"
+    if preface_src.is_file():
+        shutil.copy2(preface_src, latex_dir / "pdf_preface_zh.inc")
+        print("Staged overlay/pdf_preface_zh.tex -> pdf_preface_zh.inc.", flush=True)
+
     # Run latexmk with halt-on-error + nonstopmode + file-line-error + idle/total watchdog
     make_env = env.copy()
     make_env["LATEXMKOPTS"] = "-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape"
     make_env["buf_size"] = "2000000"
     make_env["save_size"] = "200000"
     rc, timed_out, timeout_reason, hint_line = run_with_idle_watchdog(
-        ["make", "all-pdf"],
+        ["make", "zephyr.pdf"],
         cwd=latex_dir,
         env=make_env,
         idle_timeout=180,

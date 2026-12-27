@@ -223,10 +223,8 @@ latex_documents = [
     ),
 ]
 
-latex_additional_files = list(globals().get("latex_additional_files", []))
-_preface_tex_file = _zh_repo / "overlay" / "pdf_preface_zh.tex"
-if _preface_tex_file.is_file() and str(_preface_tex_file) not in latex_additional_files:
-    latex_additional_files.append(str(_preface_tex_file))
+# Preface is copied as pdf_preface_zh.inc by scripts/build_pdf.py so Sphinx's
+# latex/Makefile $(wildcard *.tex) does not try to compile it as a standalone PDF.
 
 latex_elements = dict(globals().get("latex_elements", {}))
 _existing_sphinxsetup = str(latex_elements.get("sphinxsetup", "")).strip()
@@ -351,7 +349,7 @@ _zh_preamble_body = r"""
 \newcommand{\zephyrzhtableofcontents}{%
   \pagenumbering{roman}%
   \pagestyle{plain}%
-  \IfFileExists{pdf_preface_zh.tex}{\input{pdf_preface_zh.tex}}{}%
+  \IfFileExists{pdf_preface_zh.inc}{\input{pdf_preface_zh.inc}}{}%
   \if@openright\cleardoublepage\else\clearpage\fi
   \begingroup
     \parskip \z@skip
