@@ -1,7 +1,7 @@
 # Zephyr RTOS 中文文档
 
 > 在线阅读：**[https://zephyr.lyiot.cn](https://zephyr.lyiot.cn)**（[v4.5.0 最新稳定版](https://zephyr.lyiot.cn/4.5.0/) · [v3.7.0 LTS 长期支持版](https://zephyr.lyiot.cn/3.7.0/)）  
-> 离线 PDF：**[zephyr-4.5.0-zh.pdf](https://zephyr.lyiot.cn/4.5.0/zephyr.pdf)**（1,980 页 / 16.62 MiB）· **[zephyr-3.7.0-zh.pdf](https://github.com/lyiot/zephyr-docs-zh/releases/download/pdf-v3.7.0/zephyr-3.7.0-zh.pdf)**（4,020 页 / 28.65 MiB，[GitHub Releases](https://github.com/lyiot/zephyr-docs-zh/releases)）  
+> 离线 PDF：**[zephyr-4.5.0-zh.pdf](https://zephyr.lyiot.cn/4.5.0/zephyr.pdf)**（2,092 页 / 18.19 MiB）· **[zephyr-3.7.0-zh.pdf](https://zephyr.lyiot.cn/3.7.0/zephyr.pdf)**（1,494 页 / 18.09 MiB，含《译者序》与中文矢量图表，[GitHub Releases 备份](https://github.com/lyiot/zephyr-docs-zh/releases)）  
 > 当前维护版本：**`v4.5.0`**（最新稳定版）+ **`v3.7.0 (LTS)`**（长期支持版），同步自 [Zephyr Project 官方文档](https://docs.zephyrproject.org/)
 
 Zephyr 是一套非常出色的嵌入式实时操作系统，但官方文档体量庞大，初次查阅门槛不低。本仓库基于 Sphinx 原生 i18n（`.po`）管线维护稳定版中文文档，并集成 Pagefind 中文全文检索，希望让查阅、学习和对照原版文档都变得更轻松一些。
