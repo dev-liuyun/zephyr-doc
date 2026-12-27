@@ -217,8 +217,8 @@ latex_documents = [
     (
         "index-tex",
         "zephyr.tex",
-        f"Zephyr {_zh_version} 中文文档",
-        "Zephyr 中文文档维护团队（zephyr.lyiot.cn）",
+        "Zephyr Project 中文文档",
+        "The Zephyr Project Contributors · 中文翻译（zephyr.lyiot.cn）",
         "manual",
     ),
 ]
@@ -256,43 +256,45 @@ _zh_maketitle = r"""
   pdfsubject={Zephyr RTOS v\ZephyrZhVersion{}（\ZephyrZhChannel）简体中文技术文档},
 }
 \newgeometry{top=3cm,left=0cm,right=0cm,bottom=2.5cm}
-\begin{titlepage}
+
+\backgroundsetup{
+  scale=2.3,
+  contents={\IfFileExists{logo-latex.pdf}{\raisebox{3.48cm}[10.66cm][0pt]{\includegraphics[width=\textwidth,trim=0pt 143pt 0pt 0pt,clip]{logo-latex.pdf}}}{\sphinxlogo}},
+  opacity=0.2,
+  angle=0,
+  position={0.25\textwidth,-0.4\textheight}
+}
+
 \thispagestyle{empty}
+\BgThispage
+
 \noindent
-\begin{minipage}[c]{2cm}
-  {\color{bg-color}\rule{2cm}{1.7cm}}
-\end{minipage}%
-\hspace{0.25cm}%
-\begin{minipage}[c]{3cm}
-  \IfFileExists{logo-latex.pdf}{\includegraphics[width=3cm]{logo-latex.pdf}}{\sphinxlogo}
-\end{minipage}%
-\hspace{0.35cm}%
-\begin{minipage}[c]{14.6cm}
-  \raggedright
-  {\Huge\bfseries Zephyr Project 中文文档}\\[0.3em]
-  {\LARGE 发行版本 \ZephyrZhReleaseLabel}
+\begin{minipage}{2cm}
+  \color{bg-color} \rule{2cm}{1.7cm}
+\end{minipage}
+\hspace{0.2cm}
+\begin{minipage}{3cm}
+  \sphinxlogo
+\end{minipage}
+\hspace{0.2cm}
+\begin{minipage}{15cm}
+  \Huge \textbf{\@title}\\
+  \LARGE \py@release\releaseinfo
 \end{minipage}
 
-\vspace{5.2cm}
-\noindent\hspace*{0.2cm}%
-\IfFileExists{logo-latex.pdf}{%
-  \includegraphics[width=19.6cm,trim=0pt 141.5pt 350pt 0pt,clip]{logo-latex.pdf}%
-}{}
+\vspace{21cm}
 
-\vfill
 \begin{flushright}
-  \begin{minipage}[c]{9.5cm}
+  \begin{minipage}{8.5cm}
     \raggedleft
-    {\large The Zephyr Project Contributors}\\[0.2em]
-    {\normalsize 中文翻译 · \href{\ZephyrZhSiteUrl}{\texttt{zephyr.lyiot.cn}}}\\[0.2em]
-    {\normalsize \ZephyrZhBuildDate}
-  \end{minipage}%
-  \hspace{0.35cm}%
-  \begin{minipage}[c]{1.5cm}
-    {\color{bg-color}\rule{1.5cm}{1.3cm}}
+    \large \@author\\\@date
+  \end{minipage}
+  \hspace{0.3cm}%
+  \begin{minipage}{1.5cm}
+    \color{bg-color} \rule{1.5cm}{1.3cm}
   \end{minipage}
 \end{flushright}
-\end{titlepage}
+
 \restoregeometry
 \setcounter{footnote}{0}
 \clearpage
@@ -302,6 +304,7 @@ _zh_maketitle = r"""
 """
 
 _zh_preamble_body = r"""
+\usepackage[some]{background}
 \usepackage{booktabs}
 \usepackage{etoolbox}
 \usepackage{titlesec}
@@ -320,14 +323,14 @@ _zh_preamble_body = r"""
 \titleformat{\chapter}[display]
   {\normalfont\Huge\bfseries\color{bg-color}}
   {\huge\bfseries 第~\thechapter~章}
-  {18pt}
+  {20pt}
   {\Huge\bfseries}
 \titleformat{name=\chapter,numberless}[block]
   {\normalfont\Huge\bfseries\color{bg-color}}
   {}
   {0pt}
   {\Huge\bfseries}
-\titlespacing*{\chapter}{0pt}{20pt}{30pt}
+\titlespacing*{\chapter}{0pt}{50pt}{40pt}
 \makeatletter
 \appto\ps@normal{%
   \renewcommand{\chaptermark}[1]{%
