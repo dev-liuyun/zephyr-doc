@@ -218,7 +218,7 @@ latex_documents = [
         "index-tex",
         "zephyr.tex",
         "Zephyr Project 中文文档",
-        "The Zephyr Project Contributors · 中文翻译（zephyr.lyiot.cn）",
+        "The Zephyr Project Contributors",
         "manual",
     ),
 ]
@@ -228,6 +228,17 @@ latex_documents = [
 
 latex_elements = dict(globals().get("latex_elements", {}))
 _existing_sphinxsetup = str(latex_elements.get("sphinxsetup", "")).strip()
+if "HeaderFamily=" in _existing_sphinxsetup:
+    _existing_sphinxsetup = _existing_sphinxsetup.replace(
+        r"HeaderFamily=\rmfamily\bfseries",
+        r"HeaderFamily=\sffamily\bfseries",
+    )
+else:
+    _existing_sphinxsetup = (
+        f"{_existing_sphinxsetup},HeaderFamily=\\sffamily\\bfseries"
+        if _existing_sphinxsetup
+        else r"HeaderFamily=\sffamily\bfseries"
+    )
 if "TitleColor=" not in _existing_sphinxsetup:
     _existing_sphinxsetup = (
         f"{_existing_sphinxsetup},TitleColor={{HTML}}{{333f67}}"
@@ -252,10 +263,12 @@ _zh_maketitle = r"""
 \hypersetup{
   pageanchor=false,
   pdftitle={Zephyr Project 中文文档（v\ZephyrZhVersion）},
-  pdfauthor={The Zephyr Project Contributors · 中文翻译（zephyr.lyiot.cn）},
+  pdfauthor={The Zephyr Project Contributors · 中文翻译：工程师流云（zephyr.lyiot.cn）},
   pdfsubject={Zephyr RTOS v\ZephyrZhVersion{}（\ZephyrZhChannel）简体中文技术文档},
 }
 \newgeometry{top=3cm,left=0cm,right=0cm,bottom=2.5cm}
+\begingroup
+\linespread{1.0}\selectfont
 
 \backgroundsetup{
   scale=2.3,
@@ -282,12 +295,14 @@ _zh_maketitle = r"""
   \LARGE \py@release\releaseinfo
 \end{minipage}
 
-\vspace{21cm}
+\vspace{20.6cm}
 
 \begin{flushright}
-  \begin{minipage}{8.5cm}
+  \begin{minipage}{9.6cm}
     \raggedleft
-    \large \@author\\\@date
+    \large \@author\\
+    中文翻译：工程师流云（zephyr.lyiot.cn）\\
+    \@date
   \end{minipage}
   \hspace{0.3cm}%
   \begin{minipage}{1.5cm}
@@ -295,6 +310,7 @@ _zh_maketitle = r"""
   \end{minipage}
 \end{flushright}
 
+\endgroup
 \restoregeometry
 \setcounter{footnote}{0}
 \clearpage
@@ -313,6 +329,8 @@ _zh_preamble_body = r"""
 \definecolor{bg-color}{HTML}{333f67}
 \setlength{\headheight}{14pt}
 \setcounter{tocdepth}{2}
+\linespread{1.2}
+\AtBeginEnvironment{sphinxVerbatim}{\linespread{1.0}\selectfont}
 \renewcommand{\contentsname}{目录}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
@@ -321,15 +339,15 @@ _zh_preamble_body = r"""
 \renewcommand{\indexname}{索引}
 \renewcommand{\chaptername}{第}
 \titleformat{\chapter}[display]
-  {\normalfont\Huge\bfseries\color{bg-color}}
-  {\huge\bfseries 第~\thechapter~章}
+  {\sffamily\Huge\bfseries\color{bg-color}}
+  {\sffamily\huge\bfseries 第~\thechapter~章}
   {20pt}
-  {\Huge\bfseries}
+  {\sffamily\Huge\bfseries}
 \titleformat{name=\chapter,numberless}[block]
-  {\normalfont\Huge\bfseries\color{bg-color}}
+  {\sffamily\Huge\bfseries\color{bg-color}}
   {}
   {0pt}
-  {\Huge\bfseries}
+  {\sffamily\Huge\bfseries}
 \titlespacing*{\chapter}{0pt}{50pt}{40pt}
 \makeatletter
 \appto\ps@normal{%
@@ -446,8 +464,8 @@ latex_elements.update(
 \setmainfont{Noto Serif}[Ligatures={TeX,NoCommon}]
 \setsansfont{Noto Sans}[Ligatures={TeX,NoCommon}]
 \setmonofont{DejaVu Sans Mono}[Scale=0.85]
-\setCJKmainfont{Noto Serif CJK SC}[AutoFakeSlant=0.2]
-\setCJKsansfont{Noto Sans CJK SC}[AutoFakeSlant=0.2]
+\setCJKmainfont{Noto Serif CJK SC}[Scale=0.95,AutoFakeSlant=0.2]
+\setCJKsansfont{Noto Sans CJK SC}[Scale=0.95,AutoFakeSlant=0.2]
 \setCJKmonofont{Noto Sans Mono CJK SC}[Scale=0.85,AutoFakeSlant=0.2]
 \xeCJKsetup{CJKspace=true}
 """,
