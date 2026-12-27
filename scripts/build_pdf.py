@@ -577,6 +577,62 @@ if __name__ == "__main__":
         print("Installed UTF-8 index sanitizer hook into latexmkrc.", flush=True)
 
 
+def optimize_diagram_pdfs(latex_dir: Path, min_bytes: int = 30 * 1024) -> None:
+    """Convert embedded fonts inside Sphinx-generated diagram PDFs (rsvg-convert / dot)
+    to pure vector outlines via Ghostscript -dNoOutputFonts.
+
+    Eliminates Cairo's repeated CFF CJK font embedding (up to ~890 KiB per SVG/Graphviz PDF)
+    while preserving 100% vector crispness and avoiding lossy raster downsampling on zephyr.pdf.
+    """
+    gs_bin = shutil.which("gs")
+    if not gs_bin:
+        print("WARNING: Ghostscript (gs) not found; skipping diagram PDF font outlining.", flush=True)
+        return
+
+    skip_names = {"zephyr.pdf", "logo-latex.pdf"}
+    optimized = 0
+    saved_bytes = 0
+    for pdf_path in sorted(latex_dir.glob("*.pdf")):
+        if pdf_path.name in skip_names or pdf_path.name.startswith("."):
+            continue
+        orig_size = pdf_path.stat().st_size
+        if orig_size < min_bytes:
+            continue
+        opt_path = pdf_path.with_suffix(".opt.pdf")
+        res = subprocess.run(
+            [
+                gs_bin,
+                "-sDEVICE=pdfwrite",
+                "-dNoOutputFonts",
+                "-dNOPAUSE",
+                "-dBATCH",
+                "-dQUIET",
+                f"-sOutputFile={opt_path}",
+                str(pdf_path),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and opt_path.is_file():
+            new_size = opt_path.stat().st_size
+            if 512 < new_size < orig_size:
+                os.replace(opt_path, pdf_path)
+                optimized += 1
+                saved_bytes += orig_size - new_size
+            else:
+                opt_path.unlink(missing_ok=True)
+        else:
+            opt_path.unlink(missing_ok=True)
+
+    if optimized:
+        print(
+            f"Outlined fonts in {optimized} diagram PDF(s) via Ghostscript -dNoOutputFonts "
+            f"(saved {saved_bytes / (1024 * 1024):.2f} MiB).",
+            flush=True,
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--zephyr-dir", required=True, help="Path to cloned Zephyr repo")
@@ -689,6 +745,7 @@ def main() -> None:
 
     wrap_oversized_tex_lines(tex_file)
     install_zh_index_sanitizer(latex_dir)
+    optimize_diagram_pdfs(latex_dir)
 
     preface_src = repo_root / "overlay" / "pdf_preface_zh.tex"
     if preface_src.is_file():
