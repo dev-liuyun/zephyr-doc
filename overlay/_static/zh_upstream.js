@@ -152,38 +152,52 @@
     return null;
   }
 
-  function waitForThemeSheet(mode) {
+  function isThemeSheetReady(lnk) {
+    if (!lnk) return true;
+    try {
+      return Boolean(lnk.sheet && lnk.sheet.cssRules && lnk.sheet.cssRules.length > 0);
+    } catch (err) {
+      return Boolean(lnk.sheet);
+    }
+  }
+
+  function warmThemeSheet(mode) {
+    var lnk = findThemeLink(mode);
+    if (!lnk) return;
+    // Keep media="not all" (never applies styles) while clearing disabled so the
+    // browser downloads and parses the inactive stylesheet into memory immediately.
+    if (lnk.disabled && (lnk.media === "not all" || lnk.media.indexOf("not all") !== -1)) {
+      lnk.disabled = false;
+    }
+  }
+
+  function ensureThemeSheetLoaded(mode) {
+    var target = findThemeLink(mode);
+    if (!target || isThemeSheetReady(target)) {
+      return Promise.resolve();
+    }
     return new Promise(function (resolve) {
-      var target = findThemeLink(mode);
-      var ready = function () {
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () { resolve(); });
-        });
-      };
-      if (!target) {
-        ready();
-        return;
-      }
-      // Checking cssRules confirms the stylesheet is actually parsed & applied, not merely linked
-      var isLoaded = false;
-      try {
-        isLoaded = Boolean(target.sheet && target.sheet.cssRules && target.sheet.cssRules.length > 0);
-      } catch (err) {
-        isLoaded = Boolean(target.sheet);
-      }
-      if (isLoaded) {
-        ready();
-        return;
-      }
       var done = false;
       var finish = function () {
         if (done) return;
         done = true;
-        ready();
+        resolve();
       };
       target.addEventListener("load", finish, { once: true });
       target.addEventListener("error", finish, { once: true });
-      setTimeout(finish, 300);
+      // Trigger stylesheet load WITHOUT applying it yet (keep media="not all").
+      // IMPORTANT: Never call requestAnimationFrame here or inside startViewTransition!
+      if (target.disabled) {
+        if (!target.media || target.media === "all") {
+          target.media = "not all";
+        }
+        target.disabled = false;
+      }
+      if (isThemeSheetReady(target)) {
+        finish();
+        return;
+      }
+      setTimeout(finish, 1500);
     });
   }
 
@@ -193,15 +207,17 @@
       if (!toggle || !toggle.shadowRoot || toggle._zhRippleBound) return;
       toggle._zhRippleBound = true;
 
-      // Pre-warm both theme CSS files in browser cache so switching never flashes unstyled white
-      ["light", "dark"].forEach(function (m) {
-        var lnk = findThemeLink(m);
-        if (lnk && lnk.href) {
-          try { fetch(lnk.href, { credentials: "same-origin" }).catch(function () {}); } catch (err) {}
-        }
-      });
+      // Preload & parse the inactive theme stylesheet into memory right away
+      warmThemeSheet("light");
+      warmThemeSheet("dark");
+      setTimeout(function () {
+        warmThemeSheet("light");
+        warmThemeSheet("dark");
+      }, 120);
 
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+      var activeTransition = null;
+      var switchSeq = 0;
 
       toggle.shadowRoot.addEventListener(
         "click",
@@ -227,7 +243,7 @@
             return;
           }
 
-          var applyChange = function () {
+          var applyChangeSync = function () {
             toggle.permanent = nextPermanent;
             toggle.mode = nextMode;
             var radioPart = !nextPermanent
@@ -235,6 +251,9 @@
               : (nextMode === "dark" ? "darkThreeWayRadio" : "lightThreeWayRadio");
             var radio = toggle.shadowRoot.querySelector('[part="' + radioPart + '"]');
             if (radio) radio.checked = true;
+            // Keep outgoing stylesheet parsed in memory (media="not all", disabled=false)
+            // so switching back is always synchronous with zero network revalidation.
+            warmThemeSheet(nextMode === "dark" ? "light" : "dark");
             toggle.dispatchEvent(new CustomEvent("colorschemechange", {
               bubbles: true,
               composed: true,
@@ -245,6 +264,8 @@
               composed: true,
               detail: { permanent: toggle.permanent }
             }));
+            // Re-assert disabled=false after dark-mode-toggle's colorschemechange handler
+            warmThemeSheet(nextMode === "dark" ? "light" : "dark");
           };
 
           var rect = el.getBoundingClientRect();
@@ -259,40 +280,56 @@
           e.stopImmediatePropagation();
 
           var visualChanged = toggle.mode !== nextMode;
-          if (!visualChanged || typeof document.startViewTransition !== "function" ||
-              (reducedMotion && reducedMotion.matches)) {
-            applyChange();
-            return;
-          }
+          var seq = ++switchSeq;
 
-          var transition = document.startViewTransition(function () {
-            // Enable incoming stylesheet first, wait until parsed, then finalize toggle state
-            var incoming = findThemeLink(nextMode);
-            if (incoming) {
-              incoming.media = "all";
-              incoming.disabled = false;
+          ensureThemeSheetLoaded(nextMode).then(function () {
+            if (seq !== switchSeq) return;
+
+            if (!visualChanged || typeof document.startViewTransition !== "function" ||
+                (reducedMotion && reducedMotion.matches)) {
+              applyChangeSync();
+              return;
             }
-            return waitForThemeSheet(nextMode).then(function () {
-              applyChange();
-              return new Promise(function (r) { requestAnimationFrame(r); });
-            });
-          });
 
-          transition.ready.then(function () {
-            document.documentElement.animate(
-              {
-                clipPath: [
-                  "circle(0px at " + x + "px " + y + "px)",
-                  "circle(" + endRadius + "px at " + x + "px " + y + "px)"
-                ]
-              },
-              {
-                duration: 460,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                pseudoElement: "::view-transition-new(root)"
+            if (activeTransition) {
+              try { activeTransition.skipTransition(); } catch (err) {}
+              activeTransition = null;
+            }
+
+            // Disable element-level CSS transitions (e.g. .landing-card 0.2s) during snapshot
+            // so ::view-transition-new(root) captures final crisp colors with zero gray fade.
+            document.documentElement.classList.add("zh-theme-switching");
+
+            // Synchronous updateCallback: NEVER await rAF or network inside startViewTransition!
+            var transition = document.startViewTransition(function () {
+              applyChangeSync();
+            });
+            activeTransition = transition;
+
+            transition.ready.then(function () {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    "circle(0px at " + x + "px " + y + "px)",
+                    "circle(" + endRadius + "px at " + x + "px " + y + "px)"
+                  ]
+                },
+                {
+                  duration: 420,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-new(root)"
+                }
+              );
+            }).catch(function () {});
+
+            var cleanup = function () {
+              if (activeTransition === transition) {
+                activeTransition = null;
               }
-            );
-          }).catch(function () {});
+              document.documentElement.classList.remove("zh-theme-switching");
+            };
+            transition.finished.then(cleanup, cleanup);
+          });
         },
         true
       );
