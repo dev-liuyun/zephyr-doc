@@ -220,6 +220,53 @@
     });
   }
 
+  function adoptInlineThemeSheets(toggle) {
+    if (!toggle || toggle._zhInlineAdopted) return Boolean(toggle && toggle._zhInlineAdopted);
+    var stLight = themeStyleCache.light;
+    var stDark = themeStyleCache.dark;
+    if (!stLight || !stLight.textContent || !stDark || !stDark.textContent) {
+      return false;
+    }
+
+    var currentMode = toggle.mode === "dark" ? "dark" : "light";
+    stLight.media = currentMode === "light" ? "all" : "not all";
+    stLight.disabled = currentMode !== "light";
+    stDark.media = currentMode === "dark" ? "all" : "not all";
+    stDark.disabled = currentMode !== "dark";
+
+    // Redirect dark-mode-toggle's internal stylesheet lists from network <link> tags
+    // to our in-memory <style> tags so toggling NEVER triggers HTTP 304 revalidation.
+    var replacedLight = false;
+    var replacedDark = false;
+    Object.keys(toggle).forEach(function (key) {
+      var list = toggle[key];
+      if (!list || typeof list.forEach !== "function" || !list.length) return;
+      var first = list[0];
+      if (!first || first.tagName !== "LINK") return;
+      var href = first.getAttribute("href") || "";
+      if (href.indexOf("light.css") !== -1) {
+        toggle[key] = [stLight];
+        replacedLight = true;
+      } else if (href.indexOf("dark.css") !== -1) {
+        toggle[key] = [stDark];
+        replacedDark = true;
+      }
+    });
+
+    if (replacedLight && replacedDark) {
+      ["light", "dark"].forEach(function (m) {
+        var lnk = findThemeLink(m);
+        if (lnk) {
+          lnk.media = "not all";
+          lnk.disabled = true;
+        }
+      });
+      toggle._zhInlineAdopted = true;
+      return true;
+    }
+    return false;
+  }
+
   function enhanceThemeToggle() {
     var attach = function () {
       var toggle = document.getElementById("dark-mode-toggle");
@@ -227,9 +274,13 @@
       toggle._zhRippleBound = true;
 
       // Background-fetch both light.css & dark.css (~4 KB each) into inline <style> tags
-      // so flipping media="all" / "not all" is 100% synchronous (0 ms, zero network wait).
-      preloadInlineTheme("light");
-      preloadInlineTheme("dark");
+      // and detach the network <link> elements so toggling does 0 HTTP requests (0 ms I/O).
+      var readyBoth = Promise.all([
+        preloadInlineTheme("light"),
+        preloadInlineTheme("dark")
+      ]).then(function () {
+        adoptInlineThemeSheets(toggle);
+      });
 
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
       var activeTransition = null;
@@ -260,7 +311,7 @@
           }
 
           var applyChangeSync = function () {
-            // Apply inline pre-parsed CSS variables synchronously FIRST (0 ms guarantee)
+            adoptInlineThemeSheets(toggle);
             syncInlineThemeMedia(nextMode);
             toggle.permanent = nextPermanent;
             toggle.mode = nextMode;
@@ -313,7 +364,7 @@
             // so ::view-transition-new(root) captures final crisp colors with zero gray fade.
             document.documentElement.classList.add("zh-theme-switching");
 
-            // Synchronous updateCallback: NEVER await rAF or network inside startViewTransition!
+            // Synchronous updateCallback on in-memory <style> tags: 0 network I/O!
             var transition = document.startViewTransition(function () {
               applyChangeSync();
             });
@@ -328,7 +379,7 @@
                   ]
                 },
                 {
-                  duration: 420,
+                  duration: 280,
                   easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                   pseudoElement: "::view-transition-new(root)"
                 }
@@ -344,12 +395,11 @@
             transition.finished.then(cleanup, cleanup);
           };
 
-          var cached = themeStyleCache[nextMode];
-          if (cached && cached.textContent && cached.textContent.length > 0) {
-            // Fast path: 0 ms synchronous start!
+          if (toggle._zhInlineAdopted) {
+            // Fast path: 0 ms synchronous start, 0 network requests!
             runTransition();
           } else {
-            preloadInlineTheme(nextMode).then(runTransition);
+            readyBoth.then(runTransition);
           }
         },
         true
