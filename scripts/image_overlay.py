@@ -56,6 +56,11 @@ def apply_localized_images(doc_dir: Path, repo_root: Path) -> dict[str, int]:
             if dst_exact.is_file():
                 shutil.copy2(src_img, dst_exact)
                 stats["direct"] += 1
+                if src_img.suffix.lower() == ".svg":
+                    sibling_png = doc_dir / cand_rel.with_suffix(".png")
+                    if sibling_png.is_file():
+                        upgraded_pairs.append((cand_rel.with_suffix(".png"), cand_rel))
+                        stats["upgraded"] += 1
                 matched = True
                 break
             if src_img.suffix.lower() == ".svg":
