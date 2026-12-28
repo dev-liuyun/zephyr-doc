@@ -152,52 +152,71 @@
     return null;
   }
 
-  function isThemeSheetReady(lnk) {
-    if (!lnk) return true;
-    try {
-      return Boolean(lnk.sheet && lnk.sheet.cssRules && lnk.sheet.cssRules.length > 0);
-    } catch (err) {
-      return Boolean(lnk.sheet);
+  var themeStyleCache = { light: null, dark: null };
+  var themeFetchPromises = { light: null, dark: null };
+
+  function getOrCreateInlineThemeStyle(mode) {
+    if (themeStyleCache[mode]) return themeStyleCache[mode];
+    var id = "zh-theme-inline-" + mode;
+    var existing = document.getElementById(id);
+    if (existing) {
+      themeStyleCache[mode] = existing;
+      return existing;
     }
+    var st = document.createElement("style");
+    st.id = id;
+    st.setAttribute("data-zh-theme-inline", mode);
+    st.media = "not all";
+    document.head.appendChild(st);
+    themeStyleCache[mode] = st;
+    return st;
   }
 
-  function warmThemeSheet(mode) {
+  function resolveCssUrls(cssText, baseHref) {
+    if (!cssText || !baseHref) return cssText;
+    return cssText.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, function (match, quote, rawUrl) {
+      var u = (rawUrl || "").trim();
+      if (!u || /^(?:data:|https?:|\/|#)/i.test(u)) return match;
+      try {
+        var resolved = new URL(u, baseHref).href;
+        return "url(" + quote + resolved + quote + ")";
+      } catch (err) {
+        return match;
+      }
+    });
+  }
+
+  function preloadInlineTheme(mode) {
+    var st = getOrCreateInlineThemeStyle(mode);
+    if (st.textContent && st.textContent.length > 0) {
+      return Promise.resolve(st);
+    }
+    if (themeFetchPromises[mode]) return themeFetchPromises[mode];
     var lnk = findThemeLink(mode);
-    if (!lnk) return;
-    // Keep media="not all" (never applies styles) while clearing disabled so the
-    // browser downloads and parses the inactive stylesheet into memory immediately.
-    if (lnk.disabled && (lnk.media === "not all" || lnk.media.indexOf("not all") !== -1)) {
-      lnk.disabled = false;
+    if (!lnk || !lnk.href) {
+      return Promise.resolve(null);
     }
+    themeFetchPromises[mode] = fetch(lnk.href, { credentials: "same-origin" })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.text();
+      })
+      .then(function (cssText) {
+        st.textContent = resolveCssUrls(cssText, lnk.href);
+        return st;
+      })
+      .catch(function () {
+        themeFetchPromises[mode] = null;
+        return null;
+      });
+    return themeFetchPromises[mode];
   }
 
-  function ensureThemeSheetLoaded(mode) {
-    var target = findThemeLink(mode);
-    if (!target || isThemeSheetReady(target)) {
-      return Promise.resolve();
-    }
-    return new Promise(function (resolve) {
-      var done = false;
-      var finish = function () {
-        if (done) return;
-        done = true;
-        resolve();
-      };
-      target.addEventListener("load", finish, { once: true });
-      target.addEventListener("error", finish, { once: true });
-      // Trigger stylesheet load WITHOUT applying it yet (keep media="not all").
-      // IMPORTANT: Never call requestAnimationFrame here or inside startViewTransition!
-      if (target.disabled) {
-        if (!target.media || target.media === "all") {
-          target.media = "not all";
-        }
-        target.disabled = false;
-      }
-      if (isThemeSheetReady(target)) {
-        finish();
-        return;
-      }
-      setTimeout(finish, 1500);
+  function syncInlineThemeMedia(activeMode) {
+    ["light", "dark"].forEach(function (m) {
+      var st = themeStyleCache[m];
+      if (!st || !st.textContent) return;
+      st.media = m === activeMode ? "all" : "not all";
     });
   }
 
@@ -207,13 +226,10 @@
       if (!toggle || !toggle.shadowRoot || toggle._zhRippleBound) return;
       toggle._zhRippleBound = true;
 
-      // Preload & parse the inactive theme stylesheet into memory right away
-      warmThemeSheet("light");
-      warmThemeSheet("dark");
-      setTimeout(function () {
-        warmThemeSheet("light");
-        warmThemeSheet("dark");
-      }, 120);
+      // Background-fetch both light.css & dark.css (~4 KB each) into inline <style> tags
+      // so flipping media="all" / "not all" is 100% synchronous (0 ms, zero network wait).
+      preloadInlineTheme("light");
+      preloadInlineTheme("dark");
 
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
       var activeTransition = null;
@@ -244,6 +260,8 @@
           }
 
           var applyChangeSync = function () {
+            // Apply inline pre-parsed CSS variables synchronously FIRST (0 ms guarantee)
+            syncInlineThemeMedia(nextMode);
             toggle.permanent = nextPermanent;
             toggle.mode = nextMode;
             var radioPart = !nextPermanent
@@ -251,9 +269,6 @@
               : (nextMode === "dark" ? "darkThreeWayRadio" : "lightThreeWayRadio");
             var radio = toggle.shadowRoot.querySelector('[part="' + radioPart + '"]');
             if (radio) radio.checked = true;
-            // Keep outgoing stylesheet parsed in memory (media="not all", disabled=false)
-            // so switching back is always synchronous with zero network revalidation.
-            warmThemeSheet(nextMode === "dark" ? "light" : "dark");
             toggle.dispatchEvent(new CustomEvent("colorschemechange", {
               bubbles: true,
               composed: true,
@@ -264,8 +279,6 @@
               composed: true,
               detail: { permanent: toggle.permanent }
             }));
-            // Re-assert disabled=false after dark-mode-toggle's colorschemechange handler
-            warmThemeSheet(nextMode === "dark" ? "light" : "dark");
           };
 
           var rect = el.getBoundingClientRect();
@@ -282,7 +295,7 @@
           var visualChanged = toggle.mode !== nextMode;
           var seq = ++switchSeq;
 
-          ensureThemeSheetLoaded(nextMode).then(function () {
+          var runTransition = function () {
             if (seq !== switchSeq) return;
 
             if (!visualChanged || typeof document.startViewTransition !== "function" ||
@@ -329,7 +342,15 @@
               document.documentElement.classList.remove("zh-theme-switching");
             };
             transition.finished.then(cleanup, cleanup);
-          });
+          };
+
+          var cached = themeStyleCache[nextMode];
+          if (cached && cached.textContent && cached.textContent.length > 0) {
+            // Fast path: 0 ms synchronous start!
+            runTransition();
+          } else {
+            preloadInlineTheme(nextMode).then(runTransition);
+          }
         },
         true
       );
