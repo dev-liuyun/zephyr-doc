@@ -265,24 +265,42 @@ dark-mode-toggle::part(darkThreeWayLabel) {
   }
 }
 
-/* Freeze element transitions during View Transition snapshot to prevent mid-fade gray cards */
-html.zh-theme-switching *,
-html.zh-theme-switching *::before,
-html.zh-theme-switching *::after {
-  transition: none !important;
+/* Lightweight GPU-composited theme switch: instant response (<16ms), smooth color glide + radial ripple */
+html.zh-theme-animating body,
+html.zh-theme-animating .wy-nav-content-wrap,
+html.zh-theme-animating .wy-nav-content,
+html.zh-theme-animating .wy-nav-side,
+html.zh-theme-animating .wy-side-nav-search,
+html.zh-theme-animating .rst-versions,
+html.zh-theme-animating .landing-card,
+html.zh-theme-animating .persona-card,
+html.zh-theme-animating .admonition,
+html.zh-theme-animating .zh-floating-en-btn {
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease,
+    border-color 200ms ease !important;
 }
 
-/* Circular ripple View Transition for dark/light theme toggle (zero white flash) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.zh-theme-ripple {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.22;
+  will-change: transform, opacity;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease-out;
 }
 
-::view-transition-old(root) {
-  z-index: 1;
+.zh-theme-ripple-dark {
+  background: radial-gradient(circle, rgba(20, 24, 32, 0.9) 0%, rgba(46, 50, 54, 0.45) 55%, rgba(46, 50, 54, 0) 75%);
 }
 
-::view-transition-new(root) {
-  z-index: 9999;
+.zh-theme-ripple-light {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(231, 242, 250, 0.5) 55%, rgba(255, 255, 255, 0) 75%);
+}
+
+.zh-theme-ripple.is-active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0;
 }

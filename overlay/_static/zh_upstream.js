@@ -283,8 +283,36 @@
       });
 
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-      var activeTransition = null;
+      var animTimer = null;
+      var activeRipple = null;
       var switchSeq = 0;
+
+      function triggerRipple(x, y, nextMode) {
+        if (reducedMotion && reducedMotion.matches) return;
+        if (activeRipple && activeRipple.parentNode) {
+          activeRipple.parentNode.removeChild(activeRipple);
+        }
+        var maxR = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        var el = document.createElement("div");
+        el.className = "zh-theme-ripple zh-theme-ripple-" + nextMode;
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.width = maxR * 2 + "px";
+        el.style.height = maxR * 2 + "px";
+        document.body.appendChild(el);
+        activeRipple = el;
+        // Start GPU compositor transform animation on the very next frame (0 main-thread stall)
+        requestAnimationFrame(function () {
+          el.classList.add("is-active");
+        });
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+          if (activeRipple === el) activeRipple = null;
+        }, 420);
+      }
 
       toggle.shadowRoot.addEventListener(
         "click",
@@ -335,10 +363,6 @@
           var rect = el.getBoundingClientRect();
           var x = rect.left + rect.width / 2;
           var y = rect.top + rect.height / 2;
-          var endRadius = Math.hypot(
-            Math.max(x, window.innerWidth - x),
-            Math.max(y, window.innerHeight - y)
-          );
 
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -346,60 +370,25 @@
           var visualChanged = toggle.mode !== nextMode;
           var seq = ++switchSeq;
 
-          var runTransition = function () {
+          var applyInstant = function () {
             if (seq !== switchSeq) return;
-
-            if (!visualChanged || typeof document.startViewTransition !== "function" ||
-                (reducedMotion && reducedMotion.matches)) {
-              applyChangeSync();
-              return;
+            if (visualChanged && !(reducedMotion && reducedMotion.matches)) {
+              document.documentElement.classList.add("zh-theme-animating");
+              if (animTimer) clearTimeout(animTimer);
+              animTimer = setTimeout(function () {
+                document.documentElement.classList.remove("zh-theme-animating");
+                animTimer = null;
+              }, 260);
+              triggerRipple(x, y, nextMode);
             }
-
-            if (activeTransition) {
-              try { activeTransition.skipTransition(); } catch (err) {}
-              activeTransition = null;
-            }
-
-            // Disable element-level CSS transitions (e.g. .landing-card 0.2s) during snapshot
-            // so ::view-transition-new(root) captures final crisp colors with zero gray fade.
-            document.documentElement.classList.add("zh-theme-switching");
-
-            // Synchronous updateCallback on in-memory <style> tags: 0 network I/O!
-            var transition = document.startViewTransition(function () {
-              applyChangeSync();
-            });
-            activeTransition = transition;
-
-            transition.ready.then(function () {
-              document.documentElement.animate(
-                {
-                  clipPath: [
-                    "circle(0px at " + x + "px " + y + "px)",
-                    "circle(" + endRadius + "px at " + x + "px " + y + "px)"
-                  ]
-                },
-                {
-                  duration: 280,
-                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                  pseudoElement: "::view-transition-new(root)"
-                }
-              );
-            }).catch(function () {});
-
-            var cleanup = function () {
-              if (activeTransition === transition) {
-                activeTransition = null;
-              }
-              document.documentElement.classList.remove("zh-theme-switching");
-            };
-            transition.finished.then(cleanup, cleanup);
+            // Pure synchronous in-memory <style> swap (< 1 ms, 0 network I/O, no View Transition stall)
+            applyChangeSync();
           };
 
           if (toggle._zhInlineAdopted) {
-            // Fast path: 0 ms synchronous start, 0 network requests!
-            runTransition();
+            applyInstant();
           } else {
-            readyBoth.then(runTransition);
+            readyBoth.then(applyInstant);
           }
         },
         true
