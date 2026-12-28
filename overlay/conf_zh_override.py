@@ -177,6 +177,8 @@ if "zh_custom.css" not in html_css_files:
     html_css_files.append("zh_custom.css")
 
 # 4. EdgeOne Pages compact mode: avoid copying thousands of raw .rst.txt files into _sources/
+togglebutton_hint = "点击展开"
+togglebutton_hint_hide = "点击收起"
 if os.environ.get("ZEPHYR_ZH_COMPACT", "1") == "1":
     html_copy_source = False
     html_show_sourcelink = False

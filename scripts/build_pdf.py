@@ -21,6 +21,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+from image_overlay import apply_localized_images
+
 
 def download_if_missing(url: str, dest: Path, expected_prefix: bytes | None = None) -> Path | None:
     if dest.is_file() and dest.stat().st_size > 0:
@@ -989,26 +991,9 @@ def main() -> None:
     include_security_citations_for_pdf(doc_dir)
     wrap_cortex_m_wide_table(doc_dir)
 
-    # Overlay localized core SVG diagrams into PDF source tree as well (only overwrite existing upstream SVGs)
-    zh_images_dir = repo_root / "overlay" / "images_zh"
-    if zh_images_dir.is_dir():
-        copied_imgs = 0
-        skipped_imgs = 0
-        for src_img in sorted(zh_images_dir.rglob("*.svg")):
-            if not src_img.is_file():
-                continue
-            rel_img = src_img.relative_to(zh_images_dir)
-            dst_img = doc_dir / rel_img
-            if dst_img.is_file():
-                shutil.copy2(src_img, dst_img)
-                copied_imgs += 1
-            else:
-                skipped_imgs += 1
-        print(
-            f"Applied {copied_imgs} localized SVG diagrams from overlay/images_zh/ "
-            f"(skipped {skipped_imgs} unmatched).",
-            flush=True,
-        )
+    # Overlay localized core diagrams (.svg & .png), including automatic
+    # raster PNG -> crisp vector SVG upgrade with safe upstream .rst reference rewriting.
+    apply_localized_images(doc_dir, repo_root)
 
     versions_cfg = json.loads((repo_root / "versions.json").read_text(encoding="utf-8"))
     upstream_base = f"{versions_cfg.get('upstream_url', 'https://docs.zephyrproject.org').rstrip('/')}/{args.version}"

@@ -17,6 +17,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from image_overlay import apply_localized_images
+
 EDGEONE_MAX_FILES = 20_000
 EDGEONE_MAX_FILE_BYTES = 25 * 1024 * 1024
 
@@ -234,26 +236,9 @@ def main() -> None:
         g_txt = g_txt.replace("   :sorted:\n", "")
         glossary_rst.write_text(g_txt, encoding="utf-8")
 
-    # Overlay curated localized core SVG diagrams (only overwrite existing upstream SVGs)
-    zh_images_dir = repo_root / "overlay" / "images_zh"
-    if zh_images_dir.is_dir():
-        copied_imgs = 0
-        skipped_imgs = 0
-        for src_img in sorted(zh_images_dir.rglob("*.svg")):
-            if not src_img.is_file():
-                continue
-            rel_img = src_img.relative_to(zh_images_dir)
-            dst_img = doc_dir / rel_img
-            if dst_img.is_file():
-                shutil.copy2(src_img, dst_img)
-                copied_imgs += 1
-            else:
-                skipped_imgs += 1
-        print(
-            f"Applied {copied_imgs} localized SVG diagrams from overlay/images_zh/ "
-            f"(skipped {skipped_imgs} unmatched).",
-            flush=True,
-        )
+    # Overlay curated localized core diagrams (.svg & .png), including automatic
+    # raster PNG -> crisp vector SVG upgrade with safe upstream .rst reference rewriting.
+    apply_localized_images(doc_dir, repo_root)
 
     env = os.environ.copy()
     env["ZEPHYR_BASE"] = str(zephyr_dir)
