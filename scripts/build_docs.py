@@ -381,6 +381,7 @@ def main() -> None:
         encoding="utf-8",
     )
     shutil.copy2(repo_root / "versions.json", out_root / "versions.json")
+    shutil.copytree(repo_root / "edge-functions", out_root / "edge-functions", dirs_exist_ok=True)
 
     if args.pdf_file:
         pdf_src = Path(args.pdf_file).resolve()

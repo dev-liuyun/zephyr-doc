@@ -191,6 +191,8 @@ html_js_files = [
 ]
 if not any("zh_upstream.js" in str(js) for js in html_js_files):
     html_js_files.append(("zh_upstream.js", {"defer": "defer"}))
+if not any("zh_readers.js" in str(js) for js in html_js_files):
+    html_js_files.append(("zh_readers.js", {"defer": "defer"}))
 
 # 5b. Enable Noto Sans CJK SC font fallback for Graphviz SVG diagrams
 graphviz_dot_args = [
