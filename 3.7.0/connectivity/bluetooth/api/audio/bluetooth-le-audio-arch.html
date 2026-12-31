@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LE Audio 协议栈 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/connectivity/bluetooth/api/audio/bluetooth-le-audio-arch.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../../search.html" />
+    <link rel="next" title="LE 控制器" href="../../bluetooth-ctlr-arch.html" />
+    <link rel="prev" title="LE 主机" href="../../bluetooth-le-host.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/connectivity/bluetooth/api/audio/bluetooth-le-audio-arch.html">
+  
+  <link rel="stylesheet" href="../../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/connectivity/bluetooth/api/audio/bluetooth-le-audio-arch"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">连接功能</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">Bluetooth</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../features.html">支持的功能</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-qual.html">资格认证</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-arch.html">协议栈架构</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-le-host.html">LE 主机</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">LE Audio 协议栈</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overall-design">总体设计</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#generic-audio-framework-gaf">通用音频框架（GAF）</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#le-audio-resources">LE Audio 资源</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#the-le-audio-channel-on-discord">Discord 上的 LE Audio 频道</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#zephyr-weekly-meetings">Zephyr 每周例会</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#github-project">GitHub 项目</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bluetooth-sig-errata-for-le-audio">Bluetooth SIG 的 LE Audio 勘误表</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bluetooth-sig-working-groups-for-le-audio">Bluetooth SIG 的 LE Audio 相关工作组</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-le-audio-book">LE Audio 电子书</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bluetooth-sig-informational-papers-reports-and-guides">Bluetooth SIG 技术资料、报告和指南</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-ctlr-arch.html">LE 控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-dev.html">应用程序开发</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html">API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-tools.html">工具</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth-shell.html">Shell 命令行</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../canbus/index.html">控制器局域网（CAN）总线协议</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../networking/index.html">网络</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../usb/index.html">USB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../../index.html">连接功能</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">Bluetooth</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>LE Audio 协议栈</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/connectivity/bluetooth/api/audio/bluetooth-le-audio-arch.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/connectivity/bluetooth/api/audio/bluetooth-le-audio-arch.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20connectivity/bluetooth/api/audio/bluetooth-le-audio-arch&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60connectivity/bluetooth/api/audio/bluetooth-le-audio-arch%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="le-audio-stack">
+<span id="bluetooth-le-audio-arch"></span><h1>LE Audio 协议栈<a class="headerlink" href="#le-audio-stack" title="Link to this heading"></a></h1>
+<figure class="align-default" id="id1">
+<div class="graphviz"><object data="../../../../_images/graphviz-90a654b2c99852be76271bdec699de4ba13a0cdb.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">digraph bluetooth_audio_arch {
+   r [shape=record, width=5, height=3
+      label=&quot;{{TMAP | HAP | PBP | GMAP | ...} |
+               GAF |
+               {{{ GATT | GAP } | 底层协议 (L2CAP、ATT 等)} | GAP | ISO}
+               | HCI 驱动 (USB、UART、SPI、虚拟接口等)}&quot;
+      ];
+}</p></object></div>
+<figcaption>
+<p><span class="caption-text">Bluetooth 音频架构</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="overall-design">
+<h2>总体设计<a class="headerlink" href="#overall-design" title="Link to this heading"></a></h2>
+<p>LE Audio 协议栈的总体设计原则是，无论在结构还是命名上，实现都尽可能遵循规范。大多数 API 函数以规范名称的缩写为前缀（例如，基本音频配置文件（BAP）使用 <cite>bt_bap</cite>，音量控制配置文件（VCP）使用 <cite>bt_vcp</cite>）。在适用的情况下，函数名前缀还会包含各配置文件中的具体角色（例如 <a class="reference internal" href="bap.html#c.bt_bap_unicast_client_discover" title="bt_bap_unicast_client_discover"><code class="xref c c-func docutils literal notranslate"><span class="pre">bt_bap_unicast_client_discover()</span></code></a> 和 <a class="reference internal" href="volume.html#c.bt_vcp_vol_rend_set_vol" title="bt_vcp_vol_rend_set_vol"><code class="xref c c-func docutils literal notranslate"><span class="pre">bt_vcp_vol_rend_set_vol()</span></code></a>）。通常，配置文件或服务规范定义的每个过程都有一个对应的函数，此外还有一些不对应具体过程的辅助函数或元函数。</p>
+<p>文件结构通常也遵循这一原则，BAP 相关文件以 <cite>bap</cite> 为前缀，VCP 相关文件以 <cite>vcp</cite> 为前缀。如果文件专用于某个配置文件角色，文件名中也会包含该角色的名称。</p>
+</section>
+<section id="generic-audio-framework-gaf">
+<h2>通用音频框架（GAF）<a class="headerlink" href="#generic-audio-framework-gaf" title="Link to this heading"></a></h2>
+<p>通用音频框架（GAF）是 Bluetooth LE Audio 架构中的中间件。GAF 包含多种配置文件和服务，使上层应用程序和配置文件能够建立音频流、调节音量、控制媒体和电话等。GAF 构建于 GATT、GAP 和等时信道（ISO）之上。</p>
+<p>GAF 使用 GAP 建立连接、发送广播以及与其他设备同步。GAF 使用 GATT 配置音频流、将音频流与内容（如媒体或电话）关联、控制音量等。GAF 使用 ISO 传输音频流，包括单播（面向连接）音频流和广播（无连接）音频流。</p>
+<p>GAF 强制要求使用 LC3 编解码器，同时也支持其他编解码器。</p>
+<figure class="align-default" id="id2">
+<div class="graphviz"><object data="../../../../_images/graphviz-65664a5f08363c316f579a3c57534c0e4dbea772.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">digraph gaf {
+   node [shape=record];
+   edge [style=invis];
+   compound=true;
+   nodesep=0.1;
+
+   subgraph hap_layer {
+      cluster=true;
+      label=&quot;HAP&quot;;
+      HAS;
+      BAS [style=dashed];
+      IAS [style=dashed];
+   }
+
+   subgraph pbp_layer {
+      cluster=true;
+      label=&quot;PBP&quot;;
+      PBS[style=invis]; // Make it possible to treat PBP like the others
+   }
+
+   subgraph tmap_layer {
+      cluster=true;
+      label=&quot;TMAP&quot;;
+      TMAS;
+   }
+
+   subgraph gmap_layer {
+      cluster=true;
+      label=&quot;GMAP&quot;;
+      GMAS;
+   }
+
+   subgraph gaf_layer {
+      cluster=true;
+      label=&quot;通用音频框架&quot;;
+
+      subgraph transition_and_coordination_control_layer {
+         cluster=true;
+         label=&quot;切换与协调控制&quot;;
+         style=dashed;
+
+         subgraph cap_layer {
+            cluster=true;
+            style=solid;
+            label=&quot;CAP&quot;;
+            CAS;
+         }
+
+         subgraph csip_layer {
+            cluster=true;
+            style=solid;
+            label=&quot;CSIP&quot;;
+            CSIS;
+         }
+      }
+
+      subgraph stream_control_layer {
+         cluster=true;
+         label=&quot;音频流控制&quot;;
+         style=dashed;
+
+         subgraph bap_layer {
+            cluster=true;
+            label=&quot;BAP&quot;;
+            style=solid;
+            PACS [style=dashed];
+            ASCS [style=dashed];
+            BASS [style=dashed];
+         }
+      }
+
+      subgraph content_control_layer {
+         cluster=true;
+         label=&quot;内容控制&quot;;
+         style=dashed;
+
+         subgraph mcp_layer {
+            cluster=true;
+            label=&quot;MCP&quot;;
+            style=solid;
+            MCS;
+         }
+
+         subgraph ccp_layer {
+            cluster=true;
+            label=&quot;CCP&quot;;
+            style=solid;
+            TBS;
+         }
+      }
+
+      subgraph rendering_and_capture_control_layer {
+         cluster=true;
+         label=&quot;渲染与采集控制&quot;;
+         style=dashed;
+
+         subgraph micp_layer {
+            cluster=true;
+            label=&quot;MICP&quot;;
+            style=solid;
+            MICS;
+            MICP_AICS [style=dashed];
+         }
+
+         subgraph vcp_layer {
+            cluster=true;
+            label=&quot;VCP&quot;;
+            style=solid;
+            VCS;
+            VOCS [style=dashed];
+            VCP_AICS [style=dashed];
+         }
+      }
+   }
+
+   HAS -&gt; CAS;
+   PBS -&gt; CAS;
+   TMAS -&gt; CAS;
+   GMAS -&gt; CAS;
+
+   CAS -&gt; MCS;
+   CAS -&gt; TBS;
+   CAS -&gt; ASCS;
+   CAS -&gt; PACS;
+   CAS -&gt; BASS;
+   CAS -&gt; MICS;
+   CAS -&gt; MICP_AICS;
+   CAS -&gt; VCS;
+   CAS -&gt; VOCS;
+   CAS -&gt; VCP_AICS;
+
+   CSIS -&gt; MCS;
+   CSIS -&gt; TBS;
+   CSIS -&gt; ASCS;
+   CSIS -&gt; PACS;
+   CSIS -&gt; BASS;
+   CSIS -&gt; MICS;
+   CSIS -&gt; MICP_AICS;
+   CSIS -&gt; VCS;
+   CSIS -&gt; VOCS;
+   CSIS -&gt; VCP_AICS;
+}</p></object></div>
+<figcaption>
+<p><span class="caption-text">通用音频框架 (GAF)</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>顶层配置文件 TMAP 和 HAP 不属于 GAF，它们规定了使用 GAF 的顶层要求。</p>
+<p>Zephyr 按以下结构实现了 GAF 和顶层配置文件。</p>
+<figure class="align-default" id="id3">
+<div class="graphviz"><object data="../../../../_images/graphviz-60eb3b463ecf056f5c7a6e65863004e8bb7da4a1.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">digraph gaf {
+   node [shape=record];
+   edge [style=invis];
+   compound=true;
+   nodesep=0.1;
+
+   subgraph hap_layer {
+      cluster=true;
+      label=&quot;HAP&quot;;
+      HAS_H [label=&quot;has.h&quot;];
+      BAS_H [label=&quot;bas.h&quot;];
+      IAS_H [label=&quot;ias.h&quot;];
+   }
+
+   subgraph pbp_layer {
+      cluster=true;
+      label=&quot;PBP&quot;;
+      PBP_H [label=&quot;pbp.h&quot;]; // Make it possible to treat PBP like the others
+   }
+
+   subgraph tmap_layer {
+      cluster=true;
+      label=&quot;TMAP&quot;;
+      TMAP_H [label=&quot;tmap.h&quot;];
+   }
+
+   subgraph gmap_layer {
+      cluster=true;
+      label=&quot;GMAP&quot;;
+      GMAP_H [label=&quot;gmap.h&quot;];
+      GMAP_PRESET_H [label=&quot;gmap_lc3_preset.h&quot;];
+   }
+
+   subgraph gaf_layer {
+      cluster=true;
+      label=&quot;Generic Audio Framework&quot;;
+      AUDIO_H [label=&quot;audio.h&quot;];
+      LC3_H [label=&quot;lc3.h&quot;];
+
+      subgraph transition_and_coordination_control_layer {
+         cluster=true;
+         label=&quot;Transition and Coordination Control&quot;;
+         style=dashed;
+
+         subgraph cap_layer {
+            cluster=true;
+            style=solid;
+            label=&quot;CAP&quot;;
+            CAP_H [label=&quot;cap.h&quot;];
+         }
+
+         subgraph csip_layer {
+            cluster=true;
+            style=solid;
+            label=&quot;CSIP&quot;;
+            CSIP_H [label=&quot;csip.h&quot;];
+         }
+      }
+
+      subgraph stream_control_layer {
+         cluster=true;
+         label=&quot;Stream Control&quot;;
+         style=dashed;
+
+         subgraph bap_layer {
+            cluster=true;
+            label=&quot;BAP&quot;;
+            style=solid;
+            PACS_H [label=&quot;pacs.h&quot;];
+            BAP_H [label=&quot;bap.h&quot;];
+            BAP_PRESET_H [label=&quot;bap_lc3_preset.h&quot;];
+         }
+      }
+
+      subgraph content_control_layer {
+         cluster=true;
+         label=&quot;Content Control&quot;;
+         style=dashed;
+
+         subgraph mcp_layer {
+            cluster=true;
+            label=&quot;MCP&quot;;
+            style=solid;
+            MCS_H [label=&quot;mcs.h&quot;];
+            MCC_H [label=&quot;mcc.h&quot;];
+            MP_H [label=&quot;media_proxy.h&quot;];
+         }
+
+         subgraph ccp_layer {
+            cluster=true;
+            label=&quot;CCP&quot;;
+            style=solid;
+            TBS_H [label=&quot;tbs.h&quot;];
+         }
+      }
+
+      subgraph rendering_and_capture_control_layer {
+         cluster=true;
+         label=&quot;Rendering and Capture Control&quot;;
+         style=dashed;
+
+         subgraph micp_layer {
+            cluster=true;
+            label=&quot;MICP&quot;;
+            style=solid;
+            MICP_H [label=&quot;micp.h&quot;];
+            AICS_H [label=&quot;aics.h&quot;];
+         }
+
+         subgraph vcp_layer {
+            cluster=true;
+            label=&quot;VCP&quot;;
+            style=solid;
+            VCP_H [label=&quot;vcp.h&quot;];
+            VOCS_H [label=&quot;vocs.h&quot;];
+            AICS_H [label=&quot;aics.h&quot;];
+         }
+      }
+   }
+
+   HAS_H -&gt; CAP_H;
+   PBP_H -&gt; CAP_H;
+   TMAP_H -&gt; CAP_H;
+   GMAP_H -&gt; CAP_H;
+   GMAP_PRESET_H -&gt; CAP_H;
+
+   CAP_H -&gt; MCS_H;
+   CAP_H -&gt; MCC_H;
+   CAP_H -&gt; MP_H;
+   CAP_H -&gt; TBS_H;
+   CAP_H -&gt; BAP_H;
+   CAP_H -&gt; BAP_PRESET_H;
+   CAP_H -&gt; PACS_H;
+   CAP_H -&gt; MICP_H;
+   CAP_H -&gt; VCP_H;
+
+   CSIP_H -&gt; MCS_H;
+   CSIP_H -&gt; MCC_H;
+   CSIP_H -&gt; MP_H;
+   CSIP_H -&gt; TBS_H;
+   CSIP_H -&gt; BAP_H;
+   CSIP_H -&gt; BAP_PRESET_H;
+   CSIP_H -&gt; PACS_H;
+   CSIP_H -&gt; MICP_H;
+   CSIP_H -&gt; VCP_H;
+}</p></object></div>
+<figcaption>
+<p><span class="caption-text">Zephyr 通用音频框架</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="profile-dependencies">
+<h3>配置文件依赖关系<a class="headerlink" href="#profile-dependencies" title="Link to this heading"></a></h3>
+<p>LE Audio 配置文件依赖于其他配置文件和服务，具体如下表所示。表中的“服务器”表示针对特定服务承担 GATT 服务器角色，“客户端”表示针对特定服务承担 GATT 客户端角色。如果某个配置文件的角色依赖于另一个配置文件，而后者又依赖于某项服务，则前者也隐式依赖于该服务。例如，如果 CAP 接受方使用 BAP 单播服务器角色，则对 ASCS 服务器和 PACS 服务器的要求也适用于 CAP 接受方。</p>
+<p>流控制（BAP）的依赖关系如下表所示。</p>
+<table class="docutils align-center" id="id4">
+<caption><span class="caption-text">BAP 依赖关系</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>单播服务器</p></th>
+<th class="head"><p>单播客户端</p></th>
+<th class="head"><p>广播源</p></th>
+<th class="head"><p>广播接收端</p></th>
+<th class="head"><p>扫描委托方</p></th>
+<th class="head"><p>广播助手</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BAP 扫描委托方</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>ASCS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>ASCS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>PACS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-even"><td><p>PACS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>BASS 客户端</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>BASS 服务器</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>注意：</p>
+<ul class="simple">
+<li><p>如表所示，广播源角色不依赖于其他 LE Audio 配置文件或服务。</p></li>
+</ul>
+<p>内容控制（MCP 和 CCP）的依赖关系如下表所示。</p>
+<table class="docutils align-center" id="id5">
+<caption><span class="caption-text">MCP 依赖关系</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>媒体控制服务器</p></th>
+<th class="head"><p>媒体控制客户端</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GMCS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>GMCS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>MCS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>MCS 客户端</p></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-even"><td><p>OTS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>OTS 客户端</p></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-center" id="id6">
+<caption><span class="caption-text">CCP 依赖关系</span><a class="headerlink" href="#id6" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>呼叫控制服务器</p></th>
+<th class="head"><p>呼叫控制客户端</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GTBS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>GTBS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>TBS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>TBS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+</tbody>
+</table>
+<p>渲染控制（MICP 和 VCP）的依赖关系如下表所示。</p>
+<table class="docutils align-center" id="id7">
+<caption><span class="caption-text">MICP 依赖关系</span><a class="headerlink" href="#id7" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>麦克风控制器</p></th>
+<th class="head"><p>麦克风设备</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MICS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>MICS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>AICS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>AICS 客户端</p></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-center" id="id8">
+<caption><span class="caption-text">VCP 依赖关系</span><a class="headerlink" href="#id8" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>音量渲染器</p></th>
+<th class="head"><p>音量控制器</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>VCS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>VCS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>VOCS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>VOCS 客户端</p></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-even"><td><p>AICS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>AICS 客户端</p></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+</tbody>
+</table>
+<p>GAF 的最后一个组成部分是转换与协调控制（CAP 和 CSIP），其依赖关系如下表所示。</p>
+<table class="docutils align-center" id="id9">
+<caption><span class="caption-text">CAP 依赖关系</span><a class="headerlink" href="#id9" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>接受方</p></th>
+<th class="head"><p>发起方</p></th>
+<th class="head"><p>指挥方</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CAS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>C.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>CAS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>BAP 单播客户端</p></td>
+<td></td>
+<td><p>C.1</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 单播服务器</p></td>
+<td><p>C.2</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 广播源</p></td>
+<td></td>
+<td><p>C.1</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 广播接收端</p></td>
+<td><p>C.2</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 广播助手</p></td>
+<td></td>
+<td></td>
+<td><p>C.4, C.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 扫描委托方</p></td>
+<td><p>C.3</p></td>
+<td></td>
+<td><p>C.6</p></td>
+</tr>
+<tr class="row-even"><td><p>VCP 音量控制器</p></td>
+<td></td>
+<td></td>
+<td><p>C.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>VCP 音量渲染器</p></td>
+<td><p>O</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>MICP 麦克风控制器</p></td>
+<td></td>
+<td></td>
+<td><p>C.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>MICP 麦克风设备</p></td>
+<td><p>O</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>CCP 呼叫控制服务器</p></td>
+<td></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CCP 呼叫控制客户端</p></td>
+<td><p>O</p></td>
+<td></td>
+<td><p>C.6</p></td>
+</tr>
+<tr class="row-even"><td><p>MCP 媒体控制服务器</p></td>
+<td></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>MCP 媒体控制客户端</p></td>
+<td><p>O</p></td>
+<td></td>
+<td><p>C.6</p></td>
+</tr>
+<tr class="row-even"><td><p>CSIP 集合协调器</p></td>
+<td></td>
+<td><p>C.5</p></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>CSIP 集合成员</p></td>
+<td><p>C.7</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>注意事项：</p>
+<ul class="simple">
+<li><p>C.1：至少支持 BAP 单播客户端或 BAP 广播源中的一种</p></li>
+<li><p>C.2：至少支持 BAP 单播服务器或 BAP 广播接收端中的一种</p></li>
+<li><p>C.3：若支持 BAP 广播接收端角色，则为必选项</p></li>
+<li><p>C.4：若支持 BAP 扫描委托方角色，则为必选项</p></li>
+<li><p>C.5：若支持 BAP 单播客户端角色，则为必选项</p></li>
+<li><p>C.6：至少支持一项</p></li>
+<li><p>C.7：若属于协调集，则为必选项</p></li>
+<li><p>C.8：若指挥方发送 CAP 公告，则为必选项</p></li>
+</ul>
+<table class="docutils align-center" id="id10">
+<caption><span class="caption-text">CSIP 依赖关系</span><a class="headerlink" href="#id10" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>集合成员</p></th>
+<th class="head"><p>集合协调器</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CSIS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CSIS 客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+</tbody>
+</table>
+<p>下表列出了上层配置文件（GMAP、HAP、PBP 和 TMAP）的依赖关系。</p>
+<table class="docutils align-center" id="id11">
+<caption><span class="caption-text">GMAP 依赖关系</span><a class="headerlink" href="#id11" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>单播游戏网关</p></th>
+<th class="head"><p>单播游戏终端</p></th>
+<th class="head"><p>广播游戏发送端</p></th>
+<th class="head"><p>广播游戏接收端</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GMAS 服务器</p></td>
+<td><p>M</p></td>
+<td><p>M</p></td>
+<td><p>O</p></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>GMAS 客户端</p></td>
+<td><p>M</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-even"><td><p>CAP 发起方</p></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CAP 接受方</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>CAP 指挥方</p></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 广播源</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 广播接收端</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 单播客户端</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 单播服务器</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>VCP 音量控制器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>VCP 音量渲染器</p></td>
+<td></td>
+<td><p>C.1</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>MICP 麦克风控制器</p></td>
+<td><p>O</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>MICP 麦克风设备</p></td>
+<td></td>
+<td><p>C.2</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>注意事项：</p>
+<ul class="simple">
+<li><p>C.1 若 UGT 支持 UGT 接收端功能，则为必选项</p></li>
+<li><p>C.2 若 UGT 支持 UGT 源端功能，则为可选项</p></li>
+</ul>
+<table class="docutils align-center" id="id12">
+<caption><span class="caption-text">HAP 依赖关系</span><a class="headerlink" href="#id12" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>助听器</p></th>
+<th class="head"><p>助听器单播客户端</p></th>
+<th class="head"><p>助听器遥控器</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>HAS 客户端</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>HAS 服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>CAP 发起方</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CAP 接受方</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>CAP 指挥方</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 单播客户端</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 单播服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>VCP 音量控制器</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>VCP 音量渲染器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>VOCS 服务器</p></td>
+<td><p>C.1</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>AICS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>MICP 麦克风控制器</p></td>
+<td></td>
+<td></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-even"><td><p>MICP 麦克风设备</p></td>
+<td><p>C.2</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CCP 呼叫控制客户端</p></td>
+<td><p>O</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>CCP 呼叫控制服务器</p></td>
+<td></td>
+<td><p>O</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CSIP 集合协调器</p></td>
+<td></td>
+<td><p>M</p></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>CSIP 集合成员</p></td>
+<td><p>C.3</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>BAS 服务器</p></td>
+<td><p>C.4</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>IAS 服务器</p></td>
+<td><p>O</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>注意事项：</p>
+<ul class="simple">
+<li><p>C.1 若 HA 支持音量平衡功能且属于双耳助听器组，则为必选项</p></li>
+<li><p>C.2 若 HA 支持 BAP 音频源角色，则为必选项</p></li>
+<li><p>C.3 若 HA 能够加入双耳助听器组，则为必选项</p></li>
+<li><p>C.4 若配备电池</p></li>
+<li><p>C.5 若支持 CCP 呼叫控制服务器</p></li>
+</ul>
+<table class="docutils align-center" id="id13">
+<caption><span class="caption-text">PBP 依赖关系</span><a class="headerlink" href="#id13" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>公共广播源</p></th>
+<th class="head"><p>公共广播接收端</p></th>
+<th class="head"><p>公共广播助手</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CAP 发起方</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CAP 接受方</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>CAP 指挥方</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 广播助手</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-center" id="id14">
+<caption><span class="caption-text">TMAP 依赖关系</span><a class="headerlink" href="#id14" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p>通话网关</p></th>
+<th class="head"><p>通话终端</p></th>
+<th class="head"><p>单播媒体发送端</p></th>
+<th class="head"><p>单播媒体接收端</p></th>
+<th class="head"><p>广播媒体发送端</p></th>
+<th class="head"><p>广播媒体接收端</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>TMAS 服务器</p></td>
+<td><p>M</p></td>
+<td><p>M</p></td>
+<td><p>M</p></td>
+<td><p>M</p></td>
+<td><p>O</p></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>TMAS 客户端</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-even"><td><p>CAP 发起方</p></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>CAP 接受方</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-even"><td><p>CAP 指挥方</p></td>
+<td><p>M</p></td>
+<td><p>O</p></td>
+<td><p>M</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+<td><p>O</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 广播源</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 广播接收端</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>BAP 单播客户端</p></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>BAP 单播服务器</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>VCP 音量控制器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>VCP 音量渲染器</p></td>
+<td></td>
+<td><p>C.1</p></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td><p>M</p></td>
+</tr>
+<tr class="row-odd"><td><p>MCP 媒体控制服务器</p></td>
+<td></td>
+<td></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>CCP 呼叫控制服务器</p></td>
+<td><p>M</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>注意事项：</p>
+<ul class="simple">
+<li><p>C.1 当 BAP 单播服务器充当音频接收端时，必须支持此功能</p></li>
+</ul>
+</section>
+<section id="bluetooth-audio-stack-status">
+<h3>Bluetooth 音频协议栈支持状态<a class="headerlink" href="#bluetooth-audio-stack-status" title="Link to this heading"></a></h3>
+<p>下表列出了 Bluetooth 音频协议栈中各配置文件的当前状态和支持情况。</p>
+<table class="docutils align-default" id="id15">
+<caption><span class="caption-text">Bluetooth 音频配置文件支持状态</span><a class="headerlink" href="#id15" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>模块</p></th>
+<th class="head"><p>角色</p></th>
+<th class="head"><p>版本</p></th>
+<th class="head"><p>首次引入的版本</p></th>
+<th class="head"><p>状态</p></th>
+<th class="head"><p>待完成项</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td rowspan="2"><p>VCP</p></td>
+<td><p>音量渲染器</p></td>
+<td><p>1.0</p></td>
+<td><p>2.6</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>音量控制器</p></td>
+<td><p>1.0</p></td>
+<td><p>2.6</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td rowspan="2"><p>MICP</p></td>
+<td><p>麦克风设备</p></td>
+<td><p>1.0</p></td>
+<td><p>2.7</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>麦克风控制器</p></td>
+<td><p>1.0</p></td>
+<td><p>2.7</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td rowspan="2"><p>CSIP</p></td>
+<td><p>集合成员</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>集合协调器</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td rowspan="2"><p>CCP</p></td>
+<td><p>呼叫控制服务器</p></td>
+<td><p>1.0</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>API 重构</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>呼叫控制客户端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>API 重构</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td rowspan="2"><p>MCP</p></td>
+<td><p>媒体控制服务器</p></td>
+<td><p>1.0</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>API 重构</p></li>
+<li><p>支持多实例和多连接</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>媒体控制客户端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>API 重构</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td rowspan="6"><p>BAP</p></td>
+<td><p>单播服务器</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>单播客户端</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>广播源</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>广播接收端</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.0</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>扫描委托方</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.3</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>广播助手</p></td>
+<td><p>1.0.1</p></td>
+<td><p>3.3</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td rowspan="3"><p>CAP</p></td>
+<td><p>接受方</p></td>
+<td><p>1.0</p></td>
+<td><p>3.2</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>发起方</p></td>
+<td><p>1.0</p></td>
+<td><p>3.3</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>指挥方</p></td>
+<td></td>
+<td></td>
+<td><ul class="simple">
+<li><p>WIP</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td rowspan="3"><p>HAP</p></td>
+<td><p>助听器</p></td>
+<td><p>1.0</p></td>
+<td><p>3.1</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>助听器单播客户端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.1</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>助听器遥控器</p></td>
+<td></td>
+<td></td>
+<td><ul class="simple">
+<li><p>WIP</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td rowspan="6"><p>TMAP</p></td>
+<td><p>通话网关</p></td>
+<td><p>1.0</p></td>
+<td><p>3.4</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>通话终端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.4</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>单播媒体发送端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.4</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>单播媒体接收端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.4</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>广播媒体发送端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.4</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>广播媒体接收端</p></td>
+<td><p>1.0</p></td>
+<td><p>3.4</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td rowspan="3"><p>PBP</p></td>
+<td><p>公共广播源</p></td>
+<td></td>
+<td><p>3.5</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>公共广播接收端</p></td>
+<td></td>
+<td><p>3.5</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>公共广播助手</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td rowspan="4"><p>GMAP</p></td>
+<td><p>单播游戏网关</p></td>
+<td></td>
+<td><p>3.5</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>单播游戏终端</p></td>
+<td></td>
+<td><p>3.5</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>广播游戏发送端</p></td>
+<td></td>
+<td><p>3.5</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>广播游戏接收端</p></td>
+<td></td>
+<td><p>3.5</p></td>
+<td><ul class="simple">
+<li><p>功能已全部实现</p></li>
+<li><p>Shell 命令行模块</p></li>
+<li><p>BSIM 测试</p></li>
+</ul>
+</td>
+<td><ul class="simple">
+<li><p>示例应用程序</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="using-the-bluetooth-audio-stack">
+<h3>使用 Bluetooth 音频协议栈<a class="headerlink" href="#using-the-bluetooth-audio-stack" title="Link to this heading"></a></h3>
+<p>要使用 Bluetooth 音频协议栈中的任何配置文件，包括 GAF 之外的顶层配置文件，必须启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_BT_AUDIO"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT_AUDIO</span></code></a>。启用此 Kconfig 选项后，即可分别启用 Bluetooth 音频协议栈中的各个配置文件。通常可以单独启用每个配置文件，但启用高层配置文件（如 CAP、TMAP 和 HAP）时，通常还需要启用一些底层配置文件。</p>
+<p>不过，也可以创建设备，使其仅使用流控制（仅启用 BAP），而不使用任何内容控制或渲染/采集控制配置文件，反之亦然。使用高层配置文件通常能改善用户体验，并增强设备与其他设备之间的互操作性。</p>
+<section id="common-audio-profile-cap">
+<h4>通用音频配置文件（CAP）<a class="headerlink" href="#common-audio-profile-cap" title="Link to this heading"></a></h4>
+<p>通用音频配置文件对底层配置文件提出了限制和要求。CAP 中的流程可操作一个或多个设备上的一个或多个流。因此，借助 CAP，只需调用一次函数即可在多个设备上建立多个流。</p>
+<p>下图展示了 CAP 中各流程的完整结构，以及它们与其他配置文件中各流程的对应关系。标有 I、A 和 C 的圆圈分别表示 CAP 发起方、CAP 接受方和 CAP 命令方是否需要主动参与相应流程，或该流程是否对相应角色有要求。</p>
+<figure class="align-center" id="id16">
+<img alt="通用音频配置文件流程" src="../../../../_images/cap_proc.svg" />
+<figcaption>
+<p><span class="caption-text">通用音频配置文件流程</span><a class="headerlink" href="#id16" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>CAP 的 API 参考文档请参阅 <a class="reference internal" href="cap.html#bluetooth-cap"><span class="std std-ref">通用音频配置文件</span></a>。</p>
+</section>
+<section id="stream-control-bap">
+<h4>流控制（BAP）<a class="headerlink" href="#stream-control-bap" title="Link to this heading"></a></h4>
+<p>流控制由基本音频配置文件实现。该配置文件定义了以下多种角色：</p>
+<ul class="simple">
+<li><p>单播客户端</p></li>
+<li><p>单播服务器</p></li>
+<li><p>广播源</p></li>
+<li><p>广播接收端</p></li>
+<li><p>扫描委托方</p></li>
+<li><p>广播助手</p></li>
+</ul>
+<p>每个角色均可单独启用，也可以同时支持多个角色。</p>
+<section id="notes-about-the-stream-control-services">
+<h5>流控制服务说明<a class="headerlink" href="#notes-about-the-stream-control-services" title="Link to this heading"></a></h5>
+<p>基于基本音频配置文件的流控制主要使用 3 种服务。</p>
+<section id="audio-stream-control-service-ascs">
+<h6>音频流控制服务（ASCS）<a class="headerlink" href="#audio-stream-control-service-ascs" title="Link to this heading"></a></h6>
+<p>ASCS 是专用于建立单播流的服务，位于 BAP 单播服务器设备上。该服务对外提供一个或多个端点。从单播服务器的角度来看，每个端点可以是接收端点或源端点。也就是说，接收端点的音频始终从单播客户端传输到单播服务器，而源端点的音频始终从单播服务器传输到单播客户端。</p>
+<p>与大多数其他 GATT 服务不同，ASCS 要求服务中的每个特征都为各个客户端维护独立的数据。这意味着，当单播服务器连接到多个单播客户端时，各单播客户端无法查看或控制其他客户端配置的端点。例如，如果用户的智能手机正在向耳机传输音频流，该用户就无法通过自己的智能手表查看或控制该音频流。</p>
+</section>
+<section id="broadcast-audio-scan-service-bass">
+<h6>广播音频扫描服务（BASS）<a class="headerlink" href="#broadcast-audio-scan-service-bass" title="Link to this heading"></a></h6>
+<p>BASS 是仅供扫描委托方（Scan Delegator）和广播助手（Broadcast Assistant）使用的服务。该服务的主要目的是将低功耗外设的扫描任务卸载到手机、PC 等设备上。ASCS 要求每个客户端的数据相互独立，而 BASS 中的数据（称为接收状态）通常由所有已连接的客户端共享。这意味着用户可以通过手机指示耳机与广播源同步，之后再通过智能手表指示耳机停止同步。</p>
+<p>任何设备都可以充当广播助手，也可以仅支持这一角色而不具备任何音频功能。这样，即使是不支持周期性广播或等时信道的旧设备，也仍能为外设提供操作界面并代为执行扫描。Bluetooth SIG 提供了有关如何开发此类旧设备广播助手的指南，详见 <a class="reference external" href="https://www.bluetooth.com/bluetooth-resources/developing-auracast-receivers-with-an-assistant-application-for-legacy-smartphones/">https://www.bluetooth.com/bluetooth-resources/developing-auracast-receivers-with-an-assistant-application-for-legacy-smartphones/</a> 。使用该指南时需要特别注意，许多操作系统（尤其是手机操作系统）不允许普通应用程序使用 BASS UUID，导致应用程序无法访问 BASS，实际上也就无法自行实现广播助手。</p>
+</section>
+<section id="published-audio-capabilities-service-pacs">
+<h6>已发布音频能力服务（PACS）<a class="headerlink" href="#published-audio-capabilities-service-pacs" title="Link to this heading"></a></h6>
+<p>PACS 通过已发布音频能力（PAC）记录对外提供设备的音频能力信息。几乎所有角色都使用 PACS，其中单播客户端和广播助手充当 PACS 客户端，单播服务器和广播接收端充当 PACS 服务器。这些记录包含编解码器信息以及各编解码器支持的参数值。LC3 编解码器的参数值由 Bluetooth Assigned Numbers（<a class="reference external" href="https://www.bluetooth.com/specifications/assigned-numbers/">https://www.bluetooth.com/specifications/assigned-numbers/</a>）定义。对于 SBC 等其他编解码器，BAP 未定义其参数值，具体取决于实现。</p>
+<p>PACS 通常也会在所有已连接的客户端之间共享同一份数据，但可以使用 <a class="reference internal" href="coordinated_sets.html#c.bt_pacs_conn_set_available_contexts_for_conn" title="bt_pacs_conn_set_available_contexts_for_conn"><code class="xref c c-func docutils literal notranslate"><span class="pre">bt_pacs_conn_set_available_contexts_for_conn()</span></code></a> 等函数为特定客户端设置特定值。</p>
+<p>流控制 API 参考文档请参见 <a class="reference internal" href="audio.html#bluetooth-audio"><span class="std std-ref">Bluetooth 音频</span></a>。</p>
+</section>
+</section>
+</section>
+<section id="rendering-and-capture-control">
+<h4>音频渲染与采集控制<a class="headerlink" href="#rendering-and-capture-control" title="Link to this heading"></a></h4>
+<p>音频渲染与采集控制由音量控制配置文件（VCP）和麦克风控制配置文件（MICP）实现。</p>
+<p>VCP 实现支持以下角色</p>
+<ul class="simple">
+<li><p>音量控制服务（VCS）服务器</p></li>
+<li><p>音量控制服务（VCS）客户端</p></li>
+</ul>
+<p>MICP 实现支持以下角色</p>
+<ul class="simple">
+<li><p>麦克风控制配置文件（MICP）麦克风设备（服务器）</p></li>
+<li><p>麦克风控制配置文件（MICP）麦克风控制器（客户端）</p></li>
+</ul>
+<p>音量控制 API 参考文档请参见 <a class="reference internal" href="volume.html#bluetooth-volume"><span class="std std-ref">Bluetooth 音量控制</span></a>。</p>
+<p>麦克风控制 API 参考文档请参见 <a class="reference internal" href="microphone.html#bluetooth-microphone"><span class="std std-ref">Bluetooth 麦克风控制</span></a>。</p>
+</section>
+<section id="content-control">
+<h4>内容控制<a class="headerlink" href="#content-control" title="Link to this heading"></a></h4>
+<p>内容控制由呼叫控制配置文件（CCP）和媒体控制配置文件（MCP）实现。</p>
+<p>Zephyr 尚未实现 CCP。</p>
+<p>MCP 实现支持以下角色</p>
+<ul class="simple">
+<li><p>通过媒体代理模块实现的媒体控制服务（MCS）服务器</p></li>
+<li><p>媒体控制客户端（MCC）</p></li>
+</ul>
+<p>媒体控制 API 参考文档请参见 <a class="reference internal" href="media.html#bluetooth-media"><span class="std std-ref">Bluetooth 媒体控制</span></a>。</p>
+<section id="generic-tbs-and-generic-mcs">
+<h5>通用 TBS 和通用 MCS<a class="headerlink" href="#generic-tbs-and-generic-mcs" title="Link to this heading"></a></h5>
+<p>CCP 使用的电话承载服务（TBS）和 MCP 使用的媒体控制服务（MCS）都引入了通用服务实例的概念，分别称为通用 TBS（GTBS）和通用 MCS（GMCS）。</p>
+<p>虽然两者的名称前缀相同，但其行为可能存在显著差异。</p>
+<section id="generic-tbs">
+<h6>通用 TBS<a class="headerlink" href="#generic-tbs" title="Link to this heading"></a></h6>
+<p>TBS 规范对 GTBS 的定义如下</p>
+<blockquote>
+<div><p>GTBS 提供统一的访问入口，将其内部的多个电话承载对外呈现为单个电话承载。该服务通过一组特征，将设备作为一个整体提供电话状态信息和控制功能。GTBS 的某个特征在任一时刻代表哪个电话承载，由具体实现决定。规范未规定如何将设备上各个 TBS 实例的某个特征映射到 GTBS 的同一特征。</p>
+<p>例如，如果设备上有多个 TBS 实例，且每个实例都有唯一的电话承载名称（如 Name1 和 Name2），则 GTBS 如何呈现电话承载名称由具体实现决定。GTBS 适用于无需访问或控制特定电话承载所提供的全部信息的客户端。</p>
+</div></blockquote>
+<p>这意味着一个 GTBS 实例代表一个或多个电话承载。电话承载可以是设备上任何能够处理（电话）呼叫的应用程序，例如智能手机上的默认电话应用程序，也可以是 Signal、Discord、Teams、Slack 等其他应用程序。</p>
+<p>GTBS 可以独立存在（即设备只有一个 GTBS 实例，没有任何 TBS 实例），其行为主要由具体实现决定。在 Zephyr 中，GTBS 包含一些通用信息，例如提供商名称固定为 “Generic TBS”，但 GTBS 实例中的大部分信息是其他承载数据的并集。例如，如果普通电话和 Teams 各有一个承载，且两个承载上各有一个活动通话，那么每个承载都会报告一个通话，而 GTBS 实例会报告两个通话。这样，简单的呼叫控制客户端就能通过单个承载控制所有通话。同样，GTBS 也会汇总各承载支持的 URI，取其并集。通过 GTBS 发起呼叫时，服务器会根据 URI 选择最合适的承载。例如，URI 为 <cite>tel</cite> 的呼叫会交由普通电话应用程序处理，URI 为 <cite>skype</cite> 的呼叫则会交由 Teams 应用程序处理。</p>
+<p>总之，Zephyr 中的 GTBS 实现是各非通用电话承载的并集。</p>
+</section>
+<section id="generic-mcs">
+<h6>通用 MCS<a class="headerlink" href="#generic-mcs" title="Link to this heading"></a></h6>
+<p>MCS 规范对 GMCS 的定义如下</p>
+<blockquote>
+<div><p>GMCS 将设备作为一个整体，提供媒体播放状态信息和控制功能。一个 MCS 实例描述并控制设备内某个特定媒体播放器的媒体播放。设备通过实现多个 MCS 实例，允许客户端分别访问其内部各个媒体播放器实体。</p>
+</div></blockquote>
+<p>其中，GMCS 的行为定义如下</p>
+<blockquote>
+<div><p>……MCS 和 GMCS 的行为完全一致，所有特征及其行为也均相同。本文档通篇使用术语“MCS”。除非本规范另有明确说明，否则该术语的含义同样适用于 GMCS。</p>
+</div></blockquote>
+<p>这意味着 GMCS 实例与 MCS 实例的工作方式相同，由此可知，GMCS</p>
+<blockquote>
+<div><p>控制设备内某个特定媒体播放器的媒体播放</p>
+</div></blockquote>
+<p>设备上任何能够播放媒体的实体都可以是媒体播放器，例如智能手机上的 Spotify 或 YouTube 应用程序。因此，如果设备有多个 MCS 实例，每个实例分别控制对应应用程序的媒体播放，而 GMCS 同样控制某个特定媒体播放器的媒体播放。由此可以将 GMCS 视为指向某个特定 MCS 实例的指针，例如，它可以控制 Spotify 或 YouTube，但不能同时控制两者。</p>
+<p>不过，MCS 规范确实给出了一个 GMCS 示例，其中设备可以</p>
+<blockquote>
+<div><p>实现一个 GMCS，为整个设备提供媒体播放状态信息和控制功能。</p>
+</div></blockquote>
+<p>这可能意味着，具体实现可以使用 GMCS 代表所有媒体播放器，而非上文所述的某个特定媒体播放器。如果设备没有任何 MCS 实例，只有 GMCS，则 GMCS 将指向一个通用实例。</p>
+<p>Zephyr 对 MCS 和 GMCS 的实现尚不完整，目前仅支持创建一个实例，该实例可以是 MCS 或 GMCS。这意味着当前实现既不完整，也不符合规范。</p>
+</section>
+<section id="difference-between-gtbs-and-gmcs">
+<h6>GTBS 与 GMCS 的区别<a class="headerlink" href="#difference-between-gtbs-and-gmcs" title="Link to this heading"></a></h6>
+<p>如上所述，GTBS 与 GMCS 在定义和实现上有显著差异。GTBS 相当于其他所有 TBS 实例（如果存在）的并集，而 GMCS 相当于指向某个特定 MCS 实例（如果存在）的指针。这意味着，简单的呼叫控制客户端仅使用 GTBS 即可控制所有呼叫，而媒体控制客户端使用 GMCS 可能只能控制一个播放器。</p>
+</section>
+</section>
+</section>
+<section id="coordinated-sets">
+<h4>协调集<a class="headerlink" href="#coordinated-sets" title="Link to this heading"></a></h4>
+<p>协调集由协调集标识配置文件（CSIP）实现。</p>
+<p>CSIP 实现支持以下角色</p>
+<ul class="simple">
+<li><p>协调集标识服务（CSIP）集成员</p></li>
+<li><p>协调集标识服务（CSIP）集协调器</p></li>
+</ul>
+<p>媒体控制的 API 参考见 <a class="reference internal" href="coordinated_sets.html#bluetooth-coordinated-sets"><span class="std std-ref">Bluetooth 协调集</span></a>。</p>
+</section>
+<section id="specification-correctness-and-data-location">
+<h4>规范符合性与数据存储位置<a class="headerlink" href="#specification-correctness-and-data-location" title="Link to this heading"></a></h4>
+<p>各项实现的设计目标是尽可能符合规范。当规范使用 <strong>shall</strong> 等措辞提出强制性要求时，实现应尽量确保始终满足该要求。根据具体情况，实现会拒绝来自应用程序或远端设备的无效参数，以满足这一要求。</p>
+<p>出于各种原因，规范中的某些要求未由协议栈自身处理，或无法由协议栈自身处理。协议栈无法处理某项要求的原因之一是，相关数据完全由应用程序控制。广播数据就是一个例子。多个服务都对广播内容和广播时机提出了要求，但广播状态和广播数据均完全由应用程序控制。</p>
+<p>反过来，规范中也有一些要求，其相关数据完全由协议栈控制。音量控制服务（VCS）的状态就是一个例子。规范要求 VCP 音量呈现器（VCS 服务器）必须修改相应的值，例如在设置绝对音量时。在这种情况下，应用程序仅通过回调收到变更通知，无法拒绝请求（协议栈会拒绝所有无效请求）。</p>
+<p>通常，简单的数据（如仅占几个字节的 VCS 状态）由协议栈保存和控制。这样可以确保协议栈能够满足规范要求，从而更容易正确使用配置文件角色。对于较复杂的数据（如 PAC 记录），可以由应用程序保存，协议栈仅保留对这些数据的引用。对于与具体应用程序密切相关的数据（如广播数据），则由应用程序保存和控制。</p>
+<p>通常，可以根据各配置文件实现中回调函数的返回类型，判断数据由协议栈还是应用程序控制。例如，VCP 音量呈现器的所有回调函数的返回类型均为 <cite>void</cite>，而 BAP 单播服务器的回调函数的返回类型为 <cite>int</cite>，这表明应用程序既能控制单播服务器的大量数据，也能拒绝请求。回调函数返回类型的选择通常取决于规范的要求，以及相应角色在特定场景下拥有的控制权限。</p>
+</section>
+</section>
+<section id="things-worth-knowing-or-considering-when-using-le-audio">
+<h3>使用 LE Audio 时的注意事项<a class="headerlink" href="#things-worth-knowing-or-considering-when-using-le-audio" title="Link to this heading"></a></h3>
+<p>本节介绍在 Zephyr 中参与 LE Audio 开发或使用 LE Audio 时需要考虑的几个事项。这些事项均由规范规定，并非 Zephyr 所特有。</p>
+<section id="security-requirements">
+<h4>安全要求<a class="headerlink" href="#security-requirements" title="Link to this heading"></a></h4>
+<p>所有 LE Audio 服务均要求达到安全级别 2，且必须使用通过带外（OOB）方式或 LE 安全连接（LE Secure Connections）派生的 128 位密钥。核心规范未定义在 GATT 中报告未满足这些要求的方法，因为 ATT 没有专门的错误码来指示未使用 OOB 方式或 LE 安全连接（但可以报告密钥长度错误）。</p>
+<p>Zephyr 不强制设备始终采用这些安全措施，因为使用 LE Audio 的设备也可能使用其他无此安全要求的配置文件和服务。我们通过 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/subsys/bluetooth/audio/audio.c">subsys/bluetooth/audio/audio.c</a> 中实现的自定义安全检查来保护对服务的所有访问。所有 LE Audio 服务都必须使用内部宏 <cite>BT_AUDIO_CHRC</cite> 来正确执行安全验证。</p>
+</section>
+<section id="access-to-the-ltk-for-encrypted-sirks-in-csis">
+<h4>CSIS 加密 SIRK 时对 LTK 的访问<a class="headerlink" href="#access-to-the-ltk-for-encrypted-sirks-in-csis" title="Link to this heading"></a></h4>
+<p>协调集标识服务（CSIS）可以对 SIRK（集身份解析密钥）进行加密。加密 SIRK 时需要使用 LTK 作为加密密钥，而 LTK 通常不会向 CSIS 等上层实现公开。不过，这不会影响安全性。</p>
+</section>
+<section id="mtu-requirements">
+<h4>MTU 要求<a class="headerlink" href="#mtu-requirements" title="Link to this heading"></a></h4>
+<p>基本音频配置文件（BAP）要求通信双方在非增强型 ATT 承载或至少一个增强型 ATT 承载上支持不小于 64 的 ATT_MTU。之所以有此要求，是因为 BAP 优先使用（有时强制使用）GATT 无响应写入操作，而在大多数情况下，对写入长特征值操作的支持是可选的。</p>
+<p>如果 ASCS 设备支持长度超过最小 ATT_MTU（64 字节）的值，则必须将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_BT_ATT_PREPARE_COUNT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT_ATT_PREPARE_COUNT</span></code></a> 设为非零值，以支持读取长特征值操作。</p>
+</section>
+</section>
+</section>
+</section>
+<section id="le-audio-resources">
+<h1>LE Audio 资源<a class="headerlink" href="#le-audio-resources" title="Link to this heading"></a></h1>
+<p>本节提供了一些实用资源的链接和参考信息，供 Zephyr LE Audio 协议栈贡献者和 LE Audio 应用程序开发者使用。</p>
+<section id="the-le-audio-channel-on-discord">
+<h2>Discord 上的 LE Audio 频道<a class="headerlink" href="#the-le-audio-channel-on-discord" title="Link to this heading"></a></h2>
+<p>Zephyr 设有专门讨论 LE Audio 开发的 Discord 频道，向所有人开放。可访问 <a class="reference external" href="https://discordapp.com/channels/720317445772017664/1207326649591271434">https://discordapp.com/channels/720317445772017664/1207326649591271434</a> ，也可直接在 Discord 中搜索 <cite>ble-audio</cite>。由于 <cite>ble-audio</cite> 频道向所有人开放，因此不能在该频道中讨论任何尚在制定中的规范。需要 Bluetooth SIG 会员资格才能参与的讨论，请前往 Discord 的 <cite>bluetooth-sig</cite> 频道，地址为 <a class="reference external" href="https://discordapp.com/channels/720317445772017664/869172014018097162">https://discordapp.com/channels/720317445772017664/869172014018097162</a> 。</p>
+</section>
+<section id="zephyr-weekly-meetings">
+<h2>Zephyr 每周例会<a class="headerlink" href="#zephyr-weekly-meetings" title="Link to this heading"></a></h2>
+<p>同时具有 Bluetooth SIG 和 Zephyr 会员资格的人员均可参加每周例会，共同讨论和规划 Zephyr 中 LE Audio 的开发工作。可访问 <a class="reference external" href="https://lists.zephyrproject.org/g/Bluetooth-sig">https://lists.zephyrproject.org/g/Bluetooth-sig</a> 加入 Bluetooth-sig 群组，了解会议时间。</p>
+</section>
+<section id="github-project">
+<h2>GitHub 项目<a class="headerlink" href="#github-project" title="Link to this heading"></a></h2>
+<p>Zephyr 中的 LE Audio 有独立的 GitHub 项目，地址为 <a class="reference external" href="https://github.com/orgs/zephyrproject-rtos/projects/26">https://github.com/orgs/zephyrproject-rtos/projects/26</a>。该项目的大部分管理工作已实现自动化，LE Audio 贡献者几乎完全依靠自动化工作流来展示开发进度。任何人都可以选择任一尚未关闭的 issue 并着手处理。如果无法将 issue 分配给自己，请在该 issue 下留言或在 Discord 频道中寻求帮助。</p>
+</section>
+<section id="bluetooth-sig-errata-for-le-audio">
+<h2>Bluetooth SIG 的 LE Audio 勘误表<a class="headerlink" href="#bluetooth-sig-errata-for-le-audio" title="Link to this heading"></a></h2>
+<p>LE Audio 涉及众多规范，其中一些仍在更新和制定中。可访问以下页面，了解 LE Audio 各项规范的勘误概况。</p>
+<ul class="simple">
+<li><p>通用音频（GA）勘误表 <a class="reference external" href="https://bluetooth.atlassian.net/wiki/spaces/GA/pages/1634402349/GAWG+Errata+Lists">https://bluetooth.atlassian.net/wiki/spaces/GA/pages/1634402349/GAWG+Errata+Lists</a></p></li>
+<li><p>助听器（HA）勘误表 <a class="reference external" href="https://bluetooth.atlassian.net/wiki/spaces/HA/pages/1634140216/HA+WG+Errata+List">https://bluetooth.atlassian.net/wiki/spaces/HA/pages/1634140216/HA+WG+Errata+List</a></p></li>
+<li><p>音频、电话与汽车（ATA）勘误表 <a class="reference external" href="https://bluetooth.atlassian.net/wiki/spaces/ATA/pages/1668481034/ATA+Errata+Lists">https://bluetooth.atlassian.net/wiki/spaces/ATA/pages/1668481034/ATA+Errata+Lists</a></p></li>
+</ul>
+<p>查阅勘误表需要具备 Bluetooth SIG 会员资格。</p>
+</section>
+<section id="bluetooth-sig-working-groups-for-le-audio">
+<h2>Bluetooth SIG 的 LE Audio 相关工作组<a class="headerlink" href="#bluetooth-sig-working-groups-for-le-audio" title="Link to this heading"></a></h2>
+<p>Bluetooth SIG 中有 3 个与 LE Audio 相关的工作组：</p>
+<ul class="simple">
+<li><p>通用音频（GA）https://www.bluetooth.org/groups/group.aspx?gId=665</p></li>
+<li><p>助听器（HA）https://www.bluetooth.org/groups/group.aspx?gId=605</p></li>
+<li><p>音频、电话与汽车（ATA）https://www.bluetooth.org/groups/group.aspx?gId=659</p></li>
+</ul>
+<p>加入这些工作组后，你还会收到各工作组邮件列表中的邮件。工作组成员通过这些邮件列表解答各类问题并开展讨论。各工作组还会定期召开每周例会，处理相关问题并推进规范的制定。</p>
+<p>加入 Bluetooth SIG 工作组需要具备 Bluetooth SIG 会员资格。</p>
+</section>
+<section id="the-le-audio-book">
+<h2>LE Audio 电子书<a class="headerlink" href="#the-le-audio-book" title="Link to this heading"></a></h2>
+<p>可在 <a class="reference external" href="https://www.bluetooth.com/bluetooth-resources/le-audio-book/">https://www.bluetooth.com/bluetooth-resources/le-audio-book/</a> 获取免费的 LE Audio 电子书。该书于 2022 年 1 月出版，当时部分规范尚未定稿，一些规范更新也尚未发布。尽管如此，该书仍对许多概念和设计思路做了很好的阐释。有关技术细节，请参阅各项规范。</p>
+</section>
+<section id="bluetooth-sig-informational-papers-reports-and-guides">
+<h2>Bluetooth SIG 技术资料、报告和指南<a class="headerlink" href="#bluetooth-sig-informational-papers-reports-and-guides" title="Link to this heading"></a></h2>
+<p>Bluetooth SIG 不定期发布新的技术资料、报告和指南，可在 <a class="reference external" href="https://www.bluetooth.com/bluetooth-resources/?tags=le-audio&amp;keyword">https://www.bluetooth.com/bluetooth-resources/?tags=le-audio&amp;keyword</a> 查阅。这里还提供上述 LE Audio 电子书以及许多其他优质资源。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

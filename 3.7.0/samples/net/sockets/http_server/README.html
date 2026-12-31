@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="实现一个 HTTP(S) 服务器，演示各种资源类型。" name="description" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTTP Server &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/samples/net/sockets/http_server/README.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../../search.html" />
+    <link rel="next" title="Network management socket" href="../net_mgmt/README.html" />
+    <link rel="prev" title="HTTP GET using plain sockets" href="../http_get/README.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/samples/net/sockets/http_server/README.html">
+  
+  <link rel="stylesheet" href="../../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/samples/net/sockets/http_server/README"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">示例与演示</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../sample_definition_and_criteria.html">示例的定义与要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../classic.html">经典示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../basic/basic.html">基础示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../userspace/index.html">用户空间示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sysbuild/sysbuild.html">Sysbuild 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../subsys/subsys.html">各类子系统示例</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../net.html">网络示例</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../capture/README.html">Network packet capture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cellular_modem/README.html">Cellular modem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cloud/aws_iot_mqtt/README.html">AWS IoT Core MQTT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cloud/mqtt_azure/README.html">Microsoft Azure IoT Hub MQTT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cloud/tagoio_http_post/README.html">TagoIO HTTP Post</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../dhcpv4_client/README.html">DHCPv4 client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../dns_resolve/README.html">DNS resolve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../dsa/README.html">DSA (Distributed Switch Architecture)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../gptp/README.html">gPTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../ipv4_autoconf/README.html">IPv4 autoconf client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../lldp/README.html">Link Layer Discovery Protocol (LLDP)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../lwm2m_client/README.html">LwM2M client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mdns_responder/README.html">mDNS responder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mqtt_publisher/README.html">MQTT publisher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../mqtt_sn_publisher/README.html">MQTT-SN publisher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../openthread/coprocessor/README.html">OpenThread co-processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../promiscuous_mode/README.html">Promiscuous mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../ptp/README.html">PTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../secure_mqtt_sensor_actuator/README.html">Secure MQTT Sensor/Actuator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../big_http_download/README.html">Large HTTP download</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../can/README.html">SocketCAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../coap_client/README.html">CoAP client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../coap_server/README.html">CoAP service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dumb_http_server/README.html">Dumb HTTP server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dumb_http_server_mt/README.html">Dumb HTTP server (multi-threaded)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../echo/README.html">Echo server (simple)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../echo_async/README.html">Asynchronous echo server using poll()</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../echo_async_select/README.html">Asynchronous echo server using select()</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../echo_client/README.html">Echo client (advanced)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../echo_server/README.html">Echo server (advanced)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../echo_service/README.html">Echo server (service)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../http_client/README.html">HTTP Client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../http_get/README.html">HTTP GET using plain sockets</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">HTTP Server</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#requirement">前提条件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#building-and-running-the-server">构建并运行服务器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#server-customization">自定义服务器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#websocket-connectivity">WebSocket 连接</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#performance-analysis">性能分析</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../net_mgmt/README.html">Network management socket</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../packet/README.html">Packet socket</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sntp_client/README.html">SNTP client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../socketpair/README.html">Socketpair</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tcp/README.html">TCP sample for TTCN-3 based sanity check</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../txtime/README.html">UDP sender using SO_TXTIME</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../websocket_client/README.html">WebSocket Client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../stats/README.html">Network statistics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../syslog_net/README.html">Remote syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../telnet/README.html">Telnet console</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tftp_client/README.html">TFTP client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../virtual/README.html">Virtual network interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vlan/README.html">Virtual LAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../wifi/README.html">Wi-Fi shell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../wpan_serial/README.html">802.15.4 “serial-radio”</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../wpanusb/README.html">802.15.4 USB</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../zperf/README.html">zperf: Network Traffic Generator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../bluetooth/bluetooth.html">Bluetooth 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sensor/sensor.html">传感器示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../arch/index.html">架构相关示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../boards/boards.html">开发板专用示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../drivers/drivers.html">驱动示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../application_development/application_development.html">应用程序开发示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../shields/shields.html">Shield 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cpp/cpp.html">C++ 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../posix/posix.html">POSIX API 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../kernel/index.html">内核与调度器示例集</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tfm_integration/tfm_integration.html">TF-M 集成示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/index.html">外部模块示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../compression/compression.html">压缩示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../fuel_gauge/fuel_gauge.html">电池电量计示例</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../../index.html">示例与演示</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../net.html">网络示例</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>HTTP Server</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/samples/net/sockets/http_server/README.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/samples/net/sockets/http_server/README.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20samples/net/sockets/http_server/README&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60samples/net/sockets/http_server/README%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="sockets-http-server">
+<h1>HTTP Server<a class="headerlink" href="#sockets-http-server" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>此示例应用程序演示了如何使用 <a class="reference internal" href="../../../../connectivity/networking/api/http_server.html#http-server-interface"><span class="std std-ref">HTTP 服务器</span></a> 库。该库提供高层函数，用于抽象和简化服务器的实现。服务器支持 HTTP/1.1 协议，可升级到 HTTP/2，也支持直接使用原生 HTTP/2 协议，无需升级。</p>
+</section>
+<section id="requirement">
+<h2>前提条件<a class="headerlink" href="#requirement" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://docs.zephyrproject.org/latest/connectivity/networking/qemu_setup.html#networking-with-qemu">QEMU 网络配置</a></p>
+</section>
+<section id="building-and-running-the-server">
+<h2>构建并运行服务器<a class="headerlink" href="#building-and-running-the-server" title="Link to this heading"></a></h2>
+<p>按以下步骤构建并运行应用程序：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>west<span class="w"> </span>build<span class="w"> </span>-p<span class="w"> </span>auto<span class="w"> </span>-b<span class="w"> </span>&lt;board_to_use&gt;<span class="w"> </span>-t<span class="w"> </span>run<span class="w"> </span>samples/net/sockets/http_server
+</pre></div>
+</div>
+<p>服务器启动后，可以从主机使用 HTTP/1.1 或 HTTP/2 协议向服务器发送请求。</p>
+<p><strong>使用 HTTP/1.1：</strong></p>
+<ul class="simple">
+<li><p>使用浏览器：<code class="docutils literal notranslate"><span class="pre">http://192.0.2.1/</span></code></p></li>
+<li><p>使用 curl：<code class="docutils literal notranslate"><span class="pre">curl</span> <span class="pre">-v</span> <span class="pre">--compressed</span> <span class="pre">http://192.0.2.1/</span></code></p></li>
+<li><p>使用 ab（Apache Bench）：<code class="docutils literal notranslate"><span class="pre">ab</span> <span class="pre">-n10</span> <span class="pre">http://192.0.2.1/</span></code></p></li>
+</ul>
+<p><strong>使用 HTTP/2：</strong></p>
+<ul class="simple">
+<li><p>使用 nghttp 客户端：<code class="docutils literal notranslate"><span class="pre">nghttp</span> <span class="pre">-v</span> <span class="pre">--no-dep</span> <span class="pre">http://192.0.2.1/</span></code></p></li>
+<li><p>使用 curl：<code class="docutils literal notranslate"><span class="pre">curl</span> <span class="pre">--http2</span> <span class="pre">-v</span> <span class="pre">--compressed</span> <span class="pre">http://192.0.2.1/</span></code></p></li>
+<li><p>使用 h2load：<code class="docutils literal notranslate"><span class="pre">h2load</span> <span class="pre">-n10</span> <span class="pre">http://192.0.2.1/</span></code></p></li>
+</ul>
+</section>
+<section id="server-customization">
+<h2>自定义服务器<a class="headerlink" href="#server-customization" title="Link to this heading"></a></h2>
+<p>服务器示例提供了多个可根据需求自定义的参数。可配置的参数如下：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_NET_SAMPLE_HTTP_SERVER_SERVICE_PORT</span></code>：配置服务端口。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_HTTP_SERVER_MAX_CLIENTS</span></code>：定义服务器可同时处理的 HTTP/2 客户端数量上限。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_HTTP_SERVER_MAX_STREAMS</span></code>：指定每个客户端可建立的 HTTP/2 流数量上限。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_HTTP_SERVER_CLIENT_BUFFER_SIZE</span></code>：定义为每个客户端分配的缓冲区大小。该值限制了所支持的单个 HTTP 首部字段的最大长度。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_HTTP_SERVER_MAX_URL_LENGTH</span></code>：指定服务器可处理的 HTTP URL 的最大长度。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CONFIG_NET_SAMPLE_WEBSOCKET_SERVICE</span></code>：启用 WebSocket 服务端点。WebSocket 客户端可连接到 <code class="docutils literal notranslate"><span class="pre">/</span></code> 端点，服务器会将客户端发送的所有数据原样回传。</p></li>
+</ul>
+<p>要自定义这些选项，可以运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span> <span class="pre">-t</span> <span class="pre">menuconfig</span></code> 打开交互式配置界面，然后从顶层菜单按以下路径进入：<code class="docutils literal notranslate"><span class="pre">-&gt;</span> <span class="pre">Subsystems</span> <span class="pre">and</span> <span class="pre">OS</span> <span class="pre">Services</span> <span class="pre">-&gt;</span> <span class="pre">Networking</span> <span class="pre">-&gt;</span> <span class="pre">Network</span> <span class="pre">Protocols</span></code>。</p>
+</section>
+<section id="websocket-connectivity">
+<h2>WebSocket 连接<a class="headerlink" href="#websocket-connectivity" title="Link to this heading"></a></h2>
+<p>可以使用如下所示的简单 WebSocket 客户端应用程序测试 WebSocket 连接。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">websocket</span>
+
+<span class="n">websocket</span><span class="o">.</span><span class="n">enableTrace</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ws</span> <span class="o">=</span> <span class="n">websocket</span><span class="o">.</span><span class="n">WebSocket</span><span class="p">()</span>
+<span class="n">ws</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"ws://192.0.2.1/"</span><span class="p">)</span>
+<span class="n">ws</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"Hello, Server"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ws</span><span class="o">.</span><span class="n">recv</span><span class="p">())</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+  <span class="n">line</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"&gt; "</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">line</span> <span class="o">==</span> <span class="s2">"quit"</span><span class="p">:</span>
+    <span class="k">break</span>
+  <span class="n">ws</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">ws</span><span class="o">.</span><span class="n">recv</span><span class="p">())</span>
+<span class="n">ws</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="performance-analysis">
+<h2>性能分析<a class="headerlink" href="#performance-analysis" title="Link to this heading"></a></h2>
+<section id="cpu-usage-profiling">
+<h3>CPU 使用情况分析<a class="headerlink" href="#cpu-usage-profiling" title="Link to this heading"></a></h3>
+<p>可以使用 <code class="docutils literal notranslate"><span class="pre">perf</span></code> 的 <code class="docutils literal notranslate"><span class="pre">stat</span></code> 命令收集在 native_sim 开发板上运行的服务器的 CPU 使用情况统计数据：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>perf<span class="w"> </span>stat<span class="w"> </span>-p<span class="w"> </span>&lt;pid_of_server&gt;
+</pre></div>
+</div>
+<p>随后，<code class="docutils literal notranslate"><span class="pre">perf</span> <span class="pre">stat</span></code> 将开始监控服务器。可以在其运行期间向服务器发送请求。收集到足够的数据后，停止 <code class="docutils literal notranslate"><span class="pre">perf</span> <span class="pre">stat</span></code>，它将输出性能统计摘要。</p>
+</section>
+<section id="hotspot-analysis">
+<h3>热点分析<a class="headerlink" href="#hotspot-analysis" title="Link to this heading"></a></h3>
+<p>可以结合使用 <code class="docutils literal notranslate"><span class="pre">perf</span> <span class="pre">record</span></code> 和 <code class="docutils literal notranslate"><span class="pre">perf</span> <span class="pre">report</span></code> 找出代码中占用 CPU 时间最多的函数：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>perf<span class="w"> </span>record<span class="w"> </span>-g<span class="w"> </span>-p<span class="w"> </span>&lt;pid_of_server&gt;<span class="w"> </span>-o<span class="w"> </span>perf.data
+</pre></div>
+</div>
+<p>让服务器在负载下运行一段时间（例如使用 ApacheBench 工具施加负载）后，即可停止记录并使用以下命令分析数据：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>perf<span class="w"> </span>report<span class="w"> </span>-i<span class="w"> </span>perf.data
+</pre></div>
+</div>
+<p>生成包含性能分析数据的 <code class="docutils literal notranslate"><span class="pre">perf.data</span></code> 文件后，可以使用 <code class="docutils literal notranslate"><span class="pre">FlameGraph</span></code> 工具将数据可视化。该工具尤其适合找出开销最大的代码路径，并查看应用程序在哪些地方耗时最多。</p>
+<p>为此，需要将 <code class="docutils literal notranslate"><span class="pre">perf.data</span></code> 转换为 <code class="docutils literal notranslate"><span class="pre">FlameGraph</span></code> 能够识别的格式：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>perf<span class="w"> </span>script<span class="w"> </span><span class="p">|</span><span class="w"> </span>~/FlameGraph/stackcollapse-perf.pl<span class="w"> </span>&gt;<span class="w"> </span>out.perf-folded
+</pre></div>
+</div>
+<p>然后生成火焰图（<code class="docutils literal notranslate"><span class="pre">FlameGraph</span></code>）：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>~/FlameGraph/flamegraph.pl<span class="w"> </span>out.perf-folded<span class="w"> </span>&gt;<span class="w"> </span>flamegraph.svg
+</pre></div>
+</div>
+<p>可以使用 Web 浏览器查看 flamegraph.svg。</p>
+</section>
+</section>
+</section>
+<script type="application/ld+json">
+                {"@context": "http://schema.org", "@type": "SoftwareSourceCode", "name": "HTTP Server", "description": "\u5b9e\u73b0\u4e00\u4e2a HTTP(S) \u670d\u52a1\u5668\uff0c\u6f14\u793a\u5404\u79cd\u8d44\u6e90\u7c7b\u578b\u3002", "codeSampleType": "full", "codeRepository": "https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0//samples/net/sockets/http_server/README.rst"}
+                </script>
+
+           </div>
+          </div>
+
+  
+  <script src="../../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

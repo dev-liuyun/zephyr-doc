@@ -1,0 +1,920 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系统调用 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/kernel/usermode/syscalls.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="MPU 栈对象" href="mpu_stack_objects.html" />
+    <link rel="prev" title="内核对象" href="kernelobjects.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/kernel/usermode/syscalls.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/kernel/usermode/syscalls"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">用户模式</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="overview.html">概述</a></li>
+<li class="toctree-l3"><a class="reference internal" href="memory_domain.html">内存保护设计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kernelobjects.html">内核对象</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">系统调用</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#components">组成部分</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c-prototype">C 函数原型</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#invocation-context">调用上下文</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#implementation-details">实现细节</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation-function">实现函数</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#verification-function">验证函数</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#argument-validation">参数验证</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#verifier-definition">验证函数定义</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#verification-memory-access-policies">验证阶段的内存访问策略</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#verification-return-value-policies">验证阶段的返回值策略</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apis">API</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mpu_stack_objects.html">MPU 栈对象</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpu_userspace.html">基于 MPU 的用户空间</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../precision_timing.html">精密计时</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cleanup.html">基于作用域的清理辅助工具</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">用户模式</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>系统调用</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/kernel/usermode/syscalls.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/kernel/usermode/syscalls.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20kernel/usermode/syscalls&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/usermode/syscalls%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="system-calls">
+<span id="syscalls"></span><h1>系统调用<a class="headerlink" href="#system-calls" title="链接到此标题。"></a></h1>
+<p>用户线程的运行权限低于特权线程，无法使用某些 CPU 指令，且只能访问内存映射中的有限区域。系统调用可以允许用户线程执行某些无法直接执行的操作。</p>
+<p>定义系统调用时，务必确保只能通过系统调用接口访问 API 的私有数据。绝不能允许用户模式线程直接访问内核私有数据。例如，Zephyr 有意不向用户模式开放 <code class="docutils literal notranslate"><span class="pre">k_queue</span></code> API，因为这些 API 将队列管理信息直接存储在用户模式可见的队列缓冲区中。</p>
+<p>如果某个 API 允许用户注册在特权模式下运行的回调函数，则绝不能将其公开为系统调用。此类 API 仅允许在特权模式下访问。</p>
+<p>本节介绍如何声明新的系统调用，并讨论相关的若干实现细节。</p>
+<section id="components">
+<h2>组成部分<a class="headerlink" href="#components" title="链接到此标题。"></a></h2>
+<p>所有系统调用均包含以下组成部分：</p>
+<ul class="simple">
+<li><p>API 的 <strong>C 函数原型</strong>，以 <code class="xref c c-macro docutils literal notranslate"><span class="pre">__syscall</span></code> 为前缀。该原型在 <code class="docutils literal notranslate"><span class="pre">include/</span></code> 或其他 <code class="docutils literal notranslate"><span class="pre">SYSCALL_INCLUDE_DIRS</span></code> 目录下的某个头文件中声明。该原型对应的函数无需手动实现，由 <a class="reference internal" href="../../build/cmake/index.html#gen-syscalls-py"><span class="std std-ref">scripts/build/gen_syscalls.py</span></a> 脚本自动生成。生成的是一个内联函数，从特权模式调用时直接调用实现函数，从用户模式调用时则执行权限提升和验证步骤。</p></li>
+<li><p><strong>实现函数</strong>，负责系统调用的实际实现。如果调用来自用户模式，实现函数可以假定所有传入参数均已通过验证。</p></li>
+<li><p><strong>验证函数</strong>，用于封装实现函数并验证所有传入参数。</p></li>
+<li><p><strong>解组函数</strong>，即自动生成的处理函数，用户源代码必须包含该函数。</p></li>
+</ul>
+</section>
+<section id="c-prototype">
+<h2>C 函数原型<a class="headerlink" href="#c-prototype" title="链接到此标题。"></a></h2>
+<p>C 函数原型定义了在用户模式或特权模式下调用 API 的方式。例如，初始化信号量的函数原型如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">__syscall</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">k_sem_init</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">k_sem</span><span class="w"> </span><span class="o">*</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">initial_count</span><span class="p">,</span>
+<span class="w">                          </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">);</span>
+</pre></div>
+</div>
+<p><code class="xref c c-macro docutils literal notranslate"><span class="pre">__syscall</span></code> 属性十分特殊。对于 C 编译器，它仅展开为 'static inline'。对于构建后运行的 <a class="reference internal" href="../../build/cmake/index.html#parse-syscalls-py"><span class="std std-ref">scripts/build/parse_syscalls.py</span></a> 脚本，它则表示该 API 是一个系统调用。<a class="reference internal" href="../../build/cmake/index.html#parse-syscalls-py"><span class="std std-ref">scripts/build/parse_syscalls.py</span></a> 脚本会解析函数原型，以确定返回值和各参数的数据类型。该脚本存在以下限制：</p>
+<ul class="simple">
+<li><p>数组参数必须以指针形式传入，不能使用数组形式。例如，不允许使用 <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">foo[]</span></code> 或 <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">foo[12]</span></code>，应写为 <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">*foo</span></code>。</p></li>
+<li><p>解析器功能有限，难以正确解析函数指针。解决方法是先用 typedef 为函数指针定义类型别名，然后在参数列表中使用该别名。</p></li>
+<li><p><code class="xref c c-macro docutils literal notranslate"><span class="pre">__syscall</span></code> 必须位于函数原型的最前面。</p></li>
+</ul>
+<p>在确定要生成的系统调用集合时，特意不使用预处理器。不过，如果生成的系统调用没有对应的验证函数定义（因为内核配置中未启用相关功能），则该系统调用会指向专门处理未实现系统调用的验证函数。API 的数据类型定义不应仅在特定条件下对编译器可见。</p>
+<p>任何声明系统调用的头文件都必须在文件末尾包含一个专门生成的头文件。该头文件遵循 <code class="docutils literal notranslate"><span class="pre">syscalls/&lt;name</span> <span class="pre">of</span> <span class="pre">header</span> <span class="pre">file&gt;</span></code> 命名约定。例如，在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/drivers/sensor.h">include/zephyr/drivers/sensor.h</a> 末尾应包含以下内容：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/syscalls/sensor.h&gt;</span>
+</pre></div>
+</div>
+<p>C 函数原型必须在 CMake 变量 <code class="docutils literal notranslate"><span class="pre">SYSCALL_INCLUDE_DIRS</span></code> 列出的某个目录中声明。设置 <code class="docutils literal notranslate"><span class="pre">CONFIG_APPLICATION_DEFINED_SYSCALL</span></code> 时，该列表始终包含 <code class="docutils literal notranslate"><span class="pre">APPLICATION_SOURCE_DIR</span></code>；设置 <code class="docutils literal notranslate"><span class="pre">CONFIG_ZTEST</span></code> 时，该列表始终包含 <code class="docutils literal notranslate"><span class="pre">${ZEPHYR_BASE}/subsys/testsuite/ztest/include</span></code>。可以通过 CMake 命令行或在执行 <code class="docutils literal notranslate"><span class="pre">find_package(Zephyr</span> <span class="pre">...)</span></code> 之前运行的 CMake 代码向该列表添加其他路径。系统始终会扫描 <code class="docutils literal notranslate"><span class="pre">${ZEPHYR_BASE}/include</span></code> 目录，查找可能的系统调用原型。</p>
+<p>请注意，并非所有系统调用都会包含在最终的二进制文件中。CMake 函数 <code class="docutils literal notranslate"><span class="pre">zephyr_syscall_header</span></code> 和 <code class="docutils literal notranslate"><span class="pre">zephyr_syscall_header_ifdef</span></code> 用于指定哪些头文件中声明的系统调用必须包含在最终的二进制文件中。请注意，CMake 变量 <code class="docutils literal notranslate"><span class="pre">SYSCALL_INCLUDE_DIRS</span></code> 所列目录下的头文件中声明的系统调用始终会包含在最终的二进制文件中。要强制将所有系统调用包含在最终的二进制文件中，请启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_EMIT_ALL_SYSCALLS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_EMIT_ALL_SYSCALLS</span></code></a>。</p>
+<section id="invocation-context">
+<h3>调用上下文<a class="headerlink" href="#invocation-context" title="链接到此标题。"></a></h3>
+<p>如果已知某个 C 文件中的所有代码都只在用户模式下运行，或只在特权模式下运行，就可以提高其中使用系统调用 API 的代码的执行效率。系统会检查是否定义了 <code class="xref c c-macro docutils literal notranslate"><span class="pre">__ZEPHYR_SUPERVISOR__</span></code> 或 <code class="xref c c-macro docutils literal notranslate"><span class="pre">__ZEPHYR_USER__</span></code> 宏。通常在构建系统中将这些宏定义添加到相关文件的编译器选项中。</p>
+<ul class="simple">
+<li><p>如果未启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a>，所有 API 都会直接调用实现函数。</p></li>
+<li><p>否则，默认情况下会在运行时检查处理器当前是否处于用户模式，并据此发起系统调用或直接调用实现函数。</p></li>
+<li><p>如果定义了 <code class="xref c c-macro docutils literal notranslate"><span class="pre">__ZEPHYR_SUPERVISOR__</span></code>，则假定所有代码都在特权模式下运行，所有 API 都会直接调用实现函数。如果代码实际上在用户模式下运行，一旦尝试执行未经授权的操作，就会触发 CPU 异常。</p></li>
+<li><p>如果定义了 <code class="xref c c-macro docutils literal notranslate"><span class="pre">__ZEPHYR_USER__</span></code>，则假定所有代码都在用户模式下运行，并无条件发起系统调用。</p></li>
+</ul>
+</section>
+<section id="implementation-details">
+<h3>实现细节<a class="headerlink" href="#implementation-details" title="链接到此标题。"></a></h3>
+<p>使用 <code class="xref c c-macro docutils literal notranslate"><span class="pre">__syscall</span></code> 声明 API 后，<a class="reference internal" href="../../build/cmake/index.html#gen-syscalls-py"><span class="std std-ref">scripts/build/gen_syscalls.py</span></a> 脚本会在 C 文件和头文件中生成一些代码。这些文件都位于项目输出目录下的 <code class="docutils literal notranslate"><span class="pre">include/generated/</span></code> 目录中：</p>
+<ul class="simple">
+<li><p>将系统调用添加到 <code class="docutils literal notranslate"><span class="pre">include/generated/zephyr/syscall_list.h</span></code> 中定义的系统调用 ID 枚举类型中。其枚举常量名由前缀 <code class="docutils literal notranslate"><span class="pre">K_SYSCALL_</span></code> 和大写形式的 API 名称组成。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">include/generated/zephyr/syscall_dispatch.c</span></code> 中定义的分发表 <code class="docutils literal notranslate"><span class="pre">_k_syscall_table</span></code> 中为该系统调用创建一个表项。</p>
+<ul>
+<li><p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_EMIT_ALL_SYSCALLS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_EMIT_ALL_SYSCALLS</span></code></a> 时，此表仅包含在以下头文件中声明了相应原型的系统调用：</p>
+<ul>
+<li><p>由 CMake 函数 <code class="docutils literal notranslate"><span class="pre">zephyr_syscall_header</span></code> 和 <code class="docutils literal notranslate"><span class="pre">zephyr_syscall_header_ifdef</span></code> 指定的头文件，或</p></li>
+<li><p>位于 CMake 变量 <code class="docutils literal notranslate"><span class="pre">SYSCALL_INCLUDE_DIRS</span></code> 指定目录下的头文件。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>声明一个弱符号验证函数，它只是“未实现的系统调用”验证函数的别名。之所以需要这样做，是因为实际的验证函数是否参与构建取决于内核配置。例如，如果用户线程调用传感器子系统的 API，但未启用传感器子系统，则会转而调用该弱符号验证函数。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">include/generated/zephyr/syscalls/&lt;name&gt;_mrsh.c</span></code> 中定义一个反编组函数。</p></li>
+</ul>
+<p>在生成的系统头文件中创建 API 的函数体。以 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__semaphore__apis.html#gadcd0e6cfba3392fb887222eafe4c1845"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_init()</span></code></a> 为例，该 API 在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/kernel.h">include/zephyr/kernel.h</a> 中声明。<a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/kernel.h">include/zephyr/kernel.h</a> 末尾包含以下内容:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#include &lt;zephyr/syscalls/kernel.h&gt;
+</pre></div>
+</div>
+<p>该头文件中包含 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__semaphore__apis.html#gadcd0e6cfba3392fb887222eafe4c1845"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_init()</span></code></a> 的函数体:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>static inline void k_sem_init(struct k_sem * sem, unsigned int initial_count, unsigned int limit)
+{
+#ifdef CONFIG_USERSPACE
+        if (z_syscall_trap()) {
+                arch_syscall_invoke3(*(uintptr_t *)&amp;sem, *(uintptr_t *)&amp;initial_count, *(uintptr_t *)&amp;limit, K_SYSCALL_K_SEM_INIT);
+                return;
+        }
+        compiler_barrier();
+#endif
+        z_impl_k_sem_init(sem, initial_count, limit);
+}
+</pre></div>
+</div>
+<p>这会生成一个接受三个参数、返回类型为 void 的内联函数。根据调用上下文，该函数会直接调用实现函数，或通过系统调用提升权限。实现函数的原型也会自动生成。</p>
+<p>最后一层是发起系统调用本身。所有支持系统调用的架构都必须实现从 <code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke0()</span></code> 到 <code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke6()</span></code> 的七个内联函数。这些函数将参数编组到指定的 CPU 寄存器中，并执行必要的权限提升操作。API 内联函数的参数在传递给系统调用之前，会通过 C 语言的强制类型转换转换为与寄存器大小相同的 <code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code> 类型。例外情况是在 32 位系统上传递 64 位参数，此时会将 64 位参数拆分为低位和高位两部分，作为两个连续的参数传递。系统调用始终返回一个 <code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code> 类型的值，不需要时可以忽略。</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../_images/syscall_flow.svg"><img alt="系统调用执行流程" src="../../_images/syscall_flow.svg" style="width: 80%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">系统调用执行流程</span><a class="headerlink" href="#id1" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>某些系统调用可能有六个以上的参数，但所有架构通过寄存器传递的参数都不得超过六个。其余参数需要通过调用方内存空间中的数组传递，验证函数必须将该数组所在的内存视为不可信内存。系统会根据需要在上述存根函数和反编组函数中自动生成相关代码（打包、解包和验证）。</p>
+<p>系统调用返回 <code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code> 类型的值，包装函数通过 C 语言的强制类型转换将其转换为 API 原型声明的返回类型。这意味着在 32 位系统上，系统调用无法直接向包装函数返回 64 位值。为解决此问题，自动生成的包装函数会在自身栈上定义一个 64 位中间变量，将其视为 <strong>不可信</strong> 缓冲区，并将指向该变量的指针作为最后一个参数传递给系统调用。系统调用返回后，包装函数会返回写入该缓冲区的值。64 位系统可以直接返回 64 位值，因此不存在此问题。</p>
+</section>
+</section>
+<section id="implementation-function">
+<h2>实现函数<a class="headerlink" href="#implementation-function" title="链接到此标题。"></a></h2>
+<p>实现函数负责执行 API 的实际操作。Zephyr 通常很少或完全不检查参数错误，或者使用断言进行此类检查。编写实现函数时，可以自行决定是否验证参数。如需验证，应使用断言。</p>
+<p>所有实现函数都必须遵循命名约定，即在 API 名称前加上 <code class="docutils literal notranslate"><span class="pre">z_impl_</span></code> 前缀。实现函数可以在声明 API 的同一头文件中声明为静态内联函数，也可以在某个 C 文件中声明。无需手动声明实现函数的原型，系统会自动生成。</p>
+</section>
+<section id="verification-function">
+<h2>验证函数<a class="headerlink" href="#verification-function" title="链接到此标题。"></a></h2>
+<p>用户线程发起系统调用时，验证函数在内核侧运行。当用户线程通过软件中断提升至特权模式时，公共系统调用入口会根据用户提供的系统调用 ID 查找相应的反编组函数，并跳转到该函数。反编组函数随后调用验证函数。</p>
+<p>只有从用户模式调用系统调用 API 时，才会执行验证函数和反编组函数。如果从特权模式调用 API，则会直接调用实现函数，不会触发软件陷阱。</p>
+<p>验证函数用于验证所有传入的参数，包括：</p>
+<ul class="simple">
+<li><p>所有传入的内核对象指针。例如，信号量 API 必须确保传入的信号量对象是有效的信号量，并且调用线程具有访问该对象的权限。</p></li>
+<li><p>所有从用户模式传入的内存缓冲区。必须检查调用线程是否具有对所提供缓冲区的读权限或写权限。</p></li>
+<li><p>其他所有有效取值范围受限的参数。</p></li>
+</ul>
+<p>验证函数涉及大量样板代码，<a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/internal/syscall_handler.h">include/zephyr/internal/syscall_handler.h</a> 中的一些宏简化了这些代码。应使用这些宏声明验证函数。</p>
+<section id="argument-validation">
+<h3>参数验证<a class="headerlink" href="#argument-validation" title="链接到此标题。"></a></h3>
+<p>可使用以下宏验证参数：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf1139c2c6044c5bb6da2bf901b5804c4"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ()</span></code></a> 检查内存地址，确认该地址指向预期类型的有效内核对象、调用线程具有访问该对象的权限，并且该对象已初始化。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga54db53f239955f325e8b7e18f06589ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ_INIT()</span></code></a> 与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf1139c2c6044c5bb6da2bf901b5804c4"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ()</span></code></a> 相同，区别在于允许传入尚未初始化的对象。此宏适用于对象初始化函数的验证函数。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga652457773cc6d45c2058183d374affe6"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ_NEVER_INIT()</span></code></a> 与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf1139c2c6044c5bb6da2bf901b5804c4"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ()</span></code></a> 相同，区别在于传入的对象必须尚未初始化。此宏很少使用，目前仅用于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#gad5b0bff3102f1656089f5875d999a367"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_create()</span></code></a>。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga964d979b84494266ffc360318732b537"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_READ()</span></code></a> 验证指定大小的内存缓冲区。调用线程必须对整个缓冲区具有读权限。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga5f6dfb5b3b2b6e75e164f42e127cea1a"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_WRITE()</span></code></a> 与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga964d979b84494266ffc360318732b537"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_READ()</span></code></a> 相同，但要求调用线程还必须具有写权限。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga48a8ccdd4ff43b6fb3caa77956466dd1"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_ARRAY_READ()</span></code></a> 用于验证数组，其总大小由元素数量和元素大小两个独立参数指定。该宏在计算总大小时会正确处理乘法溢出。调用线程必须对整个数组的内存区域具有读权限。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga6a1465208770d52a5c06de72ffda4421"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_ARRAY_WRITE()</span></code></a> 与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga48a8ccdd4ff43b6fb3caa77956466dd1"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_ARRAY_READ()</span></code></a> 相同，但要求调用线程还必须具有写权限。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gac1a9c494aa091d9e67e2bf4fb1113f53"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_VERIFY_MSG()</span></code></a> 在运行时检查布尔表达式，表达式的求值结果必须为真，否则检查失败。其变体 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga2b79503cd448a698e8a4ccb46a012b48"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_VERIFY</span></code></a> 不接受消息参数，检查失败时会打印所检查的表达式。后者仅适用于检查意图一目了然的情况。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga5113d697b1ec8615afa66771aeb91a4e"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_DRIVER_OP()</span></code></a> 在运行时检查驱动实例是否支持特定操作。该宏可以单独使用，但主要用于构建为各驱动子系统自动生成的宏。例如，可以使用 <code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_DRIVER_GPIO()</span></code> 宏验证 GPIO 驱动。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga1f5b938fc90bb11e2f8a200fe3b59730"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_SPECIFIC_DRIVER()</span></code></a> 在运行时检查给定指针是否指向特定设备驱动的有效实例、调用线程是否具有该实例的访问权限，以及驱动是否已初始化。为此，该宏会检查驱动实例中存储的 API 结构体指针，确保其与给定值匹配。该值应为特定驱动的 API 结构体地址。</p></li>
+</ul>
+<p>如果任一检查失败，这些宏将返回非零值。可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a> 宏触发内核 oops，从而终止调用线程。采用这种方式而不返回错误状态，是为了使 API 与从特权模式调用时保持一致。</p>
+</section>
+<section id="verifier-definition">
+<span id="syscall-verification"></span><h3>验证函数定义<a class="headerlink" href="#verifier-definition" title="链接到此标题。"></a></h3>
+<p>所有系统调用都会分派给相应的验证函数，其名称由系统调用名称加上 <code class="docutils literal notranslate"><span class="pre">z_vrfy_</span></code> 前缀构成。验证函数的返回类型和参数类型与其封装的系统调用完全相同。验证函数负责在验证所有参数后执行系统调用（通常通过调用实现函数来完成）。</p>
+<p>验证函数本身由自动生成的解包函数调用。解包函数负责解包架构层传入的寄存器参数，并将其强制转换为正确的类型。该函数定义在一个头文件中，用户代码必须包含此头文件，通常应在同一编译单元中验证函数定义之后的位置包含，以便内联验证函数。</p>
+<p>例如：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_k_sem_take</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">k_sem</span><span class="w"> </span><span class="o">*</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">K_SYSCALL_OBJ</span><span class="p">(</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="n">K_OBJ_SEM</span><span class="p">));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">z_impl_k_sem_take</span><span class="p">(</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/syscalls/k_sem_take_mrsh.c&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="verification-memory-access-policies">
+<h3>验证阶段的内存访问策略<a class="headerlink" href="#verification-memory-access-policies" title="链接到此标题。"></a></h3>
+<p>以引用方式传递给系统调用的参数需要特殊处理，因为任何有权访问参数所指向内存的用户线程都可以随时更改这些参数的值。如果内核根据这块内存的内容进行逻辑判断，即使执行了检查，内核仍可能遭受攻击。这类漏洞利用称为 TOCTOU（检查时刻与使用时刻之间的竞态）。</p>
+<p>缓解此类攻击的正确做法是在验证函数中创建副本，并且仅对副本执行参数检查。用户线程始终无法访问这些副本。传递给实现函数的是副本，而非用户传入的原始数据。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf454b8b7e076a9b9acd698b1ec2a6b79"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_to_copy()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga931b212610371c3a288a16c158318501"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_from_copy()</span></code></a> API 正是为此而提供的。</p>
+<p>从用户模式传入的 C 字符串也需要同样谨慎地处理，因为其长度事先未知，且必须在不超出调用者可访问的内存范围的前提下找到终止符 <code class="docutils literal notranslate"><span class="pre">NUL</span></code>。辅助函数 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga61cfc14e57e88b8d03dd7b2053f37dc4"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_string_copy()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga32fef6a47062bf30a7ef8c6d58220887"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_string_alloc_copy()</span></code></a> 会在实现函数使用用户提供的字符串之前，安全地验证该字符串并将其复制到内核控制的内存中。</p>
+<p>大型数据缓冲区有一种例外情况。如果缓冲区仅用于提供一块内存区域，且该区域仅供写入，或其内容从不用于任何验证或控制流判断，则可例外处理。本节稍后将进一步讨论这一点。</p>
+<p>首先，考虑一个用于输出整数值的参数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_some_syscall</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">out_param</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">local_out_param</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">z_impl_some_syscall</span><span class="p">(</span><span class="o">&amp;</span><span class="n">local_out_param</span><span class="p">);</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_to_copy</span><span class="p">(</span><span class="n">out_param</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">local_out_param</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">out_param</span><span class="p">)));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>这里，我们在栈上分配了 <code class="docutils literal notranslate"><span class="pre">local_out_param</span></code>，将其地址传递给实现函数，然后使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf454b8b7e076a9b9acd698b1ec2a6b79"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_to_copy()</span></code></a> 将结果写入调用者传入的内存。</p>
+<p>你可能会倾向于采用更简洁的写法：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_some_syscall</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">out_param</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">K_SYSCALL_MEMORY_WRITE</span><span class="p">(</span><span class="n">out_param</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">out_param</span><span class="p">)));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">z_impl_some_syscall</span><span class="p">(</span><span class="n">out_param</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>然而，只要实现函数的处理逻辑涉及读取这块内存，这种做法就不安全。例如，这块内存可能用于存储计数器值，而有权访问该内存的用户线程可以篡改此值。对于占用空间较小的整数值，最安全的做法是按照第一个示例进行复制。</p>
+<p>某些参数可能同时用作输入和输出。例如，许多 API 接受一个指向 <code class="docutils literal notranslate"><span class="pre">size_t</span></code> 类型变量的指针，该变量的初始值表示允许的最大大小，随后由实现函数更新为实际处理的字节数。这种情况也应使用栈上的副本：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_in_out_syscall</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="o">*</span><span class="n">size_ptr</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_from_copy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">size_ptr</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">size</span><span class="p">));</span>
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">z_impl_in_out_syscall</span><span class="p">(</span><span class="o">&amp;</span><span class="n">size</span><span class="p">);</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_to_copy</span><span class="p">(</span><span class="n">size_ptr</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">size</span><span class="p">)));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>许多系统调用会传入结构体，甚至是链式数据结构。这些数据都应复制。通常的做法是在栈上为副本分配空间：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="o">*</span><span class="n">bar_left</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="o">*</span><span class="n">bar_right</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_must_alloc</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="o">*</span><span class="n">foo</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="n">foo_copy</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="n">bar_right_copy</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="n">bar_left_copy</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_from_copy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">foo_copy</span><span class="p">,</span><span class="w"> </span><span class="n">foo</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">foo</span><span class="p">)));</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_from_copy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bar_right_copy</span><span class="p">,</span><span class="w"> </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_right</span><span class="p">,</span>
+<span class="w">                            </span><span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="p">)));</span>
+<span class="w">    </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bar_right_copy</span><span class="p">;</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_from_copy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">bar_left_copy</span><span class="p">,</span><span class="w"> </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_left</span><span class="p">,</span>
+<span class="w">                            </span><span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="p">)));</span>
+<span class="w">    </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bar_left_copy</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">z_impl_must_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">foo_copy</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>在某些情况下，数据量在编译时无法确定，或者过大而无法在栈上分配空间。此时可能需要通过 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_thread_malloc()</span></code> 从调用者的资源池中分配内存。这种做法始终应作为最后的手段。功能安全编程指南极不建议使用堆，而且必须在文档中明确说明使用了资源池。分配过程中出现的任何问题都必须通过返回 <code class="docutils literal notranslate"><span class="pre">-ENOMEM</span></code> 向调用者报告。绝不能使用 <code class="docutils literal notranslate"><span class="pre">K_OOPS()</span></code> 检查资源分配是否成功。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">count</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="o">*</span><span class="n">bar_list</span><span class="p">;</span><span class="w"> </span><span class="cm">/* array of struct bar of size count */</span>
+<span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_must_alloc</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="o">*</span><span class="n">foo</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="n">foo_copy</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">bar</span><span class="w"> </span><span class="o">*</span><span class="n">bar_list_copy</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">bar_list_bytes</span><span class="p">;</span>
+
+<span class="w">    </span><span class="cm">/* Safely copy foo into foo_copy */</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_from_copy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">foo_copy</span><span class="p">,</span><span class="w"> </span><span class="n">foo</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">foo</span><span class="p">)));</span>
+
+<span class="w">    </span><span class="cm">/* Bounds check the count member, in the copy we made */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">foo_copy</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* Allocate RAM for the bar_list, replace the pointer in</span>
+<span class="cm">     * foo_copy */</span>
+<span class="w">    </span><span class="n">bar_list_bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">count</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">struct_bar</span><span class="p">);</span>
+<span class="w">    </span><span class="n">bar_list_copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">z_thread_malloc</span><span class="p">(</span><span class="n">bar_list_bytes</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bar_list_copy</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">ENOMEM</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">k_usermode_from_copy</span><span class="p">(</span><span class="n">bar_list_copy</span><span class="p">,</span><span class="w"> </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_list</span><span class="p">,</span>
+<span class="w">                            </span><span class="n">bar_list_bytes</span><span class="p">));</span>
+<span class="w">    </span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bar_list_copy</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">z_impl_must_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">foo_copy</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* All done with the memory, free it and return */</span>
+<span class="w">    </span><span class="n">k_free</span><span class="p">(</span><span class="n">foo_copy</span><span class="p">.</span><span class="n">bar_list_copy</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>最后，还需考虑大型数据缓冲区。这些缓冲区是用于复制出或复制入数据的用户内存区域。允许将这些缓冲区的指针直接传递给实现函数，但仍必须使用 <code class="docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY</span></code> 系列 API 验证调用者对缓冲区的访问权限。必须满足以下约束：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>如果实现函数使用缓冲区写入数据，例如从某个 MMIO 区域采集的数据，则实现函数只能写入这些数据，绝不能读取。</p></li>
+<li><p>如果实现函数使用缓冲区读取数据，例如读取要写入某个硬件目标的内存块，则必须直接读取数据，不得进行任何处理。不得根据数据缓冲区的内容执行任何条件判断。如果需要此类判断，则必须创建副本。</p></li>
+<li><p>缓冲区只能在调用期间同步使用。实现函数绝不能保存缓冲区地址并在之后异步使用，例如在中断触发时使用。</p></li>
+</ul>
+</div></blockquote>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">z_vrfy_get_data_from_kernel</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">K_OOPS</span><span class="p">(</span><span class="n">K_SYSCALL_MEMORY_WRITE</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">));</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">z_impl_get_data_from_kernel</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="verification-return-value-policies">
+<h3>验证阶段的返回值策略<a class="headerlink" href="#verification-return-value-policies" title="链接到此标题。"></a></h3>
+<p>验证系统调用时，务必区分哪些验证失败应向调用者返回相应的值，哪些应直接调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a> 终止调用线程。当前约定如下：</p>
+<ol class="arabic simple">
+<li><p>对于已定义但未编译的系统调用，调用请求会被转发给 <code class="xref c c-func docutils literal notranslate"><span class="pre">handler_no_syscall()</span></code>，由其调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a>。</p></li>
+<li><p>凡是由 <code class="docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY</span></code> 系列 API、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga931b212610371c3a288a16c158318501"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_from_copy()</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf454b8b7e076a9b9acd698b1ec2a6b79"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usermode_to_copy()</span></code></a> 检测到的非法内存访问，都应触发 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS</span></code></a>。当调用者对内存缓冲区没有相应的访问权限，或某项大小计算发生溢出时，就会出现这种情况。</p></li>
+<li><p>大多数系统调用都接受内核对象指针作为参数。可以使用 <code class="docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ</span></code> 系列函数之一或 <code class="docutils literal notranslate"><span class="pre">K_SYSCALL_DRIVER_nnnnn</span></code> 进行检查，也可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga63f436a6ce6ea661f336b5e9e37b9a49"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_object_validate()</span></code></a> 手动检查。检查失败的原因有多种，包括缺少驱动 API、内核对象指针无效、内核对象类型错误或初始化状态不正确。遇到这些问题时，始终应调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a>。</p></li>
+<li><p>内存堆分配失败导致的任何错误都应向调用者返回 <code class="docutils literal notranslate"><span class="pre">-ENOMEM</span></code>。此类错误通常发生在调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_thread_malloc()</span></code> 时。</p></li>
+<li><p>常规参数检查应在实现函数中执行，大多数情况下使用 <code class="docutils literal notranslate"><span class="pre">CHECKIF()</span></code>。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">CHECKIF()</span></code> 的行为取决于内核配置。如果启用了用户模式，则会强制启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_RUNTIME_ERROR_CHECKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RUNTIME_ERROR_CHECKS</span></code></a>，从而确保执行这些检查并将返回值传递给调用者。</p></li>
+</ul>
+</li>
+<li><p>严禁从用户模式注册任何类型的内核模式回调函数。仅用于注册回调函数的 API 不得公开为系统调用。某些驱动子系统 API 可能接受可选的回调函数指针。这些 API 的用户模式验证函数必须确保这些指针为 NULL，否则应调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a>。</p></li>
+<li><p>某些参数检查仅在从用户模式调用时强制执行。这些检查应在验证函数中执行，并尽可能将返回值传递给调用者。</p></li>
+</ol>
+<p>目前，Zephyr 中存在以下已知的策略例外情况：</p>
+<ul class="simple">
+<li><p>如果线程对象未初始化，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#ga40a733561eb1f64dcaae0e01b167d233"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_join()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#ga1f44bb0307bea7a97227764ecd7bf963"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> 均不执行任何操作。这是因为线程的初始化位还用于指示线程是否正在运行，并在线程退出时清零。参见 #23030。</p></li>
+<li><p>由于大量现有代码忽略了返回值，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#gad5b0bff3102f1656089f5875d999a367"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_create()</span></code></a> 在参数检查失败时会调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a>。此问题也将在 #23030 中解决。</p></li>
+<li><p>由于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#ga1f44bb0307bea7a97227764ecd7bf963"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> 没有返回值，因此在中止关键线程时会调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a>。</p></li>
+<li><p>多个与日志相关的系统调用不会向调用者返回错误，因此在传入无效参数时会调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a>。</p></li>
+</ul>
+</section>
+</section>
+<section id="configuration-options">
+<h2>配置选项<a class="headerlink" href="#configuration-options" title="链接到此标题。"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_EMIT_ALL_SYSCALLS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_EMIT_ALL_SYSCALLS</span></code></a></p></li>
+</ul>
+</section>
+<section id="apis">
+<h2>API<a class="headerlink" href="#apis" title="链接到此标题。"></a></h2>
+<p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/internal/syscall_handler.h">include/zephyr/internal/syscall_handler.h</a> 提供了用于创建系统调用验证函数的辅助宏：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gaf1139c2c6044c5bb6da2bf901b5804c4"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga54db53f239955f325e8b7e18f06589ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ_INIT()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga652457773cc6d45c2058183d374affe6"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_OBJ_NEVER_INIT()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gadffbde0c37a4c192d8ce860943ef6181"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_OOPS()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga964d979b84494266ffc360318732b537"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_READ()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga5f6dfb5b3b2b6e75e164f42e127cea1a"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_WRITE()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga48a8ccdd4ff43b6fb3caa77956466dd1"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_ARRAY_READ()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga6a1465208770d52a5c06de72ffda4421"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_MEMORY_ARRAY_WRITE()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#gac1a9c494aa091d9e67e2bf4fb1113f53"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_VERIFY_MSG()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__syscall__apis.html#ga2b79503cd448a698e8a4ccb46a012b48"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SYSCALL_VERIFY</span></code></a></p></li>
+</ul>
+<p>用于发起系统调用的函数定义在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/syscall.h">include/zephyr/syscall.h</a> 中：</p>
+<ul class="simple">
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke0()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke1()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke2()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke3()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke4()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke5()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_arch_syscall_invoke6()</span></code></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

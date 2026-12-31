@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单生产者单消费者无锁队列 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/data_structures/spsc_lockfree.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="执行时间测量函数" href="../timing_functions/index.html" />
+    <link rel="prev" title="多生产者单消费者无锁队列" href="mpsc_lockfree.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/data_structures/spsc_lockfree.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/data_structures/spsc_lockfree"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">数据结构</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="slist.html">单向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dlist.html">双向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_pbuf.html">多生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_pbuf.html">单生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rbtree.html">平衡红黑树</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ring_buffers.html">环形缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_lockfree.html">多生产者单消费者无锁队列</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">单生产者单消费者无锁队列</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">数据结构</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>单生产者单消费者无锁队列</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/data_structures/spsc_lockfree.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/data_structures/spsc_lockfree.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/data_structures/spsc_lockfree&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/data_structures/spsc_lockfree%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="single-producer-single-consumer-lock-free-queue">
+<span id="spsc-lockfree"></span><h1>单生产者单消费者无锁队列<a class="headerlink" href="#single-producer-single-consumer-lock-free-queue" title="Link to this heading"></a></h1>
+<p><em class="dfn">Single Producer Single Consumer Lock Free Queue (SPSC)</em> 是一种基于原子环形缓冲区的无锁队列。</p>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__spsc__lockfree"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">SPSC</span> <span class="pre">API</span></span></dt>
+<dd><p>Single Producer Single Consumer (SPSC) Lockfree Queue API. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPSC_INITIALIZER">
+<span class="target" id="group__spsc__lockfree_1ga18aecd57468b7e6b3779c86952647238"></span><span class="sig-name descname"><span class="n"><span class="pre">SPSC_INITIALIZER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sz</span></span>, <span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPSC_INITIALIZER" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically initialize an spsc. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sz</strong> – Size of the spsc, must be power of 2 (ex: 2, 4, 8) </p></li>
+<li><p><strong>buf</strong> – Buffer pointer </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPSC_DECLARE">
+<span class="target" id="group__spsc__lockfree_1gaef8a80e3a9bc0d30e1e3b29ff7b6ba85"></span><span class="sig-name descname"><span class="n"><span class="pre">SPSC_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">type</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPSC_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Declare an anonymous struct type for an spsc. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the spsc symbol to be provided </p></li>
+<li><p><strong>type</strong> – Type stored in the spsc </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPSC_DEFINE">
+<span class="target" id="group__spsc__lockfree_1ga8d1ccd780f9e0656fffc59ffc828fd1f"></span><span class="sig-name descname"><span class="n"><span class="pre">SPSC_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">type</span></span>, <span class="n"><span class="pre">sz</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPSC_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define an spsc with a fixed size. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the spsc symbol to be provided </p></li>
+<li><p><strong>type</strong> – Type stored in the spsc </p></li>
+<li><p><strong>sz</strong> – Size of the spsc, must be power of 2 (ex: 2, 4, 8) </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_size">
+<span class="target" id="group__spsc__lockfree_1ga4b191cf95a0fdae8a197037ab252a58c"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_size</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_size" title="Link to this definition"></a><br /></dt>
+<dd><p>Size of the SPSC queue. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC reference </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_reset">
+<span class="target" id="group__spsc__lockfree_1gaca6733f19cd9d05ff27176d3ef813490"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_reset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_reset" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize/reset a spsc such that its empty. </p>
+<p>Note that this is not safe to do while being used in a producer/consumer situation with multiple calling contexts (isrs/threads).</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to initialize/reset </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_acquire">
+<span class="target" id="group__spsc__lockfree_1gaa9e6c12ab0d83759b1387be9d299462d"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_acquire</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_acquire" title="Link to this definition"></a><br /></dt>
+<dd><p>Acquire an element to produce from the SPSC. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to acquire an element from for producing</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer to the acquired element or null if the spsc is full </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_produce">
+<span class="target" id="group__spsc__lockfree_1ga8f3308d2e1ef28d29f9eabd46ed90bde"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_produce</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_produce" title="Link to this definition"></a><br /></dt>
+<dd><p>Produce one previously acquired element to the SPSC. </p>
+<p>This makes one element available to the consumer immediately</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to produce the previously acquired element or do nothing </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_produce_all">
+<span class="target" id="group__spsc__lockfree_1ga971fea8aa902ccaac6a3ac787046d0cd"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_produce_all</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_produce_all" title="Link to this definition"></a><br /></dt>
+<dd><p>Produce all previously acquired elements to the SPSC. </p>
+<p>This makes all previous acquired elements available to the consumer immediately</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to produce all previously acquired elements or do nothing </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_drop_all">
+<span class="target" id="group__spsc__lockfree_1ga30f61cd259725e8a06b920517d23df01"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_drop_all</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_drop_all" title="Link to this definition"></a><br /></dt>
+<dd><p>Drop all previously acquired elements. </p>
+<p>This makes all previous acquired elements available to be acquired again</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to drop all previously acquired elements or do nothing </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_consume">
+<span class="target" id="group__spsc__lockfree_1gacca4ce3da7128ecadb861b47bd55bf9b"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_consume</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_consume" title="Link to this definition"></a><br /></dt>
+<dd><p>Consume an element from the spsc. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – Spsc to consume from</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to element or null if no consumable elements left </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_release">
+<span class="target" id="group__spsc__lockfree_1ga4d20e781b0f811a08334375664d74726"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_release</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_release" title="Link to this definition"></a><br /></dt>
+<dd><p>Release a consumed element. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to release consumed element or do nothing </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_release_all">
+<span class="target" id="group__spsc__lockfree_1ga624be14173fbb26c8b09e50e9e0d46a2"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_release_all</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_release_all" title="Link to this definition"></a><br /></dt>
+<dd><p>Release all consumed elements. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to release consumed elements or do nothing </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_acquirable">
+<span class="target" id="group__spsc__lockfree_1ga2bed9808d75ed0617e4442fd6d69244c"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_acquirable</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_acquirable" title="Link to this definition"></a><br /></dt>
+<dd><p>Count of acquirable in spsc. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to get item count for </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_consumable">
+<span class="target" id="group__spsc__lockfree_1gae2b68434c49078b1a55930b4a99aacdf"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_consumable</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_consumable" title="Link to this definition"></a><br /></dt>
+<dd><p>Count of consumables in spsc. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to get item count for </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_peek">
+<span class="target" id="group__spsc__lockfree_1gac382c3a75dbc1df5d6d40df8c7d54266"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_peek</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_peek" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek at the first available item in queue. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – Spsc to peek into</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to element or null if no consumable elements left </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_next">
+<span class="target" id="group__spsc__lockfree_1gaba7acaae1e0a8a9b82b73ed15acf89a9"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_next</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span>, <span class="n"><span class="pre">item</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_next" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek at the next item in the queue from a given one. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to peek at </p></li>
+<li><p><strong>item</strong> – Pointer to an item in the queue</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to element or null if none left </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spsc_prev">
+<span class="target" id="group__spsc__lockfree_1gabdcbd5a0dc5ea88811967494361c0bfc"></span><span class="sig-name descname"><span class="n"><span class="pre">spsc_prev</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spsc</span></span>, <span class="n"><span class="pre">item</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spsc_prev" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the previous item in the queue from a given one. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spsc</strong> – SPSC to peek at </p></li>
+<li><p><strong>item</strong> – Pointer to an item in the queue</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to element or null if none left </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spsc">
+<span class="target" id="structspsc"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spsc</span></span></span><a class="headerlink" href="#c.spsc" title="Link to this definition"></a><br /></dt>
+<dd><p>Common SPSC attributes. </p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Not to be manipulated without the macros! </p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>构建系统（CMake） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/build/cmake/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="Devicetree" href="../dts/index.html" />
+    <link rel="prev" title="构建与配置系统" href="../index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/build/cmake/index.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/build/cmake/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">构建与配置系统</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">构建系统（CMake）</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#build-and-configuration-phases">构建与配置阶段</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-phase">配置阶段</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#build-phase">构建阶段</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#supporting-scripts-and-tools">辅助脚本和工具</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-gen-syscalls-py">scripts/build/gen_syscalls.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-gen-device-deps-py">scripts/build/gen_device_deps.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-gen-kobject-list-py">scripts/build/gen_kobject_list.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-gen-offset-header-py">scripts/build/gen_offset_header.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-parse-syscalls-py">scripts/build/parse_syscalls.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#arch-x86-gen-idt-py">arch/x86/gen_idt.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#arch-x86-gen-gdt-py">arch/x86/gen_gdt.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-gen-relocate-app-py">scripts/build/gen_relocate_app.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-process-gperf-py">scripts/build/process_gperf.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-gen-app-partitions-py">scripts/build/gen_app_partitions.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scripts-build-check-init-priorities-py">scripts/build/check_init_priorities.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../dts/index.html">Devicetree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../kconfig/index.html">配置系统（Kconfig）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../snippets/index.html">配置片段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zephyr_cmake_package.html">Zephyr CMake 包</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sysbuild/index.html">Sysbuild（系统构建）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../version/index.html">应用程序版本管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flashing/index.html">烧录</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">构建与配置系统</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>构建系统（CMake）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/build/cmake/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/build/cmake/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20build/cmake/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60build/cmake/index%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="build-system-cmake">
+<span id="cmake-details"></span><h1>构建系统（CMake）<a class="headerlink" href="#build-system-cmake" title="Link to this heading"></a></h1>
+<p>CMake 用于将应用程序与 Zephyr 内核一起构建。CMake 构建过程分为两个阶段。第一阶段称为 <strong>配置</strong>。在配置期间，CMake 会执行 CMakeLists.txt 构建脚本。配置完成后，CMake 便建立了 Zephyr 构建过程的内部模型，并可生成宿主平台的原生构建脚本。</p>
+<p>CMake 支持为多种构建系统生成脚本，但 Zephyr 仅测试和支持 Ninja 和 Make。配置完成后，执行生成的构建脚本即可进入 <strong>构建</strong> 阶段。大多数代码更改后，这些构建脚本无需调用 CMake 即可重新编译应用程序。不过，某些更改要求在构建前重新执行配置步骤。构建脚本可以检测到其中一些情况并自动重新配置，但有时仍需手动重新配置。</p>
+<p>Zephyr 使用 CMake 中的“目标”概念来组织构建过程。目标可以是可执行文件、库或生成的文件。对于应用程序开发者而言，最需要理解的是库目标。所有参与 Zephyr 构建的源代码都必须包含在某个库目标中，应用程序代码也不例外。</p>
+<p>可通过 CMakeLists.txt 构建脚本向库目标添加源代码，如下所示：</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nb">target_sources</span><span class="p">(</span><span class="s">app</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">src/main.c</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>在上述 <code class="file docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> 中，现有的库目标 <code class="docutils literal notranslate"><span class="pre">app</span></code> 被配置为包含源文件 <code class="file docutils literal notranslate"><span class="pre">src/main.c</span></code>。关键字 <code class="docutils literal notranslate"><span class="pre">PRIVATE</span></code> 表示此处修改的是该库的内部构建方式。使用关键字 <code class="docutils literal notranslate"><span class="pre">PUBLIC</span></code> 还会改变与 app 链接的其他库的构建方式。在本例中，使用 <code class="docutils literal notranslate"><span class="pre">PUBLIC</span></code> 会导致与 <code class="docutils literal notranslate"><span class="pre">app</span></code> 链接的库也包含源文件 <code class="file docutils literal notranslate"><span class="pre">src/main.c</span></code>，这显然不是我们期望的行为。不过，在修改库目标的头文件搜索路径时，关键字 <code class="docutils literal notranslate"><span class="pre">PUBLIC</span></code> 可能会很有用。</p>
+<section id="build-and-configuration-phases">
+<h2>构建与配置阶段<a class="headerlink" href="#build-and-configuration-phases" title="Link to this heading"></a></h2>
+<p>Zephyr 的构建过程可分为两个主要阶段：配置阶段（由 CMake 驱动）和构建阶段（由 Make 或 Ninja 驱动）。</p>
+<section id="configuration-phase">
+<span id="build-configuration-phase"></span><h3>配置阶段<a class="headerlink" href="#configuration-phase" title="Link to this heading"></a></h3>
+<p>当用户调用 <em>CMake</em> 生成构建系统，并指定应用程序源码目录和目标开发板时，配置阶段开始。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-config-phase.svg"><img alt="Zephyr 的构建配置阶段" src="../../_images/build-config-phase.svg" style="width: 80%;" /></a>
+</figure>
+<p>CMake 首先处理应用程序目录中的 <code class="file docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> 文件。该文件引用 Zephyr 顶层目录中的 <code class="file docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> 文件，后者又直接或间接引用构建树各处的 <code class="file docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> 文件。CMake 的主要输出是一组用于驱动构建过程的 Makefile 或 Ninja 文件。此外，CMake 脚本本身也会执行一些处理操作，下文将对此进行说明。</p>
+<p>请注意，下文中以 <code class="file docutils literal notranslate"><span class="pre">build/</span></code> 开头的路径均指向运行 CMake 时创建的构建目录。</p>
+<dl>
+<dt>Devicetree</dt><dd><p>从目标架构、SoC、开发板和应用程序的目录中收集 <code class="file docutils literal notranslate"><span class="pre">*.dts</span></code>（<em>Devicetree 源文件</em>）和 <code class="file docutils literal notranslate"><span class="pre">*.dtsi</span></code>（<em>Devicetree 源包含文件</em>）。</p>
+<p><code class="file docutils literal notranslate"><span class="pre">*.dts</span></code> 文件通过 C 预处理器（通常缩写为 <em>cpp</em>，请勿与 C++ 混淆）包含 <code class="file docutils literal notranslate"><span class="pre">*.dtsi</span></code> 文件。C 预处理器还用于合并所有 Devicetree <code class="file docutils literal notranslate"><span class="pre">*.overlay</span></code> 文件，并展开 <code class="file docutils literal notranslate"><span class="pre">*.dts</span></code>、<code class="file docutils literal notranslate"><span class="pre">*.dtsi</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">*.overlay</span></code> 文件中的宏。预处理器的输出保存在 <code class="file docutils literal notranslate"><span class="pre">build/zephyr/zephyr.dts.pre</span></code>。</p>
+<p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/dts/gen_defines.py">gen_defines.py </a> 解析预处理后的 Devicetree 源文件，生成包含预处理器宏的头文件 <code class="file docutils literal notranslate"><span class="pre">build/zephyr/include/generated/zephyr/devicetree_generated.h</span></code>。</p>
+<p>源码应通过包含头文件 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/include/zephyr/devicetree.h">devicetree.h </a> 来访问根据 Devicetree 生成的预处理器宏。该头文件包含 <code class="file docutils literal notranslate"><span class="pre">devicetree_generated.h</span></code>。</p>
+<p><code class="file docutils literal notranslate"><span class="pre">gen_defines.py</span></code> 还会将最终的 Devicetree 写入构建目录中的 <code class="file docutils literal notranslate"><span class="pre">build/zephyr/zephyr.dts</span></code>。该文件的内容可能有助于调试。</p>
+<p>如果已安装 Devicetree 编译器 <code class="docutils literal notranslate"><span class="pre">dtc</span></code>，则会使用它处理 <code class="file docutils literal notranslate"><span class="pre">build/zephyr/zephyr.dts</span></code>，以捕获该工具产生的额外警告和错误。除此之外，<code class="docutils literal notranslate"><span class="pre">dtc</span></code> 的输出不会用于其他用途。如果未安装 <code class="docutils literal notranslate"><span class="pre">dtc</span></code>，则跳过此步骤。</p>
+<p>以上仅为简要概述。有关 Devicetree 的更多信息，请参阅 <a class="reference internal" href="../dts/index.html#dt-guide"><span class="std std-ref">Devicetree 指南</span></a>。</p>
+</dd>
+<dt>Kconfig</dt><dd><p><code class="file docutils literal notranslate"><span class="pre">Kconfig</span></code> 文件定义了目标架构、SoC、开发板和应用程序可用的配置选项，以及各选项之间的依赖关系。</p>
+<p>Kconfig 配置保存在 <em>配置文件</em> 中。初始配置通过合并开发板和应用程序的配置片段（例如 <code class="file docutils literal notranslate"><span class="pre">prj.conf</span></code>）生成。</p>
+<p>Kconfig 的输出包括一个包含预处理器宏定义的 <code class="file docutils literal notranslate"><span class="pre">autoconf.h</span></code> 头文件，以及一个 <code class="file docutils literal notranslate"><span class="pre">.config</span></code> 文件。后者既用于保存配置，也作为供 CMake 使用的配置输出。编译时，<code class="file docutils literal notranslate"><span class="pre">autoconf.h</span></code> 中的定义会自动生效，因此无需显式包含该头文件。</p>
+<p>Kconfig 可通过 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/kconfig/kconfigfunctions.py">kconfigfunctions.py </a> 中定义的函数获取 Devicetree 信息。</p>
+<p>更多信息请参阅 <a class="reference internal" href="../kconfig/index.html#kconfig"><span class="std std-ref">手册中的 Kconfig 章节</span></a>。</p>
+</dd>
+</dl>
+</section>
+<section id="build-phase">
+<h3>构建阶段<a class="headerlink" href="#build-phase" title="Link to this heading"></a></h3>
+<p>当用户调用 <code class="docutils literal notranslate"><span class="pre">make</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ninja</span></code> 时，构建阶段开始。该阶段最终生成完整的 Zephyr 应用程序，其格式适合加载或烧录到目标开发板上（如 <code class="file docutils literal notranslate"><span class="pre">zephyr.elf</span></code>、<code class="file docutils literal notranslate"><span class="pre">zephyr.hex</span></code> 等）。从概念上讲，构建阶段可细分为四个阶段：预构建、生成首轮二进制文件、生成最终二进制文件和后处理。</p>
+<section id="pre-build">
+<h4>预构建<a class="headerlink" href="#pre-build" title="Link to this heading"></a></h4>
+<p>预构建在编译任何源文件之前进行，因为此阶段会生成源文件所需的头文件。</p>
+<dl class="simple">
+<dt>偏移量生成</dt><dd><p>有时需要访问高级语言的数据结构及其成员，但无法直接获取这些结构的定义（例如在汇编语言中）。由 <em>gen_offset_header.py</em> 生成的 <em>offsets.h</em> 可简化此类访问。</p>
+</dd>
+<dt>系统调用样板代码</dt><dd><p><em>gen_syscall.py</em> 和 <em>parse_syscalls.py</em> 脚本协同工作，将可能用作系统调用的函数与其实现绑定。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-build-phase-1.svg"><img alt="Zephyr 构建阶段 I" src="../../_images/build-build-phase-1.svg" style="width: 80%;" /></a>
+</figure>
+</section>
+<section id="intermediate-binaries">
+<h4>中间二进制文件<a class="headerlink" href="#intermediate-binaries" title="Link to this heading"></a></h4>
+<p>正式编译从生成第一个中间二进制文件开始。构建系统从各个子系统（具体由配置阶段决定）收集源文件（C 和汇编），将其编译并打包为归档文件。编译时会引用源码树中的头文件，以及配置阶段和预构建阶段生成的头文件。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-build-phase-2.svg"><img alt="Zephyr 构建阶段 II" src="../../_images/build-build-phase-2.svg" style="width: 80%;" /></a>
+</figure>
+<p>中间二进制文件的具体数量在配置阶段确定。</p>
+<p>如果启用了内存保护，则执行以下操作：</p>
+<dl class="simple">
+<dt>分区分组</dt><dd><p><em>gen_app_partitions.py</em> 脚本扫描所有生成的归档文件并输出链接器脚本，确保应用程序分区按照目标平台内存保护硬件的要求正确分组和对齐。</p>
+</dd>
+</dl>
+<p>随后，使用 <em>cpp</em> 将来自目标架构或 SoC、内核源码树的链接器脚本片段，以及配置过程中选定的其他片段合并为一个 <em>linker.cmd</em> 文件。如果启用了内存保护，还可合并分区处理的输出。然后，使用 <em>ld</em> 按照 <em>linker.cmd</em> 中的指示链接编译生成的归档文件。</p>
+<dl class="simple">
+<dt>大小未固定的二进制文件</dt><dd><p>启用 <a class="reference internal" href="../../kernel/usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a> 或使用 <a class="reference internal" href="../dts/index.html#devicetree"><span class="std std-ref">Devicetree</span></a> 时，会生成大小未固定的中间二进制文件。由于该二进制文件的大小尚未固定，因此可供影响最终二进制文件大小的后处理步骤使用。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-build-phase-3.svg"><img alt="Zephyr 构建阶段 III" src="../../_images/build-build-phase-3.svg" style="width: 80%;" /></a>
+</figure>
+<dl class="simple">
+<dt>大小固定的二进制文件</dt><dd><p>启用 <a class="reference internal" href="../../kernel/usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a> 或使用自动生成的 IRQ 表（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_GEN_ISR_TABLES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GEN_ISR_TABLES</span></code></a>）时，会生成大小固定的中间二进制文件。此时文件大小已确定，因此最终二进制文件的大小必须与中间二进制文件一致。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-build-phase-4.svg"><img alt="Zephyr 构建阶段 IV" src="../../_images/build-build-phase-4.svg" style="width: 80%;" /></a>
+</figure>
+</section>
+<section id="intermediate-binaries-post-processing">
+<h4>中间二进制文件后处理<a class="headerlink" href="#intermediate-binaries-post-processing" title="Link to this heading"></a></h4>
+<p>上一阶段生成的二进制文件尚不完整，其中包含空段和/或占位段，必须通过本质上属于反射的机制填充这些段。</p>
+<p>为了完成构建流程，需要对中间二进制文件执行以下脚本，生成最终二进制文件所缺少的内容。</p>
+<p>启用 <a class="reference internal" href="../../kernel/usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a> 时：</p>
+<dl class="simple">
+<dt>分区对齐</dt><dd><p><em>gen_app_partitions.py</em> 脚本扫描大小尚未固定的二进制文件，生成用于对齐应用程序共享内存的链接器脚本片段，其中各分区按大小降序排列。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-postprocess-1.svg"><img alt="Zephyr 中间二进制文件后处理 I" src="../../_images/build-postprocess-1.svg" style="width: 80%;" /></a>
+</figure>
+<p>使用 <a class="reference internal" href="../dts/index.html#devicetree"><span class="std std-ref">Devicetree</span></a> 时：</p>
+<dl class="simple">
+<dt>设备依赖关系</dt><dd><p><em>gen_device_deps.py</em> 脚本扫描大小尚未固定的二进制文件，确定根据 Devicetree 数据记录的设备间关系，并将这些关系的编码替换为经过优化的值，以便定位应用程序中实际存在的设备。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-postprocess-2.svg"><img alt="Zephyr 中间二进制文件后处理 II" src="../../_images/build-postprocess-2.svg" style="width: 80%;" /></a>
+</figure>
+<dl class="simple">
+<dt>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_GEN_ISR_TABLES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GEN_ISR_TABLES</span></code></a> 时：</dt><dd><p><em>gen_isr_tables.py</em> 脚本扫描大小固定的二进制文件，生成包含硬件向量表和/或软件 IRQ 表的 isr_tables.c 源文件。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-postprocess-3.svg"><img alt="Zephyr 中间二进制文件后处理 III" src="../../_images/build-postprocess-3.svg" style="width: 80%;" /></a>
+</figure>
+<p>启用 <a class="reference internal" href="../../kernel/usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a> 时：</p>
+<dl class="simple">
+<dt>内核对象哈希处理</dt><dd><p><em>gen_kobject_list.py</em> 扫描 <em>ELF DWARF</em> 调试数据，查找所有内核对象的地址。随后将地址列表传递给 <em>gperf</em>，由其生成这些地址的完美哈希函数和哈希表，再由 <em>process_gperf.py</em> 利用此特定场景的已知特性优化生成结果。</p>
+</dd>
+</dl>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-postprocess-4.svg"><img alt="Zephyr 中间二进制文件后处理 IV" src="../../_images/build-postprocess-4.svg" style="width: 80%;" /></a>
+</figure>
+<p>如果无需对中间二进制文件进行后处理，则直接将第一个中间二进制文件用作最终二进制文件。</p>
+</section>
+<section id="final-binary">
+<h4>最终二进制文件<a class="headerlink" href="#final-binary" title="Link to this heading"></a></h4>
+<p>上一阶段生成的二进制文件尚不完整，其中包含空段和/或占位段，必须通过本质上属于反射的机制填充这些段。</p>
+<p>重复上一阶段的链接操作，这次会填入之前缺少的内容。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-build-phase-5.svg"><img alt="Zephyr 构建的最终阶段" src="../../_images/build-build-phase-5.svg" style="width: 80%;" /></a>
+</figure>
+</section>
+<section id="post-processing">
+<h4>后处理<a class="headerlink" href="#post-processing" title="Link to this heading"></a></h4>
+<p>最后，如有必要，将构建完成的内核从 <em>ELF</em> 格式转换为目标平台所需的加载程序和/或烧录工具支持的格式。使用 <em>objdump</em> 即可轻松完成此操作。</p>
+<figure class="align-center">
+<a class="reference internal image-reference" href="../../_images/build-build-phase-6.svg"><img alt="Zephyr 构建最终阶段的后处理" src="../../_images/build-build-phase-6.svg" style="width: 80%;" /></a>
+</figure>
+</section>
+</section>
+</section>
+<section id="supporting-scripts-and-tools">
+<span id="build-system-scripts"></span><h2>辅助脚本和工具<a class="headerlink" href="#supporting-scripts-and-tools" title="Link to this heading"></a></h2>
+<p>下面详细介绍构建过程中使用的脚本。</p>
+<section id="scripts-build-gen-syscalls-py">
+<span id="gen-syscalls-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/gen_syscalls.py">scripts/build/gen_syscalls.py</a><a class="headerlink" href="#scripts-build-gen-syscalls-py" title="Link to this heading"></a></h3>
+<p>生成系统调用宏的脚本</p>
+<p>此脚本解析 parse_syscalls.py 输出的系统调用元数据 JSON 文件，生成以下文件：</p>
+<ul class="simple">
+<li><p>一个包含所有可能未实现的系统调用的弱别名以及系统调用分发表的文件。该表将系统调用类型 ID 映射到对应的处理函数。</p></li>
+<li><p>一个定义系统调用类型 ID 并声明所有系统调用处理函数原型的头文件。</p></li>
+<li><p>一个包含多个头文件的目录。每个生成的头文件都对应一个已识别出包含系统调用声明的原始头文件，并包含该原始头文件中各个系统调用的内联调用函数。</p></li>
+</ul>
+</section>
+<section id="scripts-build-gen-device-deps-py">
+<span id="gen-device-deps-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/gen_device_deps.py">scripts/build/gen_device_deps.py</a><a class="headerlink" href="#scripts-build-gen-device-deps-py" title="Link to this heading"></a></h3>
+<p>将通用句柄转换为针对应用程序优化的句柄。</p>
+<p>不可变设备数据包含依赖关系信息，例如，某个传感器通过特定的 I2C 总线进行控制，并通过特定 GPIO 控制器的某个引脚发送事件信号。首次链接生成的二进制文件使用从 Devicetree 派生的标识符对这些信息进行编码。此脚本提取这些标识符，并将其替换为针对实际存在的设备优化的标识符。</p>
+<p>例如，首次链接时，传感器的句柄可能由其 Devicetree 序号 52 确定，而 I2C 驱动的序号为 24，GPIO 控制器的序号为 14。运行时序号是相应设备在静态 Devicetree 数组中的索引，这三个设备的运行时序号可能分别为 6、5 和 3。</p>
+<p>输出结果是一个 C 源文件，为不可变设备对象所引用的数组内容提供替代定义。在最终链接时，这些定义会取代各驱动专用目标文件中的相应定义。</p>
+</section>
+<section id="scripts-build-gen-kobject-list-py">
+<span id="gen-kobject-list-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/gen_kobject_list.py">scripts/build/gen_kobject_list.py</a><a class="headerlink" href="#scripts-build-gen-kobject-list-py" title="Link to this heading"></a></h3>
+<p>生成内核对象元数据 gperf 表的脚本</p>
+<p>由于 Zephyr 在用户态和特权态上下文中使用相同的内核和驱动 API，因此用户态线程发起系统调用时通过内存地址引用内核对象。内核必须能够验证对内核对象的访问，以确保满足以下条件：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>该内存地址指向一个内核对象</p></li>
+<li><p>内核对象的类型符合所调用 API 的预期</p></li>
+<li><p>内核对象的初始化状态符合预期</p></li>
+<li><p>调用线程对该对象拥有足够的访问权限</p></li>
+</ul>
+</div></blockquote>
+<p>详细信息请参阅文档中的 <a class="reference internal" href="../../kernel/usermode/kernelobjects.html#kernelobjects"><span class="std std-ref">内核对象</span></a> 一节。</p>
+<p>Zephyr 构建过程会生成一个中间 ELF 二进制文件 zephyr_prebuilt.elf。此脚本扫描该文件，检查 DWARF 调试信息，查找被视为内核对象的数据结构实例。由于所有设备驱动实例的类型均为 ‘struct device’，脚本还会检查构建时填入的 API 结构体指针，以区分不同的设备驱动实例。</p>
+<p>此脚本可生成五种不同的输出文件：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>一个 gperf 脚本，用于生成将内核对象内存地址映射到内核对象元数据的哈希表。该表用于跟踪权限、对象类型、初始化状态以及对象特有的数据。</p></li>
+<li><p>一个头文件，包含自动生成的宏，用于在驱动子系统 API 的系统调用处理程序中验证驱动实例。</p></li>
+<li><p>一个由 kernel.h 包含的代码片段，为每种内核对象类型和每个驱动实例各定义一个枚举常量。</p></li>
+<li><p>由 kernel/userspace.c 包含的 C 语言 switch/case 语句中的各个 case 分支，用于在 otype_to_str() 函数中将内核对象类型和驱动实例映射为易读的字符串。</p></li>
+<li><p>由 kernel/userspace.c 包含的 C 语言 switch/case 语句中的各个 case 分支，用于在 obj_size_get() 函数中将内核对象类型映射到相应的大小，以便在运行时分配这些对象的实例（CONFIG_DYNAMIC_OBJECTS）。</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="scripts-build-gen-offset-header-py">
+<span id="gen-offset-header-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/gen_offset_header.py">scripts/build/gen_offset_header.py</a><a class="headerlink" href="#scripts-build-gen-offset-header-py" title="Link to this heading"></a></h3>
+<p>此脚本扫描指定的目标文件并生成一个头文件，其中定义了所找到的各个结构体成员的偏移量宏（尤其是以 <code class="docutils literal notranslate"><span class="pre">_OFFSET</span></code> 或 <code class="docutils literal notranslate"><span class="pre">_SIZEOF</span></code> 结尾的符号），主要供汇编代码使用。</p>
+</section>
+<section id="scripts-build-parse-syscalls-py">
+<span id="parse-syscalls-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/parse_syscalls.py">scripts/build/parse_syscalls.py</a><a class="headerlink" href="#scripts-build-parse-syscalls-py" title="Link to this heading"></a></h3>
+<p>扫描 Zephyr 头文件目录并输出系统调用和子系统元数据的脚本</p>
+<p>完整实现系统调用需要大量样板代码。此脚本是构建系统自动生成这些代码的第一步。它对包含 C 源文件或头文件的目录进行文本扫描，建立包含系统调用及其函数原型的数据库。脚本将这些信息写入生成的 JSON 文件，以供后续处理。</p>
+<p>此脚本还会扫描带有 __subsystem、__net_socket 等标记的结构体定义，并输出一个 JSON 字典，将每个标记映射到找到的所有带有该标记的结构体声明。</p>
+<p>如果输出 JSON 文件已存在，脚本会将其内容与即将输出的信息进行比较。如果内容相同，则不修改该文件，以免触发不必要的增量构建。</p>
+</section>
+<section id="arch-x86-gen-idt-py">
+<span id="gen-idt-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/arch/x86/gen_idt.py">arch/x86/gen_idt.py</a><a class="headerlink" href="#arch-x86-gen-idt-py" title="Link to this heading"></a></h3>
+<p>为 x86 CPU 生成中断描述符表。</p>
+<p>此脚本为 x86 生成中断描述符表（IDT）。有关此数据结构的更多详细信息，请参阅《IA 架构软件开发人员手册》第 3 卷。</p>
+<p>此脚本以二进制文件 zephyr_prebuilt.elf 为输入。该文件由 Zephyr 内核链接而成，尚未插入构建时生成的各种数据结构（如 IDT）。此内核映像已填充适当的预留空间，确保插入这些数据结构时不会改变其他符号的内存地址。脚本从内核二进制文件中读取名为 “intList” 的特殊节，其中包含内核所需的中断路由配置，由各次 IRQ_CONNECT() 宏调用填入。</p>
+<p>此脚本输出三个二进制表：</p>
+<ol class="arabic simple">
+<li><p>中断描述符表本身。</p></li>
+<li><p>一个位域，指示 IDT 中哪些向量处于空闲状态，可供运行时安装动态中断。</p></li>
+<li><p>一个数组，将已配置的 IRQ 线映射到 IDT 中相应的向量表项，用于在运行时配置 APIC。</p></li>
+</ol>
+</section>
+<section id="arch-x86-gen-gdt-py">
+<span id="gen-gdt-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/arch/x86/gen_gdt.py">arch/x86/gen_gdt.py</a><a class="headerlink" href="#arch-x86-gen-gdt-py" title="Link to this heading"></a></h3>
+<p>为 x86 CPU 生成全局描述符表（GDT）。</p>
+<p>有关 GDT 和 x86 内存管理的更多详细信息，请参阅《IA 架构软件开发人员手册》第 3 卷。</p>
+<p>此脚本以二进制文件 zephyr_prebuilt.elf 为输入。该文件由 Zephyr 内核链接而成，尚未插入构建时生成的各种数据结构（如 GDT）。此内核映像已填充适当的预留空间，确保插入这些数据结构时不会改变其他符号的内存地址。</p>
+<p>脚本从输入的内核 ELF 二进制文件中获取以下信息：</p>
+<ul class="simple">
+<li><p>主任务和双重故障任务的 TSS 结构体的内存地址，以便为其创建 GDT 描述符</p></li>
+<li><p>GDT 在内存中的地址，以便将该地址填入 GDT 伪描述符</p></li>
+<li><p>Kconfig 中是否启用了用户空间或硬件栈保护</p></li>
+</ul>
+<p>输出为 GDT，其内容取决于内核配置。如果未启用任何内存保护功能，则生成平坦的 32 位代码段和数据段。如果启用了基于硬件的栈溢出保护或用户空间，则还会为 IA 架构的主任务和双重故障任务创建描述符，用于用户空间提权和双重故障处理。如果启用了用户空间，还会创建用于在特权级 3（Ring 3）下执行的平坦代码段和数据段。</p>
+</section>
+<section id="scripts-build-gen-relocate-app-py">
+<span id="gen-relocate-app-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/gen_relocate_app.py">scripts/build/gen_relocate_app.py</a><a class="headerlink" href="#scripts-build-gen-relocate-app-py" title="Link to this heading"></a></h3>
+<p>此脚本将指定文件中的 .text、.rodata、.data 和 .bss 段重定位到指定的内存区域。内存区域和文件以字符串形式传递给此 Python 脚本。</p>
+<p>此类字符串的示例如下:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SRAM2:COPY:/home/xyz/zephyr/samples/hello_world/src/main.c,\
+SRAM1:COPY:/home/xyz/zephyr/samples/hello_world/src/main2.c, \
+FLASH2:NOCOPY:/home/xyz/zephyr/samples/hello_world/src/main3.c
+</pre></div>
+</div>
+<p>还可以为指定的内存区域指定程序头：</p>
+<blockquote>
+<div><p>SRAM2\ :phdr0:COPY:/home/xyz/zephyr/samples/hello_world/src/main.c</p>
+</div></blockquote>
+<p>调用此脚本的方法:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>python3 gen_relocate_app.py -i input_string -o generated_linker -c generated_code
+</pre></div>
+</div>
+<p>需要传递给 Python 脚本的配置。</p>
+<ul class="simple">
+<li><p>如果指定的内存区域为 SRAM1/SRAM2/CCD/AON 等，则将整个目标文件放入相应的节中。</p></li>
+<li><p>如果在内存类型后附加 _DATA、_TEXT、_RODATA 或 _BSS 后缀，则仅将选定的节放入指定的内存区域，忽略其他节。</p></li>
+<li><p>COPY/NOCOPY 指定脚本是否应在 code_relocation.c 中生成重定位代码。</p></li>
+<li><p>默认情况下，脚本会在生成的链接器脚本中使用 KEEP() 标记每个重定位的符号。NOKEEP 可禁用此行为。</p></li>
+</ul>
+<p>可以组合多个节后缀，例如 SRAM2_DATA_BSS 会将 data 和 bss 节放入 SRAM2。</p>
+</section>
+<section id="scripts-build-process-gperf-py">
+<span id="process-gperf-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/process_gperf.py">scripts/build/process_gperf.py</a><a class="headerlink" href="#scripts-build-process-gperf-py" title="Link to this heading"></a></h3>
+<p>gperf C 文件后处理器</p>
+<p>我们使用 gperf 为指针值构建完美哈希表。gperf 会创建一个名为 ‘wordlist’ 的表，以指针地址的字符串表示作为索引，然后使用 memcmp() 将传入的字符串与表项进行比较。</p>
+<p>我们仅处理 4 字节的指针值。此脚本会调整生成的代码，使其直接处理指针，无需使用字符串，从而节省大量空间。</p>
+</section>
+<section id="scripts-build-gen-app-partitions-py">
+<h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/gen_app_partitions.py">scripts/build/gen_app_partitions.py</a><a class="headerlink" href="#scripts-build-gen-app-partitions-py" title="Link to this heading"></a></h3>
+<p>生成用于组织应用程序内存分区的链接器脚本的工具脚本</p>
+<p>应用程序可以使用 K_APPMEM_PARTITION_DEFINE 在构建时声明内存域分区，并使用 K_APP_DMEM 或 K_APP_BMEM 宏将全局变量分配到这些分区。对于每个分区，都需要将其所有数据放入大小合适的内存区域，并满足内存保护硬件对大小和对齐的要求。</p>
+<p>此工具生成的链接器脚本是链接内核的必要前提，因此会在构建过程的早期、尝试链接内核二进制文件之前创建。脚本通过查找分配到符合既定命名约定的输入节中的变量，确定需要生成的内存分区集合。也可以通过命令行指令引入整个库，将其全局变量分配到特定的内存分区。</p>
+<p>此脚本接受以下输入：</p>
+<ul class="simple">
+<li><p>查找已编译目标文件的基目录</p></li>
+<li><p>将静态库文件映射到其全局变量最终应归属的分区的键值对。</p></li>
+</ul>
+<p>输出为一个链接器脚本片段，其中定义了应用程序共享内存段，并针对找到的每个分区进一步划分出数据段和 BSS 段。</p>
+</section>
+<section id="scripts-build-check-init-priorities-py">
+<span id="check-init-priorities-py"></span><h3><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/build/check_init_priorities.py">scripts/build/check_init_priorities.py</a><a class="headerlink" href="#scripts-build-check-init-priorities-py" title="Link to this heading"></a></h3>
+<p>检查初始化优先级</p>
+<p>此脚本解析 Zephyr 可执行文件，生成已知设备及其实际初始化优先级的列表，并将其与从 Devicetree 层次结构推断出的设备依赖关系进行比较。</p>
+<p>此脚本可用于检测初始化顺序错误的设备，以及初始化优先级相同但彼此存在依赖关系的设备。对于后者，更改链接顺序可能导致初始化失败。</p>
+<p>还可选择生成易于阅读的各初始化级别的初始化调用列表。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

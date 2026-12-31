@@ -1,0 +1,617 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>控制流完整性 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/security/control-flow-integrity.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../_static/translations.js?v=540d3cec"></script>
+      <script src="../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="安全漏洞" href="vulnerabilities.html" />
+    <link rel="prev" title="安全加固工具" href="hardening-tool.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/security/control-flow-integrity.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/security/control-flow-integrity"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project/index.html">项目与治理</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">信息安全</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="security-overview.html">Zephyr 安全概述</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reporting.html">安全漏洞报告</a></li>
+<li class="toctree-l2"><a class="reference internal" href="secure-coding.html">安全编码</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensor-threat.html">传感器设备威胁模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hardening-tool.html">安全加固工具</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">控制流完整性</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#forward-and-return-edges">前向边和返回边</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#implementation-details">实现细节</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#hardware-support">硬件支持</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#intel-cet">Intel CET</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#intel-cet-limitations">Intel CET 的限制</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#arm-pointer-authentication-and-branch-target-identification">ARM 指针认证和分支目标识别</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="vulnerabilities.html">安全漏洞</a></li>
+<li class="toctree-l2"><a class="reference internal" href="standards/index.html">安全标准与 Zephyr</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">信息安全</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>控制流完整性</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/security/control-flow-integrity.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/security/control-flow-integrity.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20security/control-flow-integrity&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60security/control-flow-integrity%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="control-flow-integrity">
+<span id="id1"></span><h1>控制流完整性<a class="headerlink" href="#control-flow-integrity" title="链接到此标题。"></a></h1>
+<p>控制流完整性（CFI）是一项安全特性，可确保程序的控制流遵循预定义路径，防止攻击者将执行流程重定向到恶意代码。CFI 对防御控制流劫持攻击尤为有效，例如面向返回的编程（ROP）和面向跳转的编程（JOP）。</p>
+<p>CFI 在运行时验证程序的控制流，确保函数调用和返回均指向合法目标。通常通过代码插桩来实现这一机制，即在代码中添加检查，以验证控制流是否遵循程序控制流图定义的预期路径。</p>
+<section id="forward-and-return-edges">
+<h2>前向边和返回边<a class="headerlink" href="#forward-and-return-edges" title="链接到此标题。"></a></h2>
+<p>在 CFI 中，控制流边可分为两类：</p>
+<ol class="arabic simple">
+<li><p><strong>前向边</strong>：表示控制权从一个函数转移到另一个函数，例如函数调用。通常会验证前向边，以确保调用目标是程序中的合法函数。</p></li>
+<li><p><strong>返回边</strong>：表示控制权从函数返回到调用方。验证返回边可确保返回地址合法且对应有效的调用点。</p></li>
+</ol>
+<p>前向边验证可通过编译器插桩实现，即添加检查以验证函数调用的目标是否有效。返回边验证可通过维护影子栈或使用其他机制来实现，以确保返回地址合法。</p>
+<p>Zephyr 支持维护影子栈，可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_SHADOW_STACK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_SHADOW_STACK</span></code></a> 启用该功能。启用后，内核会将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__stack__api.html#ga16eed4de8bbcf2132f0947844c3874b8"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_HW_SHADOW_STACK_DEFINE</span></code></a> 等宏与其他线程栈相关宏配合使用，为线程的影子栈分配存储区域。通常，应用程序只需启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_SHADOW_STACK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_SHADOW_STACK</span></code></a>（以及相关选项，例如 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_SHADOW_STACK_PERCENTAGE_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_SHADOW_STACK_PERCENTAGE_SIZE</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_SHADOW_STACK_MIN_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_SHADOW_STACK_MIN_SIZE</span></code></a>）即可启用影子栈支持。随后，内核会自动管理每个线程的影子栈。</p>
+<section id="implementation-details">
+<h3>实现细节<a class="headerlink" href="#implementation-details" title="链接到此标题。"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">K_THREAD_HW_SHADOW_STACK*</span></code> 系列宏仅对影子栈参数进行基本设置，随后调用特定于架构的 <code class="docutils literal notranslate"><span class="pre">ARCH_THREAD_HW_SHADOW_STACK*</span></code> 宏完成实际设置。</p>
+</section>
+</section>
+<section id="hardware-support">
+<h2>硬件支持<a class="headerlink" href="#hardware-support" title="链接到此标题。"></a></h2>
+<p>虽然 CFI 可以通过软件实现，但硬件支持可显著提升其防护效果和性能。目前，Zephyr 支持 Intel 控制流强制技术（CET），该技术为 CFI 提供硬件支持。</p>
+<section id="intel-cet">
+<h3>Intel CET<a class="headerlink" href="#intel-cet" title="链接到此标题。"></a></h3>
+<p>Intel 控制流强制技术（CET）是一组硬件特性，通过支持 CFI 来增强应用程序的安全性。CET 包含两个主要组件：</p>
+<ol class="arabic simple">
+<li><p><strong>影子栈</strong>：该特性维护一个独立的栈来存储返回地址，确保返回地址无法被篡改。函数返回时，处理器从影子栈中弹出返回地址，并将其与常规栈中的返回地址进行比较，从而为防范控制流劫持提供额外保护。</p></li>
+<li><p><strong>间接分支跟踪（IBT）</strong>：该特性跟踪间接分支（例如通过函数指针进行的调用），确保其目标仅限于代码中的有效位置。它可防止攻击者利用 ROP 等技术将执行流程重定向到任意代码。</p></li>
+</ol>
+<p>这两项特性分别提供返回边和前向边验证。在支持该功能的硬件上，可使用 Kconfig 选项 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_SHADOW_STACK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_SHADOW_STACK</span></code></a> 在 Zephyr 中启用影子栈支持。要启用 IBT，请使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_X86_CET_IBT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_X86_CET_IBT</span></code></a>。</p>
+<p>由于 IBT 实际上由编译器实现，因此需要工具链支持。目前，可使用 Zephyr SDK 的 x86 工具链构建支持 IBT 的应用程序。不过，该工具链的预编译产物（例如 <code class="docutils literal notranslate"><span class="pre">libc</span></code> 和 <code class="docutils literal notranslate"><span class="pre">libgcc</span></code>）未启用 IBT。因此，需要将 <code class="docutils literal notranslate"><span class="pre">libc</span></code> 作为模块构建，例如使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_PICOLIBC_USE_MODULE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PICOLIBC_USE_MODULE</span></code></a>。其他组件则需要使用定制工具链。</p>
+<section id="intel-cet-limitations">
+<h4>Intel CET 的限制<a class="headerlink" href="#intel-cet-limitations" title="链接到此标题。"></a></h4>
+<p>目前，自动创建的影子栈位于全局命名空间中。因此，即使在不同的编译单元中，也 <em>不能</em> 重复使用线程栈名称。</p>
+</section>
+</section>
+<section id="arm-pointer-authentication-and-branch-target-identification">
+<h3>ARM 指针认证和分支目标识别<a class="headerlink" href="#arm-pointer-authentication-and-branch-target-identification" title="链接到此标题。"></a></h3>
+<p>ARM 平台通过指针认证（PAC）和分支目标识别（BTI）提供基于硬件的 CFI 特性。Cortex-M 和 ARM64（Cortex-A/R）架构均支持这两项特性：</p>
+<ol class="arabic simple">
+<li><p><strong>指针认证（PAC）</strong>：使用密码学签名对返回地址和其他指针进行签名。返回地址入栈时，使用每个线程独有的密钥对其签名。函数返回前会验证签名，确保返回地址未被篡改。该特性可防御面向返回的编程（ROP）攻击。ARMv8.1-M Mainline（Cortex-M）以及 ARMv8.3-A 和更高版本（ARM64）支持此特性。</p></li>
+<li><p><strong>分支目标识别（BTI）</strong>：使用专用的 BTI 落点指令标记合法的间接分支目标。处理器会验证间接分支是否仅跳转到带有 BTI 指令标记的有效目标。该特性可防御面向跳转的编程（JOP）攻击。ARMv8.1-M Mainline（Cortex-M）以及 ARMv8.5-A 和更高版本（ARM64）支持此特性。</p></li>
+</ol>
+<p>这两项特性分别提供返回边和前向边验证。可通过 <code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">ARM_PACBTI</span></code> 菜单启用 PAC 和 BTI。可用选项包括 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ARM_PACBTI_STANDARD"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARM_PACBTI_STANDARD</span></code></a>（同时启用 PAC 和 BTI）、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ARM_PACBTI_PACRET"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARM_PACBTI_PACRET</span></code></a>（仅启用 PAC）、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ARM_PACBTI_BTI"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARM_PACBTI_BTI</span></code></a>（仅启用 BTI）及其他变体。这两项特性可单独使用，也可结合使用，以提供全面的控制流完整性保护。</p>
+<p>与 x86 CET IBT 一样，这些特性需要编译器支持，并要求对 C 库进行适当的插桩。PAC 要求函数使用相应的签名和验证指令，而 BTI 要求所有合法的分支目标都包含 BTI 落点指令。工具链提供的预编译 C 库通常未进行此类插桩。</p>
+<p>要支持 BTI，必须使用 <code class="docutils literal notranslate"><span class="pre">-mbranch-protection</span></code> 编译选项编译 C 库，使所有函数都包含 BTI 落点。因此，使用任何启用 BTI 的选项时，只能使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MINIMAL_LIBC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MINIMAL_LIBC</span></code></a> 或通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_PICOLIBC_USE_MODULE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PICOLIBC_USE_MODULE</span></code></a> 作为模块构建的 picolibc。工具链提供的 Newlib 不支持与 BTI 配合使用。</p>
+<p>PAC 主要影响函数的序言和尾声，因此要求相对宽松。但为获得最佳安全性，建议在构建 C 库时启用 PAC 支持。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

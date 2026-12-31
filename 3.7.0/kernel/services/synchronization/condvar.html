@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>条件变量 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/synchronization/condvar.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="事件" href="events.html" />
+    <link rel="prev" title="互斥锁" href="mutexes.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/synchronization/condvar.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/synchronization/condvar"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../threads/index.html">线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scheduling/index.html">调度</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scheduling/index.html#cpu-idling">CPU 空闲</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/system_threads.html">系统线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/workqueue.html">工作队列线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/nothread.html">无线程运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../interrupts.html">中断</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../polling.html">轮询 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="semaphores.html">信号量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="mutexes.html">互斥锁</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">条件变量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="events.html">事件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../smp/smp.html">对称多处理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#timing">计时</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>条件变量</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/synchronization/condvar.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/synchronization/condvar.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/synchronization/condvar&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/synchronization/condvar%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="condition-variables">
+<span id="condvar"></span><h1>条件变量<a class="headerlink" href="#condition-variables" title="Link to this heading"></a></h1>
+<p>条件变量（<em class="dfn">condition variable</em>）是一种同步原语，允许线程等待特定条件成立。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#concepts" id="id2">基本概念</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="id3">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#defining-a-condition-variable" id="id4">定义条件变量</a></p></li>
+<li><p><a class="reference internal" href="#waiting-on-a-condition-variable" id="id5">等待条件变量</a></p></li>
+<li><p><a class="reference internal" href="#signaling-a-condition-variable" id="id6">向条件变量发送信号</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#suggested-uses" id="id7">建议用法</a></p></li>
+<li><p><a class="reference internal" href="#configuration-options" id="id8">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id9">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="concepts">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">基本概念</a><a class="headerlink" href="#concepts" title="Link to this heading"></a></h2>
+<p>可以定义任意数量的条件变量（仅受可用 RAM 大小的限制）。每个条件变量通过其内存地址引用。</p>
+<p>线程可以使用条件变量等待某个条件成立。</p>
+<p>条件变量本质上是一个线程队列。当某个执行状态不符合预期（即某个条件未满足）时，线程可以通过等待该条件将自身加入队列。函数 <a class="reference internal" href="#c.k_condvar_wait" title="k_condvar_wait"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_wait()</span></code></a> 以原子方式执行以下步骤：</p>
+<ol class="arabic simple">
+<li><p>释放最近一次获取的互斥锁。</p></li>
+<li><p>将当前线程加入条件变量的等待队列。</p></li>
+</ol>
+<p>其他线程改变上述状态后，可以调用 <a class="reference internal" href="#c.k_condvar_signal" title="k_condvar_signal"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_signal()</span></code></a> 或 <a class="reference internal" href="#c.k_condvar_broadcast" title="k_condvar_broadcast"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_broadcast()</span></code></a> 向条件变量发送信号，唤醒一个或多个等待线程，使其继续执行。被唤醒的线程随后执行以下操作：</p>
+<ol class="arabic simple">
+<li><p>重新获取先前释放的互斥锁。</p></li>
+<li><p>从 <a class="reference internal" href="#c.k_condvar_wait" title="k_condvar_wait"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_wait()</span></code></a> 返回。</p></li>
+</ol>
+<p>条件变量必须先初始化才能使用。</p>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="defining-a-condition-variable">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">定义条件变量</a><a class="headerlink" href="#defining-a-condition-variable" title="Link to this heading"></a></h3>
+<p>使用 <code class="xref c c-struct docutils literal notranslate"><span class="pre">k_condvar</span></code> 类型的变量定义条件变量，然后必须调用 <a class="reference internal" href="#c.k_condvar_init" title="k_condvar_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_init()</span></code></a> 对其进行初始化。</p>
+<p>以下代码定义了一个条件变量：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_condvar</span><span class="w"> </span><span class="n">my_condvar</span><span class="p">;</span>
+
+<span class="n">k_condvar_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_condvar</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>也可以调用 <a class="reference internal" href="#c.K_CONDVAR_DEFINE" title="K_CONDVAR_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_CONDVAR_DEFINE</span></code></a> 在编译时定义并初始化条件变量。</p>
+<p>以下代码与上述代码段的效果相同。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">K_CONDVAR_DEFINE</span><span class="p">(</span><span class="n">my_condvar</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="waiting-on-a-condition-variable">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">等待条件变量</a><a class="headerlink" href="#waiting-on-a-condition-variable" title="Link to this heading"></a></h3>
+<p>线程可以调用 <a class="reference internal" href="#c.k_condvar_wait" title="k_condvar_wait"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_wait()</span></code></a> 等待条件成立。</p>
+<p>以下代码演示如何等待条件变量。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">K_MUTEX_DEFINE</span><span class="p">(</span><span class="n">mutex</span><span class="p">);</span>
+<span class="n">K_CONDVAR_DEFINE</span><span class="p">(</span><span class="n">condvar</span><span class="p">)</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_mutex_lock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* block this thread until another thread signals cond. While</span>
+<span class="cm">     * blocked, the mutex is released, then re-acquired before this</span>
+<span class="cm">     * thread is woken up and the call returns.</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="n">k_condvar_wait</span><span class="p">(</span><span class="o">&amp;</span><span class="n">condvar</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="n">k_mutex_unlock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="signaling-a-condition-variable">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">向条件变量发送信号</a><a class="headerlink" href="#signaling-a-condition-variable" title="Link to this heading"></a></h3>
+<p>可以调用 <a class="reference internal" href="#c.k_condvar_signal" title="k_condvar_signal"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_signal()</span></code></a> 向条件变量发送信号以唤醒一个线程，也可以调用 <a class="reference internal" href="#c.k_condvar_broadcast" title="k_condvar_broadcast"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_condvar_broadcast()</span></code></a> 唤醒多个线程。</p>
+<p>以下代码基于上述示例。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">worker_thread</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_mutex_lock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/*</span>
+<span class="cm">     * Do some work and fulfill the condition</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="n">k_condvar_signal</span><span class="p">(</span><span class="o">&amp;</span><span class="n">condvar</span><span class="p">);</span>
+<span class="w">    </span><span class="n">k_mutex_unlock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="suggested-uses">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">建议用法</a><a class="headerlink" href="#suggested-uses" title="Link to this heading"></a></h2>
+<p>将条件变量与互斥锁配合使用，使一个线程能够将状态（条件）的变化通知另一个线程。条件变量既不是条件本身，也不是事件。具体条件由相关的程序逻辑定义。</p>
+<p>互斥锁本身并非为用作通知或同步机制而设计，其用途仅限于保证对共享资源的互斥访问。</p>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p>无。</p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../../samples/kernel/condition_variables/condvar/README.html#kernel-condvar" title="在多线程应用程序中操作条件变量。">Condition Variables</a></dt><dd><p>在多线程应用程序中操作条件变量。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__condvar__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Condition</span> <span class="pre">Variables</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_CONDVAR_DEFINE">
+<span class="target" id="group__condvar__apis_1ga770816651e25f7e7dae992a0b2260c21"></span><span class="sig-name descname"><span class="n"><span class="pre">K_CONDVAR_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_CONDVAR_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize a condition variable. </p>
+<p>The condition variable can be accessed outside the module where it is defined using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>extern struct k_condvar &lt;name&gt;; 
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the condition variable. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_condvar_init">
+<span class="target" id="group__condvar__apis_1gac9b497c56cc4642965afa6c0c6d7ecfc"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_condvar_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_condvar</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">condvar</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_condvar_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize a condition variable. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>condvar</strong> – pointer to a <code class="docutils literal notranslate"><span class="pre">k_condvar</span></code> structure </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>0</strong> – Condition variable created successfully </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_condvar_signal">
+<span class="target" id="group__condvar__apis_1ga0376a8f7dc6e4f1e1eed55940f43015b"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_condvar_signal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_condvar</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">condvar</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_condvar_signal" title="Link to this definition"></a><br /></dt>
+<dd><p>Signals one thread that is pending on the condition variable. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>condvar</strong> – pointer to a <code class="docutils literal notranslate"><span class="pre">k_condvar</span></code> structure </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>0</strong> – On success </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_condvar_broadcast">
+<span class="target" id="group__condvar__apis_1gad2e46a7b9e1bc934fd1f5cb38dde40d8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_condvar_broadcast</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_condvar</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">condvar</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_condvar_broadcast" title="Link to this definition"></a><br /></dt>
+<dd><p>Unblock all threads that are pending on the condition variable. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>condvar</strong> – pointer to a <code class="docutils literal notranslate"><span class="pre">k_condvar</span></code> structure </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>An integer with number of woken threads on success </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_condvar_wait">
+<span class="target" id="group__condvar__apis_1gab2e1d05db4f954755f430ca894e44dbc"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_condvar_wait</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_condvar</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">condvar</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="mutexes.html#c.k_mutex" title="k_mutex"><span class="n"><span class="pre">k_mutex</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">mutex</span></span>, <a class="reference internal" href="../timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_condvar_wait" title="Link to this definition"></a><br /></dt>
+<dd><p>Waits on the condition variable releasing the mutex lock. </p>
+<p>Atomically releases the currently owned mutex, blocks the current thread waiting on the condition variable specified by <em>condvar</em>, and finally acquires the mutex again.</p>
+<p>The waiting thread unblocks only after another thread calls k_condvar_signal, or k_condvar_broadcast with the same condition variable.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>condvar</strong> – pointer to a <code class="docutils literal notranslate"><span class="pre">k_condvar</span></code> structure </p></li>
+<li><p><strong>mutex</strong> – Address of the mutex. </p></li>
+<li><p><strong>timeout</strong> – Waiting period for the condition variable or one of the special values K_NO_WAIT and K_FOREVER. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – On success </p></li>
+<li><p><strong>-EAGAIN</strong> – Waiting period timed out. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

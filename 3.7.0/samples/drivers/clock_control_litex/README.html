@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="使用 LiteX 时钟控制驱动生成多路时钟信号。" name="description" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiteX clock control driver &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/samples/drivers/clock_control_litex/README.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Microchip XEC（MEC15xx/MEC172x）时钟控制驱动示例应用程序" href="../clock_control_xec/README.html" />
+    <link rel="prev" title="Charger" href="../charger/README.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/samples/drivers/clock_control_litex/README.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/samples/drivers/clock_control_litex/README"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">示例与演示</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../sample_definition_and_criteria.html">示例的定义与要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../classic.html">经典示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../basic/basic.html">基础示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../userspace/index.html">用户空间示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysbuild/sysbuild.html">Sysbuild 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../subsys/subsys.html">各类子系统示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../net/net.html">网络示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../bluetooth/bluetooth.html">Bluetooth 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sensor/sensor.html">传感器示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../arch/index.html">架构相关示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../boards/boards.html">开发板专用示例</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../drivers.html">驱动示例</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../adc/adc_dt/README.html">Analog-to-Digital Converter (ADC) with devicetree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../adc/adc_sequence/README.html">Analog-to-Digital Converter (ADC) sequence sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../audio/dmic/README.html">Digital Microphone (DMIC)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../auxdisplay/README.html">Auxiliary display</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../can/babbling/README.html">Controller Area Network (CAN) babbling node</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../can/counter/README.html">Controller Area Network (CAN) counter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../charger/README.html">Charger</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">LiteX clock control driver</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#introduction">简介</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#requirements">要求</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">配置</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#driver-usage">驱动使用方法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sample-usage">示例使用方法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#building">构建</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sample-output">示例输出</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#references">参考文献</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../clock_control_xec/README.html">Microchip XEC（MEC15xx/MEC172x）时钟控制驱动示例应用程序</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../counter/alarm/README.html">Counter Alarm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../counter/maxim_ds3231/README.html">DS3231 TCXO RTC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../crypto/README.html">Crypto</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dac/README.html">Digital-to-Analog Converter (DAC)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../display/README.html">Display</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../eeprom/README.html">EEPROM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../espi/README.html">Enhanced Serial Peripheral Interface (eSPI)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ethernet/eth_ivshmem/README.html">Inter-VM Shared Memory (ivshmem) Ethernet</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../flash_shell/README.html">Flash shell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../fpga/fpga_controller/README.html">FPGA Controller</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gnss/README.html">GNSS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ht16k33/README.html">HT16K33 LED driver with keyscan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../i2c/custom_target/README.html">I2C Custom Target</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../i2c/target_eeprom/README.html">I2C Target</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../i2s/echo/README.html">I2S echo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../i2s/output/README.html">I2S output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipm/ipm_esp32/README.html">IPM on ESP32</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipm/ipm_imx/README.html">IPM on NXP i.MX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipm/ipm_ivshmem/README.html">IPM over IVSHMEM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipm/ipm_mcux/README.html">IPM on NXP LPC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipm/ipm_mhu_dual_core/README.html">IPM with ARM MHU</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../jesd216/README.html">JESD216 flash</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../kscan/README.html">KSCAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lcd_hd44780/README.html">HD44780 LCD controller</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_is31fl3194/README.html">IS31FL3194 RGB LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_is31fl3216a/README.html">IS31FL3216A LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_is31fl3733/README.html">IS31FL3733 LED Matrix</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_lp3943/README.html">LP3943 RGBW LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_lp50xx/README.html">LP50XX RGB LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_lp5562/README.html">LP5562 RGB LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_lp5569/README.html">LP5569 9-channel LED controller</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_pca9633/README.html">PCA9633 LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_pwm/README.html">LED PWM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_strip/README.html">LED strip</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_sx1509b_intensity/README.html">SX1509B RGB LED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../led_xec/README.html">Breathing-blinking LED (BBLED)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lora/receive/README.html">LoRa receive</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lora/send/README.html">LoRa send</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mbox/README.html">MBOX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mbox_data/README.html">MBOX Data</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../memc/README.html">Memory controller (MEMC) driver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../misc/ft800/README.html">FT800</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../misc/grove_display/README.html">Grove LCD</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../misc/timeaware_gpio/README.html">Time-aware GPIO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mspi/mspi_async/README.html">MSPI asynchronous transfer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mspi/mspi_flash/README.html">JEDEC MSPI-NOR flash</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../peci/README.html">PECI interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ps2/README.html">PS/2 interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../smbus/README.html">SMBus shell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../soc_flash_nrf/README.html">nRF SoC Internal Storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../spi_bitbang/README.html">SPI bitbang</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../spi_flash/README.html">JEDEC SPI-NOR flash</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../spi_flash_at45/README.html">AT45 DataFlash driver</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../uart/echo_bot/README.html">UART echo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../uart/native_tty/README.html">Native TTY UART</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../uart/passthrough/README.html">UART Passthrough</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../virtualization/ivshmem/doorbell/README.html">IVSHMEM doorbell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../w1/scanner/README.html">1-Wire scanner</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../watchdog/README.html">Watchdog</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../application_development/application_development.html">应用程序开发示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shields/shields.html">Shield 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cpp/cpp.html">C++ 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../posix/posix.html">POSIX API 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kernel/index.html">内核与调度器示例集</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tfm_integration/tfm_integration.html">TF-M 集成示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modules/index.html">外部模块示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../compression/compression.html">压缩示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../fuel_gauge/fuel_gauge.html">电池电量计示例</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">示例与演示</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../drivers.html">驱动示例</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>LiteX clock control driver</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/samples/drivers/clock_control_litex/README.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/samples/drivers/clock_control_litex/README.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20samples/drivers/clock_control_litex/README&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60samples/drivers/clock_control_litex/README%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="clock-control-litex">
+<h1>LiteX clock control driver<a class="headerlink" href="#clock-control-litex" title="Link to this heading"></a></h1>
+<section id="introduction">
+<h2>简介<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<p>本示例概述了 LiteX 时钟控制驱动的功能。该驱动使用混合模式时钟管理器（MMCM）模块，最多可生成 7 路具有指定相位、频率和占空比的时钟信号。</p>
+</section>
+<section id="requirements">
+<h2>要求<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>支持 LiteX 且配备 MMCM 模块的 FPGA 平台（例如 Digilent Arty A7 开发板）</p></li>
+<li><p>在 LiteX 中配置的 SoC，包含 VexRiscv 软核 CPU 和 Xilinx 7 系列 MMCM 接口（S7MMCM 模块）</p></li>
+<li><p>可选：将时钟输出信号引至输出引脚以供测试</p></li>
+</ul>
+</section>
+<section id="configuration">
+<h2>配置<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<p>驱动的基本配置（包括时钟输出的默认设置）存储在 Devicetree 的时钟控制节点中。</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nl">clk0</span><span class="p">:</span><span class="w"> </span><span class="nf">clock-controller</span><span class="o">@</span><span class="mi">0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">	</span><span class="o">#</span><span class="n">clock-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"litex,clkout"</span><span class="p">;</span>
+<span class="w">	</span><span class="n">clock-output-names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"CLK_0"</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">11289600</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-phase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-duty-num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-duty-den</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-margin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-margin-exp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"disabled"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nl">clk1</span><span class="p">:</span><span class="w"> </span><span class="nf">clock-controller</span><span class="o">@</span><span class="mi">1</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">	</span><span class="o">#</span><span class="n">clock-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"litex,clkout"</span><span class="p">;</span>
+<span class="w">	</span><span class="n">clock-output-names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"CLK_1"</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">22579200</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-phase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-duty-num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-duty-den</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-margin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clock-margin-exp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"disabled"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nl">clock0</span><span class="p">:</span><span class="w"> </span><span class="nf">clock</span><span class="o">@</span><span class="mi">e0004800</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">	</span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"litex,clk"</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0xe0004800</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe0004804</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe0004808</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe000480c</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe0004810</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe0004814</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe0004818</span><span class="w"> </span><span class="mh">0x4</span>
+<span class="w">		</span><span class="mh">0xe000481c</span><span class="w"> </span><span class="mh">0x4</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">reg</span><span class="o">-</span><span class="n">names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"drp_reset"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_locked"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_read"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_write"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_drdy"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_adr"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_dat_w"</span><span class="p">,</span>
+<span class="w">		</span><span class="s">"drp_dat_r"</span><span class="p">;</span>
+<span class="w">	</span><span class="o">#</span><span class="n">clock-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">clocks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">clk0</span><span class="w"> </span><span class="mi">0</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">clk1</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">clock-output-names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"CLK_0"</span><span class="p">,</span><span class="w"> </span><span class="s">"CLK_1"</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">lock-timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">drdy-timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">10</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">divclk-divide-min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">divclk-divide-max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">107</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clkfbout-mult-min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clkfbout-mult-max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">65</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">vco-freq-min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">600000000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">vco-freq-max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1200000000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clkout-divide-min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">clkout-divide-max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">126</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="n">litex</span><span class="p">,</span><span class="n">vco-margin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">	</span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"disabled"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>此配置定义了 2 路时钟输出，即 <code class="docutils literal notranslate"><span class="pre">clk0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">clk1</span></code>，默认频率均为 100 MHz，相位偏移为 0°，占空比为 50%。设置 FPGA 特定的配置值（从 <code class="docutils literal notranslate"><span class="pre">litex,divclk-divide-min</span></code> 到 <code class="docutils literal notranslate"><span class="pre">litex,vco-margin</span></code> 的参数）时应格外小心。</p>
+<p><strong>重要提示：</strong> <code class="docutils literal notranslate"><span class="pre">clk0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">clk1</span></code> 节点中的 <code class="docutils literal notranslate"><span class="pre">reg</span></code> 属性指向时钟输出编号（<code class="docutils literal notranslate"><span class="pre">clkout_nr</span></code>）</p>
+</section>
+<section id="driver-usage">
+<h2>驱动使用方法<a class="headerlink" href="#driver-usage" title="Link to this heading"></a></h2>
+<p>通过 <a class="reference internal" href="../../../hardware/peripherals/clock_control.html#clock-control-api"><span class="std std-ref">时钟控制 API</span></a> 中的 <code class="docutils literal notranslate"><span class="pre">clock_control_on()</span></code> 函数和 LiteX 驱动专用的结构体与该驱动交互：</p>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.litex_clk_setup">
+<span class="target" id="structlitex__clk__setup"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">litex_clk_setup</span></span></span><a class="headerlink" href="#c.litex_clk_setup" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure for interfacing with clock control API. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param clkout_nr<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Number of clock output to be changed </p>
+</dd>
+<dt class="field-even">Param rate<span class="colon">:</span></dt>
+<dd class="field-even"><p>Frequency to set given in Hz </p>
+</dd>
+<dt class="field-odd">Param phase<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Phase offset in degrees </p>
+</dd>
+<dt class="field-even">Param duty<span class="colon">:</span></dt>
+<dd class="field-even"><p>Duty cycle of clock signal in percent </p>
+</dd>
+</dl>
+</dd></dl>
+
+<div class="line-block">
+<div class="line">要更改时钟参数，需要将指向 <code class="docutils literal notranslate"><span class="pre">litex_clk_setup</span></code> 结构体的指针强制转换为 <code class="docutils literal notranslate"><span class="pre">clock_control_subsys_t</span></code> 类型，并将其传递给 <code class="docutils literal notranslate"><span class="pre">clock_control_on()</span></code>。</div>
+<div class="line">此代码将尝试把 <code class="docutils literal notranslate"><span class="pre">clk0</span></code> 的频率设置为 50 MHz，相位偏移设置为 90°，占空比设置为 75%。</div>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">litex_clk_setup</span><span class="w"> </span><span class="n">setup</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">clkout_nr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">50000000</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">duty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">75</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">phase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">90</span>
+<span class="p">};</span>
+<span class="n">dev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DEVICE_DT_GET</span><span class="p">(</span><span class="n">MMCM</span><span class="p">);</span>
+<span class="n">clock_control_subsys_t</span><span class="w"> </span><span class="n">sub_system</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">clock_control_subsys_t</span><span class="p">)</span><span class="o">&amp;</span><span class="n">setup</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock_control_on</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="n">sub_system</span><span class="p">))</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">LOG_ERR</span><span class="p">(</span><span class="s">"Set CLKOUT%d param error!"</span><span class="p">,</span><span class="w"> </span><span class="n">setup</span><span class="p">.</span><span class="n">clkout_nr</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>可使用 <code class="docutils literal notranslate"><span class="pre">clock_control_get_status()</span></code> 函数获取时钟输出状态（频率、占空比和相位偏移），也可使用 <code class="docutils literal notranslate"><span class="pre">clock_control_get_rate()</span></code> 仅查询时钟输出频率。</p>
+<p>这两个查询函数的基本用法与 <code class="docutils literal notranslate"><span class="pre">clock_control_on()</span></code> 类似。通过设置 <code class="docutils literal notranslate"><span class="pre">litex_clk_setup</span></code> 结构体中的 <code class="docutils literal notranslate"><span class="pre">clkout_nr</span></code> 字段，指定要查询的时钟输出。</p>
+</section>
+<section id="sample-usage">
+<h2>示例使用方法<a class="headerlink" href="#sample-usage" title="Link to this heading"></a></h2>
+<p>本示例提供了一种检查各种时钟输出设置的简单方法。用户可以从以下 4 种测试场景中选择一种：</p>
+<ul class="simple">
+<li><p>频率范围，</p></li>
+<li><p>占空比范围，</p></li>
+<li><p>相位范围，</p></li>
+<li><p>同时设置频率、占空比和相位，然后检查时钟状态和频率，</p></li>
+</ul>
+<p>将 <code class="docutils literal notranslate"><span class="pre">LITEX_CLK_TEST</span></code> 定义为以下值之一即可选择测试场景：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">LITEX_TEST_FREQUENCY</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LITEX_TEST_DUTY</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LITEX_TEST_PHASE</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LITEX_TEST_SINGLE</span></code></p></li>
+</ul>
+<p>代码对 2 路时钟输出执行测试，其 <code class="docutils literal notranslate"><span class="pre">clkout_nr</span></code> 分别由 <code class="docutils literal notranslate"><span class="pre">LITEX_CLK_TEST_CLK1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">LITEX_CLK_TEST_CLK2</span></code> 定义。各测试场景均由独立的宏定义控制。</p>
+</section>
+<section id="building">
+<h2>构建<a class="headerlink" href="#building" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b litex_vexriscv zephyr/samples/drivers/clock_control
+</pre></div>
+</div>
+<p>驱动会将大量有用的调试信息写入日志。强烈建议启用日志功能和日志消息同步处理，并将日志级别设置为 <code class="docutils literal notranslate"><span class="pre">Info</span></code>。</p>
+</section>
+<section id="sample-output">
+<h2>示例输出<a class="headerlink" href="#sample-output" title="Link to this heading"></a></h2>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[00:00:00.200,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT0: set rate: 100000000 HZ
+[00:00:00.240,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT1: updated rate: 100000000 to 100000000 HZ
+[00:00:00.280,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT0: set duty: 50%
+[00:00:00.320,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT0: set phase: 0 deg
+[00:00:00.360,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT1: set rate: 100000000 HZ
+[00:00:00.400,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT1: set duty: 50%
+[00:00:00.440,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT1: set phase: 0 deg
+[00:00:00.440,000] &lt;inf&gt; CLK_CTRL_LITEX: LiteX Clock Control driver initialized
+*** Booting Zephyr OS build zephyr-v2.2.0-2810-g1ca5dda196c3  ***
+Clock Control Example! riscv32
+device name: clock0
+clock control device is 0x40013460, name is clock0
+Clock test
+Single test
+[00:00:00.510,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT0: set rate: 15000000 HZ
+[00:00:00.550,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT0: set phase: 90 deg
+[00:00:00.590,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT0: set duty: 25%
+[00:00:00.630,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT1: set rate: 15000000 HZ
+[00:00:00.670,000] &lt;inf&gt; CLK_CTRL_LITEX: CLKOUT1: set duty: 75%
+Getters test
+CLKOUT0: get_status: rate:15000000 phase:90 duty:25
+CLKOUT0: get_rate:15000000
+CLKOUT1: get_status: rate:15000000 phase:0 duty:75
+CLKOUT1: get_rate:15000000
+Clock test done returning: 0
+</pre></div>
+</div>
+</section>
+<section id="references">
+<h2>参考文献<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/enjoydigital/litex_vexriscv/doc/index.html#litex-vexriscv"><span class="xref std std-ref">litex-vexriscv</span></a></p></li>
+</ul>
+</section>
+</section>
+<script type="application/ld+json">
+                {"@context": "http://schema.org", "@type": "SoftwareSourceCode", "name": "LiteX clock control driver", "description": "\u4f7f\u7528 LiteX \u65f6\u949f\u63a7\u5236\u9a71\u52a8\u751f\u6210\u591a\u8def\u65f6\u949f\u4fe1\u53f7\u3002", "codeSampleType": "full", "codeRepository": "https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0//samples/drivers/clock_control_litex/README.rst"}
+                </script>
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>闪存环形缓冲区（FCB） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/storage/fcb/fcb.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="流式闪存写入" href="../stream/stream_flash.html" />
+    <link rel="prev" title="闪存映射表" href="../flash_map/flash_map.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/storage/fcb/fcb.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/storage/fcb/fcb"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../debugging/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">存储</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../nvs/nvs.html">非易失性存储（NVS）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../disk/access.html">磁盘访问</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../flash_map/flash_map.html">闪存映射表</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">闪存环形缓冲区（FCB）</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#description">说明</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#usage">用法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../stream/stream_flash.html">流式闪存写入</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">存储</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>闪存环形缓冲区（FCB）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/storage/fcb/fcb.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/storage/fcb/fcb.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/storage/fcb/fcb&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/storage/fcb/fcb%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="flash-circular-buffer-fcb">
+<span id="fcb-api"></span><h1>闪存环形缓冲区（FCB）<a class="headerlink" href="#flash-circular-buffer-fcb" title="Link to this heading"></a></h1>
+<p>闪存环形缓冲区提供了一层抽象，使你可以像使用 FIFO 一样使用闪存。在末尾追加条目，从开头读取数据。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>从 Zephyr 2.1 版本开始，建议优先使用 <a class="reference internal" href="../nvs/nvs.html#nvs-api"><span class="std std-ref">NVS</span></a> 存储 API 替代 FCB，作为 <a class="reference internal" href="../../settings/index.html#settings-api"><span class="std std-ref">设置 API</span></a> 的后端。</p>
+</div>
+<section id="description">
+<h2>说明<a class="headerlink" href="#description" title="Link to this heading"></a></h2>
+<p>闪存中的每个条目都包含条目长度、条目数据以及根据条目内容计算出的校验和。</p>
+<p>条目按 FIFO 方式存储在闪存中。为下一个条目申请空间时，系统会在已用区域的末尾分配空间。开始读取时，首先返回闪存中最早写入的条目。</p>
+<p>可以在该区域的末尾持续追加条目，直到存储空间耗尽。此时，你可以选择擦除最早写入的数据块以释放部分空间，或暂停写入新数据，直到现有数据采集完毕。FCB 将底层存储视为闪存扇区数组，每次擦除一个扇区的旧数据。</p>
+<p>闪存中的条目均带有校验和。FCB 通过校验和判断条目是否已成功写入闪存，并跳过校验和无效的条目。</p>
+</section>
+<section id="usage">
+<h2>用法<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<p>向环形缓冲区添加条目的步骤如下：</p>
+<ul class="simple">
+<li><p>调用 <a class="reference internal" href="#c.fcb_append" title="fcb_append"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_append()</span></code></a> 获取可写入数据的位置。如果因空间不足而调用失败，可以调用 <a class="reference internal" href="#c.fcb_rotate" title="fcb_rotate"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_rotate()</span></code></a> 擦除最早写入的扇区以释放空间，然后再次调用 <a class="reference internal" href="#c.fcb_append" title="fcb_append"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_append()</span></code></a>。</p></li>
+<li><p>使用 <a class="reference internal" href="../flash_map/flash_map.html#c.flash_area_write" title="flash_area_write"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_write()</span></code></a> 写入条目内容。</p></li>
+<li><p>写入内容后，调用 <a class="reference internal" href="#c.fcb_append_finish" title="fcb_append_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_append_finish()</span></code></a>。该函数通过计算校验和完成条目写入。</p></li>
+</ul>
+<p>读取环形缓冲区内容的步骤如下：</p>
+<ul class="simple">
+<li><p>调用 <a class="reference internal" href="#c.fcb_walk" title="fcb_walk"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_walk()</span></code></a>，传入指向回调函数的指针。</p></li>
+<li><p>在回调函数中，使用 <a class="reference internal" href="../flash_map/flash_map.html#c.flash_area_read" title="flash_area_read"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_read()</span></code></a> 从条目中读取并复制数据。通过观察返回条目的区域指针，可以判断某个扇区中的数据是否已全部读完。处理完这些数据后，即可调用 <a class="reference internal" href="#c.fcb_rotate" title="fcb_rotate"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_rotate()</span></code></a>。</p></li>
+</ul>
+<p>也可以采用以下方式：</p>
+<ul class="simple">
+<li><p>将条目偏移量设为 0，调用 <a class="reference internal" href="#c.fcb_getnext" title="fcb_getnext"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_getnext()</span></code></a> 获取指向最早写入的条目的指针。</p></li>
+<li><p>使用 <a class="reference internal" href="../flash_map/flash_map.html#c.flash_area_read" title="flash_area_read"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_read()</span></code></a> 读取条目内容。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.fcb_getnext" title="fcb_getnext"><code class="xref c c-func docutils literal notranslate"><span class="pre">fcb_getnext()</span></code></a>，传入指向当前条目的指针，以获取下一个条目。依此类推。</p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<p>FCB 子系统的 API 由 <code class="docutils literal notranslate"><span class="pre">fcb.h</span></code> 提供：</p>
+<section id="data-structures">
+<h3>数据结构<a class="headerlink" href="#data-structures" title="Link to this heading"></a></h3>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__fcb__data__structures"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Flash</span> <span class="pre">Circular</span> <span class="pre">Buffer</span> <span class="pre">Data</span> <span class="pre">Structures</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FCB_MAX_LEN">
+<span class="target" id="group__fcb__data__structures_1gaccabb1cb7f83c0d8919571cf3de7ee47"></span><span class="sig-name descname"><span class="n"><span class="pre">FCB_MAX_LEN</span></span></span><a class="headerlink" href="#c.FCB_MAX_LEN" title="Link to this definition"></a><br /></dt>
+<dd><p>Max length of element (16,383). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FCB_ENTRY_FA_DATA_OFF">
+<span class="target" id="group__fcb__data__structures_1ga9b47a1aa59039995107c8e23dfacf43f"></span><span class="sig-name descname"><span class="n"><span class="pre">FCB_ENTRY_FA_DATA_OFF</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">entry</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FCB_ENTRY_FA_DATA_OFF" title="Link to this definition"></a><br /></dt>
+<dd><p>Helper macro for calculating the data offset related to the fcb <a class="reference internal" href="../flash_map/flash_map.html#structflash__area"><span class="std std-ref">flash_area</span></a> start offset. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entry</strong> – fcb entry structure </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FCB_FLAGS_CRC_DISABLED">
+<span class="target" id="group__fcb__data__structures_1ga2fc8801bea1d91a422aa622bcf4cb6e0"></span><span class="sig-name descname"><span class="n"><span class="pre">FCB_FLAGS_CRC_DISABLED</span></span></span><a class="headerlink" href="#c.FCB_FLAGS_CRC_DISABLED" title="Link to this definition"></a><br /></dt>
+<dd><p>Flag to disable CRC for the fcb_entries in flash. </p>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.fcb_entry">
+<span class="target" id="structfcb__entry"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_entry</span></span></span><a class="headerlink" href="#c.fcb_entry" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;fcb.h&gt;</em></div>
+<p>FCB entry info structure. </p>
+<p>This data structure describes the element location in the flash.</p>
+<p>You would use it to figure out what parameters to pass to <a class="reference internal" href="../flash_map/flash_map.html#group__flash__area__api_1ga7c55704b0c0061a4715470676114b127"><span class="std std-ref">flash_area_read()</span></a> to read element contents. Or to <a class="reference internal" href="../flash_map/flash_map.html#group__flash__area__api_1gaa56052f8d6bf4f6966752bc21f5cceb8"><span class="std std-ref">flash_area_write()</span></a> when adding a new element. Entry location is pointer to area (within fcb-&gt;f_sectors), and offset within that area. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb_entry.fe_sector">
+<span class="target" id="structfcb__entry_1aa564f9f79012beb20265bc5e85816fea"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../flash_map/flash_map.html#c.flash_sector" title="flash_sector"><span class="n"><span class="pre">flash_sector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">fe_sector</span></span></span><a class="headerlink" href="#c.fcb_entry.fe_sector" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to info about sector where data are placed. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb_entry.fe_elem_off">
+<span class="target" id="structfcb__entry_1a6d01cb2107949bf4f0a2779c9781261f"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fe_elem_off</span></span></span><a class="headerlink" href="#c.fcb_entry.fe_elem_off" title="Link to this definition"></a><br /></dt>
+<dd><p>Offset from the start of the sector to beginning of element. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb_entry.fe_data_off">
+<span class="target" id="structfcb__entry_1a82cba5933875498c804f31722a6e90f9"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fe_data_off</span></span></span><a class="headerlink" href="#c.fcb_entry.fe_data_off" title="Link to this definition"></a><br /></dt>
+<dd><p>Offset from the start of the sector to the start of element. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb_entry.fe_data_len">
+<span class="target" id="structfcb__entry_1aa207d21d51bc2c7aa838ca9dc3b52be7"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fe_data_len</span></span></span><a class="headerlink" href="#c.fcb_entry.fe_data_len" title="Link to this definition"></a><br /></dt>
+<dd><p>Size of data area in fcb entry. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.fcb_entry_ctx">
+<span class="target" id="structfcb__entry__ctx"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_entry_ctx</span></span></span><a class="headerlink" href="#c.fcb_entry_ctx" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;fcb.h&gt;</em></div>
+<p>Structure for transferring complete information about FCB entry location within flash memory. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb_entry_ctx.loc">
+<span class="target" id="structfcb__entry__ctx_1a0da5217647b82c8799a6cde221253680"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry" title="fcb_entry"><span class="n"><span class="pre">fcb_entry</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">loc</span></span></span><a class="headerlink" href="#c.fcb_entry_ctx.loc" title="Link to this definition"></a><br /></dt>
+<dd><p>FCB entry info. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb_entry_ctx.fap">
+<span class="target" id="structfcb__entry__ctx_1a8b491cd670e609c2b4d897d15e37eb2b"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../flash_map/flash_map.html#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">fap</span></span></span><a class="headerlink" href="#c.fcb_entry_ctx.fap" title="Link to this definition"></a><br /></dt>
+<dd><p>Flash area where the entry is placed. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.fcb">
+<span class="target" id="structfcb"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb</span></span></span><a class="headerlink" href="#c.fcb" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;fcb.h&gt;</em></div>
+<p>FCB instance structure. </p>
+<p>The following data structure describes the FCB itself. First part should be filled in by the user before calling <a class="reference internal" href="#group__fcb__api_1gab304f3e9e28f6229d7ddbe638eda2f70"><span class="std std-ref">fcb_init</span></a>. The second part is used by FCB for its internal bookkeeping. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_magic">
+<span class="target" id="structfcb_1a4206faa9ed633ba2315163c52e557397"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_magic</span></span></span><a class="headerlink" href="#c.fcb.f_magic" title="Link to this definition"></a><br /></dt>
+<dd><p>Magic value, should not be 0xFFFFFFFF. </p>
+<p>It is xored with inversion of f_erase_value and placed in the beginning of FCB flash sector. FCB uses this when determining whether sector contains valid data or not. Giving it value of 0xFFFFFFFF means leaving bytes of the filed in “erased” state. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_version">
+<span class="target" id="structfcb_1a030b96abd6c857295f154197278cca69"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_version</span></span></span><a class="headerlink" href="#c.fcb.f_version" title="Link to this definition"></a><br /></dt>
+<dd><p>Current version number of the data. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_sector_cnt">
+<span class="target" id="structfcb_1aa642058028d755c7bc5b6814a4cb8c16"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_sector_cnt</span></span></span><a class="headerlink" href="#c.fcb.f_sector_cnt" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of elements in sector array. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_scratch_cnt">
+<span class="target" id="structfcb_1aab748de6989e30de6571fc94d66ee365"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_scratch_cnt</span></span></span><a class="headerlink" href="#c.fcb.f_scratch_cnt" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of sectors to keep empty. </p>
+<p>This can be used if you need to have scratch space for garbage collecting when FCB fills up. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_sectors">
+<span class="target" id="structfcb_1afc96f045d541c8d141d3427884f1fb44"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../flash_map/flash_map.html#c.flash_sector" title="flash_sector"><span class="n"><span class="pre">flash_sector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">f_sectors</span></span></span><a class="headerlink" href="#c.fcb.f_sectors" title="Link to this definition"></a><br /></dt>
+<dd><p>Array of sectors, must be contiguous. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_mtx">
+<span class="target" id="structfcb_1a1f30c78d7e02748fbf0bf5033d4bdadf"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/services/synchronization/mutexes.html#c.k_mutex" title="k_mutex"><span class="n"><span class="pre">k_mutex</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_mtx</span></span></span><a class="headerlink" href="#c.fcb.f_mtx" title="Link to this definition"></a><br /></dt>
+<dd><p>Locking for accessing the FCB data, internal state. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_oldest">
+<span class="target" id="structfcb_1ac6dc6236f8b03e4b03f691c55b4d3327"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../flash_map/flash_map.html#c.flash_sector" title="flash_sector"><span class="n"><span class="pre">flash_sector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">f_oldest</span></span></span><a class="headerlink" href="#c.fcb.f_oldest" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to flash sector containing the oldest data, internal state. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_active">
+<span class="target" id="structfcb_1a1f7922dc1e8076bcfffca117260d5e02"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry" title="fcb_entry"><span class="n"><span class="pre">fcb_entry</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_active</span></span></span><a class="headerlink" href="#c.fcb.f_active" title="Link to this definition"></a><br /></dt>
+<dd><p>internal state </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_active_id">
+<span class="target" id="structfcb_1a8da1d0b4bef7d9ddcd5922d9bbef0cef"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_active_id</span></span></span><a class="headerlink" href="#c.fcb.f_active_id" title="Link to this definition"></a><br /></dt>
+<dd><p>Flash location where the newest data is, internal state. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_align">
+<span class="target" id="structfcb_1aa745e88d4477408b40a759dd1baea637"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_align</span></span></span><a class="headerlink" href="#c.fcb.f_align" title="Link to this definition"></a><br /></dt>
+<dd><p>writes to flash have to aligned to this, internal state </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.fap">
+<span class="target" id="structfcb_1a16cfc82afc8abe70291f4b462e617f2f"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../flash_map/flash_map.html#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">fap</span></span></span><a class="headerlink" href="#c.fcb.fap" title="Link to this definition"></a><br /></dt>
+<dd><p>Flash area used by the fcb instance, internal state. </p>
+<p>This can be transfer to FCB user </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.fcb.f_erase_value">
+<span class="target" id="structfcb_1a614c6441395637c6c0a17a4fd6107db3"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">f_erase_value</span></span></span><a class="headerlink" href="#c.fcb.f_erase_value" title="Link to this definition"></a><br /></dt>
+<dd><p>The value flash takes when it is erased. </p>
+<p>This is read from flash parameters and initialized upon call to fcb_init. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="api-functions">
+<h3>API 函数<a class="headerlink" href="#api-functions" title="Link to this heading"></a></h3>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__fcb__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">fcb</span> <span class="pre">API</span></span></dt>
+<dd><p>Flash Circular Buffer APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.fcb_walk_cb">
+<span class="target" id="group__fcb__api_1gaeed5144438ee00d83c9b3d3b4b7490ea"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">fcb_walk_cb</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry_ctx" title="fcb_entry_ctx"><span class="n"><span class="pre">fcb_entry_ctx</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">loc_ctx</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.fcb_walk_cb" title="Link to this definition"></a><br /></dt>
+<dd><p>FCB Walk callback function type. </p>
+<p>Type of function which is expected to be called while walking over fcb entries thanks to a <a class="reference internal" href="#group__fcb__api_1gad50e579ec9430a23ef5525e74ceb21b2"><span class="std std-ref">fcb_walk</span></a> call.</p>
+<p>Entry data can be read using <a class="reference internal" href="../flash_map/flash_map.html#group__flash__area__api_1ga7c55704b0c0061a4715470676114b127"><span class="std std-ref">flash_area_read()</span></a>, using loc_ctx fields as arguments. If cb wants to stop the walk, it should return non-zero value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param loc_ctx<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> entry location information (full context) </p>
+</dd>
+<dt class="field-even">Param arg<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[inout]</strong> callback context, transferred from <a class="reference internal" href="#group__fcb__api_1gad50e579ec9430a23ef5525e74ceb21b2"><span class="std std-ref">fcb_walk</span></a>.</p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 continue walking, non-zero stop walking. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_init">
+<span class="target" id="group__fcb__api_1gab304f3e9e28f6229d7ddbe638eda2f70"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">f_area_id</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize FCB instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>f_area_id</strong> – <strong>[in]</strong> ID of flash area where fcb storage resides. </p></li>
+<li><p><strong>fcbp</strong> – <strong>[inout]</strong> FCB instance structure.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, non-zero on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_append">
+<span class="target" id="group__fcb__api_1gad567d124d8b0fe181ed54cfbe33b315c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_append</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry" title="fcb_entry"><span class="n"><span class="pre">fcb_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">loc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_append" title="Link to this definition"></a><br /></dt>
+<dd><p>Appends an entry to circular buffer. </p>
+<p>When writing the contents for the entry, use loc-&gt;fe_sector and loc-&gt;fe_data_off with <a class="reference internal" href="../flash_map/flash_map.html#group__flash__area__api_1gaa56052f8d6bf4f6966752bc21f5cceb8"><span class="std std-ref">flash_area_write()</span></a> to fcb <a class="reference internal" href="../flash_map/flash_map.html#structflash__area"><span class="std std-ref">flash_area</span></a>. When you’re finished, call <a class="reference internal" href="#group__fcb__api_1gaae445e8376db192ce45fff9dcf95c954"><span class="std std-ref">fcb_append_finish()</span></a> with loc as argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure. </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Length of data which are expected to be written as the entry payload. </p></li>
+<li><p><strong>loc</strong> – <strong>[out]</strong> entry location information</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, non-zero on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_append_finish">
+<span class="target" id="group__fcb__api_1gaae445e8376db192ce45fff9dcf95c954"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_append_finish</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry" title="fcb_entry"><span class="n"><span class="pre">fcb_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">append_loc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_append_finish" title="Link to this definition"></a><br /></dt>
+<dd><p>Finishes entry append operation. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure. </p></li>
+<li><p><strong>append_loc</strong> – <strong>[in]</strong> entry location information</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, non-zero on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_walk">
+<span class="target" id="group__fcb__api_1gad50e579ec9430a23ef5525e74ceb21b2"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_walk</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../flash_map/flash_map.html#c.flash_sector" title="flash_sector"><span class="n"><span class="pre">flash_sector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sector</span></span>, <a class="reference internal" href="#c.fcb_walk_cb" title="fcb_walk_cb"><span class="n"><span class="pre">fcb_walk_cb</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cb_arg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_walk" title="Link to this definition"></a><br /></dt>
+<dd><p>Walk over all entries in the FCB sector. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sector</strong> – <strong>[in]</strong> fcb sector to be walked. If null, traverse entire storage. </p></li>
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure. </p></li>
+<li><p><strong>cb</strong> – <strong>[in]</strong> pointer to the function which gets called for every entry. If cb wants to stop the walk, it should return non-zero value. </p></li>
+<li><p><strong>cb_arg</strong> – <strong>[inout]</strong> callback context, transferred to the callback implementation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative on failure (or transferred form callback return-value), positive transferred form callback return-value </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_getnext">
+<span class="target" id="group__fcb__api_1ga7908a252a09ebbb98b60a505220072bc"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_getnext</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry" title="fcb_entry"><span class="n"><span class="pre">fcb_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">loc</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_getnext" title="Link to this definition"></a><br /></dt>
+<dd><p>Get next fcb entry location. </p>
+<p>Function to obtain fcb entry location in relation to entry pointed by </p>
+<p>loc. If loc-&gt;fe_sector is set and loc-&gt;fe_elem_off is not 0 function fetches next fcb entry location. If loc-&gt;fe_sector is NULL function fetches the oldest entry location within FCB storage. loc-&gt;fe_sector is set and loc-&gt;fe_elem_off is 0 function fetches the first entry location in the fcb sector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure. </p></li>
+<li><p><strong>loc</strong> – <strong>[inout]</strong> entry location information</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, non-zero on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_rotate">
+<span class="target" id="group__fcb__api_1gad2fb288645e678dd6ea05b0871d5e774"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_rotate</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_rotate" title="Link to this definition"></a><br /></dt>
+<dd><p>Rotate fcb sectors. </p>
+<p>Function erases the data from oldest sector. Upon that the next sector becomes the oldest. Active sector is also switched if needed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_append_to_scratch">
+<span class="target" id="group__fcb__api_1ga22b2bab8af3004c93e5d40659ccfec29"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_append_to_scratch</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_append_to_scratch" title="Link to this definition"></a><br /></dt>
+<dd><p>Start using the scratch block. </p>
+<p>Take one of the scratch blocks into use. So a scratch sector becomes active sector to which entries can be appended.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, non-zero on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_free_sector_cnt">
+<span class="target" id="group__fcb__api_1gaa9beaa3f5a6cc52b7e460d5670fdaabf"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_free_sector_cnt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_free_sector_cnt" title="Link to this definition"></a><br /></dt>
+<dd><p>Get free sector count. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of free sectors. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_is_empty">
+<span class="target" id="group__fcb__api_1gade8af12645d769ce3b27848976ada32a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_is_empty</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_is_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Check whether FCB has any data. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Positive value if fcb is empty, otherwise 0. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_offset_last_n">
+<span class="target" id="group__fcb__api_1gac15df95c0d9bed45c9da39802411598d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_offset_last_n</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">entries</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb_entry" title="fcb_entry"><span class="n"><span class="pre">fcb_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">last_n_entry</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_offset_last_n" title="Link to this definition"></a><br /></dt>
+<dd><p>Finds the fcb entry that gives back up to n entries at the end. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure. </p></li>
+<li><p><strong>entries</strong> – <strong>[in]</strong> number of fcb entries the user wants to get </p></li>
+<li><p><strong>last_n_entry</strong> – <strong>[out]</strong> last_n_entry the <a class="reference internal" href="#structfcb__entry"><span class="std std-ref">fcb_entry</span></a> to be returned</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on there are any fcbs available; -ENOENT otherwise </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.fcb_clear">
+<span class="target" id="group__fcb__api_1gaab78da410b7e709854e29219eb02a0c9"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fcb_clear</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.fcb" title="fcb"><span class="n"><span class="pre">fcb</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fcbp</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.fcb_clear" title="Link to this definition"></a><br /></dt>
+<dd><p>Clear fcb instance storage. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fcbp</strong> – <strong>[in]</strong> FCB instance structure.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success; non-zero on failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

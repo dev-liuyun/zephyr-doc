@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/device_mgmt/mcumgr_backporting.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="SMP 协议规范" href="smp_protocol.html" />
+    <link rel="prev" title="MCUmgr 回调" href="mcumgr_callbacks.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/mcumgr_backporting.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/device_mgmt/mcumgr_backporting"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">设备管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mcumgr.html">MCUmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_handlers.html">MCUmgr 处理函数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_callbacks.html">MCUmgr 回调</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#possible-origins-of-a-code-change">代码更改的可能来源</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#applying-fixes-to-previous-versions-of-mcumgr">将修复应用到旧版 MCUmgr</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-management">配置管理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="smp_protocol.html">SMP 协议规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_transport.html">SMP 传输规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dfu.html">设备固件升级</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ota.html">空中下载更新（OTA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ec_host_cmd.html">EC 主机命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#smp-groups">SMP 组</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">设备管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/mcumgr_backporting.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/device_mgmt/mcumgr_backporting.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/device_mgmt/mcumgr_backporting&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/device_mgmt/mcumgr_backporting%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="fixing-and-backporting-fixes-to-zephyr-v2-7-mcumgr">
+<span id="management-fixing-prev-mcumgr"></span><h1>修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁<a class="headerlink" href="#fixing-and-backporting-fixes-to-zephyr-v2-7-mcumgr" title="Link to this heading"></a></h1>
+<p>本文档介绍的流程既适用于 zephyr 仓库本身，也适用于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/west.yml">west.yml</a> 中定义的 MCUmgr <a class="reference internal" href="../../develop/modules.html#modules"><span class="std std-ref">模块</span></a>。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>目前，仅在为 Zephyr 2.7 LTS 版本提供更改时，才需要遵循本文档介绍的回移流程。</p>
+</div>
+<p>根据问题的修复情况，分为两种流程：一种适用于当前 Zephyr 版本中也已修复的问题（回移），另一种适用于仅在旧版本中修复的问题。</p>
+<p>MCUmgr 的上游仓库位于<a class="reference external" href="https://github.com/apache/mynewt-mcumgr">此页面</a>。Zephyr 2.7 及更早版本使用的派生仓库位于<a class="reference external" href="https://github.com/zephyrproject-rtos/mcumgr">此处</a>。Zephyr 2.7 之后的版本使用<a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/tree/main/subsys/mgmt/mcumgr">Zephyr 代码库中的 MCUmgr 库</a>。</p>
+<section id="possible-origins-of-a-code-change">
+<h2>代码更改的可能来源<a class="headerlink" href="#possible-origins-of-a-code-change" title="Link to this heading"></a></h2>
+<p>对于 Zephyr 2.7 及更早版本，必须先将修复补丁应用到 MCUmgr 上游仓库，再通过更新快照将其引入 Zephyr。</p>
+<p>因此，有四种方式可将更改应用到 2.7 分支：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>将直接在 Zephyr 维护的 MCUmgr 库代码中完成的修复回移到 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code>。</p></li>
+<li><p>将从上游仓库移植到 Zephyr 所维护代码中的修复回移到 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code>。</p></li>
+<li><dl class="simple">
+<dt>将上游已完成且不再适用于当前版本的修复直接回移</dt><dd><p>到 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code>。</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>对于上游仓库中不存在且不适用于当前 Zephyr 版本的修复，</dt><dd><p>直接将其应用到 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code>。</p>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<p>前三种情况属于 <em>回移</em>，最后一种情况属于 <em>新修复</em>，在当前版本中没有对应的修复。</p>
+</section>
+<section id="applying-fixes-to-previous-versions-of-mcumgr">
+<span id="management-fixing-prev-mcumgr-submit"></span><h2>将修复应用到旧版 MCUmgr<a class="headerlink" href="#applying-fixes-to-previous-versions-of-mcumgr" title="Link to this heading"></a></h2>
+<p>本节介绍如何将修复应用到旧版 MCUmgr。</p>
+<section id="creating-a-bug-report">
+<h3>创建缺陷报告<a class="headerlink" href="#creating-a-bug-report" title="Link to this heading"></a></h3>
+<p>每项拟议的修复都必须针对受该缺陷影响的特定 Zephyr 版本提交缺陷报告。</p>
+<p>如果旧版本中报告的缺陷已在当前版本中修复，则必须复制该缺陷的描述，并附上以下信息：</p>
+<ul class="simple">
+<li><p>当前版本中与该缺陷相关的其他参考资料</p></li>
+<li><p>针对当前版本的拉取请求（PR）</p></li>
+<li><p>如果 PR 已合并，还需提供各提交的 SHA 值</p></li>
+</ul>
+<p>还必须为缺陷报告添加 <code class="docutils literal notranslate"><span class="pre">backport</span> <span class="pre">v2.7-branch</span></code> 标签。</p>
+</section>
+<section id="creating-the-pull-request-for-the-fix">
+<h3>为修复创建拉取请求<a class="headerlink" href="#creating-the-pull-request-for-the-fix" title="Link to this heading"></a></h3>
+<p>可以创建 <em>回移拉取请求</em> 或 <em>新修复拉取请求</em>。</p>
+<section id="creating-backport-pull-requests">
+<h4>创建回移拉取请求<a class="headerlink" href="#creating-backport-pull-requests" title="Link to this heading"></a></h4>
+<p>回移修复是指将当前版本中已有的部分或全部修复提交移植到旧版本。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>回移的前提是针对当前版本的修复已合并。</p>
+</div>
+<p>请按以下步骤创建回移拉取请求：</p>
+<ol class="arabic simple">
+<li><p>将修复提交从当前版本移植到旧版本。即使部分提交需要修改，也应使所有移植提交的提交消息尽可能与原始提交保持一致，并添加以下一行：</p></li>
+</ol>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>"Backporting commit &lt;sha&gt;"
+
+``&lt;sha&gt;`` indicates the SHA of the commit after it has been already merged in the current version.
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>创建拉取请求，并选择 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code> 作为合并目标。</p></li>
+<li><p>修改 Zephyr 中的 <code class="docutils literal notranslate"><span class="pre">west.yml</span></code>，并创建拉取请求以更新 Zephyr 2.7 引用的 MCUmgr 库。</p></li>
+</ol>
+</section>
+<section id="creating-new-fix-pull-requests">
+<h4>创建新修复拉取请求<a class="headerlink" href="#creating-new-fix-pull-requests" title="Link to this heading"></a></h4>
+<p>如果当前版本中没有与所需修复对应的修复，则必须按常规流程提交缺陷报告。</p>
+<ol class="arabic simple">
+<li><p>创建拉取请求，并选择 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code> 作为合并目标。</p></li>
+<li><p>修改 Zephyr 中的 <code class="docutils literal notranslate"><span class="pre">west.yml</span></code>，并创建拉取请求以更新 Zephyr 2.7 引用的 MCUmgr 库。</p></li>
+</ol>
+</section>
+</section>
+</section>
+<section id="configuration-management">
+<h2>配置管理<a class="headerlink" href="#configuration-management" title="Link to this heading"></a></h2>
+<p>本章介绍维护者如何接受和合并修复及回移补丁。</p>
+<section id="prerequisites">
+<h3>前提条件<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h3>
+<p>作为维护者，在开始合并流程之前，必须完成以下步骤：</p>
+<p>1. Check if the author has followed the correct steps that are required to apply the fix, as described in
+<a class="reference internal" href="#management-fixing-prev-mcumgr-submit"><span class="std std-ref">将修复应用到旧版 MCUmgr</span></a>.</p>
+<ol class="arabic simple">
+<li><p>确保修复作者还提供了针对 Zephyr 2.7 的 <code class="docutils literal notranslate"><span class="pre">west.yml</span></code> 更新。</p></li>
+</ol>
+<p>具体的合并流程取决于修复的来源，以及该修复属于 <em>回移</em> 还是 <em>新修复</em>。</p>
+</section>
+<section id="merging-a-backported-fix">
+<h3>合并回移的修复<a class="headerlink" href="#merging-a-backported-fix" title="Link to this heading"></a></h3>
+<p>回移补丁有两种可能的来源：</p>
+<ul class="simple">
+<li><p>Zephyr 代码库</p></li>
+<li><p>直接来自上游的修复补丁</p></li>
+</ul>
+<p>这两种情况的处理方式类似，仅分支名称不同。</p>
+<p>修复补丁的拉取请求通过审查后，维护者应按以下步骤合并回移补丁：</p>
+<ol class="arabic">
+<li><p>按以下格式创建分支：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>backport-&lt;source&gt;-&lt;pr_num&gt;-to_v2.7-branch
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;source&gt;</span></code> 可取以下值之一：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">upstream</span></code> - 修复补丁最初合并到了上游仓库。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">zephyr</span></code> - 修复补丁已应用于 Zephyr 内部的 MCUmgr 库（2.7 之后的版本）。</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;pr_num&gt;</span></code> 是已合并的原始拉取请求的编号。</p>
+<p>例如，分支名 <code class="docutils literal notranslate"><span class="pre">backport-upstream-137-to-v2.7-branch</span></code> 表示回移第 137 号拉取请求的补丁，该拉取请求已合并到 MCUmgr 的上游仓库。</p>
+</li>
+<li><p>将已通过审查的拉取请求分支推送到新建的分支，然后将该回移分支合并到 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code>。</p></li>
+</ol>
+</section>
+<section id="merging-a-new-fix">
+<h3>合并新的修复补丁<a class="headerlink" href="#merging-a-new-fix" title="Link to this heading"></a></h3>
+<p>如果新的修复补丁并非从上游或 Zephyr 回移而来，则合并时无需特殊处理。直接在 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code> 的最新提交上应用该补丁即可。</p>
+</section>
+<section id="merge-west-yml">
+<h3>合并 west.yml<a class="headerlink" href="#merge-west-yml" title="Link to this heading"></a></h3>
+<p>作为 MCUmgr 维护者，你可能无法自行合并 <code class="docutils literal notranslate"><span class="pre">west.yml</span></code> 的更新以将修复补丁引入 Zephyr。不过，你有责任确保在修复补丁应用到 MCUmgr 的 <code class="docutils literal notranslate"><span class="pre">v2.7-branch</span></code> 后，尽快完成该更新的合并。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集成电路间（I2C）总线 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/i2c.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="处理器间邮箱（IPM）" href="ipm.html" />
+    <link rel="prev" title="改进型集成电路互连（I3C）总线" href="i3c.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/i2c.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/i2c"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="w1.html">1-Wire 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gpio.html">通用输入/输出（GPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">集成电路间（I2C）总线</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mspi.html">多位 SPI 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm.html">脉宽调制（PWM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rtc.html">实时时钟（RTC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spi.html">串行外设接口 (SPI) 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>集成电路间（I2C）总线</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/i2c.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/i2c.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/i2c&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/i2c%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="inter-integrated-circuit-i2c-bus">
+<span id="i2c-api"></span><h1>集成电路间（I2C）总线<a class="headerlink" href="#inter-integrated-circuit-i2c-bus" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Zephyr I2C API 使用的术语遵循 <a class="reference external" href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">NXP I2C 总线规范第 7.0 版</a>。与早期版本相比，2021 年 10 月 1 日发布的该版本对这些术语进行了调整。</p>
+</div>
+<p><a class="reference external" href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf">I2C</a>（Inter-Integrated Circuit，读作“eye squared see”）是一种常用的双信号线共享外设接口总线。许多 SoC 解决方案都提供可在 I2C 总线上通信的控制器。总线上的设备可担任两种角色：发起事务并控制时钟的“控制器”，或响应事务命令的“目标设备”。SoC 上的 I2C 控制器通常支持控制器模式，部分还支持目标设备模式。Zephyr 为这两种角色均提供了 API。</p>
+<section id="i2c-controller-api">
+<span id="id1"></span><h3>I2C 控制器 API<a class="headerlink" href="#i2c-controller-api" title="Link to this heading"></a></h3>
+<p>当 I2C 外设控制总线，尤其是控制起始条件、停止条件和时钟时，使用 Zephyr 的 I2C 控制器 API。这是最常用的模式，用于与传感器、串行存储器等 I2C 设备交互。</p>
+<p>所有树内（In-Tree）I2C 外设驱动均支持此 API，该 API 已被认定为稳定。</p>
+</section>
+<section id="i2c-target-api">
+<span id="id2"></span><h3>I2C 目标设备 API<a class="headerlink" href="#i2c-target-api" title="Link to this heading"></a></h3>
+<p>当 I2C 外设响应总线上其他控制器发起的事务时，使用 Zephyr 的 I2C 目标设备 API。例如，若 Zephyr 应用程序充当换能器并受主机处理器等其他设备控制，则可使用此 API。</p>
+<p>仅有极少数树内（In-Tree）I2C 外设驱动支持此 API。由于此 API 无法兼容所有支持控制器模式的 I2C 外设的硬件能力，因此仍处于实验阶段。</p>
+</section>
+</section>
+<section id="configuration-options">
+<h2>配置选项<a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_I2C"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_I2C</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/drivers/i2c/custom_target/README.html#i2c-custom-target" title="在 I2C 接口上配置自定义 I2C 目标设备。">I2C Custom Target</a></dt><dd><p>在 I2C 接口上配置自定义 I2C 目标设备。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/drivers/i2c/target_eeprom/README.html#i2c-eeprom-target" title="在 I2C 接口上配置 I2C 目标设备。">I2C Target</a></dt><dd><p>在 I2C 接口上配置 I2C 目标设备。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/boards/stm32/i2c_timing/README.html#stm32_i2c_v2_timings">STM32 I2C V2 timings</a></dt><dd><p></p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__i2c__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">I2C</span> <span class="pre">Interface</span></span></dt>
+<dd><p>I2C Interface. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>1.0 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>1.0.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_STANDARD">
+<span class="target" id="group__i2c__interface_1ga5ca8c5fbb2caa99ab0b7007ce2c11633"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_STANDARD</span></span></span><a class="headerlink" href="#c.I2C_SPEED_STANDARD" title="Link to this definition"></a><br /></dt>
+<dd><p>I2C Standard Speed: 100 kHz. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_FAST">
+<span class="target" id="group__i2c__interface_1gaef9d097ed2b58676498a33f3cf76f38d"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_FAST</span></span></span><a class="headerlink" href="#c.I2C_SPEED_FAST" title="Link to this definition"></a><br /></dt>
+<dd><p>I2C Fast Speed: 400 kHz. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_FAST_PLUS">
+<span class="target" id="group__i2c__interface_1ga9c867195c4a99615ed9c0011293a2155"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_FAST_PLUS</span></span></span><a class="headerlink" href="#c.I2C_SPEED_FAST_PLUS" title="Link to this definition"></a><br /></dt>
+<dd><p>I2C Fast Plus Speed: 1 MHz. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_HIGH">
+<span class="target" id="group__i2c__interface_1gac7bce1bbfb422a123d3228e97e2cbb71"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_HIGH</span></span></span><a class="headerlink" href="#c.I2C_SPEED_HIGH" title="Link to this definition"></a><br /></dt>
+<dd><p>I2C High Speed: 3.4 MHz. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_ULTRA">
+<span class="target" id="group__i2c__interface_1ga213468d14d1241632c957873cf2d9628"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_ULTRA</span></span></span><a class="headerlink" href="#c.I2C_SPEED_ULTRA" title="Link to this definition"></a><br /></dt>
+<dd><p>I2C Ultra Fast Speed: 5 MHz. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_DT">
+<span class="target" id="group__i2c__interface_1gad38207f2e64b6ef3c08b17c8ccb3a836"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_DT</span></span></span><a class="headerlink" href="#c.I2C_SPEED_DT" title="Link to this definition"></a><br /></dt>
+<dd><p>Device Tree specified speed. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_SHIFT">
+<span class="target" id="group__i2c__interface_1ga6d0aaaec30d1e64e1b4ad674423d131f"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_SHIFT</span></span></span><a class="headerlink" href="#c.I2C_SPEED_SHIFT" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_SET">
+<span class="target" id="group__i2c__interface_1ga6d64fdac5a2d9008e7856e670b3c4305"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_SET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">speed</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_SPEED_SET" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_MASK">
+<span class="target" id="group__i2c__interface_1gade41614d9cb3efd61b22eda9c1715e4c"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_MASK</span></span></span><a class="headerlink" href="#c.I2C_SPEED_MASK" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_SPEED_GET">
+<span class="target" id="group__i2c__interface_1ga0eda328bb70285895d09154f9a828040"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_SPEED_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">cfg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_SPEED_GET" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_ADDR_10_BITS">
+<span class="target" id="group__i2c__interface_1ga66836d37196ce866681f506c44c8766d"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_ADDR_10_BITS</span></span></span><a class="headerlink" href="#c.I2C_ADDR_10_BITS" title="Link to this definition"></a><br /></dt>
+<dd><p>Use 10-bit addressing. </p>
+<p>DEPRECATED - Use I2C_MSG_ADDR_10_BITS instead. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_MODE_CONTROLLER">
+<span class="target" id="group__i2c__interface_1ga6b03c8a7668528e2902073ffaa1d3a13"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_MODE_CONTROLLER</span></span></span><a class="headerlink" href="#c.I2C_MODE_CONTROLLER" title="Link to this definition"></a><br /></dt>
+<dd><p>Peripheral to act as Controller. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DT_SPEC_GET_ON_I3C">
+<span class="target" id="group__i2c__interface_1ga6479e2c8f807fc8c92646a87d1dcca84"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DT_SPEC_GET_ON_I3C</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DT_SPEC_GET_ON_I3C" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> from devicetree (on I3C bus). </p>
+<p>This helper macro expands to a static initializer for a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref"><span class="pre">i2c_dt_spec</span></span></a></code> by reading the relevant bus and address data from the devicetree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier for the I2C device whose struct <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> to create an initializer for </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DT_SPEC_GET_ON_I2C">
+<span class="target" id="group__i2c__interface_1gafa81ab3407e8a1da368b729b31471af8"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DT_SPEC_GET_ON_I2C</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DT_SPEC_GET_ON_I2C" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> from devicetree (on I2C bus). </p>
+<p>This helper macro expands to a static initializer for a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref"><span class="pre">i2c_dt_spec</span></span></a></code> by reading the relevant bus and address data from the devicetree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier for the I2C device whose struct <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> to create an initializer for </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DT_SPEC_GET">
+<span class="target" id="group__i2c__interface_1gabb3ae5225cea677f3f3b36e4477ed045"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DT_SPEC_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DT_SPEC_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> from devicetree. </p>
+<p>This helper macro expands to a static initializer for a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref"><span class="pre">i2c_dt_spec</span></span></a></code> by reading the relevant bus and address data from the devicetree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier for the I2C device whose struct <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> to create an initializer for </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DT_SPEC_INST_GET">
+<span class="target" id="group__i2c__interface_1ga2197cbc5122f0d8b2e0788113bcb5963"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DT_SPEC_INST_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DT_SPEC_INST_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structi2c__dt__spec"><span class="std std-ref">i2c_dt_spec</span></a> from devicetree instance. </p>
+<p>This is equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__i2c__interface_1gabb3ae5225cea677f3f3b36e4477ed045"><span class="std std-ref"><span class="pre">I2C_DT_SPEC_GET(DT_DRV_INST(inst))</span></span></a></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Devicetree instance number </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_MSG_WRITE">
+<span class="target" id="group__i2c__interface_1gaf622d3c4aa1c832f90fff7200bb33732"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_MSG_WRITE</span></span></span><a class="headerlink" href="#c.I2C_MSG_WRITE" title="Link to this definition"></a><br /></dt>
+<dd><p>Write message to I2C bus. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_MSG_READ">
+<span class="target" id="group__i2c__interface_1ga6c3042e882e6a817a6498b7a4e1f0a95"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_MSG_READ</span></span></span><a class="headerlink" href="#c.I2C_MSG_READ" title="Link to this definition"></a><br /></dt>
+<dd><p>Read message from I2C bus. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_MSG_STOP">
+<span class="target" id="group__i2c__interface_1gaad55262ad277ee60b786372c71f217aa"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_MSG_STOP</span></span></span><a class="headerlink" href="#c.I2C_MSG_STOP" title="Link to this definition"></a><br /></dt>
+<dd><p>Send STOP after this message. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_MSG_RESTART">
+<span class="target" id="group__i2c__interface_1ga8c6cf7be2a04979fdb9d0b7dd9c4f831"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_MSG_RESTART</span></span></span><a class="headerlink" href="#c.I2C_MSG_RESTART" title="Link to this definition"></a><br /></dt>
+<dd><p>RESTART I2C transaction for this message. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all I2C drivers have or require explicit support for this feature. Some drivers require this be present on a read message that follows a write, or vice-versa. Some drivers will merge adjacent fragments into a single transaction using this flag; some will not. </p>
+</div>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_MSG_ADDR_10_BITS">
+<span class="target" id="group__i2c__interface_1ga5569e8a3e4f6660928dfe443067c472c"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_MSG_ADDR_10_BITS</span></span></span><a class="headerlink" href="#c.I2C_MSG_ADDR_10_BITS" title="Link to this definition"></a><br /></dt>
+<dd><p>Use 10-bit addressing for this message. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all SoC I2C implementations support this feature. </p>
+</div>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_TARGET_FLAGS_ADDR_10_BITS">
+<span class="target" id="group__i2c__interface_1ga9031b418a053f4fe0ace72fea91dec3d"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_TARGET_FLAGS_ADDR_10_BITS</span></span></span><a class="headerlink" href="#c.I2C_TARGET_FLAGS_ADDR_10_BITS" title="Link to this definition"></a><br /></dt>
+<dd><p>Target device responds to 10-bit addressing. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DEVICE_DT_DEFINE">
+<span class="target" id="group__i2c__interface_1ga47b9d476cc85d6f5b8081c73dd87064f"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DEVICE_DT_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">init_fn</span></span>, <span class="n"><span class="pre">pm</span></span>, <span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">config</span></span>, <span class="n"><span class="pre">level</span></span>, <span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">api</span></span>, <span class="p"><span class="pre">...</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DEVICE_DT_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="../../kernel/drivers/index.html#group__device__model_1gac49e26fbe91a14307d5ea08d41561dd1"><span class="std std-ref">DEVICE_DT_DEFINE()</span></a> with I2C specifics. </p>
+<p>Defines a device which implements the I2C API. May generate a custom <a class="reference internal" href="../../kernel/drivers/index.html#structdevice__state"><span class="std std-ref">device_state</span></a> container struct and init_fn wrapper when needed depending on I2C <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_I2C_STATS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_I2C_STATS</span></code></a></span> .</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – The devicetree node identifier.</p></li>
+<li><p><strong>init_fn</strong> – Name of the init function of the driver. Can be <code class="docutils literal notranslate"><span class="pre">NULL</span></code>.</p></li>
+<li><p><strong>pm</strong> – PM device resources reference (NULL if device does not use PM).</p></li>
+<li><p><strong>data</strong> – Pointer to the device’s private data.</p></li>
+<li><p><strong>config</strong> – The address to the structure containing the configuration information for this instance of the driver.</p></li>
+<li><p><strong>level</strong> – The initialization level. See SYS_INIT() for details.</p></li>
+<li><p><strong>prio</strong> – Priority within the selected initialization level. See SYS_INIT() for details.</p></li>
+<li><p><strong>api</strong> – Provides an initial pointer to the API function struct used by the driver. Can be NULL. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DEVICE_DT_INST_DEFINE">
+<span class="target" id="group__i2c__interface_1gabfd94bccb99bd1a958cd8d7902b2072a"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DEVICE_DT_INST_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="p"><span class="pre">...</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DEVICE_DT_INST_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="#group__i2c__interface_1ga47b9d476cc85d6f5b8081c73dd87064f"><span class="std std-ref">I2C_DEVICE_DT_DEFINE()</span></a> for an instance of a DT_DRV_COMPAT compatible. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – instance number. This is replaced by <code class="docutils literal notranslate"><span class="pre">DT_DRV_COMPAT(inst)</span></code> in the call to <a class="reference internal" href="#group__i2c__interface_1ga47b9d476cc85d6f5b8081c73dd87064f"><span class="std std-ref">I2C_DEVICE_DT_DEFINE()</span></a>.</p></li>
+<li><p><strong>...</strong> – other parameters as expected by <a class="reference internal" href="#group__i2c__interface_1ga47b9d476cc85d6f5b8081c73dd87064f"><span class="std std-ref">I2C_DEVICE_DT_DEFINE()</span></a>. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_DT_IODEV_DEFINE">
+<span class="target" id="group__i2c__interface_1ga304d3b906b5222a9b704f5b35641143d"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_DT_IODEV_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_DT_IODEV_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define an iodev for a given dt node on the bus. </p>
+<p>These do not need to be shared globally but doing so will save a small amount of memory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Symbolic name of the iodev to define </p></li>
+<li><p><strong>node_id</strong> – Devicetree node identifier </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.I2C_IODEV_DEFINE">
+<span class="target" id="group__i2c__interface_1ga451d0877ad5f4c2e9601dc2db8644924"></span><span class="sig-name descname"><span class="n"><span class="pre">I2C_IODEV_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">_bus</span></span>, <span class="n"><span class="pre">_addr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.I2C_IODEV_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define an iodev for a given i2c device on a bus. </p>
+<p>These do not need to be shared globally but doing so will save a small amount of memory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Symbolic name of the iodev to define </p></li>
+<li><p><strong>_bus</strong> – Node ID for I2C bus </p></li>
+<li><p><strong>_addr</strong> – I2C target address </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.i2c_callback_t">
+<span class="target" id="group__i2c__interface_1ga590293ec0d90d3fb0d8cbfee097798fc"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_callback_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.i2c_callback_t" title="Link to this definition"></a><br /></dt>
+<dd><p>I2C callback for asynchronous transfer requests. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>I2C device which is notifying of transfer completion or error </p>
+</dd>
+<dt class="field-even">Param result<span class="colon">:</span></dt>
+<dd class="field-even"><p>Result code of the transfer request. 0 is success, -errno for failure. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Transfer requester supplied data which is passed along to the callback. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.i2c_target_write_requested_cb_t">
+<span class="target" id="group__i2c__interface_1ga4cd9be521a6c7d088f15b88400624e4e"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_write_requested_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.i2c_target_write_requested_cb_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Function called when a write to the device is initiated. </p>
+<p>This function is invoked by the controller when the bus completes a start condition for a write operation to the address associated with a particular device.</p>
+<p>A success return shall cause the controller to ACK the next byte received. An error return shall cause the controller to NACK the next byte received.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param config<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the configuration structure associated with the device to which the operation is addressed.</p>
+</dd>
+<dt class="field-even">Return<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if the write is accepted, or a negative error code. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.i2c_target_write_received_cb_t">
+<span class="target" id="group__i2c__interface_1ga619db7eea1c4400adcbea5dddf5cf2c5"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_write_received_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">val</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.i2c_target_write_received_cb_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Function called when a write to the device is continued. </p>
+<p>This function is invoked by the controller when it completes reception of a byte of data in an ongoing write operation to the device.</p>
+<p>A success return shall cause the controller to ACK the next byte received. An error return shall cause the controller to NACK the next byte received.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param config<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the configuration structure associated with the device to which the operation is addressed.</p>
+</dd>
+<dt class="field-even">Param val<span class="colon">:</span></dt>
+<dd class="field-even"><p>the byte received by the controller.</p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 if more data can be accepted, or a negative error code. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.i2c_target_read_requested_cb_t">
+<span class="target" id="group__i2c__interface_1ga244264ecdbd51210728ee92dcbebbc87"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_read_requested_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">val</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.i2c_target_read_requested_cb_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Function called when a read from the device is initiated. </p>
+<p>This function is invoked by the controller when the bus completes a start condition for a read operation from the address associated with a particular device.</p>
+<p>The value returned in <code class="docutils literal notranslate"><span class="pre">*val</span></code> will be transmitted. A success return shall cause the controller to react to additional read operations. An error return shall cause the controller to ignore bus operations until a new start condition is received.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param config<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the configuration structure associated with the device to which the operation is addressed.</p>
+</dd>
+<dt class="field-even">Param val<span class="colon">:</span></dt>
+<dd class="field-even"><p>pointer to storage for the first byte of data to return for the read request.</p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 if more data can be requested, or a negative error code. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.i2c_target_read_processed_cb_t">
+<span class="target" id="group__i2c__interface_1ga4cb0ae2cf41fc2105d1baa5e496e5dae"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_read_processed_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">val</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.i2c_target_read_processed_cb_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Function called when a read from the device is continued. </p>
+<p>This function is invoked by the controller when the bus is ready to provide additional data for a read operation from the address associated with the device device.</p>
+<p>The value returned in <code class="docutils literal notranslate"><span class="pre">*val</span></code> will be transmitted. A success return shall cause the controller to react to additional read operations. An error return shall cause the controller to ignore bus operations until a new start condition is received.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param config<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the configuration structure associated with the device to which the operation is addressed.</p>
+</dd>
+<dt class="field-even">Param val<span class="colon">:</span></dt>
+<dd class="field-even"><p>pointer to storage for the next byte of data to return for the read request.</p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 if data has been provided, or a negative error code. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.i2c_target_stop_cb_t">
+<span class="target" id="group__i2c__interface_1ga3c898d0bef364461a3502037cf3d40b0"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_stop_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.i2c_target_stop_cb_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Function called when a stop condition is observed after a start condition addressed to a particular device. </p>
+<p>This function is invoked by the controller when the bus is ready to provide additional data for a read operation from the address associated with the device device. After the function returns the controller shall enter a state where it is ready to react to new start conditions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param config<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the configuration structure associated with the device to which the operation is addressed.</p>
+</dd>
+<dt class="field-even">Return<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ignored. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_is_ready_dt">
+<span class="target" id="group__i2c__interface_1gafc6799ac7a95eaa8e186cbe6981b1548"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_is_ready_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_is_ready_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate that I2C bus is ready. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>true</strong> – if the I2C bus is ready for use. </p></li>
+<li><p><strong>false</strong> – if the I2C bus is not ready for use. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_is_read_op">
+<span class="target" id="group__i2c__interface_1ga9b35dc2454f7124a8e3c9b16f0faabd0"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_is_read_op</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_is_read_op" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if the current message is a read operation. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>msg</strong> – The message to check </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if the I2C message is sa read operation </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>false if the I2C message is a write operation </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_dump_msgs_rw">
+<span class="target" id="group__i2c__interface_1ga2117056d6f6523627dda68f8ba32541e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_dump_msgs_rw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">dump_read</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_dump_msgs_rw" title="Link to this definition"></a><br /></dt>
+<dd><p>Dump out an I2C message. </p>
+<p>Dumps out a list of I2C messages. For any that are writes (W), the data is displayed in hex. Setting dump_read will dump the data for read messages too, which only makes sense when called after the messages have been processed.</p>
+<p>It looks something like this (with name “testing”):</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>D: I2C msg: testing, addr=56
+D:    W len=01: 06
+D:    W len=0e:
+D: contents:
+D: 00 01 02 03 04 05 06 07 |........
+D: 08 09 0a 0b 0c 0d       |......
+D:    W len=01: 0f
+D:    R len=01: 6c
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Target for the messages being sent. Its name will be printed in the log. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to dump. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to dump. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C target device. </p></li>
+<li><p><strong>dump_read</strong> – Dump data from I2C reads, otherwise only writes have data dumped. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_dump_msgs">
+<span class="target" id="group__i2c__interface_1gab305de2c97bb9aa3b6a8346a0210e7db"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_dump_msgs</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_dump_msgs" title="Link to this definition"></a><br /></dt>
+<dd><p>Dump out an I2C message, before it is executed. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_dump_msgs_rw(dev, msgs, num_msgs, addr, false);
+</pre></div>
+</div>
+</p>
+<p>The read messages’ data isn’t dumped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Target for the messages being sent. Its name will be printed in the log. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to dump. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to dump. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C target device. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_xfer_stats">
+<span class="target" id="group__i2c__interface_1gab2a84398805e2be7662e9ae9cd4f9299"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_xfer_stats</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_xfer_stats" title="Link to this definition"></a><br /></dt>
+<dd><p>Updates the i2c stats for i2c transfers. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – I2C device to update stats for </p></li>
+<li><p><strong>msgs</strong> – Array of struct <a class="reference internal" href="#structi2c__msg"><span class="std std-ref">i2c_msg</span></a></p></li>
+<li><p><strong>num_msgs</strong> – Number of i2c_msgs </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_configure">
+<span class="target" id="group__i2c__interface_1ga75326a6f38c011d35df9f3e72f2259e9"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_configure</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">dev_config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_configure" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure operation of a host controller. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>dev_config</strong> – Bit-packed 32-bit value to the device runtime configuration for the I2C controller.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error, failed to configure device. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_get_config">
+<span class="target" id="group__i2c__interface_1ga6858e0f1a942b22964105135c334baed"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_get_config</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_get_config" title="Link to this definition"></a><br /></dt>
+<dd><p>Get configuration of a host controller. </p>
+<p>This routine provides a way to get current configuration. It is allowed to call the function before i2c_configure, because some I2C ports can be configured during init process. However, if the I2C port is not configured, i2c_get_config returns an error.</p>
+<p>i2c_get_config can return cached config or probe hardware, but it has to be up to date with current configuration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>dev_config</strong> – Pointer to return bit-packed 32-bit value of the I2C controller configuration.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+<li><p><strong>-ERANGE</strong> – Configured I2C frequency is invalid. </p></li>
+<li><p><strong>-ENOSYS</strong> – If get config is not implemented </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_transfer">
+<span class="target" id="group__i2c__interface_1ga2958e6fe92ffb17851052d5c9a5c058e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_transfer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_transfer" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform data transfer to another I2C device in controller mode. </p>
+<p>This routine provides a generic interface to perform data transfer to another I2C device synchronously. Use <a class="reference internal" href="#group__i2c__interface_1ga935d1fdcbf9a40c9a673aa8977048ee7"><span class="std std-ref">i2c_read()</span></a>/i2c_write() for simple read or write.</p>
+<p>The array of message <em>msgs</em> must not be NULL. The number of message <em>num_msgs</em> may be zero,in which case no transfer occurs.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all scatter/gather transactions can be supported by all drivers. As an example, a gather write (multiple consecutive <code class="docutils literal notranslate"><a class="reference internal" href="#structi2c__msg"><span class="std std-ref"><span class="pre">i2c_msg</span></span></a></code> buffers all configured for <code class="docutils literal notranslate"><a class="reference internal" href="#group__i2c__interface_1gaf622d3c4aa1c832f90fff7200bb33732"><span class="std std-ref"><span class="pre">I2C_MSG_WRITE</span></span></a></code>) may be packed into a single transaction by some drivers, but others may emit each fragment as a distinct write transaction, which will not produce the same behavior. See the documentation of <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="#structi2c__msg"><span class="std std-ref"><span class="pre">i2c_msg</span></span></a></code> for limitations on support for multi-message bus transactions.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The last message in the scatter/gather transaction implies a STOP whether or not it is explicitly set. This ensures the bus is in a good state for the next transaction which may be from a different call context.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C target device.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_transfer_cb">
+<span class="target" id="group__i2c__interface_1gaab152d5d68b6542019b77b244c239fee"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_transfer_cb</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span>, <a class="reference internal" href="#c.i2c_callback_t" title="i2c_callback_t"><span class="n"><span class="pre">i2c_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_transfer_cb" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform data transfer to another I2C device in controller mode. </p>
+<p>This routine provides a generic interface to perform data transfer to another I2C device asynchronously with a callback completion.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__i2c__interface_1ga2958e6fe92ffb17851052d5c9a5c058e"><span class="std std-ref">i2c_transfer()</span></a></p>
+</div>
+<dl class="simple">
+<dt><strong>Function properties (list may not be complete)</strong></dt><dd><p><span> <a class="reference internal" href="../../develop/api/terminology.html#api-term-isr-ok"><span class="std std-ref">isr-ok</span></a></span></p>
+</dd>
+</dl>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer, must live until callback completes. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C target device. </p></li>
+<li><p><strong>cb</strong> – Function pointer for completion callback. </p></li>
+<li><p><strong>userdata</strong> – Userdata passed to callback.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+<li><p><strong>-ENOSYS</strong> – If transfer async is not implemented </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – If the device is temporarily busy doing another transfer </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_transfer_cb_dt">
+<span class="target" id="group__i2c__interface_1ga08618803640f5520e0e4af4c31b122f5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_transfer_cb_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <a class="reference internal" href="#c.i2c_callback_t" title="i2c_callback_t"><span class="n"><span class="pre">i2c_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_transfer_cb_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform data transfer to another I2C device in master mode asynchronously. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_transfer_cb(spec-&gt;bus, msgs, num_msgs, spec-&gt;addr, cb, userdata);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer. </p></li>
+<li><p><strong>cb</strong> – Function pointer for completion callback. </p></li>
+<li><p><strong>userdata</strong> – Userdata passed to callback.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1gaab152d5d68b6542019b77b244c239fee"><span class="std std-ref">i2c_transfer_cb()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_write_read_cb">
+<span class="target" id="group__i2c__interface_1ga39d1aa15d2f0fd03fc7e6cbaae26048c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_write_read_cb</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">write_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_write</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">read_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_read</span></span>, <a class="reference internal" href="#c.i2c_callback_t" title="i2c_callback_t"><span class="n"><span class="pre">i2c_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_write_read_cb" title="Link to this definition"></a><br /></dt>
+<dd><p>Write then read data from an I2C device asynchronously. </p>
+<p><p>This supports the common operation “this is what I want”, “now give</p>
+<p>it to me” transaction pair through a combined write-then-read bus transaction but using i2c_transfer_cb. This helper function expects caller to pass a message pointer with 2 and only 2 size.</p>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in master mode. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C device </p></li>
+<li><p><strong>write_buf</strong> – Pointer to the data to be written </p></li>
+<li><p><strong>num_write</strong> – Number of bytes to write </p></li>
+<li><p><strong>read_buf</strong> – Pointer to storage for read data </p></li>
+<li><p><strong>num_read</strong> – Number of bytes to read </p></li>
+<li><p><strong>cb</strong> – Function pointer for completion callback. </p></li>
+<li><p><strong>userdata</strong> – Userdata passed to callback.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – if successful </p></li>
+<li><p><strong>negative</strong> – on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_write_read_cb_dt">
+<span class="target" id="group__i2c__interface_1ga837a2fd46243940ebd86b08d9d656571"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_write_read_cb_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">write_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_write</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">read_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_read</span></span>, <a class="reference internal" href="#c.i2c_callback_t" title="i2c_callback_t"><span class="n"><span class="pre">i2c_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_write_read_cb_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Write then read data from an I2C device asynchronously. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_write_read_cb(spec-&gt;bus, msgs, num_msgs,
+               spec-&gt;addr, write_buf,
+               num_write, read_buf, num_read);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer. </p></li>
+<li><p><strong>write_buf</strong> – Pointer to the data to be written </p></li>
+<li><p><strong>num_write</strong> – Number of bytes to write </p></li>
+<li><p><strong>read_buf</strong> – Pointer to storage for read data </p></li>
+<li><p><strong>num_read</strong> – Number of bytes to read </p></li>
+<li><p><strong>cb</strong> – Function pointer for completion callback. </p></li>
+<li><p><strong>userdata</strong> – Userdata passed to callback.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga39d1aa15d2f0fd03fc7e6cbaae26048c"><span class="std std-ref">i2c_write_read_cb()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_transfer_signal">
+<span class="target" id="group__i2c__interface_1gac02fcbebaef5368dbdae21407012e78e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_transfer_signal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/services/polling.html#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_transfer_signal" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform data transfer to another I2C device in controller mode. </p>
+<p>This routine provides a generic interface to perform data transfer to another I2C device asynchronously with a <a class="reference internal" href="../../kernel/services/polling.html#structk__poll__signal"><span class="std std-ref">k_poll_signal</span></a> completion.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__i2c__interface_1gaab152d5d68b6542019b77b244c239fee"><span class="std std-ref">i2c_transfer_cb()</span></a></p>
+</div>
+<dl class="simple">
+<dt><strong>Function properties (list may not be complete)</strong></dt><dd><p><span> <a class="reference internal" href="../../develop/api/terminology.html#api-term-isr-ok"><span class="std std-ref">isr-ok</span></a></span></p>
+</dd>
+</dl>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer, must live until callback completes. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C target device. </p></li>
+<li><p><strong>sig</strong> – Signal to notify of transfer completion.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+<li><p><strong>-ENOSYS</strong> – If transfer async is not implemented </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – If the device is temporarily busy doing another transfer </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_iodev_submit">
+<span class="target" id="group__i2c__interface_1ga1d6d1d28f56a9c7c8fde1e6eb056e128"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_iodev_submit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_iodev_submit" title="Link to this definition"></a><br /></dt>
+<dd><p>Submit request(s) to an I2C device with RTIO. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – Prepared submissions queue entry connected to an iodev defined by I2C_DT_IODEV_DEFINE. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_rtio_copy">
+<span class="target" id="group__i2c__interface_1ga1fc6344eba89f6121c61172698c19093"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">i2c_rtio_copy</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_rtio_copy" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy the i2c_msgs into a set of RTIO requests. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>iodev</strong> – RTIO IODev to target for the submissions </p></li>
+<li><p><strong>msgs</strong> – Array of messages </p></li>
+<li><p><strong>num_msgs</strong> – Number of i2c msgs in array</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>sqe</strong> – Last submission in the queue added </p></li>
+<li><p><strong>NULL</strong> – Not enough memory in the context to copy the requests </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_transfer_dt">
+<span class="target" id="group__i2c__interface_1ga8dce931e2dd637d811ff651062cec17b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_transfer_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_msg" title="i2c_msg"><span class="n"><span class="pre">i2c_msg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">msgs</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_msgs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_transfer_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform data transfer to another I2C device in controller mode. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_transfer(spec-&gt;bus, msgs, num_msgs, spec-&gt;addr);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>msgs</strong> – Array of messages to transfer. </p></li>
+<li><p><strong>num_msgs</strong> – Number of messages to transfer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga2958e6fe92ffb17851052d5c9a5c058e"><span class="std std-ref">i2c_transfer()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_recover_bus">
+<span class="target" id="group__i2c__interface_1ga93117c531c39259d89ab69d52bbde85c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_recover_bus</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_recover_bus" title="Link to this definition"></a><br /></dt>
+<dd><p>Recover the I2C bus. </p>
+<p>Attempt to recover the I2C bus.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful </p></li>
+<li><p><strong>-EBUSY</strong> – If bus is not clear after recovery attempt. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+<li><p><strong>-ENOSYS</strong> – If bus recovery is not implemented </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_target_register">
+<span class="target" id="group__i2c__interface_1gaa47c3fde397188fa126dcaa4a6e85b47"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_register</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cfg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_target_register" title="Link to this definition"></a><br /></dt>
+<dd><p>Registers the provided config as Target device of a controller. </p>
+<p>Enable I2C target mode for the ‘dev’ I2C bus driver using the provided ‘config’ struct containing the functions and parameters to send bus events. The I2C target will be registered at the address provided as ‘address’ struct member. Addressing mode - 7 or 10 bit - depends on the ‘flags’ struct member. Any I2C bus events related to the target mode will be passed onto I2C target device driver via a set of callback functions provided in the ‘callbacks’ struct member.</p>
+<p>Most of the existing hardware allows simultaneous support for controller and target mode. This is however not guaranteed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in target mode. </p></li>
+<li><p><strong>cfg</strong> – Config struct with functions and parameters used by the I2C driver to send bus events</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Is successful </p></li>
+<li><p><strong>-EINVAL</strong> – If parameters are invalid </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+<li><p><strong>-ENOSYS</strong> – If target mode is not implemented </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_target_unregister">
+<span class="target" id="group__i2c__interface_1ga11eada869173f6bd91db39c794dc8979"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_unregister</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_config" title="i2c_target_config"><span class="n"><span class="pre">i2c_target_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cfg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_target_unregister" title="Link to this definition"></a><br /></dt>
+<dd><p>Unregisters the provided config as Target device. </p>
+<p>This routine disables I2C target mode for the ‘dev’ I2C bus driver using the provided ‘config’ struct containing the functions and parameters to send bus events.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in target mode. </p></li>
+<li><p><strong>cfg</strong> – Config struct with functions and parameters used by the I2C driver to send bus events</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Is successful </p></li>
+<li><p><strong>-EINVAL</strong> – If parameters are invalid </p></li>
+<li><p><strong>-ENOSYS</strong> – If target mode is not implemented </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_target_driver_register">
+<span class="target" id="group__i2c__interface_1ga1ba4520e0c2a3ef19fcc52ba091d97d4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_driver_register</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_target_driver_register" title="Link to this definition"></a><br /></dt>
+<dd><p>Instructs the I2C Target device to register itself to the I2C Controller. </p>
+<p>This routine instructs the I2C Target device to register itself to the I2C Controller via its parent controller’s <a class="reference internal" href="#group__i2c__interface_1gaa47c3fde397188fa126dcaa4a6e85b47"><span class="std std-ref">i2c_target_register()</span></a> API.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the I2C target device (not itself an I2C controller).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Is successful </p></li>
+<li><p><strong>-EINVAL</strong> – If parameters are invalid </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_target_driver_unregister">
+<span class="target" id="group__i2c__interface_1ga099580e56cfaf800e14f23066db70515"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_driver_unregister</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_target_driver_unregister" title="Link to this definition"></a><br /></dt>
+<dd><p>Instructs the I2C Target device to unregister itself from the I2C Controller. </p>
+<p>This routine instructs the I2C Target device to unregister itself from the I2C Controller via its parent controller’s <a class="reference internal" href="#group__i2c__interface_1gaa47c3fde397188fa126dcaa4a6e85b47"><span class="std std-ref">i2c_target_register()</span></a> API.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the I2C target device (not itself an I2C controller).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Is successful </p></li>
+<li><p><strong>-EINVAL</strong> – If parameters are invalid </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_write">
+<span class="target" id="group__i2c__interface_1ga2cc5f49493dce89e128ccbfa9d6149a0"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Write a set amount of data to an I2C device. </p>
+<p>This routine writes a set amount of data synchronously.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>buf</strong> – Memory pool from which the data is transferred. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes to write. </p></li>
+<li><p><strong>addr</strong> – Address to the target I2C device for writing.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_write_dt">
+<span class="target" id="group__i2c__interface_1ga2d17b714ba6ebe47d7bdfcb1cf97e44f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_write_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_write_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Write a set amount of data to an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_write(spec-&gt;bus, buf, num_bytes, spec-&gt;addr);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>buf</strong> – Memory pool from which the data is transferred. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes to write.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga2cc5f49493dce89e128ccbfa9d6149a0"><span class="std std-ref">i2c_write()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_read">
+<span class="target" id="group__i2c__interface_1ga935d1fdcbf9a40c9a673aa8977048ee7"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Read a set amount of data from an I2C device. </p>
+<p>This routine reads a set amount of data synchronously.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>buf</strong> – Memory pool that stores the retrieved data. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes to read. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C device being read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_read_dt">
+<span class="target" id="group__i2c__interface_1ga5cf80d20dca0d5f1d16e16c151f57ef6"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_read_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_read_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Read a set amount of data from an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_read(spec-&gt;bus, buf, num_bytes, spec-&gt;addr);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>buf</strong> – Memory pool that stores the retrieved data. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes to read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga935d1fdcbf9a40c9a673aa8977048ee7"><span class="std std-ref">i2c_read()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_write_read">
+<span class="target" id="group__i2c__interface_1ga1273a9f8bdb002e0d6ece3a8c893a709"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_write_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">write_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_write</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">read_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_read</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_write_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Write then read data from an I2C device. </p>
+<p><p>This supports the common operation “this is what I want”, “now give</p>
+<p>it to me” transaction pair through a combined write-then-read bus transaction.</p>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>addr</strong> – Address of the I2C device </p></li>
+<li><p><strong>write_buf</strong> – Pointer to the data to be written </p></li>
+<li><p><strong>num_write</strong> – Number of bytes to write </p></li>
+<li><p><strong>read_buf</strong> – Pointer to storage for read data </p></li>
+<li><p><strong>num_read</strong> – Number of bytes to read</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – if successful </p></li>
+<li><p><strong>negative</strong> – on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_write_read_dt">
+<span class="target" id="group__i2c__interface_1ga301733586dcc2a353bdf149b49df5758"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_write_read_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">write_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_write</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">read_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_read</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_write_read_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Write then read data from an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_write_read(spec-&gt;bus, spec-&gt;addr,
+               write_buf, num_write,
+               read_buf, num_read);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>write_buf</strong> – Pointer to the data to be written </p></li>
+<li><p><strong>num_write</strong> – Number of bytes to write </p></li>
+<li><p><strong>read_buf</strong> – Pointer to storage for read data </p></li>
+<li><p><strong>num_read</strong> – Number of bytes to read</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga1273a9f8bdb002e0d6ece3a8c893a709"><span class="std std-ref">i2c_write_read()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_burst_read">
+<span class="target" id="group__i2c__interface_1ga4bbb79898f53d0a2fad1bd302369ae9e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_burst_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">dev_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">start_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_burst_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Read multiple bytes from an internal address of an I2C device. </p>
+<p>This routine reads multiple bytes from an internal address of an I2C device synchronously.</p>
+<p>Instances of this may be replaced by <a class="reference internal" href="#group__i2c__interface_1ga1273a9f8bdb002e0d6ece3a8c893a709"><span class="std std-ref">i2c_write_read()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>dev_addr</strong> – Address of the I2C device for reading. </p></li>
+<li><p><strong>start_addr</strong> – Internal address from which the data is being read. </p></li>
+<li><p><strong>buf</strong> – Memory pool that stores the retrieved data. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes being read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_burst_read_dt">
+<span class="target" id="group__i2c__interface_1ga9d2654bbf80f4d253532adaec8566fc3"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_burst_read_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">start_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_burst_read_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Read multiple bytes from an internal address of an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_burst_read(spec-&gt;bus, spec-&gt;addr, start_addr, buf, num_bytes);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>start_addr</strong> – Internal address from which the data is being read. </p></li>
+<li><p><strong>buf</strong> – Memory pool that stores the retrieved data. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes to read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga4bbb79898f53d0a2fad1bd302369ae9e"><span class="std std-ref">i2c_burst_read()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_burst_write">
+<span class="target" id="group__i2c__interface_1gaf995812f31e7bf1ea7f203905db13822"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_burst_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">dev_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">start_addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_burst_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Write multiple bytes to an internal address of an I2C device. </p>
+<p>This routine writes multiple bytes to an internal address of an I2C device synchronously.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>The combined write synthesized by this API may not be supported on all I2C devices. Uses of this API may be made more portable by replacing them with calls to <a class="reference internal" href="#group__i2c__interface_1ga2cc5f49493dce89e128ccbfa9d6149a0"><span class="std std-ref">i2c_write()</span></a> passing a buffer containing the combined address and data.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>dev_addr</strong> – Address of the I2C device for writing. </p></li>
+<li><p><strong>start_addr</strong> – Internal address to which the data is being written. </p></li>
+<li><p><strong>buf</strong> – Memory pool from which the data is transferred. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes being written.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_burst_write_dt">
+<span class="target" id="group__i2c__interface_1ga0e590c99d3b9c1a7dd8174a318ee5a7d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_burst_write_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">start_addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">num_bytes</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_burst_write_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Write multiple bytes to an internal address of an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_burst_write(spec-&gt;bus, spec-&gt;addr, start_addr, buf, num_bytes);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>start_addr</strong> – Internal address to which the data is being written. </p></li>
+<li><p><strong>buf</strong> – Memory pool from which the data is transferred. </p></li>
+<li><p><strong>num_bytes</strong> – Number of bytes being written.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1gaf995812f31e7bf1ea7f203905db13822"><span class="std std-ref">i2c_burst_write()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_reg_read_byte">
+<span class="target" id="group__i2c__interface_1gaf8d1722ff4ebe97122293aef6ccf332a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_reg_read_byte</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">dev_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">reg_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_reg_read_byte" title="Link to this definition"></a><br /></dt>
+<dd><p>Read internal register of an I2C device. </p>
+<p>This routine reads the value of an 8-bit internal register of an I2C device synchronously.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>dev_addr</strong> – Address of the I2C device for reading. </p></li>
+<li><p><strong>reg_addr</strong> – Address of the internal register being read. </p></li>
+<li><p><strong>value</strong> – Memory pool that stores the retrieved register value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_reg_read_byte_dt">
+<span class="target" id="group__i2c__interface_1ga6fc14d75c41b8c8d9dd2f77c59533640"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_reg_read_byte_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">reg_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_reg_read_byte_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Read internal register of an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_reg_read_byte(spec-&gt;bus, spec-&gt;addr, reg_addr, value);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>reg_addr</strong> – Address of the internal register being read. </p></li>
+<li><p><strong>value</strong> – Memory pool that stores the retrieved register value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1gaf8d1722ff4ebe97122293aef6ccf332a"><span class="std std-ref">i2c_reg_read_byte()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_reg_write_byte">
+<span class="target" id="group__i2c__interface_1ga687a0da74c22b299b66db8198c6fdcb1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_reg_write_byte</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">dev_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">reg_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_reg_write_byte" title="Link to this definition"></a><br /></dt>
+<dd><p>Write internal register of an I2C device. </p>
+<p>This routine writes a value to an 8-bit internal register of an I2C device synchronously.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function internally combines the register and value into a single bus transaction.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>dev_addr</strong> – Address of the I2C device for writing. </p></li>
+<li><p><strong>reg_addr</strong> – Address of the internal register being written. </p></li>
+<li><p><strong>value</strong> – Value to be written to internal register.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_reg_write_byte_dt">
+<span class="target" id="group__i2c__interface_1ga664cd76bf4fae0dba848f5c284699a04"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_reg_write_byte_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">reg_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_reg_write_byte_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Write internal register of an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_reg_write_byte(spec-&gt;bus, spec-&gt;addr, reg_addr, value);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>reg_addr</strong> – Address of the internal register being written. </p></li>
+<li><p><strong>value</strong> – Value to be written to internal register.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1ga687a0da74c22b299b66db8198c6fdcb1"><span class="std std-ref">i2c_reg_write_byte()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_reg_update_byte">
+<span class="target" id="group__i2c__interface_1gad07710d37bf6bd4fa6ccfe62be625eb4"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_reg_update_byte</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">dev_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">reg_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">mask</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_reg_update_byte" title="Link to this definition"></a><br /></dt>
+<dd><p>Update internal register of an I2C device. </p>
+<p>This routine updates the value of a set of bits from an 8-bit internal register of an I2C device synchronously.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>If the calculated new register value matches the value that was read this function will not generate a write operation.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for an I2C controller driver configured in controller mode. </p></li>
+<li><p><strong>dev_addr</strong> – Address of the I2C device for updating. </p></li>
+<li><p><strong>reg_addr</strong> – Address of the internal register being updated. </p></li>
+<li><p><strong>mask</strong> – Bitmask for updating internal register. </p></li>
+<li><p><strong>value</strong> – Value for updating internal register.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.i2c_reg_update_byte_dt">
+<span class="target" id="group__i2c__interface_1ga5000c5e49eabe712b5fd532d3842c3f5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_reg_update_byte_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_dt_spec" title="i2c_dt_spec"><span class="n"><span class="pre">i2c_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">reg_addr</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">mask</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.i2c_reg_update_byte_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Update internal register of an I2C device. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>i2c_reg_update_byte(spec-&gt;bus, spec-&gt;addr, reg_addr, mask, value);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – I2C specification from devicetree. </p></li>
+<li><p><strong>reg_addr</strong> – Address of the internal register being updated. </p></li>
+<li><p><strong>mask</strong> – Bitmask for updating internal register. </p></li>
+<li><p><strong>value</strong> – Value for updating internal register.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__i2c__interface_1gad07710d37bf6bd4fa6ccfe62be625eb4"><span class="std std-ref">i2c_reg_update_byte()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-variables">Variables</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_iodev_api">
+<span class="target" id="group__i2c__interface_1gaea8f7eeb3ed41c260d7a6c3cf078c3ec"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev_api" title="rtio_iodev_api"><span class="n"><span class="pre">rtio_iodev_api</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_iodev_api</span></span></span><a class="headerlink" href="#c.i2c_iodev_api" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.i2c_dt_spec">
+<span class="target" id="structi2c__dt__spec"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_dt_spec</span></span></span><a class="headerlink" href="#c.i2c_dt_spec" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;i2c.h&gt;</em></div>
+<p>Complete I2C DT information. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param bus<span class="colon">:</span></dt>
+<dd class="field-odd"><p>is the I2C bus </p>
+</dd>
+<dt class="field-even">Param addr<span class="colon">:</span></dt>
+<dd class="field-even"><p>is the target address </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.i2c_msg">
+<span class="target" id="structi2c__msg"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_msg</span></span></span><a class="headerlink" href="#c.i2c_msg" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;i2c.h&gt;</em></div>
+<p>One I2C Message. </p>
+<p>This defines one I2C message to transact on the I2C bus.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Some of the configurations supported by this API may not be supported by specific SoC I2C hardware implementations, in particular features related to bus transactions intended to read or write data from different buffers within a single transaction. Invocations of <a class="reference internal" href="#group__i2c__interface_1ga2958e6fe92ffb17851052d5c9a5c058e"><span class="std std-ref">i2c_transfer()</span></a> may not indicate an error when an unsupported configuration is encountered. In some cases drivers will generate separate transactions for each message fragment, with or without presence of <a class="reference internal" href="#group__i2c__interface_1ga8c6cf7be2a04979fdb9d0b7dd9c4f831"><span class="std std-ref">I2C_MSG_RESTART</span></a> in <a class="reference internal" href="#structi2c__msg_1ae6f9dc8a50b611adbca38e29b529ab9c"><span class="std std-ref">flags</span></a>. </p>
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_msg.buf">
+<span class="target" id="structi2c__msg_1ac4aa590487270589a51964b38f853a37"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">buf</span></span></span><a class="headerlink" href="#c.i2c_msg.buf" title="Link to this definition"></a><br /></dt>
+<dd><p>Data buffer in bytes. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_msg.len">
+<span class="target" id="structi2c__msg_1ae122c36d1fdc0829321fa116921d7a52"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">len</span></span></span><a class="headerlink" href="#c.i2c_msg.len" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of buffer in bytes. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_msg.flags">
+<span class="target" id="structi2c__msg_1ae6f9dc8a50b611adbca38e29b529ab9c"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.i2c_msg.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Flags for this message. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.i2c_target_callbacks">
+<span class="target" id="structi2c__target__callbacks"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_callbacks</span></span></span><a class="headerlink" href="#c.i2c_target_callbacks" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;i2c.h&gt;</em></div>
+<p>Structure providing callbacks to be implemented for devices that supports the I2C target API. </p>
+<p>This structure may be shared by multiple devices that implement the same API at different addresses on the bus. </p>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.i2c_target_config">
+<span class="target" id="structi2c__target__config"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_target_config</span></span></span><a class="headerlink" href="#c.i2c_target_config" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;i2c.h&gt;</em></div>
+<p>Structure describing a device that supports the I2C target API. </p>
+<p>Instances of this are passed to the <a class="reference internal" href="#group__i2c__interface_1gaa47c3fde397188fa126dcaa4a6e85b47"><span class="std std-ref">i2c_target_register()</span></a> and <a class="reference internal" href="#group__i2c__interface_1ga11eada869173f6bd91db39c794dc8979"><span class="std std-ref">i2c_target_unregister()</span></a> functions to indicate addition and removal of a target device, respective.</p>
+<p>Fields other than <code class="docutils literal notranslate"><span class="pre">node</span></code> must be initialized by the module that implements the device behavior prior to passing the object reference to <a class="reference internal" href="#group__i2c__interface_1gaa47c3fde397188fa126dcaa4a6e85b47"><span class="std std-ref">i2c_target_register()</span></a>. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_target_config.node">
+<span class="target" id="structi2c__target__config_1ab2393d22d8e1fb12a389cd457d30933a"></span><a class="reference internal" href="../../kernel/data_structures/slist.html#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">node</span></span></span><a class="headerlink" href="#c.i2c_target_config.node" title="Link to this definition"></a><br /></dt>
+<dd><p>Private, do not modify. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_target_config.flags">
+<span class="target" id="structi2c__target__config_1a25d6920d44abb1e1ce8f4c3aeb600bc5"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.i2c_target_config.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Flags for the target device defined by I2C_TARGET_FLAGS_* constants. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_target_config.address">
+<span class="target" id="structi2c__target__config_1a5d531acec2b530a21b8d646ce321b6fd"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">address</span></span></span><a class="headerlink" href="#c.i2c_target_config.address" title="Link to this definition"></a><br /></dt>
+<dd><p>Address for this target device. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.i2c_target_config.callbacks">
+<span class="target" id="structi2c__target__config_1ad6c9573e97ac2569455f43f022600f77"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.i2c_target_callbacks" title="i2c_target_callbacks"><span class="n"><span class="pre">i2c_target_callbacks</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">callbacks</span></span></span><a class="headerlink" href="#c.i2c_target_config.callbacks" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback functions. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.i2c_device_state">
+<span class="target" id="structi2c__device__state"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_device_state</span></span></span><a class="headerlink" href="#c.i2c_device_state" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;i2c.h&gt;</em></div>
+<p>I2C specific device state which allows for i2c device class specific additions. </p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

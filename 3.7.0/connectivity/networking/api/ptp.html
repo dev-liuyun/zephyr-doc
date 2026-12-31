@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>精确时间协议（PTP） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/connectivity/networking/api/ptp.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="TFTP" href="tftp.html" />
+    <link rel="prev" title="MQTT-SN" href="mqtt_sn.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/connectivity/networking/api/ptp.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/connectivity/networking/api/ptp"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">连接功能</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bluetooth/index.html">Bluetooth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../canbus/index.html">控制器局域网（CAN）总线协议</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">网络</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../overview.html">概述</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../net-stack-architecture.html">网络协议栈架构</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../net_config_guide.html">网络配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../networking_with_host.html">与主机系统联网</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../network_monitoring.html">监控网络流量</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">网络 API</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="apis.html">网络 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="buf_mgmt.html">网络缓冲区管理</a></li>
+<li class="toctree-l4"><a class="reference internal" href="net_tech.html">网络技术</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="protocols.html">协议</a></li>
+<li class="toctree-l4"><a class="reference internal" href="system_mgmt.html">网络系统管理</a></li>
+<li class="toctree-l4"><a class="reference internal" href="tsn.html">时间敏感网络</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zperf.html">zperf：网络流量生成器</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../conn_mgr/index.html">连接管理器</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usb/index.html">USB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">连接功能</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">网络</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">网络 API</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="protocols.html">协议</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>精确时间协议（PTP）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/connectivity/networking/api/ptp.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/connectivity/networking/api/ptp.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20connectivity/networking/api/ptp&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60connectivity/networking/api/ptp%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="precision-time-protocol-ptp">
+<span id="ptp-interface"></span><h1>精确时间协议（PTP）<a class="headerlink" href="#precision-time-protocol-ptp" title="Link to this heading"></a></h1>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#overview" id="id4">概述</a></p></li>
+<li><p><a class="reference internal" href="#supported-features" id="id5">支持的功能</a></p></li>
+<li><p><a class="reference internal" href="#supported-management-messages" id="id6">支持的管理消息</a></p></li>
+<li><p><a class="reference internal" href="#enabling-the-stack" id="id7">启用协议栈</a></p></li>
+<li><p><a class="reference internal" href="#testing" id="id8">测试</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id9">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="overview">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">概述</a><a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>PTP 是一种在应用层实现的网络协议，用于同步计算机网络中的时钟，同步精度可达亚微秒级。协议栈支持 <a class="reference external" href="https://standards.ieee.org/ieee/1588/6825/">IEEE 1588-2019 standard</a>（《网络化测量与控制系统精确时钟同步协议 IEEE 标准》）中定义的协议和规程。PTP 有多种配置文件（Profile），可基于第 2 层（以太网）或第 3 层（UDP/IPv4 或 UDP/IPv6）实现。PTP 通过为协议数据包添加硬件时间戳来实现高精度同步。</p>
+<p>Zephyr 的 PTP 协议栈实现包括以下部分：</p>
+<ul class="simple">
+<li><p>处理传入消息和事件的 PTP 协议栈线程</p></li>
+<li><p>与 ptp_clock 驱动的集成</p></li>
+<li><p>在系统初始化期间执行的 PTP 协议栈初始化</p></li>
+</ul>
+<p>该实现会自动创建 PTP 端口（每个 PTP 端口对应一个唯一的网络接口）。</p>
+</section>
+<section id="supported-features">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">支持的功能</a><a class="headerlink" href="#supported-features" title="Link to this heading"></a></h2>
+<p>该协议栈实现尚未支持标准中规定的全部功能。下表列出了所有支持的功能。</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">支持的功能</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 83.3%" />
+<col style="width: 16.7%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>功能</p></th>
+<th class="head"><p>是否支持</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>普通时钟</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-odd"><td><p>边界时钟</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-even"><td><p>透明时钟</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>管理节点</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>端到端时延机制</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-odd"><td><p>点对点时延机制</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>组播工作模式</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>混合工作模式</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>单播工作模式</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>非易失性存储</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>UDP IPv4 传输协议</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-odd"><td><p>UDP IPv6 传输协议</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-even"><td><p>IEEE 802.3（以太网）传输协议</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>硬件时间戳</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-even"><td><p>软件时间戳</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>TIME_RECEIVER_ONLY PTP 实例</p></td>
+<td><p>是</p></td>
+</tr>
+<tr class="row-even"><td><p>TIME_TRANSMITTER_ONLY PTP 实例</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="supported-management-messages">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">支持的管理消息</a><a class="headerlink" href="#supported-management-messages" title="Link to this heading"></a></h2>
+<p>根据 IEEE 1588-2019 第 15.5.2.3 节的表 59，支持以下管理 TLV：</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">支持的管理消息 ID</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 13.3%" />
+<col style="width: 53.3%" />
+<col style="width: 33.3%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Management_ID</p></th>
+<th class="head"><p>Management_ID 名称</p></th>
+<th class="head"><p>允许的操作</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0x0000</p></td>
+<td><p>NULL_PTP_MANAGEMENT</p></td>
+<td><p>GET SET COMMAND</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x0001</p></td>
+<td><p>CLOCK_DESCRIPTION</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x0002</p></td>
+<td><p>USER_DESCRIPTION</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x0003</p></td>
+<td><p>SAVE_IN_NON_VOLATILE_STORAGE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x0004</p></td>
+<td><p>RESET_NON_VOLATILE_STORAGE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x0005</p></td>
+<td><p>INITIALIZE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x0006</p></td>
+<td><p>FAULT_LOG</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x0007</p></td>
+<td><p>FAULT_LOG_RESET</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x2000</p></td>
+<td><p>DEFAULT_DATA_SET</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2001</p></td>
+<td><p>CURRENT_DATA_SET</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2002</p></td>
+<td><p>PARENT_DATA_SET</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2003</p></td>
+<td><p>TIME_PROPERTIES_DATA_SET</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2004</p></td>
+<td><p>PORT_DATA_SET</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2005</p></td>
+<td><p>PRIORITY1</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2006</p></td>
+<td><p>PRIORITY2</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2007</p></td>
+<td><p>DOMAIN</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2008</p></td>
+<td><p>TIME_RECEIVER_ONLY</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2009</p></td>
+<td><p>LOG_ANNOUNCE_INTERVAL</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x200A</p></td>
+<td><p>ANNOUNCE_RECEIPT_TIMEOUT</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x200B</p></td>
+<td><p>LOG_SYNC_INTERVAL</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x200C</p></td>
+<td><p>VERSION_NUMBER</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x200D</p></td>
+<td><p>ENABLE_PORT</p></td>
+<td><p>COMMAND</p></td>
+</tr>
+<tr class="row-even"><td><p>0x200E</p></td>
+<td><p>DISABLE_PORT</p></td>
+<td><p>COMMAND</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x200F</p></td>
+<td><p>TIME</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2010</p></td>
+<td><p>CLOCK_ACCURACY</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2011</p></td>
+<td><p>UTC_PROPERTIES</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2012</p></td>
+<td><p>TRACEBILITY_PROPERTIES</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-odd"><td><p>0x2013</p></td>
+<td><p>TIMESCALE_PROPERTIES</p></td>
+<td><p>GET SET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x2014</p></td>
+<td><p>UNICAST_NEGOTIATION_ENABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x2015</p></td>
+<td><p>PATH_TRACE_LIST</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x2016</p></td>
+<td><p>PATH_TRACE_ENABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x2017</p></td>
+<td><p>GRANDMASTER_CLUSTER_TABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x2018</p></td>
+<td><p>UNICAST_TIME_TRANSMITTER_TABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x2019</p></td>
+<td><p>UNICAST_TIME_TRANSMITTER_MAX_TABLE_SIZE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x201A</p></td>
+<td><p>ACCEPTABLE_TIME_TRANSMITTER_TABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x201B</p></td>
+<td><p>ACCEPTABLE_TIME_TRANSMITTER_TABLE_ENABLED</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x201C</p></td>
+<td><p>ACCEPTABLE_TIME_TRANSMITTER_MAX_TABLE_SIZE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x201D</p></td>
+<td><p>ALTERNATE_TIME_TRANSMITTER</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x201E</p></td>
+<td><p>ALTERNATE_TIME_OFFSET_ENABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x201F</p></td>
+<td><p>ALTERNATE_TIME_OFFSET_NAME</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x2020</p></td>
+<td><p>ALTERNATE_TIME_OFFSET_MAX_KEY</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x2021</p></td>
+<td><p>ALTERNATE_TIME_OFFSET_PROPERTIES</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x3000</p></td>
+<td><p>EXTERNAL_PORT_CONFIGURATION_ENABLED</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>0x3001</p></td>
+<td><p>TIME_TRANSMITTER_ONLY</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x3002</p></td>
+<td><p>HOLDOVER_UPGRADE_ENABLE</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x3003</p></td>
+<td><p>EXT_PORT_CONFIG_PORT_DATA_SET</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x4000</p></td>
+<td><p>TRANSPARENT_CLOCK_DEFAULT_DATA_SET</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x4001</p></td>
+<td><p>TRANSPARENT_CLOCK_PORT_DATA_SET</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>0x4002</p></td>
+<td><p>PRIMARY_DOMAIN</p></td>
+<td><ul class="simple">
+<li></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>0x6000</p></td>
+<td><p>DELAY_MECHANISM</p></td>
+<td><p>GET</p></td>
+</tr>
+<tr class="row-even"><td><p>0x6001</p></td>
+<td><p>LOG_MIN_PDELAY_REQ_INTERVAL</p></td>
+<td><p>GET SET</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="enabling-the-stack">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">启用协议栈</a><a class="headerlink" href="#enabling-the-stack" title="Link to this heading"></a></h2>
+<p>必须在 <code class="file docutils literal notranslate"><span class="pre">prj.conf</span></code> 文件中启用以下配置选项。</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PTP"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PTP</span></code></a></p></li>
+</ul>
+</section>
+<section id="testing">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">测试</a><a class="headerlink" href="#testing" title="Link to this heading"></a></h2>
+<p>已使用 <a class="reference external" href="http://linuxptp.sourceforge.net/">Linux ptp4l</a> 守护进程对该协议栈进行非正式测试。可使用 Zephyr 源码发行包中的 <a class="reference internal" href="../../../samples/net/ptp/README.html#ptp" title="启用 PTP 支持，并通过日志监控消息和事件。"><span class="xref zephyr zephyr-code-sample">PTP 示例应用程序</span></a> 进行测试。</p>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../../samples/net/ptp/README.html#ptp" title="启用 PTP 支持，并通过日志监控消息和事件。">PTP</a></dt><dd><p>启用 PTP 支持，并通过日志监控消息和事件。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__ptp"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">PTP</span> <span class="pre">support</span></span></dt>
+<dd><p>Precision Time Protocol (PTP) support. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PTP_MAJOR_VERSION">
+<span class="target" id="group__ptp_1ga7ee0c8e25e85663efbaaa12eac6bee7b"></span><span class="sig-name descname"><span class="n"><span class="pre">PTP_MAJOR_VERSION</span></span></span><a class="headerlink" href="#c.PTP_MAJOR_VERSION" title="Link to this definition"></a><br /></dt>
+<dd><p>Major PTP Version. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PTP_MINOR_VERSION">
+<span class="target" id="group__ptp_1ga45adf4966a9012e08dbfbbccf2b806d0"></span><span class="sig-name descname"><span class="n"><span class="pre">PTP_MINOR_VERSION</span></span></span><a class="headerlink" href="#c.PTP_MINOR_VERSION" title="Link to this definition"></a><br /></dt>
+<dd><p>Minor PTP Version. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PTP_VERSION">
+<span class="target" id="group__ptp_1ga19395e019e5a96c94ac021bd788c6b55"></span><span class="sig-name descname"><span class="n"><span class="pre">PTP_VERSION</span></span></span><a class="headerlink" href="#c.PTP_VERSION" title="Link to this definition"></a><br /></dt>
+<dd><p>PTP version IEEE-1588:2019. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

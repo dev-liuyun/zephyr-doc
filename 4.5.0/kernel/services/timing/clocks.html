@@ -1,0 +1,732 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内核计时 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/kernel/services/timing/clocks.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="定时器" href="timers.html" />
+    <link rel="prev" title="管道" href="../data_passing/pipes.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/kernel/services/timing/clocks.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/kernel/services/timing/clocks"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#timing">计时</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">内核计时</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#time-units">时间单位</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#runtime-system-timer-frequency">运行时系统定时器频率</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#conversion">单位转换</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#uptime">系统运行时间</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#timeouts">超时</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#timing-internals">计时内部机制</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#timeout-queue">超时队列</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#timer-drivers">定时器驱动</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#time-slicing">时间片轮转</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#subsystems-that-keep-millisecond-apis">保留毫秒级 API 的子系统</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#subsystems-using-k-timeout-t">使用 <code class="docutils literal notranslate"><span class="pre">k_timeout_t</span></code> 的子系统</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="timers.html">定时器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="system_timer_drivers.html">系统定时器驱动</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../precision_timing.html">精密计时</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cleanup.html">基于作用域的清理辅助工具</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>内核计时</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/kernel/services/timing/clocks.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/kernel/services/timing/clocks.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20kernel/services/timing/clocks&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/timing/clocks%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="kernel-timing">
+<span id="id1"></span><h1>内核计时<a class="headerlink" href="#kernel-timing" title="链接到此标题。"></a></h1>
+<p>Zephyr 提供了健壮且可扩展的计时框架，支持报告和跟踪来自任意精度硬件计时源的定时事件。</p>
+<section id="time-units">
+<h2>时间单位<a class="headerlink" href="#time-units" title="链接到此标题。"></a></h2>
+<p>内核使用多种时间单位进行计时，各有不同的用途。</p>
+<p>内核默认使用实际时间值向应用程序代码表示时间，通常以毫秒或微秒为单位。这种表示方式具有跨平台可移植性，且易于理解，但其精度可能与底层硬件的精度不完全匹配。</p>
+<p>内核通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga208687de625e0036558343b4e66143d3"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_cycle_get_32()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#gae09f509d02bf75a7b45d2800d823bb3a"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_cycle_get_64()</span></code></a> API 提供“周期”计数。设计目标是让该计数器代表操作系统能向用户提供的最快的周期计数器（例如 CPU 周期计数器），并确保读取操作非常快。对计时极为敏感的应用程序代码可以通过轮询该计数器来获得最高精度。可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__timeutil__unit__apis.html#gafe3ef19636d5002350794fa01b480d16"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_hw_cycles_per_sec()</span></code></a> 获取该计数器的频率。在大多数平台上，该频率是一个运行时常量，其值为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</span></code></a>，在系统的整个运行期间保持不变。在系统定时器频率不固定的平台上，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__timeutil__unit__apis.html#gafe3ef19636d5002350794fa01b480d16"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_hw_cycles_per_sec()</span></code></a> 返回运行时的频率值，应用程序代码不得假定该频率始终不变。</p>
+<section id="runtime-system-timer-frequency">
+<h3>运行时系统定时器频率<a class="headerlink" href="#runtime-system-timer-frequency" title="链接到此标题。"></a></h3>
+<p>某些平台需要在运行时获取系统定时器频率，原因是定时器驱动需要从硬件读取时钟频率，或者定时器的时钟频率在系统启动后可能发生变化。</p>
+<p>支持在运行时更改当前系统定时器频率的平台必须启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_SYSTEM_CLOCK_HW_CYCLES_PER_SEC_RUNTIME_UPDATE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYSTEM_CLOCK_HW_CYCLES_PER_SEC_RUNTIME_UPDATE</span></code></a>，并执行以下操作：</p>
+<ul class="simple">
+<li><p>在时钟变更生效后调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_sys_clock_hw_cycles_per_sec_update()</span></code>。</p></li>
+<li><p>如果系统定时器驱动缓存了派生常量（例如每个时钟节拍的周期数），或需要在时钟发生变化时重新配置硬件，则应在定时器驱动中重写 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_sys_clock_hw_cycles_per_sec_update()</span></code>。</p></li>
+</ul>
+<p><code class="xref c c-func docutils literal notranslate"><span class="pre">z_sys_clock_hw_cycles_per_sec_update()</span></code> 的默认实现仅更新存储的频率值。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_SYSTEM_CLOCK_HW_CYCLES_PER_SEC_RUNTIME_UPDATE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYSTEM_CLOCK_HW_CYCLES_PER_SEC_RUNTIME_UPDATE</span></code></a> 使用单个 <strong>全局</strong> 值跟踪系统定时器频率。该选项与按 CPU 独立调频且不同 CPU 可能观察到不同系统定时器频率的配置不兼容。</p>
+<p>启用该选项后，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__timeutil__unit__apis.html#gafe3ef19636d5002350794fa01b480d16"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_hw_cycles_per_sec()</span></code></a> 和时间单位转换均使用当前的运行时频率值。</p>
+</div>
+<p>为实现异步计时，内核定义了“时钟节拍”（tick）的概念。时钟节拍是内核内部统一用于记录系统运行时间和管理超时的计数单位。应尽可能在时钟节拍边界触发中断，内核不记录不足一个节拍的时间。可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_SYS_CLOCK_TICKS_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_TICKS_PER_SEC</span></code></a> 配置时钟节拍频率。大多数硬件平台（支持任意设置中断超时时间的平台）的默认频率预计在 10 kHz 左右，而软件仿真平台和旧版驱动则采用较为传统的 100 Hz。</p>
+</section>
+<section id="conversion">
+<h3>单位转换<a class="headerlink" href="#conversion" title="链接到此标题。"></a></h3>
+<p>Zephyr 提供了涵盖各种时间单位转换组合的函数库，支持控制舍入方式。“ms”（毫秒）、“us”（微秒）、“tick”（时钟节拍）和“cyc”（时钟周期）这四种单位可相互转换。每种转换均支持三种舍入方式：“floor”（向下取整到最接近的输出单位）、“ceil”（向上取整）和“near”（舍入到最接近的整数）。此外，还可将输出精度指定为 32 位或 64 位。</p>
+<p>例如，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__timeutil__unit__apis.html#gac74a319bcb69cc714818413ae15af7a2"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_ms_to_ticks_ceil32()</span></code></a> 将输入的毫秒值转换为时钟节拍数，向上取整，并将结果截断为 32 位返回。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__timeutil__unit__apis.html#gad3376aa7ab36b6b7f5a1f9c9977cee4a"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_cyc_to_us_floor64()</span></code></a> 将测得的周期数转换为经过的微秒数，向下取整，并保留完整的 64 位精度。有关所有转换函数的完整列表，请参阅参考文档。</p>
+<p>在大多数平台上，如果各计数器的频率互为整数倍，且输出结果可容纳在一个机器字内，这些转换就会展开为包含 2 到 4 个操作的序列。只有在确有必要且明确要求时，才会使用全精度运算。</p>
+</section>
+</section>
+<section id="uptime">
+<span id="kernel-timing-uptime"></span><h2>系统运行时间<a class="headerlink" href="#uptime" title="链接到此标题。"></a></h2>
+<p>内核为应用程序维护系统运行时间计数。应用程序可随时通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#gae3e992cd3257c23d5b26d765fcbb2b69"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_get()</span></code></a> 获取自系统启动以来的运行时间，单位为毫秒。大多数需要跨平台移植的应用程序代码都适合使用此函数。</p>
+<p>内核内部使用 64 位整数记录时钟节拍数。对计时精度有较高要求且愿意自行转换为可移植的实际时间单位的应用程序，可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga8f143af2ee4ad42d9f7817ef161cbd13"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_ticks()</span></code></a> 获取该计数。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#gad748b2fe83b36884dc087b4af367de80"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_delta()</span></code></a> 可用于获取从参考时间到当前时刻经过的时间。该函数会将参考时间更新为当前系统运行时间，以便下次计算经过的时间。</p>
+</section>
+<section id="timeouts">
+<h2>超时<a class="headerlink" href="#timeouts" title="链接到此标题。"></a></h2>
+<p>Zephyr 内核提供了许多带有“超时”参数的 API。从概念上讲，该参数指示事件将发生的时间。例如：</p>
+<ul class="simple">
+<li><p>内核阻塞操作（如 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__semaphore__apis.html#gac71e2383c1920dddc45a561cacfef090"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__queue__apis.html#ga0a77d8556e7d253319275de034f01619"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_queue_get()</span></code></a>）可以指定超时时间。如果超时后仍无可用数据，例程将返回错误码。</p></li>
+<li><p>内核 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timer.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_timer</span></code></a> 对象必须为持续时间和周期指定延时值。</p></li>
+<li><p>内核 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__work__delayable.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_work_delayable</span></code></a> API 提供超时参数，用于指定何时将工作项加入系统工作队列。</p></li>
+</ul>
+<p>所有这些值都使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timeout__t.html"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 类型指定。这是一种不透明结构体类型，必须使用内核提供的超时宏之一进行初始化。最常用的宏 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga302af954e87b10a9b731f1ad07775e9f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_MSEC</span></code></a> 用于指定从当前时刻起经过多少毫秒后超时。</p>
+<p>对于相对超时，“当前时刻”的含义取决于上下文：</p>
+<ul class="simple">
+<li><p>在超时回调中设置相对超时时（例如，在传递给 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__timer__apis.html#ga318c846a740b901e5d56876a47ad7f61"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_timer_init()</span></code></a> 的到期函数或传递给 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__workqueue__apis.html#ga2876c5d82fb2340a093bc4d689a55465"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_work_init_delayable()</span></code></a> 的工作处理函数中），“当前时刻”是本次触发的超时事件原定的精确到期时刻，即使“实际时刻”已经晚于该时刻。这样，在一个定时器的回调中设置另一个定时器时，始终可以相对于前一个定时器的预定触发时刻精确计算时间偏移量，从而实现等间隔触发，避免随时间推移产生系统性时钟漂移。</p></li>
+<li><p>在应用程序上下文中设置超时时，“当前时刻”指内核收到超时值时 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga8f143af2ee4ad42d9f7817ef161cbd13"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_ticks()</span></code></a> 返回的值。</p></li>
+</ul>
+<p>其他超时初始化方式遵循上文所述的单位约定。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#gae2f3a80170afc5fbce0337cdf5a4ce4c"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NSEC()</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga91198e325210ec052a8308e642058c0b"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_USEC</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#gaeda983960bd25f1dba7a386ad720e395"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TICKS</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#gab41f59fd2b724cb1279e4f6821154b33"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_CYC()</span></code></a> 分别指定经过多少纳秒、微秒、时钟节拍和时钟周期后超时。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timeout__t.html"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 值的精度可配置，默认为 32 位。以时钟节拍以外的单位表示较大的系统运行时间计数时，计数回绕的处理会很复杂。因此，对于需要长时间运行且对时序敏感的应用程序，建议配置为使用 64 位超时类型。</p>
+<p>最后，还可以使用自系统启动起算的绝对时间指定超时。使用 <code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TIMEOUT_ABS_MS</span></code> 初始化的超时将在系统运行时间达到指定值时到期。该 API 也提供以纳秒、微秒、时钟周期和时钟节拍为单位的变体。</p>
+</section>
+<section id="timing-internals">
+<h2>计时内部机制<a class="headerlink" href="#timing-internals" title="链接到此标题。"></a></h2>
+<section id="timeout-queue">
+<h3>超时队列<a class="headerlink" href="#timeout-queue" title="链接到此标题。"></a></h3>
+<p>Zephyr 使用单个全局事件队列管理通过上述 API 指定的所有 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timeout__t.html"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 事件。请求事件的子系统提供回调函数指针，用于指定事件触发时要执行的操作，同时还提供一个 <code class="xref c c-struct docutils literal notranslate"><span class="pre">_timeout</span></code> 跟踪结构体。该结构体应嵌入子系统定义的数据结构中，例如 <code class="xref c c-struct docutils literal notranslate"><span class="pre">wait_q</span></code> 结构体或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/kernel_2thread_8h.html#a6379f5a1f19ffbc262a6877c4f6e3647"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_tid_t</span></code></a> 线程结构体。</p>
+<p>请注意，通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timeout__t.html"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 传入的各种单位的时间值仅在入队时转换一次，统一转换为时钟节拍。内核内部不会进行多次转换，因此无论事件数量有多少、超时时间有多长，都能保证时钟节拍级精度。</p>
+<p>构建时通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BACKEND"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BACKEND</span></code></a> 选择实现队列的数据结构。各后端仅共享前端逻辑（时钟节拍通报路径、SMP 重入处理以及相对超时和绝对超时的处理规则）。每个后端自行实现队列，因此系统集成者无需修改公共代码即可根据工作负载选择合适的数据结构。</p>
+<p>默认后端 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BACKEND_DLIST"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BACKEND_DLIST</span></code></a> 将事件存储在按到期时刻排序的双向链表中，每个事件都保存与前一事件到期时刻相差的时钟节拍数。插入操作的时间复杂度为 O(N)，其中 N 为待处理的超时事件数。典型系统中只有少量待处理的超时事件，插入开销很小，但当待处理事件较多时，扩展性较差。另外四种后端目前均处于实验阶段，通过增加内存开销或改变部分行为来提高大规模场景下的插入速度：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BACKEND_MINHEAP"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BACKEND_MINHEAP</span></code></a> 将事件存储在以绝对到期时刻为键的二叉最小堆中，插入和移除操作的时间复杂度均为 O(log N)。该后端要求使用 64 位时钟节拍计数（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_64BIT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_64BIT</span></code></a>）和固定容量的堆（容量由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_HEAP_MAX_ENTRIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_HEAP_MAX_ENTRIES</span></code></a> 指定，溢出会导致致命错误），且不保证在同一时钟节拍到期的超时事件按原顺序触发。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BACKEND_WHEEL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BACKEND_WHEEL</span></code></a> 采用分层时间轮。对于近期到期的事件，插入和移除操作的时间复杂度均为 O(1)，超出该范围的事件则存入有序溢出链表。该后端的单个事件内存开销和静态内存占用均为各后端中最大的，且不保证在同一时钟节拍到期的事件按原顺序触发。由于对下一次超时的预估时间受时间轮周期限制，该后端还会周期性唤醒处于无节拍空闲模式的 CPU，产生其他后端没有的额外功耗。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BACKEND_BUCKET"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BACKEND_BUCKET</span></code></a> 采用单层分桶差分链表，是时间轮的一种简化形式。在可调的近期时间窗口（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BUCKET_LISTS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BUCKET_LISTS</span></code></a>）内，插入操作的时间复杂度为 O(1)，超出该窗口的事件则存入有序溢出链表。该后端同样要求使用 64 位时钟节拍计数，但与时间轮不同，它能保持同一时钟节拍到期的事件的触发顺序，且不会增加空闲唤醒开销。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_BACKEND_SKIPLIST"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_BACKEND_SKIPLIST</span></code></a> 采用以绝对到期时刻为键的 Pugh 跳表。插入和移除操作的期望时间复杂度均为 O(log N)，无容量限制，在同一时钟节拍到期的事件按 FIFO 顺序触发。该后端要求使用 64 位时钟节拍计数。每个事件都存储 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_TIMEOUT_SKIPLIST_MAX_LEVEL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMEOUT_SKIPLIST_MAX_LEVEL</span></code></a> 个前向指针，因此单个事件的 RAM 占用高于差分链表或最小堆。</p></li>
+</ul>
+<p>非默认后端适用于同时存在大量超时事件的系统，尤其适用于大量事件集中在近期到期的情况。对于大多数应用程序，差分链表仍是合适的默认选择。</p>
+</section>
+<section id="timer-drivers">
+<h3>定时器驱动<a class="headerlink" href="#timer-drivers" title="链接到此标题。"></a></h3>
+<p>内核的时钟节拍级计时由定时器驱动负责。有关驱动接口及其运行时使用的锁机制，请参阅 <a class="reference internal" href="system_timer_drivers.html#system-timer-drivers"><span class="std std-ref">系统定时器驱动</span></a>。</p>
+</section>
+<section id="time-slicing">
+<h3>时间片轮转<a class="headerlink" href="#time-slicing" title="链接到此标题。"></a></h3>
+<p>计时子系统的一项辅助任务是为调度器提供时钟节拍计数器，以实现线程时间片轮转。线程时间片不能用超时值表示，因为它没有全局统一的到期时刻，而是每个 CPU 各自维护的值，在 SMP 环境中需要在每个 CPU 上独立跟踪。</p>
+<p>由于可能没有其他硬件可用于驱动时间片轮转，Zephyr 会复用现有的定时器驱动。这意味着，当调度器正在运行采用时间片轮转的线程时，传递给 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga48b323a58eb10bcb05eba2c273a47181"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_set_timeout()</span></code></a> 的值可能会被限制为比距下一次超时的时间更小的值。</p>
+</section>
+<section id="subsystems-that-keep-millisecond-apis">
+<h3>保留毫秒级 API 的子系统<a class="headerlink" href="#subsystems-that-keep-millisecond-apis" title="链接到此标题。"></a></h3>
+<p>一般而言，这类代码的移植方式与应用程序代码相同。子系统可以按需处理用户传入的毫秒值，在将其传递给内核时再使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga302af954e87b10a9b731f1ad07775e9f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_MSEC()</span></code></a> 转换为内核超时值。</p>
+<p>这种做法的代价是无法使用新功能，例如更高精度的超时构造宏或绝对超时。不过，对于许多需求简单的子系统，这一限制或许可以接受。</p>
+<p>一个需要特别处理的情况是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>。过去某些子系统的毫秒级 API 可以接受该值，但现在已无法接受，因为它不再是整数类型。这类代码需要改用其他整数常量表示“永久等待”。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga3d9541cfe2e8395af66d186efa77362f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 也存在相同的类型安全问题，不过它在数值上一直等于零，因此移植时直接使用零即可。</p>
+</section>
+<section id="subsystems-using-k-timeout-t">
+<h3>使用 <code class="docutils literal notranslate"><span class="pre">k_timeout_t</span></code> 的子系统<a class="headerlink" href="#subsystems-using-k-timeout-t" title="链接到此标题。"></a></h3>
+<p>理想情况下，接受“超时”参数来指定等待时间的代码应尽可能使用内核原生的超时抽象类型。但 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timeout__t.html"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 是不透明类型，应用程序必须先进行转换才能查看其值。</p>
+<p>有些转换很简单。如果代码需要判断超时值是否为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>，只需使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga9abf00b34e16ab7ad0883603b6778b1b"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TIMEOUT_EQ()</span></code></a> 宏比较这两个不透明结构体是否相等，并在相等时执行特殊处理。</p>
+<p>更复杂的情况是，子系统收到超时值后，需要在循环中等待超时，同时执行一些处理，而这些处理可能需要多次调用底层内核的阻塞操作。以下面的设计为例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">my_wait_for_event</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">my_subsys</span><span class="w"> </span><span class="o">*</span><span class="n">obj</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">timeout_in_ms</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_uptime_get_32</span><span class="p">();</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">is_event_complete</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* Wait for notification of state change */</span>
+<span class="w">        </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">obj</span><span class="o">-&gt;</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="n">timeout_in_ms</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* Subtract elapsed time */</span>
+<span class="w">        </span><span class="n">timeout_in_ms</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="p">(</span><span class="n">k_uptime_get_32</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>这段代码需要直接查看超时值，而现在已无法这样做。针对这种情况，新 API 提供了两个内部例程 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga509cf4599c1f162c97540743e8c21d33"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_calc()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga6f6d06ef8c13e2fa54c63831fc00ecaa"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_timeout()</span></code></a>，用于在任意超时值与时间点之间进行双向转换。时间点以超时到期时的系统运行时钟节拍计数表示。因此，这类循环可以写成如下形式：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">my_wait_for_event</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">my_subsys</span><span class="w"> </span><span class="o">*</span><span class="n">obj</span><span class="p">,</span><span class="w"> </span><span class="n">k_timeout_t</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Compute the end time from the timeout */</span>
+<span class="w">    </span><span class="n">k_timepoint_t</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_timepoint_calc</span><span class="p">(</span><span class="n">timeout</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">do</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">is_event_complete</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* Update timeout with remaining time */</span>
+<span class="w">        </span><span class="n">timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_timepoint_timeout</span><span class="p">(</span><span class="n">end</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* Wait for notification of state change */</span>
+<span class="w">        </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">obj</span><span class="o">-&gt;</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">K_TIMEOUT_EQ</span><span class="p">(</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>请注意，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga509cf4599c1f162c97540743e8c21d33"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_calc()</span></code></a> 接受特殊值 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga3d9541cfe2e8395af66d186efa77362f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a>，对绝对超时和常规超时的处理方式相同。反过来，如果创建时间点时使用了上述特殊值，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga6f6d06ef8c13e2fa54c63831fc00ecaa"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_timeout()</span></code></a> 可能会返回相应的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga3d9541cfe2e8395af66d186efa77362f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a>。如果该时间点已过，也会返回后者。对于简单情况，还可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga87d0d7a0f7bcdcc8c4909962eac12985"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_expired()</span></code></a>。</p>
+<p>子系统使用这些例程时仍需注意。相对超时需要以某个“当前时刻”为基准来解释，这里的基准是调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga509cf4599c1f162c97540743e8c21d33"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_calc()</span></code></a> 的时刻。但用户期望的基准是将超时值传给子系统的时刻。因此，务必只调用一次此函数，并使调用时刻尽可能接近用户代码创建超时值的时刻。不应对先前保存的超时值使用此函数，也绝不能在循环中反复调用它。</p>
+<section id="api-reference">
+<h4>API 参考<a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h4>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html"><span class="pre">clock_apis</span></a></dt>
+</dl>
+
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

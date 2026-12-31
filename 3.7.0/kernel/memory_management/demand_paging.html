@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>按需分页 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/memory_management/demand_paging.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="虚拟内存" href="virtual_memory.html" />
+    <link rel="prev" title="内存块分配器" href="sys_mem_blocks.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/memory_management/demand_paging.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/memory_management/demand_paging"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">内存管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="heap.html">内存堆</a></li>
+<li class="toctree-l3"><a class="reference internal" href="shared_multi_heap.html">共享多堆</a></li>
+<li class="toctree-l3"><a class="reference internal" href="slabs.html">内存块（Memory Slab）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sys_mem_blocks.html">内存块分配器</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">按需分页</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#terminology">术语</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#paging-statistics">分页统计信息</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#eviction-algorithm">页面置换算法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#backing-store">后备存储</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="virtual_memory.html">虚拟内存</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">内存管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>按需分页</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/memory_management/demand_paging.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/memory_management/demand_paging.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/memory_management/demand_paging&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/memory_management/demand_paging%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="demand-paging">
+<span id="memory-management-api-demand-paging"></span><h1>按需分页<a class="headerlink" href="#demand-paging" title="Link to this heading"></a></h1>
+<p>按需分页机制仅在当前执行上下文需要数据时，才将其调入物理内存。从概念上讲，物理内存划分为多个大小为一页的页框，用于存放数据。</p>
+<ul class="simple">
+<li><p>当处理器尝试访问数据时，如果数据页已位于某个页框中，程序便会继续执行，不会中断。</p></li>
+<li><p>当处理器尝试访问不在任何页框中的数据页时，就会发生缺页异常。如果有空闲页框，分页代码会将相应的数据页从后备存储调入物理内存。如果没有空闲页框，则调用页面置换算法选择一个数据页换出，从而腾出一个页框供新数据调入。如果选中的数据页自首次调入后经过修改，则将数据写回后备存储。如果数据页未经修改，或已写回后备存储，则视为已换出，相应的页框随即空闲。随后，分页代码调用后备存储来调入请求的数据所在的数据页。后备存储将该数据页复制到空闲页框中。此时，数据页已位于物理内存中，程序可以继续执行。</p></li>
+</ul>
+<p>可以使用 <a class="reference internal" href="#c.k_mem_page_in" title="k_mem_page_in"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_page_in()</span></code></a> 和 <a class="reference internal" href="#c.k_mem_page_out" title="k_mem_page_out"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_page_out()</span></code></a> 手动调入和换出页面。使用 <a class="reference internal" href="#c.k_mem_page_in" title="k_mem_page_in"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_page_in()</span></code></a> 可以提前调入预计很快就会用到的数据页。由于这些数据页已位于物理内存中，因此可以尽量减少缺页异常次数，从而降低延迟。使用 <a class="reference internal" href="#c.k_mem_page_out" title="k_mem_page_out"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_page_out()</span></code></a> 可以换出预计在较长时间内不会访问的数据页。这样可以释放页框，使分页代码在下次调入页面时无需调用页面置换算法，从而加快调入速度。</p>
+<section id="terminology">
+<h2>术语<a class="headerlink" href="#terminology" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt>数据页</dt><dd><p>数据页是大小为一页的数据区域。它可以位于页框中，也可以被换出到某个后备存储中。始终可以通过虚拟地址在 CPU 的页表（或等效结构）中查找其位置。其数据类型始终为 <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">*</span></code>，在进行指针运算时，某些情况下也会使用 <code class="docutils literal notranslate"><span class="pre">uint8_t</span> <span class="pre">*</span></code>。</p>
+</dd>
+<dt>页框</dt><dd><p>页框是 RAM 中大小为一页的物理内存区域，用于存放数据页。页框始终通过物理地址标识。Zephyr 约定使用 <code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code> 表示物理地址。每个页框都有一个 <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">k_mem_page_frame</span></code> 实例，用于存储元数据。各页框的标志如下：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_PAGE_FRAME_FREE</span></code> 表示页框未使用，且位于空闲页框链表中。设置此标志后，其他所有标志均无意义，且不得修改。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_PAGE_FRAME_PINNED</span></code> 表示页框已固定在内存中，绝不应换出。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_PAGE_FRAME_RESERVED</span></code> 表示物理页由硬件保留，完全不可使用。</p></li>
+<li><p>物理页映射到虚拟内存地址时，会设置 <code class="docutils literal notranslate"><span class="pre">K_MEM_PAGE_FRAME_MAPPED</span></code> 标志。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_PAGE_FRAME_BUSY</span></code> 表示页框当前正参与页面调入或换出操作。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_PAGE_FRAME_BACKED</span></code> 表示后备存储中有一份与页框内容一致的干净副本。</p></li>
+</ul>
+</dd>
+<dt>K_MEM_SCRATCH_PAGE</dt><dd><p>提供给后备存储的特殊页面的虚拟地址，用于将数据页从 <code class="docutils literal notranslate"><span class="pre">k_MEM_SCRATCH_PAGE</span></code> 复制到指定位置，或将数据页从给定位置复制到 <code class="docutils literal notranslate"><span class="pre">K_MEM_SCRATCH_PAGE</span></code>。该页面用作页面调入和换出操作的中间页。此临时页必须映射为可读写，以便后备存储代码访问。然而，数据页本身在虚拟地址空间中可能仅映射为只读。如果将该数据页直接提供给后备存储，就必须将其重新映射为可读写。这会带来安全隐患，因为应用程序的其他部分也可以写入该数据页。</p>
+</dd>
+</dl>
+</section>
+<section id="paging-statistics">
+<h2>分页统计信息<a class="headerlink" href="#paging-statistics" title="Link to this heading"></a></h2>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS</span></code></a> 后，可以通过调用以下函数获取分页统计信息：</p>
+<ul class="simple">
+<li><p>通过 <a class="reference internal" href="#c.k_mem_paging_stats_get" title="k_mem_paging_stats_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_stats_get()</span></code></a> 获取总体统计信息</p></li>
+<li><p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DEMAND_PAGING_THREAD_STATS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DEMAND_PAGING_THREAD_STATS</span></code></a> 后，通过 <a class="reference internal" href="#c.k_mem_paging_thread_stats_get" title="k_mem_paging_thread_stats_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_thread_stats_get()</span></code></a> 获取各线程的统计信息</p></li>
+<li><p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM</span></code></a> 并定义 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DEMAND_PAGING_TIMING_HISTOGRAM_NUM_BINS</span></code></a> 后，可以获取执行时间直方图。请注意，计时结果在很大程度上取决于体系结构、SoC 或开发板。强烈建议针对具体应用程序定义 <code class="docutils literal notranslate"><span class="pre">k_mem_paging_eviction_histogram_bounds[]</span></code> 和 <code class="docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_histogram_bounds[]</span></code>。</p>
+<ul>
+<li><p>通过 <a class="reference internal" href="#c.k_mem_paging_histogram_eviction_get" title="k_mem_paging_histogram_eviction_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_histogram_eviction_get()</span></code></a> 获取页面置换算法的执行时间直方图</p></li>
+<li><p>通过 <a class="reference internal" href="#c.k_mem_paging_histogram_backing_store_page_in_get" title="k_mem_paging_histogram_backing_store_page_in_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_histogram_backing_store_page_in_get()</span></code></a> 获取后备存储调入页面的执行时间直方图</p></li>
+<li><p>通过 <a class="reference internal" href="#c.k_mem_paging_histogram_backing_store_page_out_get" title="k_mem_paging_histogram_backing_store_page_out_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_histogram_backing_store_page_out_get()</span></code></a> 获取后备存储调出页面的执行时间直方图</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="eviction-algorithm">
+<h2>页面置换算法<a class="headerlink" href="#eviction-algorithm" title="Link to this heading"></a></h2>
+<p>页面置换算法用于确定可换出的数据页及其对应的页框，以便为下一次页面换入操作腾出一个页框。内核分页代码会调用以下两个函数：</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#c.k_mem_paging_eviction_init" title="k_mem_paging_eviction_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_eviction_init()</span></code></a> 用于初始化页面置换算法。该函数在 <code class="docutils literal notranslate"><span class="pre">POST_KERNEL</span></code> 阶段调用。</p></li>
+<li><p><a class="reference internal" href="#c.k_mem_paging_eviction_select" title="k_mem_paging_eviction_select"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_eviction_select()</span></code></a> 用于选择要置换的数据页。该函数通过写入参数 <code class="docutils literal notranslate"><span class="pre">dirty</span></code> 告知调用者所选数据页自首次调入以来是否被修改过。如果函数返回时 <code class="docutils literal notranslate"><span class="pre">dirty</span></code> 位已置位，分页代码会通知后备存储将数据页写回存储介质，从而更新其内容。该函数返回指向所选数据页对应页框的指针。</p></li>
+</ul>
+<p>目前已实现一个 NRU（最近未使用）页面置换算法作为示例。该算法非常简单，根据各数据页是否被访问过和修改过对其分级，再根据分级结果选择要换出的页面。</p>
+<p>要实现新的页面置换算法，必须实现上述两个函数。</p>
+</section>
+<section id="backing-store">
+<h2>后备存储<a class="headerlink" href="#backing-store" title="Link to this heading"></a></h2>
+<p>后备存储负责在数据页对应的页框与存储介质之间调入和调出数据页。必须实现以下函数：</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#c.k_mem_paging_backing_store_init" title="k_mem_paging_backing_store_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_init()</span></code></a> 在 <code class="docutils literal notranslate"><span class="pre">POST_KERNEL</span></code> 阶段调用，用于初始化后备存储。</p></li>
+<li><p><a class="reference internal" href="#c.k_mem_paging_backing_store_location_get" title="k_mem_paging_backing_store_location_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_location_get()</span></code></a> 用于预留一个后备存储位置，以便调出数据页。随后将此 <code class="docutils literal notranslate"><span class="pre">location</span></code> 令牌传递给 <a class="reference internal" href="#c.k_mem_paging_backing_store_page_out" title="k_mem_paging_backing_store_page_out"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_page_out()</span></code></a> 以执行实际的页面调出操作。</p></li>
+<li><p><a class="reference internal" href="#c.k_mem_paging_backing_store_location_free" title="k_mem_paging_backing_store_location_free"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_location_free()</span></code></a> 用于释放后备存储位置（由 <code class="docutils literal notranslate"><span class="pre">location</span></code> 令牌标识），以便后续页面调出操作使用。</p></li>
+<li><p><a class="reference internal" href="#c.k_mem_paging_backing_store_page_in" title="k_mem_paging_backing_store_page_in"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_page_in()</span></code></a> 将数据页从所提供的 <code class="docutils literal notranslate"><span class="pre">location</span></code> 令牌关联的后备存储位置复制到 <code class="docutils literal notranslate"><span class="pre">K_MEM_SCRATCH_PAGE</span></code> 指向的页面。</p></li>
+<li><p><a class="reference internal" href="#c.k_mem_paging_backing_store_page_out" title="k_mem_paging_backing_store_page_out"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_page_out()</span></code></a> 将数据页从 <code class="docutils literal notranslate"><span class="pre">K_MEM_SCRATCH_PAGE</span></code> 复制到所提供的 <code class="docutils literal notranslate"><span class="pre">location</span></code> 令牌关联的后备存储位置。</p></li>
+<li><p><a class="reference internal" href="#c.k_mem_paging_backing_store_page_finalize" title="k_mem_paging_backing_store_page_finalize"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_page_finalize()</span></code></a> 在 <a class="reference internal" href="#c.k_mem_paging_backing_store_page_in" title="k_mem_paging_backing_store_page_in"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_page_in()</span></code></a> 之后调用，以便更新页框结构体中的内部管理信息。该函数可以不执行任何操作。</p></li>
+</ul>
+<p>要实现新的后备存储，必须实现上述函数。根据需要，可将 <a class="reference internal" href="#c.k_mem_paging_backing_store_page_finalize" title="k_mem_paging_backing_store_page_finalize"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_paging_backing_store_page_finalize()</span></code></a> 实现为空函数。</p>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mem-demand-paging"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Demand</span> <span class="pre">Paging</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_page_out">
+<span class="target" id="group__mem-demand-paging_1ga0b18037209b4d8b5964bd9a1d760f703"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_page_out</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_page_out" title="Link to this definition"></a><br /></dt>
+<dd><p>Evict a page-aligned virtual memory region to the backing store. </p>
+<p>Useful if it is known that a memory region will not be used for some time. All the data pages within the specified region will be evicted to the backing store if they weren’t already, with their associated page frames marked as available for mappings or page-ins.</p>
+<p>None of the associated page frames mapped to the provided region should be pinned.</p>
+<p>Note that there are no guarantees how long these pages will be evicted, they could take page faults immediately.</p>
+<p>If CONFIG_DEMAND_PAGING_ALLOW_IRQ is enabled, this function may not be called by ISRs as the backing store may be in-use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>addr</strong> – Base page-aligned virtual address </p></li>
+<li><p><strong>size</strong> – Page-aligned data region size </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Success </p></li>
+<li><p><strong>-ENOMEM</strong> – Insufficient space in backing store to satisfy request. The region may be partially paged out. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_page_in">
+<span class="target" id="group__mem-demand-paging_1gab36c36a4e230677d2090514f7a34b408"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_page_in</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_page_in" title="Link to this definition"></a><br /></dt>
+<dd><p>Load a virtual data region into memory. </p>
+<p>After the function completes, all the page frames associated with this function will be paged in. However, they are not guaranteed to stay there. This is useful if the region is known to be used soon.</p>
+<p>If CONFIG_DEMAND_PAGING_ALLOW_IRQ is enabled, this function may not be called by ISRs as the backing store may be in-use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>addr</strong> – Base page-aligned virtual address </p></li>
+<li><p><strong>size</strong> – Page-aligned data region size </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_pin">
+<span class="target" id="group__mem-demand-paging_1ga5f2d422edde7d366e81a870ce057589f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_pin</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_pin" title="Link to this definition"></a><br /></dt>
+<dd><p>Pin an aligned virtual data region, paging in as necessary. </p>
+<p>After the function completes, all the page frames associated with this region will be resident in memory and pinned such that they stay that way. This is a stronger version of z_mem_page_in().</p>
+<p>If CONFIG_DEMAND_PAGING_ALLOW_IRQ is enabled, this function may not be called by ISRs as the backing store may be in-use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>addr</strong> – Base page-aligned virtual address </p></li>
+<li><p><strong>size</strong> – Page-aligned data region size </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_unpin">
+<span class="target" id="group__mem-demand-paging_1ga3278aae5e24733c722b7d83c4b17dab3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_unpin</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_unpin" title="Link to this definition"></a><br /></dt>
+<dd><p>Un-pin an aligned virtual data region. </p>
+<p>After the function completes, all the page frames associated with this region will be no longer marked as pinned. This does not evict the region, follow this with z_mem_page_out() if you need that.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>addr</strong> – Base page-aligned virtual address </p></li>
+<li><p><strong>size</strong> – Page-aligned data region size </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_get">
+<span class="target" id="group__mem-demand-paging_1ga52ad88e0c0eed2aa27331bfd4707b7ec"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_stats_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_mem_paging_stats_t" title="k_mem_paging_stats_t"><span class="n"><span class="pre">k_mem_paging_stats_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">stats</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_stats_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the paging statistics since system startup. </p>
+<p>This populates the paging statistics struct being passed in as argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stats</strong> – <strong>[inout]</strong> Paging statistics struct to be filled. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_thread_stats_get">
+<span class="target" id="group__mem-demand-paging_1gafad6b39cb2faf3bb416cd4d3faaa8d8c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_thread_stats_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../services/threads/index.html#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_mem_paging_stats_t" title="k_mem_paging_stats_t"><span class="n"><span class="pre">k_mem_paging_stats_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">stats</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_thread_stats_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the paging statistics since system startup for a thread. </p>
+<p>This populates the paging statistics struct being passed in as argument for a particular thread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – <strong>[in]</strong> Thread </p></li>
+<li><p><strong>stats</strong> – <strong>[inout]</strong> Paging statistics struct to be filled. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_histogram_eviction_get">
+<span class="target" id="group__mem-demand-paging_1gaec64d019d819b00c7bc3804aac269199"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_histogram_eviction_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_mem_paging_histogram_t" title="k_mem_paging_histogram_t"><span class="n"><span class="pre">k_mem_paging_histogram_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">hist</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_histogram_eviction_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the eviction timing histogram. </p>
+<p>This populates the timing histogram struct being passed in as argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hist</strong> – <strong>[inout]</strong> Timing histogram struct to be filled. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_histogram_backing_store_page_in_get">
+<span class="target" id="group__mem-demand-paging_1ga1da0a643e8f85f98e29288e441a37dfa"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_histogram_backing_store_page_in_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_mem_paging_histogram_t" title="k_mem_paging_histogram_t"><span class="n"><span class="pre">k_mem_paging_histogram_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">hist</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_histogram_backing_store_page_in_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the backing store page-in timing histogram. </p>
+<p>This populates the timing histogram struct being passed in as argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hist</strong> – <strong>[inout]</strong> Timing histogram struct to be filled. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_histogram_backing_store_page_out_get">
+<span class="target" id="group__mem-demand-paging_1gae4f80d14f88a46ddb9aeb7afba861864"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_histogram_backing_store_page_out_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_mem_paging_histogram_t" title="k_mem_paging_histogram_t"><span class="n"><span class="pre">k_mem_paging_histogram_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">hist</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_histogram_backing_store_page_out_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the backing store page-out timing histogram. </p>
+<p>This populates the timing histogram struct being passed in as argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hist</strong> – <strong>[inout]</strong> Timing histogram struct to be filled. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t">
+<span class="target" id="structk__mem__paging__stats__t"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_stats_t</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;demand_paging.h&gt;</em></div>
+<p>Paging Statistics. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t.cnt">
+<span class="target" id="structk__mem__paging__stats__t_1a3daad63e37d200f44d88c3d4e49f361a"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">long</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cnt</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t.cnt" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of page faults. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t.irq_locked">
+<span class="target" id="structk__mem__paging__stats__t_1aa762731df50fc81d08beb3628f9dbd71"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">long</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">irq_locked</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t.irq_locked" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of page faults with IRQ locked. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t.irq_unlocked">
+<span class="target" id="structk__mem__paging__stats__t_1a2c2183c1679ae158bdd232fa1fdeb250"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">long</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">irq_unlocked</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t.irq_unlocked" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of page faults with IRQ unlocked. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t.in_isr">
+<span class="target" id="structk__mem__paging__stats__t_1a210c83357c14a06fbd69b0cf2263fbb6"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">long</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">in_isr</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t.in_isr" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of page faults while in ISR. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t.clean">
+<span class="target" id="structk__mem__paging__stats__t_1a7b421897b3125d1a44284ca964ef1f66"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">long</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">clean</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t.clean" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of clean pages selected for eviction. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_mem_paging_stats_t.dirty">
+<span class="target" id="structk__mem__paging__stats__t_1a4f8523c0e78c8de1e2443a194e875609"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">long</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dirty</span></span></span><a class="headerlink" href="#c.k_mem_paging_stats_t.dirty" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of dirty pages selected for eviction. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_mem_paging_histogram_t">
+<span class="target" id="structk__mem__paging__histogram__t"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_histogram_t</span></span></span><a class="headerlink" href="#c.k_mem_paging_histogram_t" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;demand_paging.h&gt;</em></div>
+<p>Paging Statistics Histograms. </p>
+</dd></dl>
+
+</dd></dl>
+
+<section id="eviction-algorithm-apis">
+<h3>页面置换算法 API<a class="headerlink" href="#eviction-algorithm-apis" title="Link to this heading"></a></h3>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mem-demand-paging-eviction"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Eviction</span> <span class="pre">Algorithm</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Eviction algorithm APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_eviction_add">
+<span class="target" id="group__mem-demand-paging-eviction_1ga6bb19be3098cc839ae3f6e9528598867"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_eviction_add</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_mem_page_frame</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_eviction_add" title="Link to this definition"></a><br /></dt>
+<dd><p>Submit a page frame for eviction candidate tracking. </p>
+<p>The kernel will invoke this to tell the eviction algorithm the provided page frame may be considered as a potential eviction candidate.</p>
+<p>This function will never be called before the initial <a class="reference internal" href="#group__mem-demand-paging-eviction_1ga68dcfc0e5374de2c8ad7b9fe4e65c4f4"><span class="std std-ref">k_mem_paging_eviction_init()</span></a>.</p>
+<p>This function is invoked with interrupts locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pf</strong> – <strong>[in]</strong> The page frame to add </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_eviction_remove">
+<span class="target" id="group__mem-demand-paging-eviction_1ga16a4df904cc7a9641d06741ed589949d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_eviction_remove</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_mem_page_frame</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_eviction_remove" title="Link to this definition"></a><br /></dt>
+<dd><p>Remove a page frame from potential eviction candidates. </p>
+<p>The kernel will invoke this to tell the eviction algorithm the provided page frame may no longer be considered as a potential eviction candidate.</p>
+<p>This function will only be called with page frames that were submitted using <a class="reference internal" href="#group__mem-demand-paging-eviction_1ga6bb19be3098cc839ae3f6e9528598867"><span class="std std-ref">k_mem_paging_eviction_add()</span></a> beforehand.</p>
+<p>This function is invoked with interrupts locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pf</strong> – <strong>[in]</strong> The page frame to remove </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_eviction_accessed">
+<span class="target" id="group__mem-demand-paging-eviction_1ga228747c10bfd8816aec59fddf0e3a224"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_eviction_accessed</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">phys</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_eviction_accessed" title="Link to this definition"></a><br /></dt>
+<dd><p>Process a page frame as being newly accessed. </p>
+<p>The architecture-specific memory fault handler will invoke this to tell the eviction algorithm the provided physical address belongs to a page frame being accessed and such page frame should become unlikely to be considered as the next eviction candidate.</p>
+<p>This function is invoked with interrupts locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>phys</strong> – <strong>[in]</strong> The physical address being accessed </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_eviction_select">
+<span class="target" id="group__mem-demand-paging-eviction_1gaadbb4eb56c239f800daf995e6673ae1d"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_mem_page_frame</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_eviction_select</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dirty</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_eviction_select" title="Link to this definition"></a><br /></dt>
+<dd><p>Select a page frame for eviction. </p>
+<p>The kernel will invoke this to choose a page frame to evict if there are no free page frames. It is not guaranteed that the returned page frame will actually be evicted. If it is then the kernel will call <a class="reference internal" href="#group__mem-demand-paging-eviction_1ga16a4df904cc7a9641d06741ed589949d"><span class="std std-ref">k_mem_paging_eviction_remove()</span></a> with it.</p>
+<p>This function will never be called before the initial <a class="reference internal" href="#group__mem-demand-paging-eviction_1ga68dcfc0e5374de2c8ad7b9fe4e65c4f4"><span class="std std-ref">k_mem_paging_eviction_init()</span></a>.</p>
+<p>This function is invoked with interrupts locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dirty</strong> – <strong>[out]</strong> Whether the page to evict is dirty </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The page frame to evict </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_eviction_init">
+<span class="target" id="group__mem-demand-paging-eviction_1ga68dcfc0e5374de2c8ad7b9fe4e65c4f4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_eviction_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_eviction_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialization function. </p>
+<p>Called at POST_KERNEL to perform any necessary initialization tasks for the eviction algorithm. <a class="reference internal" href="#group__mem-demand-paging-eviction_1gaadbb4eb56c239f800daf995e6673ae1d"><span class="std std-ref">k_mem_paging_eviction_select()</span></a> is guaranteed to never be called until this has returned, and this will only be called once. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="backing-store-apis">
+<h3>后备存储 API<a class="headerlink" href="#backing-store-apis" title="Link to this heading"></a></h3>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mem-demand-paging-backing-store"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Backing</span> <span class="pre">Store</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Backing store APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_backing_store_location_get">
+<span class="target" id="group__mem-demand-paging-backing-store_1ga1192487fdc8d63c025de42162fb204cd"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_backing_store_location_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_mem_page_frame</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pf</span></span>, <span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">location</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">page_fault</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_backing_store_location_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Reserve or fetch a storage location for a data page loaded into a page frame. </p>
+<p>The returned location token must be unique to the mapped virtual address. This location will be used in the backing store to page out data page contents for later retrieval. The location value must be page-aligned.</p>
+<p>This function may be called multiple times on the same data page. If its page frame has its K_MEM_PAGE_FRAME_BACKED bit set, it is expected to return the previous backing store location for the data page containing a cached clean copy. This clean copy may be updated on page-out, or used to discard clean pages without needing to write out their contents.</p>
+<p>If the backing store is full, some other backing store location which caches a loaded data page may be selected, in which case its associated page frame will have the K_MEM_PAGE_FRAME_BACKED bit cleared (as it is no longer cached).</p>
+<p>k_mem_page_frame_to_virt(pf) will indicate the virtual address the page is currently mapped to. Large, sparse backing stores which can contain the entire address space may simply generate location tokens purely as a function of that virtual address with no other management necessary.</p>
+<p>This function distinguishes whether it was called on behalf of a page fault. A free backing store location must always be reserved in order for page faults to succeed. If the page_fault parameter is not set, this function should return -ENOMEM even if one location is available.</p>
+<p>This function is invoked with interrupts locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pf</strong> – Virtual address to obtain a storage location </p></li>
+<li><p><strong>location</strong> – <strong>[out]</strong> storage location token </p></li>
+<li><p><strong>page_fault</strong> – Whether this request was for a page fault </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 Success </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-ENOMEM Backing store is full </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_backing_store_location_free">
+<span class="target" id="group__mem-demand-paging-backing-store_1ga6ad421ad5671d9df3d96e03361f672e8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_backing_store_location_free</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">location</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_backing_store_location_free" title="Link to this definition"></a><br /></dt>
+<dd><p>Free a backing store location. </p>
+<p>Any stored data may be discarded, and the location token associated with this address may be re-used for some other data page.</p>
+<p>This function is invoked with interrupts locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>location</strong> – Location token to free </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_backing_store_page_out">
+<span class="target" id="group__mem-demand-paging-backing-store_1ga51f663e0a8c31367082e78097359af6d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_backing_store_page_out</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">location</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_backing_store_page_out" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy a data page from K_MEM_SCRATCH_PAGE to the specified location. </p>
+<p>Immediately before this is called, K_MEM_SCRATCH_PAGE will be mapped read-write to the intended source page frame for the calling context.</p>
+<p>Calls to this and <a class="reference internal" href="#group__mem-demand-paging-backing-store_1ga9becb4908cc7840ece93a2360692962d"><span class="std std-ref">k_mem_paging_backing_store_page_in()</span></a> will always be serialized, but interrupts may be enabled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>location</strong> – Location token for the data page, for later retrieval </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_backing_store_page_in">
+<span class="target" id="group__mem-demand-paging-backing-store_1ga9becb4908cc7840ece93a2360692962d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_backing_store_page_in</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">location</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_backing_store_page_in" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy a data page from the provided location to K_MEM_SCRATCH_PAGE. </p>
+<p>Immediately before this is called, K_MEM_SCRATCH_PAGE will be mapped read-write to the intended destination page frame for the calling context.</p>
+<p>Calls to this and <a class="reference internal" href="#group__mem-demand-paging-backing-store_1ga51f663e0a8c31367082e78097359af6d"><span class="std std-ref">k_mem_paging_backing_store_page_out()</span></a> will always be serialized, but interrupts may be enabled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>location</strong> – Location token for the data page </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_backing_store_page_finalize">
+<span class="target" id="group__mem-demand-paging-backing-store_1ga8d4bd3ea311fd873413d0477e8deb464"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_backing_store_page_finalize</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_mem_page_frame</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pf</span></span>, <span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">location</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_backing_store_page_finalize" title="Link to this definition"></a><br /></dt>
+<dd><p>Update internal accounting after a page-in. </p>
+<p>This is invoked after <a class="reference internal" href="#group__mem-demand-paging-backing-store_1ga9becb4908cc7840ece93a2360692962d"><span class="std std-ref">k_mem_paging_backing_store_page_in()</span></a> and interrupts have been* re-locked, making it safe to access the k_mem_page_frame data. The location value will be the same passed to <a class="reference internal" href="#group__mem-demand-paging-backing-store_1ga9becb4908cc7840ece93a2360692962d"><span class="std std-ref">k_mem_paging_backing_store_page_in()</span></a>.</p>
+<p>The primary use-case for this is to update custom fields for the backing store in the page frame, to reflect where the data should be evicted to if it is paged out again. This may be a no-op in some implementations.</p>
+<p>If the backing store caches paged-in data pages, this is the appropriate time to set the K_MEM_PAGE_FRAME_BACKED bit. The kernel only skips paging out clean data pages if they are noted as clean in the page tables and the K_MEM_PAGE_FRAME_BACKED bit is set in their associated page frame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pf</strong> – Page frame that was loaded in </p></li>
+<li><p><strong>location</strong> – Location of where the loaded data page was retrieved </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_paging_backing_store_init">
+<span class="target" id="group__mem-demand-paging-backing-store_1ga7ff441f23619b2678bfb72559d5bd592"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_paging_backing_store_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_paging_backing_store_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Backing store initialization function. </p>
+<p>The implementation may expect to receive page in/out calls as soon as this returns, but not before that. Called at POST_KERNEL.</p>
+<p>This function is expected to do two things:<ul class="simple">
+<li><p>Initialize any internal data structures and accounting for the backing store.</p></li>
+<li><p>If the backing store already contains all or some loaded kernel data pages at boot time, K_MEM_PAGE_FRAME_BACKED should be appropriately set for their associated page frames, and any internal accounting set up appropriately. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

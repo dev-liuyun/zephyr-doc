@@ -1,0 +1,755 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zperf 确定性环回吞吐量（qemu_x86 + icount） &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/samples/net/zperf/README-loopback-icount.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Dining Philosophers" href="../../philosophers/README.html" />
+    <link rel="prev" title="zperf: Network Traffic Generator" href="README.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/samples/net/zperf/README-loopback-icount.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/samples/net/zperf/README-loopback-icount"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">示例与演示</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../net.html">网络</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>zperf 确定性环回吞吐量（qemu_x86 + icount）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/samples/net/zperf/README-loopback-icount.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/samples/net/zperf/README-loopback-icount.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20samples/net/zperf/README-loopback-icount&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60samples/net/zperf/README-loopback-icount%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="zperf-deterministic-loopback-throughput-qemu-x86-icount">
+<span id="zperf-loopback-icount"></span><h1>zperf 确定性环回吞吐量（qemu_x86 + icount）<a class="headerlink" href="#zperf-deterministic-loopback-throughput-qemu-x86-icount" title="链接到此标题。"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="链接到此标题。"></a></h2>
+<p>本节介绍一种使用 zperf 示例独立执行 <strong>网络吞吐量回归检查</strong> 的方法。该方法与硬件无关，尤其重要的是，它不受运行模拟器的主机速度影响。</p>
+<p>测量完全在 <code class="docutils literal notranslate"><span class="pre">qemu_x86</span></code> 虚拟机内进行：</p>
+<ul class="simple">
+<li><p>所有流量都通过虚拟机内的环回接口，因此测量路径中没有外部（实时）网络后端。</p></li>
+<li><p>QEMU 以 <strong>icount 模式</strong> 运行，因此虚拟机根据已执行的指令数计时，而非依据主机的实际时钟时间。</p></li>
+<li><p>此示例自动运行（无需交互式 Shell 命令行）。它在环回接口上分别启动一个 UDP 接收端和一个 TCP 接收端，向 <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> 上传数据并打印结果。</p></li>
+</ul>
+<p>吞吐量的计算公式为 <code class="docutils literal notranslate"><span class="pre">bytes</span> <span class="pre">/</span> <span class="pre">elapsed_time</span></code>，因此只有当 <code class="docutils literal notranslate"><span class="pre">elapsed_time</span></code> 具有确定性且与主机无关时，该指标才可用于检测性能回归。在 icount 模式下，虚拟 CPU 每执行一条指令，虚拟时间就推进 <code class="docutils literal notranslate"><span class="pre">2^shift</span></code> 纳秒。因此，报告的吞吐量由 <em>每字节指令数</em> 唯一确定，在不同机器上多次运行都能得到相同的结果，并能反映实际的代码性能回归（每字节指令数增加会使吞吐量下降）。将所有流量限制在环回接口上，可避免外部实时网络后端破坏 icount 的确定性。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>以 Mbps 表示的绝对值是 <em>基于虚拟时间的替代指标</em>（用于间接反映每字节指令数），并非实际线路速率。仅应比较在 icount 移位值、数据包大小和系统时钟节拍频率均相同的条件下测得的数值。</p>
+</div>
+</section>
+<section id="how-it-works">
+<h2>工作原理<a class="headerlink" href="#how-it-works" title="链接到此标题。"></a></h2>
+<p>测试执行代码位于 <code class="file docutils literal notranslate"><span class="pre">src/main.c</span></code>，由 <code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST</span></code> 控制。启用此选项后，示例将执行以下操作：</p>
+<ol class="arabic">
+<li><p>自行启动网络（已禁用自动初始化，以避免数据传输与网络启动之间出现竞态条件）。</p></li>
+<li><p>针对每个 IP 地址族依次执行一系列传输。每次传输时，先启动相应的接收端，再执行阻塞式上传，最后停止接收端。每次传输打印一行 <code class="docutils literal notranslate"><span class="pre">ZPERF-RESULT</span> <span class="pre">&lt;marker&gt;_mbps=&lt;value&gt;</span></code>：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>标记</p></th>
+<th class="head"><p>传输</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">udp4</span></code> / <code class="docutils literal notranslate"><span class="pre">udp6</span></code></p></td>
+<td><p>基准 UDP 传输，有效载荷大小接近 MTU（单个未分片的数据报）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">udp4_frag</span></code> / <code class="docutils literal notranslate"><span class="pre">udp6_frag</span></code></p></td>
+<td><p>使用超大有效载荷的 UDP 传输，强制在发送端执行 <strong>IP 分片</strong>，在接收端进行重组。仅在启用相应的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_IPV4_FRAGMENT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_IPV4_FRAGMENT</span></code></a> / <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_IPV6_FRAGMENT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_IPV6_FRAGMENT</span></code></a> 选项时运行。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tcp4</span></code> / <code class="docutils literal notranslate"><span class="pre">tcp6</span></code></p></td>
+<td><p>基准 TCP 传输（启用 Nagle 算法）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tcp4_nodelay</span></code> / <code class="docutils literal notranslate"><span class="pre">tcp6_nodelay</span></code></p></td>
+<td><p>启用 <code class="docutils literal notranslate"><span class="pre">TCP_NODELAY</span></code>（关闭 Nagle 算法）的 TCP 测试，用于覆盖另一条发送路径。</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li><p>最后打印 <code class="docutils literal notranslate"><span class="pre">ZPERF-DONE</span></code> 标记。</p></li>
+</ol>
+<p>测试覆盖两个 IP 地址族，以便发现任一代码路径中的性能回退。IPv4 传输使用 <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>，IPv6 传输使用 <code class="docutils literal notranslate"><span class="pre">::1</span></code>，环回驱动将这两个地址都分配给环回接口。对于每个地址族，接收端都绑定到对应的环回地址（而非仅绑定到接口的默认地址），以便客户端能够连接到接收端。禁用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_IPV6"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_IPV6</span></code></a> 时会跳过 IPv6 测试（IPv4 同理）。</p>
+<p>每次上传都使用非默认的套接字优先级（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__ip__4__6.html#ggae87ef466e77ded673ed7e593d3eddffda7878127d03fb7d0a34b8d68b9461e792"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">NET_PRIORITY_VI</span></code></a>）。配置多个流量类别（见下文）后，流量将由 <code class="docutils literal notranslate"><span class="pre">net_tc.c</span></code> 中各流量类别的专用线程处理，而非在调用者上下文中处理，从而在每次运行时都测试这条调度路径。</p>
+<p>整个测试通过 <code class="file docutils literal notranslate"><span class="pre">overlay-loopback-icount.conf</span></code> 配置，该文件叠加在现有的 <code class="file docutils literal notranslate"><span class="pre">overlay-loopback.conf</span></code> 之上。</p>
+<section id="configuration-knobs">
+<h3>配置参数<a class="headerlink" href="#configuration-knobs" title="链接到此标题。"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kconfig 选项</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST</span></code></p></td>
+<td><p>启用自动运行的环回测试程序。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST_DURATION_MS</span></code></p></td>
+<td><p>每次上传测试（UDP 和 TCP）的持续时间。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST_PACKET_SIZE</span></code></p></td>
+<td><p>有效载荷大小（字节）。默认值为 MTU 为 1280 字节时的 IPv6 TCP MSS，因此每次写入恰好生成一个最大长度的报文段（见下文）。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST_FRAG_PACKET_SIZE</span></code></p></td>
+<td><p>额外 UDP 分片测试的有效载荷大小（字节）。必须大于 MTU（使数据报发生分片）且小于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_ZPERF_MAX_PACKET_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_ZPERF_MAX_PACKET_SIZE</span></code></a>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST_RATE_KBPS</span></code></p></td>
+<td><p>目标速率。<code class="docutils literal notranslate"><span class="pre">0</span></code> 表示以（虚拟）CPU 允许的最高速率发送。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST_PORT</span></code></p></td>
+<td><p>接收端和客户端共用的服务器端口。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="implementation-notes-gotchas">
+<h3>实现说明与注意事项<a class="headerlink" href="#implementation-notes-gotchas" title="链接到此标题。"></a></h3>
+<p><code class="file docutils literal notranslate"><span class="pre">overlay-loopback-icount.conf</span></code> 中有几处配置需要特别说明：</p>
+<ul class="simple">
+<li><p><strong>栈大小。</strong> 环回驱动在发送端上下文中同步递交每个数据包，因此整个接收路径（以及阻塞式客户端上传操作）都嵌套在调用者的栈上执行。为此增大了主线程和网络线程的栈，否则客户机在启动时会因栈溢出而发生故障。</p></li>
+<li><p><strong>时钟节拍频率。</strong> 时钟节拍频率提高到 10 kHz。在默认的 100 Hz 下，<code class="docutils literal notranslate"><span class="pre">USECS_PER_TICK</span> <span class="pre">&gt;=</span> <span class="pre">1000</span></code> 条件成立，编译时会纳入 UDP 上传程序的时钟补偿路径，该路径以每个数据包的发送时长为除数。不限速时，该时长为零，因此将时钟节拍频率设为高于 1 kHz 既能避免除零错误，又能更精细地控制发送间隔。</p></li>
+<li><p><strong>接近 MTU 的数据包大小及 MSS 注意事项。</strong> 该 Overlay 将环回接口的 MTU（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_LOOPBACK_MTU"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_LOOPBACK_MTU</span></code></a>）提高到 1280，并将 zperf 自身的数据包大小上限（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_ZPERF_MAX_PACKET_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_ZPERF_MAX_PACKET_SIZE</span></code></a>）提高到有效载荷大小以上，使默认的 1220 字节有效载荷生成大小接近 MTU 的帧。使用大帧时，逐字节处理（计算校验和、遍历缓冲区及其分片）的开销会超过每次调用的固定开销，占据主导地位。吞吐量回退检查应当能灵敏地反映这类处理开销的变化。要在两个地址族之间进行 <em>公平</em> 的 TCP 比较，精确选取 1220 这一数值很重要。zperf TCP 上传程序每次调用 <code class="docutils literal notranslate"><span class="pre">send()</span></code> 都发送整个有效载荷，由 TCP 按 MSS 分段。MTU 为 1280 字节时，IPv4 MSS 为 <code class="docutils literal notranslate"><span class="pre">1280</span> <span class="pre">-</span> <span class="pre">40</span></code> = 1240，而 IPv6 MSS 仅为 <code class="docutils literal notranslate"><span class="pre">1280</span> <span class="pre">-</span> <span class="pre">60</span></code> = 1220（IPv6 首部多出 20 字节）。例如，1232 字节的有效载荷未超过 IPv4 MSS，一个报文段即可容纳，但超过了 IPv6 MSS，因此每次 IPv6 写入都会拆分为一个完整的 1220 字节报文段和一个仅 12 字节的短报文段，导致 IPv6 报文段和 ACK 的数量大致翻倍，IPv6 TCP 吞吐量接近减半。采用 1220 字节后，两个地址族每次写入都只生成一个完整的报文段。对于两个地址族，基准 UDP 测试的有效载荷大小也都低于 MTU，因此这些数据报不会发生 IP 分片。由于 net_buf 的数据区大小（1100 字节）小于 MTU，每帧仍会跨越两个缓冲区分片，这样设计是为了测试分片链的遍历过程。</p></li>
+<li><p><strong>IP 分片测试覆盖。</strong> 启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_IPV4_FRAGMENT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_IPV4_FRAGMENT</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_IPV6_FRAGMENT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_IPV6_FRAGMENT</span></code></a> 后，测试程序为每个地址族额外运行一次 UDP 测试，其有效载荷大小（<code class="docutils literal notranslate"><span class="pre">CONFIG_ZPERF_LOOPBACK_SELFTEST_FRAG_PACKET_SIZE</span></code>，默认为 2000 字节）超过 MTU。这样即可测试 <code class="docutils literal notranslate"><span class="pre">ipv4.c</span></code> / <code class="docutils literal notranslate"><span class="pre">ipv6.c</span></code> 中发送端的分片路径和接收端的重组路径（对应 <code class="docutils literal notranslate"><span class="pre">*_frag</span></code> 标记）。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_ZPERF_MAX_PACKET_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_ZPERF_MAX_PACKET_SIZE</span></code></a> 的值也相应提高到该有效载荷大小以上。</p></li>
+<li><p><strong>流量类别与优先级。</strong> 该 Overlay 为发送和接收分别配置多个流量类别（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_TC_TX_COUNT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_TC_TX_COUNT</span></code></a> / <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_TC_RX_COUNT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_TC_RX_COUNT</span></code></a> 均为 2），并启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_CONTEXT_PRIORITY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_CONTEXT_PRIORITY</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_ALLOW_ANY_PRIORITY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_ALLOW_ANY_PRIORITY</span></code></a>。每次上传都将 <code class="docutils literal notranslate"><span class="pre">SO_PRIORITY</span></code> 设为非默认值，因此流量会分派给各流量类别的专用线程处理，而非在调用者上下文中处理。这样可以测试 <code class="docutils literal notranslate"><span class="pre">net_tc.c</span></code> 中的调度路径，但也会增加上下文切换次数，使吞吐量的绝对值低于仅配置一个流量类别时的结果。</p></li>
+<li><p><strong>不限速模式下的计算。</strong> 在不限速（<code class="docutils literal notranslate"><span class="pre">rate</span> <span class="pre">=</span> <span class="pre">0</span></code>）模式下，测试程序会选取足够高的速率，使每个数据包的发送间隔向下取整后为零。该模拟速率采用 64 位运算计算，以避免中间结果溢出，因此可支持实际使用中的各种数据包大小（最大约 500 kB）。</p></li>
+<li><p><strong>不使用 SLIP/TAP。</strong> 已禁用 QEMU 的 SLIP 主机网络后端，运行测试时主机端无需提供 <code class="docutils literal notranslate"><span class="pre">slip.sock</span></code>。</p></li>
+<li><p><strong>日志缓冲区大小。</strong> 测试结果行通过 <code class="docutils literal notranslate"><span class="pre">printk()</span></code> 打印，日志子系统通过延迟处理后端转发这些消息。使用默认的 1024 字节缓冲区时，<code class="docutils literal notranslate"><span class="pre">qemu_x86_64</span></code> 在最初几次 IPv4 传输期间就会发生缓冲区溢出，随后 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_LOG_MODE_OVERFLOW"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_LOG_MODE_OVERFLOW</span></code></a> 会丢弃最早的三条消息，导致 <code class="docutils literal notranslate"><span class="pre">udp4_frag</span></code> 结果行在没有任何提示的情况下丢失，该指标也就不会出现在报告中。该 Overlay 将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_LOG_BUFFER_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_LOG_BUFFER_SIZE</span></code></a> 提高到 4096。测量本身不受影响，增大缓冲区后，32 位平台的测量结果与原先逐位一致。</p></li>
+</ul>
+</section>
+</section>
+<section id="usage">
+<h2>使用方法<a class="headerlink" href="#usage" title="链接到此标题。"></a></h2>
+<section id="build-and-run-once">
+<h3>构建并运行一次<a class="headerlink" href="#build-and-run-once" title="链接到此标题。"></a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">west build -p -b qemu_x86 -d ../build/zperf_loop samples/net/zperf -- \</span>
+<span class="go">    -DEXTRA_CONF_FILE="overlay-loopback.conf;overlay-loopback-icount.conf"</span>
+<span class="go">west build -t run -d ../build/zperf_loop</span>
+</pre></div>
+</div>
+<p>预期输出（对于同一构建产物，每次运行的结果都完全一致。具体数值取决于工具链、数据包大小、icount 移位量和时钟节拍频率，以下数值仅供参考）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ZPERF-RESULT udp4_mbps=13.099
+ZPERF-RESULT udp4_frag_mbps=20.249
+ZPERF-RESULT tcp4_mbps=5.970
+ZPERF-RESULT tcp4_nodelay_mbps=5.876
+ZPERF-RESULT udp6_mbps=13.310
+ZPERF-RESULT udp6_frag_mbps=20.059
+ZPERF-RESULT tcp6_mbps=5.979
+ZPERF-RESULT tcp6_nodelay_mbps=5.910
+ZPERF-DONE
+</pre></div>
+</div>
+<p>IPv4 和 IPv6 的 TCP 测量结果接近，因为默认有效载荷大小等于 IPv6 TCP MSS，详见 <a class="reference internal" href="#implementation-notes-gotchas">实现说明与注意事项</a> 中关于 MSS 的说明。<code class="docutils literal notranslate"><span class="pre">*_frag</span></code>（分片）UDP 测试测得的吞吐量比基准 UDP 测试 <em>更高</em>，因为较大的数据报可将每个数据报的固定开销分摊到更多有效载荷字节上，即使计入分片开销也是如此。</p>
+</section>
+<section id="run-through-twister">
+<h3>通过 Twister 运行<a class="headerlink" href="#run-through-twister" title="链接到此标题。"></a></h3>
+<p><code class="file docutils literal notranslate"><span class="pre">tests.yaml</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">sample.net.zperf.loopback_icount</span></code> 测试场景使用 <code class="docutils literal notranslate"><span class="pre">console</span></code> 测试框架，并将吞吐量记录到 Twister 的 JSON 报告中：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/twister -p qemu_x86 -s sample.net.zperf.loopback_icount \</span>
+<span class="go">    --outdir ../build/zperf_run</span>
+</pre></div>
+</div>
+<p>该场景可在 <code class="docutils literal notranslate"><span class="pre">qemu_x86</span></code>（32 位）和 <code class="docutils literal notranslate"><span class="pre">qemu_x86_64</span></code>（64 位）上运行，后者可提供 64 位平台的测量数据（例如 64 位校验和快速路径的性能数据）。一次运行即可测量两个平台：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/twister -T samples/net/zperf -s sample.net.zperf.loopback_icount \</span>
+<span class="go">    -p qemu_x86 -p qemu_x86_64 --outdir ../build/zperf_run</span>
+</pre></div>
+</div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">-T</span> <span class="pre">samples/net/zperf</span></code> 限制扫描范围，可避免为单个测试场景遍历整个源码树。</p>
+<p>两个平台报告的绝对数值不同，彼此不具可比性，因此 <code class="file docutils literal notranslate"><span class="pre">scripts/zperf_regression.py</span></code> 使用 Twister 平台名称（<code class="docutils literal notranslate"><span class="pre">qemu_x86/atom</span></code>、<code class="docutils literal notranslate"><span class="pre">qemu_x86_64/atom</span></code>）作为各项指标的键，并分别报告各平台的结果。使用 <code class="docutils literal notranslate"><span class="pre">--platform</span></code> 可将报告限定为其中一个平台，参数可指定完整的 <code class="docutils literal notranslate"><span class="pre">board/soc</span></code> 名称，也可仅指定开发板名称。</p>
+</section>
+<section id="baseline-and-regression-gate">
+<h3>性能基线与回退门限<a class="headerlink" href="#baseline-and-regression-gate" title="链接到此标题。"></a></h3>
+<p>辅助脚本 <code class="file docutils literal notranslate"><span class="pre">scripts/zperf_regression.py</span></code> 读取 Twister 一次运行中记录的测量数据。在参考提交上采集一次基线数据：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/twister -p qemu_x86 -s sample.net.zperf.loopback_icount \</span>
+<span class="go">    --outdir ../build/zperf_base</span>
+<span class="go">samples/net/zperf/scripts/zperf_regression.py --base-dir .. \</span>
+<span class="go">    --twister-json ../build/zperf_base/twister.json \</span>
+<span class="go">    --save baseline.json</span>
+</pre></div>
+</div>
+<p>在后续提交上重新运行测试，并以允许的最大降幅（百分比）作为通过条件：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/twister -p qemu_x86 -s sample.net.zperf.loopback_icount \</span>
+<span class="go">    --outdir ../build/zperf_cur</span>
+<span class="go">samples/net/zperf/scripts/zperf_regression.py --base-dir .. \</span>
+<span class="go">    --twister-json ../build/zperf_cur/twister.json \</span>
+<span class="go">    --baseline baseline.json --tolerance 5</span>
+</pre></div>
+</div>
+<p>如果任一记录指标的降幅超过容许值，脚本就会以非零状态码退出，因此适合用于 CI 性能回退检查。</p>
+<p>也可以直接比较两次运行的结果，无需中间基线文件：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">samples/net/zperf/scripts/zperf_regression.py --base-dir .. \</span>
+<span class="go">    --twister-json ../build/zperf_cur/twister.json \</span>
+<span class="go">    --baseline-twister-json ../build/zperf_base/twister.json</span>
+</pre></div>
+</div>
+<p>其余选项仅影响报告的呈现方式，不影响测量过程：</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>选项</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--threshold</span> <span class="pre">PCT</span></code></p></td>
+<td><p>报告的噪声阈值，默认为 1%。指标变化幅度低于该阈值时，报告将其标记为无变化，不计为性能提升或回退。对于同一二进制文件，icount 的结果可精确复现，但两棵源码树会构建出不同的二进制文件，即使实际执行的工作量没有变化，仅代码布局的差异也可能使测量值发生偏移。实际偏移很小。例如，比较相隔 157 次提交的两棵源码树时，期间的改动仅涉及 TCP，所有 UDP 指标在 <code class="docutils literal notranslate"><span class="pre">qemu_x86</span></code> 上均逐位一致，在 <code class="docutils literal notranslate"><span class="pre">qemu_x86_64</span></code> 上的偏差均不超过 0.02%。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--markdown</span> <span class="pre">PATH</span></code></p></td>
+<td><p>将比较结果写为 Markdown 表格，每个平台单独成节，供 GitHub Actions 作业摘要或拉取请求评论使用。如果某个平台的所有指标均无变化，则将该平台的结果放入默认折叠的 <code class="docutils literal notranslate"><span class="pre">&lt;details&gt;</span></code> 块中，并在摘要行注明所有指标均无变化。如果有指标发生变化，则保持展开。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--annotate</span></code></p></td>
+<td><p>为每个平台输出一条 <code class="docutils literal notranslate"><span class="pre">::notice::</span></code> 工作流命令，汇总发生变化的指标。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--exit-zero</span></code></p></td>
+<td><p>始终以成功状态退出。适用于比较结果仅供参考且不得导致构建失败的情况。基线缺失或无法构建时也采用相同方式处理，并报告无法进行比较。</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>为确保自动化调用脚本时的安全性，脚本读写的所有文件在路径解析后都必须位于 <code class="docutils literal notranslate"><span class="pre">--base-dir</span></code> 指定的目录（默认为当前目录）下。通过 <code class="docutils literal notranslate"><span class="pre">..</span></code> 或绝对路径超出该目录范围的路径将被拒绝。示例传入 <code class="docutils literal notranslate"><span class="pre">--base-dir</span> <span class="pre">..</span></code>，因为脚本需要从同级的 <code class="docutils literal notranslate"><span class="pre">../build</span></code> 目录树读取 Twister 报告，同时将输出写入仓库。</p>
+</div>
+</section>
+<section id="continuous-integration">
+<h3>持续集成<a class="headerlink" href="#continuous-integration" title="链接到此标题。"></a></h3>
+<p>每当拉取请求涉及 <code class="docutils literal notranslate"><span class="pre">subsys/net/</span></code>、<code class="docutils literal notranslate"><span class="pre">include/zephyr/net/</span></code>、<code class="docutils literal notranslate"><span class="pre">lib/net_buf/</span></code>、环回驱动或本示例时，<code class="file docutils literal notranslate"><span class="pre">.github/workflows/net-perf.yml</span></code> 都会运行此测试场景。该工作流在同一个运行器上，针对两个平台分别测量拉取请求及其目标分支的性能，并将比较结果写入作业摘要。</p>
+<p>以下两个细节确保比较结果能准确反映性能变化：</p>
+<ul class="simple">
+<li><p>工作流在拉取请求变基到目标分支后运行，因此差异仅反映该系列提交本身的改动，不会包含目标分支上无关的变更。</p></li>
+<li><p>测量目标分支时使用拉取请求中的 <code class="file docutils literal notranslate"><span class="pre">samples/net/zperf/</span></code> 副本，因此两侧的运行器、Overlay 和有效载荷大小完全相同，只有被测代码不同。这样，即使拉取请求修改了示例，也不会因测量内容的变化而影响测量结果。</p></li>
+</ul>
+<p>配套工作流 <code class="file docutils literal notranslate"><span class="pre">.github/workflows/net-perf-comment.yml</span></code> 将同一份报告作为评论发布到拉取请求中，方便审查者在审查改动时查看测量数据。之所以采用独立的工作流，是因为测量由 <code class="docutils literal notranslate"><span class="pre">pull_request</span></code> 事件触发，对于来自派生仓库的拉取请求，其令牌只有读取权限，无法发表评论。配套工作流由 <code class="docutils literal notranslate"><span class="pre">workflow_run</span></code> 事件触发，从构建产物中读取报告和拉取请求编号，且从不检出拉取请求中的代码。每个拉取请求仅保留一条评论，每次推送时原地更新。如果某个平台的所有指标均无变化，则折叠该平台的结果，仅显示一行。</p>
+<p>此检查 <strong>仅供参考</strong>。运行时使用 <code class="docutils literal notranslate"><span class="pre">--exit-zero</span></code> 选项，每个测量步骤都设置了 <code class="docutils literal notranslate"><span class="pre">continue-on-error</span></code>，且该检查不属于必需检查。标红或异常的数值仅供审查者参考，绝不会阻止合并。如果无法生成结果（例如目标分支构建失败），报告会注明无法进行该项比较，作业仍会通过。</p>
+<p>由于仅测量环回路径，报告中的指标没有变化并不意味着改动对性能没有影响。驱动、L2 和卸载相关的改动完全不会反映在此报告中。</p>
+</section>
+<section id="visualize-the-results">
+<h3>可视化测量结果<a class="headerlink" href="#visualize-the-results" title="链接到此标题。"></a></h3>
+<p>传入 <code class="docutils literal notranslate"><span class="pre">--plot</span></code> 选项可将各项指标绘制成柱状图，并保存为独立的 SVG 文件（无需额外的 Python 依赖）。未指定基线时，图中显示当前值。与 <code class="docutils literal notranslate"><span class="pre">--baseline</span></code> 配合使用时，则绘制分组柱状图，对比基线值与当前值：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">samples/net/zperf/scripts/zperf_regression.py --base-dir .. \</span>
+<span class="go">    --twister-json ../build/zperf_cur/twister.json \</span>
+<span class="go">    --baseline baseline.json --plot throughput.svg</span>
+</pre></div>
+</div>
+<p>如果报告包含多个平台，则会在每个文件名后附加平台名称，因此上述示例会生成 <code class="file docutils literal notranslate"><span class="pre">throughput-qemu_x86_atom.svg</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">throughput-qemu_x86_64_atom.svg</span></code>。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

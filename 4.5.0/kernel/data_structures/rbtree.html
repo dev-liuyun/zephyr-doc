@@ -1,0 +1,609 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>平衡红黑树 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/kernel/data_structures/rbtree.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="环形缓冲区" href="ring_buffers.html" />
+    <link rel="prev" title="单生产者单消费者数据包缓冲区" href="spsc_pbuf.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/kernel/data_structures/rbtree.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/kernel/data_structures/rbtree"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">数据结构</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="slist.html">单向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dlist.html">双向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_pbuf.html">多生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_pbuf.html">单生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">平衡红黑树</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#tree-internals">树的内部实现</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#red-black-tree-api-reference">红黑树 API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ring_buffers.html">环形缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_lockfree.html">多生产者单消费者无锁队列</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_lockfree.html">单生产者单消费者无锁队列</a></li>
+<li class="toctree-l3"><a class="reference internal" href="min_heap.html">最小堆数据结构</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ringq.html">sys_ringq 数据结构</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../precision_timing.html">精密计时</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cleanup.html">基于作用域的清理辅助工具</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">数据结构</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>平衡红黑树</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/kernel/data_structures/rbtree.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/kernel/data_structures/rbtree.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20kernel/data_structures/rbtree&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/data_structures/rbtree%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="balanced-red-black-tree">
+<span id="rbtree-api"></span><h1>平衡红黑树<a class="headerlink" href="#balanced-red-black-tree" title="链接到此标题。"></a></h1>
+<p>当有序容器在运行时可能变得很大时，链表的查找开销会成为问题。为此，Zephyr 提供了一种平衡树实现。对于包含 N 个节点的树，查找和删除操作的时间复杂度上界为 O(log2(N))。该实现采用了众多学术文献中描述的传统红黑树。</p>
+<p>用于管理红黑树的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structrbtree.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">rbtree</span></code></a> 结构体可以在用户可访问的内存中的任意位置初始化。首次使用前，应将其所有位清零。无需调用专门的初始化 API。</p>
+<p>链表中节点的位置是显式指定的，而红黑树中节点的排序规则必须由用户通过谓词函数提供。在执行任何树操作之前，应将一个类型为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga6c22a3d4a917b0a2e4328eb9df8e8615"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_lessthan_t()</span></code></a> 的函数赋给 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structrbtree.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">rbtree</span></code></a> 结构体的 <code class="docutils literal notranslate"><span class="pre">lessthan_fn</span></code> 字段。顾名思义，如果按照树所需的排序规则，第一个节点参数“小于”第二个节点参数，则该函数应返回布尔值 True。请注意，不允许节点“相等”，树中的节点必须具有唯一且固定的顺序，算法才能正确运行。</p>
+<p>与 slist 和 dlist 容器一样，红黑树中的节点由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structrbnode.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">rbnode</span></code></a> 结构体表示。该结构体位于用户管理的内存中，通常嵌入树所管理的数据结构中。与链表实现不同，rbnode 内部的数据对用户完全不透明。用户无法像操作链表那样，获取二叉树的拓扑结构并“手动”遍历树。</p>
+<p>可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga6b2c6d796f333fb03e316afc42336ecf"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_insert()</span></code></a> 将节点插入树中，使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga8de6504411a0dbd8f4a43e9e18c53919"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_remove()</span></code></a> 删除节点。按照比较函数定义的顺序，可以分别使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga2fe1a6028e972155acc0cc72429d8dec"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_get_min()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga031fd9abf8ae98fe0c7519465df522f6"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_get_max()</span></code></a> 访问树中的“首个”和“末个”节点。此外，还提供了谓词函数 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga918cb502c4b636f49a73906735612b91"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_contains()</span></code></a>，如果给定指针所指的节点是树中的元素，则该函数返回布尔值 True。如上所述，所有这些例程的时间复杂度相对于树的规模均不超过对数级。</p>
+<p>Zephyr 提供了两种枚举红黑树中所有元素的机制。第一种是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#ga79e7c341ee876f1e6f6adaf8b1162995"><code class="xref c c-func docutils literal notranslate"><span class="pre">rb_walk()</span></code></a>，它采用简单的回调机制。调用者指定一个 C 函数指针和一个要传递给该函数的无类型参数，树的实现代码按顺序为每个节点调用该函数。这种方式的优点是实现非常简单，代价是 API 使用起来略显繁琐（与 ISO C 的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/stdlib_8h.html#a5edc8d086d2525fdcd63486536cb4d9a"><code class="xref c c-func docutils literal notranslate"><span class="pre">bsearch()</span></code></a> 例程类似）。不过，该机制采用递归实现，因此在禁止使用递归等栈空间占用无明确上限的技术的环境中，可能无法使用。</p>
+<p>Zephyr 还提供了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#gaa0a518139442a69865881f6b460b03df"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RB_FOR_EACH</span></code></a> 迭代器。与链表的类似 API 一样，它使用嵌套代码块代替回调，使遍历操作更加自然。该迭代器采用非递归实现，但默认需要占用对数级大小的栈空间（如需避免动态分配，可配置为使用按最大需求确定大小的固定缓冲区）。与链表一样，它也提供了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html#gab03a8af066d5110cda6b7522f342b168"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RB_FOR_EACH_CONTAINER</span></code></a> 变体，使用指向容器字段的指针代替原始节点指针进行枚举。</p>
+<section id="tree-internals">
+<h2>树的内部实现<a class="headerlink" href="#tree-internals" title="链接到此标题。"></a></h2>
+<p>如前所述，Zephyr 的红黑树实现采用了学术文献中广泛介绍的传统红黑树。由于算法的底层细节遵循现有惯例，本文档不再赘述。以下仅讨论 Zephyr 实现中值得注意或特有的细节。</p>
+<p>红黑树保证的核心不变式是，从根节点到任一叶节点的路径长度不超过从根节点到其他任一叶节点的路径长度的两倍。为此，每个节点使用一个比特表示“颜色”（红色或黑色），并强制规定红色节点不能有红色子节点（即从任一叶节点到根节点的路径上，黑色节点的数量必须相同，且“额外”的红色节点数量不得超过黑色节点数量）。树发生修改后，通过一组旋转规则对其进行“修复”，以确保满足上述规则。</p>
+<figure class="align-center" id="id1">
+<img alt="红黑树示例" src="../../_images/rbtree.png" />
+<figcaption>
+<p><span class="caption-text">一棵黑高为 2、已达到最大不平衡程度的红黑树。若不重新平衡，就无法在最右侧节点下方添加更多节点。</span><a class="headerlink" href="#id1" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>从概念上讲，这些旋转操作基于一个原语实现，该原语用于“交换”两个节点的位置。典型实现只需交换节点内部的“数据”指针即可，但由于 Zephyr 的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structrbnode.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">rbnode</span></code></a> 采用侵入式设计，这种方法不可行。Zephyr 需要使用稍复杂的代码来处理边界情况（例如，参与交换的节点之一可能是根节点，或者两个节点本身就具有父子关系）。</p>
+<p>Zephyr 红黑树的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structrbnode.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">rbnode</span></code></a> 结构体仅包含两个指针，分别指向二叉树中某个节点的“左”子节点和“右”子节点。然而，在修改树后遍历树以重新平衡时，通常还需要能够从某个节点“向上”遍历。业界的红黑树实现通常会为此存储第三个指向“父”节点的指针。Zephyr 在向下遍历树时，在局部构建一个由节点指针组成的“栈”，并在修改树时相应地更新该栈，从而无需存储父节点指针。因此，Zephyr 红黑树的运行时存储开销可以不超过 dlist。</p>
+<p>这种平衡树数据结构的每个节点仅需存储两个指针，且无需使用任何内存分配 API。这些特性在业界相当少见，堪称 Zephyr 的一大特色。</p>
+</section>
+<section id="red-black-tree-api-reference">
+<h2>红黑树 API 参考<a class="headerlink" href="#red-black-tree-api-reference" title="链接到此标题。"></a></h2>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__rbtree__apis.html"><span class="pre">rbtree_apis</span></a></dt>
+</dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

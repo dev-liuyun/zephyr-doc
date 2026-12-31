@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>线程 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/threads/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="调度" href="../scheduling/index.html" />
+    <link rel="prev" title="内核服务" href="../index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/threads/index.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/threads/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scheduling/index.html">调度</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scheduling/index.html#cpu-idling">CPU 空闲</a></li>
+<li class="toctree-l4"><a class="reference internal" href="system_threads.html">系统线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="workqueue.html">工作队列线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="nothread.html">无线程运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../interrupts.html">中断</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../polling.html">轮询 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/semaphores.html">信号量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/mutexes.html">互斥锁</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/condvar.html">条件变量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/events.html">事件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../smp/smp.html">对称多处理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#timing">计时</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>线程</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/threads/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/threads/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/threads/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/threads/index%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="threads">
+<span id="threads-v2"></span><h1>线程<a class="headerlink" href="#threads" title="Link to this heading"></a></h1>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>此外，还提供对 <a class="reference internal" href="nothread.html#nothread"><span class="std std-ref">无线程运行</span></a> 的有限支持。</p>
+</div>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#lifecycle" id="id4">生命周期</a></p>
+<ul>
+<li><p><a class="reference internal" href="#thread-creation" id="id5">创建线程</a></p></li>
+<li><p><a class="reference internal" href="#thread-termination" id="id6">线程终止</a></p></li>
+<li><p><a class="reference internal" href="#thread-aborting" id="id7">线程中止</a></p></li>
+<li><p><a class="reference internal" href="#thread-suspension" id="id8">线程挂起</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#thread-states" id="id9">线程状态</a></p></li>
+<li><p><a class="reference internal" href="#thread-stack-objects" id="id10">线程栈对象</a></p>
+<ul>
+<li><p><a class="reference internal" href="#kernel-only-stacks" id="id11">内核专用栈</a></p></li>
+<li><p><a class="reference internal" href="#thread-stacks" id="id12">线程栈</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#thread-priorities" id="id13">线程优先级</a></p>
+<ul>
+<li><p><a class="reference internal" href="#meta-irq-priorities" id="id14">Meta-IRQ 优先级</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#thread-options" id="id15">线程选项</a></p></li>
+<li><p><a class="reference internal" href="#thread-custom-data" id="id16">线程自定义数据</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="id17">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#spawning-a-thread" id="id18">创建线程</a></p></li>
+<li><p><a class="reference internal" href="#dropping-permissions" id="id19">降低权限</a></p></li>
+<li><p><a class="reference internal" href="#terminating-a-thread" id="id20">终止线程</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#runtime-statistics" id="id21">运行时统计</a></p></li>
+<li><p><a class="reference internal" href="#suggested-uses" id="id22">建议用法</a></p></li>
+<li><p><a class="reference internal" href="#configuration-options" id="id23">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id24">API 参考</a></p></li>
+</ul>
+</nav>
+<p>本节介绍用于创建、调度和删除可独立执行的指令线程的内核服务。</p>
+<p>线程（<em class="dfn">thread</em>）是一种内核对象，用于执行耗时过长或过于复杂、不适合由 ISR 执行的应用程序处理任务。</p>
+<p>应用程序可以定义任意数量的线程（仅受可用 RAM 的限制）。每个线程都通过创建时分配的线程 ID（<em class="dfn">thread id</em>）进行引用。</p>
+<p>线程具有以下关键属性：</p>
+<ul class="simple">
+<li><p><strong>栈区</strong>，即用于存放线程栈的内存区域。栈区的 <strong>大小</strong> 可根据线程的实际处理需求进行调整。系统提供了专用宏，用于创建和操作栈内存区域。</p></li>
+<li><p><strong>线程控制块</strong>，供内核内部记录和管理线程元数据。它是 <a class="reference internal" href="#c.k_thread" title="k_thread"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_thread</span></code></a> 类型的实例。</p></li>
+<li><p><strong>入口函数</strong>，在线程启动时调用。最多可向该函数传递 3 个 <strong>参数值</strong>。</p></li>
+<li><p><strong>调度优先级</strong>，指示内核调度器如何为线程分配 CPU 时间。（参见 <a class="reference internal" href="../scheduling/index.html#scheduling-v2"><span class="std std-ref">调度</span></a>。）</p></li>
+<li><p>一组 <strong>线程选项</strong>，使内核能够在特定情况下对线程进行特殊处理。（参见 <a class="reference internal" href="#thread-options-v2"><span class="std std-ref">线程选项</span></a>。）</p></li>
+<li><p><strong>启动延迟</strong>，指定内核在启动线程前应等待的时间。</p></li>
+<li><p><strong>执行模式</strong>，可以是特权模式或用户模式。默认情况下，线程在特权模式下运行，可以执行 CPU 特权指令、访问整个内存地址空间和外设。用户模式线程的权限受到更多限制。用户模式支持取决于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a> 选项。参见 <a class="reference internal" href="../../usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a>。</p></li>
+</ul>
+<section id="lifecycle">
+<span id="lifecycle-v2"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">生命周期</a><a class="headerlink" href="#lifecycle" title="Link to this heading"></a></h2>
+<section id="thread-creation">
+<span id="spawning-thread"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">创建线程</a><a class="headerlink" href="#thread-creation" title="Link to this heading"></a></h3>
+<p>线程必须先创建才能使用。内核会初始化线程控制块以及线程栈的一端。线程栈的其余部分通常不进行初始化。</p>
+<p>将启动延迟指定为 <a class="reference internal" href="../timing/clocks.html#c.K_NO_WAIT" title="K_NO_WAIT"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 会指示内核立即启动线程。也可以通过指定超时值来指示内核延迟执行线程，例如，等待线程使用的硬件设备就绪。</p>
+<p>内核允许在线程开始执行前取消延迟启动。如果线程已经启动，取消请求将不起作用。成功取消延迟启动的线程必须重新创建后才能使用。</p>
+</section>
+<section id="thread-termination">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">线程终止</a><a class="headerlink" href="#thread-termination" title="Link to this heading"></a></h3>
+<p>线程一旦启动，通常会一直执行下去。不过，线程也可以通过从入口函数返回来同步结束执行。这称为 <strong>终止</strong>。</p>
+<p>线程在终止时，必须在从入口函数返回前释放其持有的所有共享资源（例如互斥锁和动态分配的内存），因为内核 <em>不会</em> 自动回收这些资源。</p>
+<p>在某些情况下，线程可能需要休眠，直到另一个线程终止。可使用 <a class="reference internal" href="#c.k_thread_join" title="k_thread_join"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_join()</span></code></a> API 实现这一点。该 API 会阻塞调用线程，直到超时、目标线程自行退出或目标线程中止（因调用 <a class="reference internal" href="#c.k_thread_abort" title="k_thread_abort"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> 或触发致命错误而中止）。</p>
+<p>线程终止后，内核保证不再使用该线程的结构体。此时，该结构体占用的内存可以重新用于任何用途，包括创建新线程。请注意，线程必须已完全终止。如果线程通过自身逻辑发出完成信号，而另一个线程在内核完成终止处理之前就收到了该信号，则会出现竞态条件。通常，应用程序代码应使用 <a class="reference internal" href="#c.k_thread_join" title="k_thread_join"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_join()</span></code></a> 或 <a class="reference internal" href="#c.k_thread_abort" title="k_thread_abort"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> 来同步线程的终止状态，避免依赖应用程序逻辑内部发出的信号。</p>
+</section>
+<section id="thread-aborting">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">线程中止</a><a class="headerlink" href="#thread-aborting" title="Link to this heading"></a></h3>
+<p>线程可以通过 <strong>中止</strong> 异步结束执行。如果线程触发致命错误，例如解引用空指针，内核会自动中止该线程。</p>
+<p>其他线程（或线程自身）也可以通过调用 <a class="reference internal" href="#c.k_thread_abort" title="k_thread_abort"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> 来中止该线程。不过，通常更推荐向线程发送信号，让其自行正常终止，而非直接中止它。</p>
+<p>与线程终止时一样，内核不会回收被中止线程持有的共享资源。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>目前，内核不保证应用程序能够重新创建已中止的线程。</p>
+</div>
+</section>
+<section id="thread-suspension">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">线程挂起</a><a class="headerlink" href="#thread-suspension" title="Link to this heading"></a></h3>
+<p>线程被 <strong>挂起</strong> 后，可无限期停止执行。使用 <a class="reference internal" href="#c.k_thread_suspend" title="k_thread_suspend"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_suspend()</span></code></a> 函数可以挂起任何线程，包括调用线程自身。再次挂起已挂起的线程不会产生额外效果。</p>
+<p>线程一旦挂起，只有在另一个线程调用 <a class="reference internal" href="#c.k_thread_resume" title="k_thread_resume"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_resume()</span></code></a> 解除挂起状态后，才能再次被调度。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>线程可以使用 <a class="reference internal" href="#c.k_sleep" title="k_sleep"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sleep()</span></code></a> 让自身在指定时间内停止执行。不过，这与挂起线程不同，因为休眠的线程会在指定时间到期后自动恢复为可执行状态。</p>
+</div>
+</section>
+</section>
+<section id="thread-states">
+<span id="id2"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">线程状态</a><a class="headerlink" href="#thread-states" title="Link to this heading"></a></h2>
+<p>如果没有任何因素阻止线程执行，则该线程处于 <strong>就绪</strong> 状态，可以被选为当前线程。</p>
+<p>如果存在一个或多个阻止线程执行的因素，则该线程处于 <strong>未就绪</strong> 状态，不能被选为当前线程。</p>
+<p>以下因素会使线程处于未就绪状态：</p>
+<ul>
+<li><p>线程尚未启动。</p></li>
+<li><p>线程正在等待内核对象完成某项操作。（例如，线程正在获取一个当前不可用的信号量。）</p></li>
+<li><p>线程正在等待超时。</p></li>
+<li><p>线程已被挂起。</p></li>
+<li><p>线程已终止或被中止。</p>
+<img alt="../../../_images/thread_states.svg" class="align-center" src="../../../_images/thread_states.svg" />
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>上图可能让人误以为 <strong>就绪</strong> 和 <strong>运行</strong> 是两种不同的线程状态。实际上，<strong>就绪</strong> 是一种线程状态，而 <strong>运行</strong> 是一种调度状态，仅适用于处于 <strong>就绪</strong> 状态的线程。</p>
+</div>
+</section>
+<section id="thread-stack-objects">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">线程栈对象</a><a class="headerlink" href="#thread-stack-objects" title="Link to this heading"></a></h2>
+<p>每个线程都需要独立的栈缓冲区，供 CPU 将上下文压栈。根据具体配置，必须满足以下几项约束：</p>
+<ul class="simple">
+<li><p>可能需要为内存管理结构预留额外的内存</p></li>
+<li><p>如果启用了基于保护区的栈溢出检测，则必须在紧邻栈缓冲区的前方设置一小块具有写保护的内存管理区域，以检测栈溢出。</p></li>
+<li><p>如果启用了用户空间，则必须预留一个独立且大小固定的特权提升栈，作为处理系统调用的私有内核栈。</p></li>
+<li><p>如果启用了用户空间，则必须合理设置线程栈缓冲区的大小和对齐方式，以便配置一个恰好覆盖该缓冲区的内存保护区域。</p></li>
+</ul>
+<p>对齐约束可能非常严格。例如，某些 MPU 要求区域大小为 2 的幂，且起始地址按区域自身大小对齐。</p>
+<p>因此，可移植代码不能直接将任意字符缓冲区传给 <a class="reference internal" href="#c.k_thread_create" title="k_thread_create"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_create()</span></code></a>。Zephyr 提供了以 <code class="docutils literal notranslate"><span class="pre">K_KERNEL_STACK</span></code> 和 <code class="docutils literal notranslate"><span class="pre">K_THREAD_STACK</span></code> 为前缀的专用宏来实例化栈。</p>
+<section id="kernel-only-stacks">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">内核专用栈</a><a class="headerlink" href="#kernel-only-stacks" title="Link to this heading"></a></h3>
+<p>如果确定线程永远不会在用户模式下运行，或者栈用于处理中断等特殊上下文，最好使用 <code class="docutils literal notranslate"><span class="pre">K_KERNEL_STACK</span></code> 系列宏定义栈。</p>
+<p>这类栈可以节省内存，因为无需配置 MPU 区域来覆盖栈缓冲区本身，内核也无需为特权提升栈或仅与用户模式线程相关的内存管理数据结构预留额外空间。</p>
+<p>如果调用者尝试在用户模式下使用以这种方式声明的栈，将触发致命错误。</p>
+<p>如果未启用 <code class="docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code>，则 <code class="docutils literal notranslate"><span class="pre">K_THREAD_STACK</span></code> 系列宏与 <code class="docutils literal notranslate"><span class="pre">K_KERNEL_STACK</span></code> 系列宏的作用完全相同。</p>
+</section>
+<section id="thread-stacks">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">线程栈</a><a class="headerlink" href="#thread-stacks" title="Link to this heading"></a></h3>
+<p>如果确定栈将用于用户线程，或者无法确定是否会用于用户线程，请使用 <code class="docutils literal notranslate"><span class="pre">K_THREAD_STACK</span></code> 系列宏定义栈。这可能会占用更多内存，但生成的栈对象可供用户线程使用。</p>
+<p>如果未启用 <code class="docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code>，则 <code class="docutils literal notranslate"><span class="pre">K_THREAD_STACK</span></code> 系列宏与 <code class="docutils literal notranslate"><span class="pre">K_KERNEL_STACK</span></code> 系列宏的作用完全相同。</p>
+</section>
+</section>
+<section id="thread-priorities">
+<span id="id3"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">线程优先级</a><a class="headerlink" href="#thread-priorities" title="Link to this heading"></a></h2>
+<p>线程的优先级是一个整数，可以为负数或非负数。优先级数值越小，优先级越高。例如，调度器赋予优先级为 4 的线程 A 比优先级为 7 的线程 B <em>更高</em> 的优先级。同理，优先级为 -2 的线程 C 的优先级高于线程 A 和线程 B。</p>
+<p>调度器根据线程的优先级将线程分为两类。</p>
+<ul class="simple">
+<li><p>协作式线程（<em class="dfn">cooperative thread</em>）的优先级值为负数。协作式线程一旦成为当前线程，就会一直保持为当前线程，直到它执行某项使自身进入未就绪状态的操作。</p></li>
+<li><p>可抢占线程（<em class="dfn">preemptible thread</em>）的优先级值为非负数。可抢占线程成为当前线程后，如果有协作式线程或优先级更高或相同的可抢占线程就绪，当前线程就可能随时被抢占。</p></li>
+</ul>
+<p>线程启动后，可以调高或调低其初始优先级值。因此，通过更改优先级，可以将可抢占线程转换为协作式线程，反之亦然。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>调度器不会根据启发式策略自行调整线程优先级。只有在应用程序请求时，才会设置或更改线程优先级。</p>
+</div>
+<p>内核支持的线程优先级数量几乎不受限制。配置选项 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_COOP_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_COOP_PRIORITIES</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_PREEMPT_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_PREEMPT_PRIORITIES</span></code></a> 分别指定每类线程的优先级数量，由此确定以下可用优先级范围：</p>
+<ul class="simple">
+<li><p>协作式线程：(-<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_COOP_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_COOP_PRIORITIES</span></code></a>) 至 -1</p></li>
+<li><p>抢占式线程：0 至 (<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_PREEMPT_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_PREEMPT_PRIORITIES</span></code></a> - 1)</p></li>
+</ul>
+<img alt="../../../_images/priorities.svg" class="align-center" src="../../../_images/priorities.svg" />
+<p>例如，如果配置 5 个协作式优先级和 10 个抢占式优先级，则相应的优先级范围分别为 -5 至 -1 和 0 至 9。</p>
+<section id="meta-irq-priorities">
+<span id="metairq-priorities"></span><h3><a class="toc-backref" href="#id14" role="doc-backlink">Meta-IRQ 优先级</a><a class="headerlink" href="#meta-irq-priorities" title="Link to this heading"></a></h3>
+<p>启用此功能后（参见 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_METAIRQ_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_METAIRQ_PRIORITIES</span></code></a>），优先级范围的最高端（数值最小的一端）会划分出一类特殊的协作式优先级，供 meta-IRQ 线程使用。这些线程按其正常优先级调度，同时还具有抢占所有较低优先级线程（包括其他 meta-IRQ 线程）的特殊能力，即使这些线程是协作式线程、已锁定调度器，或同时满足这两个条件。不过，meta-IRQ 线程仍然是线程，任何硬件中断都可以打断其执行。</p>
+<p>由于这一行为，较低优先级的线程解除 meta-IRQ 线程的阻塞（无论采用何种方式，例如创建该线程、调用 k_sem_give() 等），就相当于执行一次同步系统调用。在真正的中断上下文中执行同样的操作，则相当于在 ARM 架构上将 IRQ 置为挂起状态。此功能旨在为驱动子系统实现中断“下半部”处理和/或“tasklet”功能。线程一旦被唤醒，就一定会在当前 CPU 返回应用程序代码之前运行。</p>
+<p>与其他操作系统中的类似功能不同，meta-IRQ 线程是真正的线程，使用各自的栈（必须按常规方式分配）运行，不使用每个 CPU 的中断栈。如何在支持的架构上使用 IRQ 栈，尚待设计。</p>
+<p>请注意，此功能打破了 Zephyr API 对协作式线程的保证（即在当前线程主动阻塞之前，操作系统不会调度其他线程），因此在应用程序代码中使用时必须格外谨慎。meta-IRQ 线程具有特殊的调度行为，不应将其当作普通的超高优先级线程使用。</p>
+</section>
+</section>
+<section id="thread-options">
+<span id="thread-options-v2"></span><h2><a class="toc-backref" href="#id15" role="doc-backlink">线程选项</a><a class="headerlink" href="#thread-options" title="Link to this heading"></a></h2>
+<p>内核支持一组 <em class="dfn">thread options</em>（线程选项），允许在特定情况下对线程进行特殊处理。线程的选项集在创建线程时指定。</p>
+<p>不需要任何线程选项时，线程的选项值为零。需要线程选项时，按名称指定选项。如果需要多个选项，则使用 <code class="docutils literal notranslate"><span class="pre">|</span></code> 字符分隔（即使用按位或运算符组合选项）。</p>
+<p>支持以下线程选项。</p>
+<dl>
+<dt><a class="reference internal" href="#c.K_ESSENTIAL" title="K_ESSENTIAL"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_ESSENTIAL</span></code></a></dt><dd><p>此选项将线程标记为 <em class="dfn">essential thread</em>（关键线程）。内核会将该线程的终止或中止视为致命系统错误。</p>
+<p>默认情况下，线程不被视为关键线程。</p>
+</dd>
+<dt><a class="reference internal" href="#c.K_SSE_REGS" title="K_SSE_REGS"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_SSE_REGS</span></code></a></dt><dd><p>此选项仅适用于 x86，表示线程使用 CPU 的 SSE 寄存器。另请参阅 <a class="reference internal" href="#c.K_FP_REGS" title="K_FP_REGS"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FP_REGS</span></code></a>。</p>
+<p>默认情况下，内核在调度该线程时不会尝试保存和恢复这些寄存器的内容。</p>
+</dd>
+<dt><a class="reference internal" href="#c.K_FP_REGS" title="K_FP_REGS"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FP_REGS</span></code></a></dt><dd><p>此选项表示线程使用 CPU 的浮点寄存器。内核在调度该线程时会执行额外操作，以保存和恢复这些寄存器的内容。（更多信息请参阅 <a class="reference internal" href="../other/float.html#float-v2"><span class="std std-ref">浮点服务</span></a>。）</p>
+<p>默认情况下，内核在调度该线程时不会尝试保存和恢复此寄存器的内容。</p>
+</dd>
+<dt><a class="reference internal" href="#c.K_USER" title="K_USER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_USER</span></code></a></dt><dd><p>如果启用了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a>，则该线程将以用户模式创建，权限受到限制。请参阅 <a class="reference internal" href="../../usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a>。否则，此标志不起作用。</p>
+</dd>
+<dt><a class="reference internal" href="#c.K_INHERIT_PERMS" title="K_INHERIT_PERMS"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_INHERIT_PERMS</span></code></a></dt><dd><p>如果启用了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a>，则该线程将继承父线程拥有的所有内核对象访问权限，但父线程对象本身的访问权限除外。请参阅 <a class="reference internal" href="../../usermode/index.html#usermode-api"><span class="std std-ref">用户模式</span></a>。</p>
+</dd>
+</dl>
+</section>
+<section id="thread-custom-data">
+<span id="custom-data-v2"></span><h2><a class="toc-backref" href="#id16" role="doc-backlink">线程自定义数据</a><a class="headerlink" href="#thread-custom-data" title="Link to this heading"></a></h2>
+<p>每个线程都有一个 32 位的 <em class="dfn">custom data</em>（自定义数据）区，仅供该线程自身访问，应用程序可将其用于任意目的。线程自定义数据的默认值为零。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>ISR 不支持自定义数据，因为所有 ISR 都在同一个共享的内核中断处理上下文中运行。</p>
+</div>
+<p>默认情况下，线程自定义数据支持处于禁用状态。可通过配置选项 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_CUSTOM_DATA"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_CUSTOM_DATA</span></code></a> 启用该功能。</p>
+<p><a class="reference internal" href="#c.k_thread_custom_data_set" title="k_thread_custom_data_set"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_custom_data_set()</span></code></a> 和 <a class="reference internal" href="#c.k_thread_custom_data_get" title="k_thread_custom_data_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_custom_data_get()</span></code></a> 函数分别用于写入和读取线程的自定义数据。线程只能访问自身的自定义数据，不能访问其他线程的自定义数据。</p>
+<p>以下代码使用自定义数据功能记录每个线程调用特定例程的次数。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>由于这种方法会独占自定义数据功能，因此只能有一个例程使用这种方法。</p>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">call_tracking_routine</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">call_count</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k_is_in_isr</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* ignore any call made by an ISR */</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">call_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="p">)</span><span class="n">k_thread_custom_data_get</span><span class="p">();</span>
+<span class="w">        </span><span class="n">call_count</span><span class="o">++</span><span class="p">;</span>
+<span class="w">        </span><span class="n">k_thread_custom_data_set</span><span class="p">((</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">call_count</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* do rest of routine's processing */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>将线程自定义数据用作指向该线程所拥有的数据结构的指针，使例程能够访问线程特有的信息。</p>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="spawning-a-thread">
+<h3><a class="toc-backref" href="#id18" role="doc-backlink">创建线程</a><a class="headerlink" href="#spawning-a-thread" title="Link to this heading"></a></h3>
+<p>要创建线程，先定义线程的栈区和线程控制块，然后调用 <a class="reference internal" href="#c.k_thread_create" title="k_thread_create"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_create()</span></code></a>。</p>
+<p>必须使用 <a class="reference internal" href="#c.K_THREAD_STACK_DEFINE" title="K_THREAD_STACK_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_STACK_DEFINE</span></code></a> 或 <a class="reference internal" href="#c.K_KERNEL_STACK_DEFINE" title="K_KERNEL_STACK_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_KERNEL_STACK_DEFINE</span></code></a> 定义栈区域，以确保其在内存中正确布局。</p>
+<p>栈大小参数必须取以下三个值之一：</p>
+<ul class="simple">
+<li><p>传递给 <code class="docutils literal notranslate"><span class="pre">K_THREAD_STACK</span></code> 或 <code class="docutils literal notranslate"><span class="pre">K_KERNEL_STACK</span></code> 系列栈实例化宏的原始请求栈大小。</p></li>
+<li><p>对于使用 <code class="docutils literal notranslate"><span class="pre">K_THREAD_STACK</span></code> 系列宏定义的栈对象，取对该对象调用 <a class="reference internal" href="#c.K_THREAD_STACK_SIZEOF" title="K_THREAD_STACK_SIZEOF"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_STACK_SIZEOF()</span></code></a> 的返回值。</p></li>
+<li><p>对于使用 <code class="docutils literal notranslate"><span class="pre">K_KERNEL_STACK</span></code> 系列宏定义的栈对象，使用 <a class="reference internal" href="#c.K_KERNEL_STACK_SIZEOF" title="K_KERNEL_STACK_SIZEOF"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_KERNEL_STACK_SIZEOF()</span></code></a> 针对该对象的返回值。</p></li>
+</ul>
+<p>线程创建函数返回所创建线程的 ID，可通过该 ID 引用此线程。</p>
+<p>以下代码创建一个立即启动的线程。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_STACK_SIZE 500</span>
+<span class="cp">#define MY_PRIORITY 5</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">my_entry_point</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+
+<span class="n">K_THREAD_STACK_DEFINE</span><span class="p">(</span><span class="n">my_stack_area</span><span class="p">,</span><span class="w"> </span><span class="n">MY_STACK_SIZE</span><span class="p">);</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">k_thread</span><span class="w"> </span><span class="n">my_thread_data</span><span class="p">;</span>
+
+<span class="n">k_tid_t</span><span class="w"> </span><span class="n">my_tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_thread_create</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_thread_data</span><span class="p">,</span><span class="w"> </span><span class="n">my_stack_area</span><span class="p">,</span>
+<span class="w">                                 </span><span class="n">K_THREAD_STACK_SIZEOF</span><span class="p">(</span><span class="n">my_stack_area</span><span class="p">),</span>
+<span class="w">                                 </span><span class="n">my_entry_point</span><span class="p">,</span>
+<span class="w">                                 </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
+<span class="w">                                 </span><span class="n">MY_PRIORITY</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>也可以通过调用 <a class="reference internal" href="#c.K_THREAD_DEFINE" title="K_THREAD_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_DEFINE</span></code></a> 在编译时声明线程。注意，该宏会自动定义栈区、控制块和线程 ID 变量。</p>
+<p>以下代码与上述代码段的效果相同。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_STACK_SIZE 500</span>
+<span class="cp">#define MY_PRIORITY 5</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">my_entry_point</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">);</span>
+
+<span class="n">K_THREAD_DEFINE</span><span class="p">(</span><span class="n">my_tid</span><span class="p">,</span><span class="w"> </span><span class="n">MY_STACK_SIZE</span><span class="p">,</span>
+<span class="w">                </span><span class="n">my_entry_point</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
+<span class="w">                </span><span class="n">MY_PRIORITY</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><a class="reference internal" href="#c.k_thread_create" title="k_thread_create"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_create()</span></code></a> 的延迟参数为 <a class="reference internal" href="../timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 类型，因此 <a class="reference internal" href="../timing/clocks.html#c.K_NO_WAIT" title="K_NO_WAIT"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 表示立即启动线程。<a class="reference internal" href="#c.K_THREAD_DEFINE" title="K_THREAD_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_DEFINE</span></code></a> 的对应参数为以整数毫秒表示的时长，因此等效的实参为 0。</p>
+</div>
+<section id="user-mode-constraints">
+<h4>用户模式限制<a class="headerlink" href="#user-mode-constraints" title="Link to this heading"></a></h4>
+<p>本节仅适用于已启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a> 且用户线程尝试创建新线程的情况。此时仍使用 <a class="reference internal" href="#c.k_thread_create" title="k_thread_create"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_create()</span></code></a> API，但必须满足以下附加限制，否则调用线程将被终止：</p>
+<ul class="simple">
+<li><p>调用线程必须具有访问子线程参数和栈参数所指对象的权限。内核将这两个对象作为内核对象进行跟踪。</p></li>
+<li><p>子线程对象和栈对象必须处于未初始化状态，即子线程当前未运行，且栈内存未被使用。</p></li>
+<li><p>传入的栈大小参数不得超过声明栈对象时指定的大小。</p></li>
+<li><p>必须使用 <a class="reference internal" href="#c.K_USER" title="K_USER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_USER</span></code></a> 选项，因为用户线程只能创建其他用户线程。</p></li>
+<li><p>不得使用 <a class="reference internal" href="#c.K_ESSENTIAL" title="K_ESSENTIAL"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_ESSENTIAL</span></code></a> 选项，因为用户线程不能设为关键线程。</p></li>
+<li><p>子线程的优先级必须为有效值，且不得高于父线程的优先级。</p></li>
+</ul>
+</section>
+</section>
+<section id="dropping-permissions">
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">降低权限</a><a class="headerlink" href="#dropping-permissions" title="Link to this heading"></a></h3>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a> 后，在特权模式下运行的线程可以使用 <a class="reference internal" href="#c.k_thread_user_mode_enter" title="k_thread_user_mode_enter"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_user_mode_enter()</span></code></a> API 单向切换到用户模式。此操作不可逆，会重置线程栈并将栈内存清零。该线程将被标记为非关键线程。</p>
+</section>
+<section id="terminating-a-thread">
+<h3><a class="toc-backref" href="#id20" role="doc-backlink">终止线程</a><a class="headerlink" href="#terminating-a-thread" title="Link to this heading"></a></h3>
+<p>线程从其入口函数返回时即自行终止。</p>
+<p>以下代码展示了线程终止的几种方式。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">my_entry_point</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">unused1</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">unused2</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">unused3</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">&lt;</span><span class="n">some</span><span class="w"> </span><span class="n">condition</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="cm">/* thread terminates from mid-entry point function */</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* thread terminates at end of entry point function */</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如果启用了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a>，中止线程时还会将线程对象和栈对象标记为未初始化，以便重新使用。</p>
+</section>
+</section>
+<section id="runtime-statistics">
+<h2><a class="toc-backref" href="#id21" role="doc-backlink">运行时统计</a><a class="headerlink" href="#runtime-statistics" title="Link to this heading"></a></h2>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_RUNTIME_STATS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_RUNTIME_STATS</span></code></a> 后，可以收集和获取线程运行时统计信息，例如线程执行的总周期数。</p>
+<p>默认情况下，使用内核的默认定时器收集运行时统计信息。某些架构、SoC 或开发板提供了可通过计时函数访问的更高分辨率定时器。可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_RUNTIME_STATS_USE_TIMING_FUNCTIONS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_RUNTIME_STATS_USE_TIMING_FUNCTIONS</span></code></a> 启用这些定时器。</p>
+<p>示例如下：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">k_thread_runtime_stats_t</span><span class="w"> </span><span class="n">rt_stats_thread</span><span class="p">;</span>
+
+<span class="n">k_thread_runtime_stats_get</span><span class="p">(</span><span class="n">k_current_get</span><span class="p">(),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">rt_stats_thread</span><span class="p">);</span>
+
+<span class="n">printk</span><span class="p">(</span><span class="s">"Cycles: %llu</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">rt_stats_thread</span><span class="p">.</span><span class="n">execution_cycles</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="suggested-uses">
+<h2><a class="toc-backref" href="#id22" role="doc-backlink">建议用法</a><a class="headerlink" href="#suggested-uses" title="Link to this heading"></a></h2>
+<p>使用线程处理无法在 ISR 中完成的任务。</p>
+<p>使用不同的线程分别处理逻辑上相互独立且可并行执行的操作。</p>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id23" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MAIN_THREAD_PRIORITY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MAIN_THREAD_PRIORITY</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MAIN_STACK_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MAIN_STACK_SIZE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_IDLE_STACK_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_IDLE_STACK_SIZE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_CUSTOM_DATA"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_CUSTOM_DATA</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_COOP_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_COOP_PRIORITIES</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_NUM_PREEMPT_PRIORITIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NUM_PREEMPT_PRIORITIES</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_TIMESLICING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMESLICING</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_TIMESLICE_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMESLICE_SIZE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_TIMESLICE_PRIORITY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMESLICE_PRIORITY</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id24" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../../samples/synchronization/README.html#synchronization" title="使用基本的内核同步原语。">Basic Synchronization</a></dt><dd><p>使用基本的内核同步原语。</p>
+</dd>
+<dt><a class="reference internal" href="../../../samples/basic/threads/README.html#multi-thread-blinky" title="创建多个线程，使 LED 闪烁并将信息打印到控制台。">Basic thread manipulation</a></dt><dd><p>创建多个线程，使 LED 闪烁并将信息打印到控制台。</p>
+</dd>
+<dt><a class="reference internal" href="../../../samples/net/sockets/dumb_http_server_mt/README.html#socket-dumb-http-server-mt" title="使用 BSD 套接字实现一个支持并发连接的简单 HTTP 服务器。">Dumb HTTP server (multi-threaded)</a></dt><dd><p>使用 BSD 套接字实现一个支持并发连接的简单 HTTP 服务器。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__thread__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Thread</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_ESSENTIAL">
+<span class="target" id="group__thread__apis_1gad503fbcca905a9266b0e154e3ded258c"></span><span class="sig-name descname"><span class="n"><span class="pre">K_ESSENTIAL</span></span></span><a class="headerlink" href="#c.K_ESSENTIAL" title="Link to this definition"></a><br /></dt>
+<dd><p>system thread that must not abort </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_FP_IDX">
+<span class="target" id="group__thread__apis_1ga4b2378312ea9b410be025b40e8d6a395"></span><span class="sig-name descname"><span class="n"><span class="pre">K_FP_IDX</span></span></span><a class="headerlink" href="#c.K_FP_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>FPU registers are managed by context switch. </p>
+<p>This option indicates that the thread uses the CPU’s floating point registers. This instructs the kernel to take additional steps to save and restore the contents of these registers when scheduling the thread. No effect if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_FPU_SHARING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FPU_SHARING</span></code></a></span>  is not enabled. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_FP_REGS">
+<span class="target" id="group__thread__apis_1gab18cf1e8728e7adf53db2ae4bbcdd951"></span><span class="sig-name descname"><span class="n"><span class="pre">K_FP_REGS</span></span></span><a class="headerlink" href="#c.K_FP_REGS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_USER">
+<span class="target" id="group__thread__apis_1gacb5340339892f22301e02697c6039ccc"></span><span class="sig-name descname"><span class="n"><span class="pre">K_USER</span></span></span><a class="headerlink" href="#c.K_USER" title="Link to this definition"></a><br /></dt>
+<dd><p>user mode thread </p>
+<p>This thread has dropped from supervisor mode to user mode and consequently has additional restrictions </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_INHERIT_PERMS">
+<span class="target" id="group__thread__apis_1gaa1788a413a055745d1de71b4da7c2eb2"></span><span class="sig-name descname"><span class="n"><span class="pre">K_INHERIT_PERMS</span></span></span><a class="headerlink" href="#c.K_INHERIT_PERMS" title="Link to this definition"></a><br /></dt>
+<dd><p>Inherit Permissions. </p>
+<p>Indicates that the thread being created should inherit all kernel object permissions from the thread that created it. No effect if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a></span>  is not enabled. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_CALLBACK_STATE">
+<span class="target" id="group__thread__apis_1gacbdb579370978fe07e4a863a84bd8bee"></span><span class="sig-name descname"><span class="n"><span class="pre">K_CALLBACK_STATE</span></span></span><a class="headerlink" href="#c.K_CALLBACK_STATE" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback item state. </p>
+<p>This is a single bit of state reserved for “callback manager” utilities (p4wq initially) who need to track operations invoked from within a user-provided callback they have been invoked. Effectively it serves as a tiny bit of zero-overhead TLS data. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_DSP_IDX">
+<span class="target" id="group__thread__apis_1gacbd163e5bc79fc0282def5ff4321fa30"></span><span class="sig-name descname"><span class="n"><span class="pre">K_DSP_IDX</span></span></span><a class="headerlink" href="#c.K_DSP_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>DSP registers are managed by context switch. </p>
+<p>This option indicates that the thread uses the CPU’s DSP registers. This instructs the kernel to take additional steps to save and restore the contents of these registers when scheduling the thread. No effect if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DSP_SHARING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DSP_SHARING</span></code></a></span>  is not enabled. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_DSP_REGS">
+<span class="target" id="group__thread__apis_1ga8e1aeb428a418ed23e17448b796363cb"></span><span class="sig-name descname"><span class="n"><span class="pre">K_DSP_REGS</span></span></span><a class="headerlink" href="#c.K_DSP_REGS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_AGU_IDX">
+<span class="target" id="group__thread__apis_1gab01cfd20675ebef8f5e81d7d17e6babb"></span><span class="sig-name descname"><span class="n"><span class="pre">K_AGU_IDX</span></span></span><a class="headerlink" href="#c.K_AGU_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>AGU registers are managed by context switch. </p>
+<p>This option indicates that the thread uses the ARC processor’s XY memory and DSP feature. Often used with <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_ARC_AGU_SHARING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARC_AGU_SHARING</span></code></a></span> . No effect if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_ARC_AGU_SHARING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARC_AGU_SHARING</span></code></a></span>  is not enabled. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_AGU_REGS">
+<span class="target" id="group__thread__apis_1ga718088c1a68f03fffa960164cab60b72"></span><span class="sig-name descname"><span class="n"><span class="pre">K_AGU_REGS</span></span></span><a class="headerlink" href="#c.K_AGU_REGS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_SSE_REGS">
+<span class="target" id="group__thread__apis_1gaa5b7de51b26773aa4485a711a041d9a7"></span><span class="sig-name descname"><span class="n"><span class="pre">K_SSE_REGS</span></span></span><a class="headerlink" href="#c.K_SSE_REGS" title="Link to this definition"></a><br /></dt>
+<dd><p>FP and SSE registers are managed by context switch on x86. </p>
+<p>This option indicates that the thread uses the x86 CPU’s floating point and SSE registers. This instructs the kernel to take additional steps to save and restore the contents of these registers when scheduling the thread. No effect if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_X86_SSE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_X86_SSE</span></code></a></span>  is not enabled. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.k_thread_access_grant">
+<span class="target" id="group__thread__apis_1gafec540511e6d2e0a074a5bfb515c53b0"></span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_access_grant</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">thread</span></span>, <span class="p"><span class="pre">...</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_access_grant" title="Link to this definition"></a><br /></dt>
+<dd><p>Grant a thread access to a set of kernel objects. </p>
+<p>This is a convenience function. For the provided thread, grant access to the remaining arguments, which must be pointers to kernel objects.</p>
+<p>The thread object must be initialized (i.e. running). The objects don’t need to be. Note that NULL shouldn’t be passed as an argument.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to grant access to objects </p></li>
+<li><p><strong>...</strong> – list of kernel object pointers </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_DEFINE">
+<span class="target" id="group__thread__apis_1gab3ced58648ca35788a40676e8478ecd2"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">stack_size</span></span>, <span class="n"><span class="pre">entry</span></span>, <span class="n"><span class="pre">p1</span></span>, <span class="n"><span class="pre">p2</span></span>, <span class="n"><span class="pre">p3</span></span>, <span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">options</span></span>, <span class="n"><span class="pre">delay</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize a thread. </p>
+<p>The thread may be scheduled for immediate execution or a delayed start.</p>
+<p>Thread options are architecture-specific, and can include K_ESSENTIAL, K_FP_REGS, and K_SSE_REGS. Multiple options may be specified by separating them using “|” (the logical OR operator).</p>
+<p>The ID of the thread can be accessed using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>extern const k_tid_t &lt;name&gt;; 
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Static threads with zero delay should not normally have MetaIRQ priority levels. This can preempt the system initialization handling (depending on the priority of the main thread) and cause surprising ordering side effects. It will not affect anything in the OS per se, but consider it bad practice. Use a SYS_INIT() callback if you need to run code before entrance to the application main(). </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the thread. </p></li>
+<li><p><strong>stack_size</strong> – Stack size in bytes. </p></li>
+<li><p><strong>entry</strong> – Thread entry function. </p></li>
+<li><p><strong>p1</strong> – 1st entry point parameter. </p></li>
+<li><p><strong>p2</strong> – 2nd entry point parameter. </p></li>
+<li><p><strong>p3</strong> – 3rd entry point parameter. </p></li>
+<li><p><strong>prio</strong> – Thread priority. </p></li>
+<li><p><strong>options</strong> – Thread options. </p></li>
+<li><p><strong>delay</strong> – Scheduling delay (in milliseconds), zero for no delay.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_THREAD_DEFINE">
+<span class="target" id="group__thread__apis_1gae25853424ec969f8431862c46b3ec294"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_THREAD_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">stack_size</span></span>, <span class="n"><span class="pre">entry</span></span>, <span class="n"><span class="pre">p1</span></span>, <span class="n"><span class="pre">p2</span></span>, <span class="n"><span class="pre">p3</span></span>, <span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">options</span></span>, <span class="n"><span class="pre">delay</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_THREAD_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize a thread intended to run only in kernel mode. </p>
+<p>The thread may be scheduled for immediate execution or a delayed start.</p>
+<p>Thread options are architecture-specific, and can include K_ESSENTIAL, K_FP_REGS, and K_SSE_REGS. Multiple options may be specified by separating them using “|” (the logical OR operator).</p>
+<p>The ID of the thread can be accessed using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>extern const k_tid_t &lt;name&gt;; 
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Threads defined by this can only run in kernel mode, and cannot be transformed into user thread via <a class="reference internal" href="#group__thread__apis_1ga3fbe1c8a5f3ef1c25382c7d6fca35764"><span class="std std-ref">k_thread_user_mode_enter()</span></a>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Depending on the architecture, the stack size (<code class="docutils literal notranslate"><span class="pre">stack_size</span></code>) may need to be multiples of CONFIG_MMU_PAGE_SIZE (if MMU) or in power-of-two size (if MPU).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the thread. </p></li>
+<li><p><strong>stack_size</strong> – Stack size in bytes. </p></li>
+<li><p><strong>entry</strong> – Thread entry function. </p></li>
+<li><p><strong>p1</strong> – 1st entry point parameter. </p></li>
+<li><p><strong>p2</strong> – 2nd entry point parameter. </p></li>
+<li><p><strong>p3</strong> – 3rd entry point parameter. </p></li>
+<li><p><strong>prio</strong> – Thread priority. </p></li>
+<li><p><strong>options</strong> – Thread options. </p></li>
+<li><p><strong>delay</strong> – Scheduling delay (in milliseconds), zero for no delay. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.k_thread_user_cb_t">
+<span class="target" id="group__thread__apis_1gaf9f23a6ff9dae76af56f25b373e74c75"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_user_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.k_thread_user_cb_t" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_foreach">
+<span class="target" id="group__thread__apis_1gae2596d56800769b06fc03c194a126a97"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_foreach</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_thread_user_cb_t" title="k_thread_user_cb_t"><span class="n"><span class="pre">k_thread_user_cb_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">user_cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_foreach" title="Link to this definition"></a><br /></dt>
+<dd><p>Iterate over all the threads in the system. </p>
+<p>This routine iterates over all the threads in the system and calls the user_cb function for each thread.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_MONITOR"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_MONITOR</span></code></a></span>  must be set for this function to be effective. </p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This API uses <a class="reference internal" href="../smp/smp.html#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock</span></a> to protect the _kernel.threads list which means creation of new threads and terminations of existing threads are blocked until this API returns. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_cb</strong> – Pointer to the user callback function. </p></li>
+<li><p><strong>user_data</strong> – Pointer to user data.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_foreach_unlocked">
+<span class="target" id="group__thread__apis_1ga30ef8b445a6c1b4a82651674dbb737fc"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_foreach_unlocked</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_thread_user_cb_t" title="k_thread_user_cb_t"><span class="n"><span class="pre">k_thread_user_cb_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">user_cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_foreach_unlocked" title="Link to this definition"></a><br /></dt>
+<dd><p>Iterate over all the threads in the system without locking. </p>
+<p>This routine works exactly the same like <a class="reference internal" href="#group__thread__apis_1gae2596d56800769b06fc03c194a126a97"><span class="std std-ref">k_thread_foreach</span></a> but unlocks interrupts when user_cb is executed.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_MONITOR"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_MONITOR</span></code></a></span>  must be set for this function to be effective. </p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This API uses <a class="reference internal" href="../smp/smp.html#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock</span></a> only when accessing the _kernel.threads queue elements. It unlocks it during user callback function processing. If a new task is created when this <code class="docutils literal notranslate"><span class="pre">foreach</span></code> function is in progress, the added new task would not be included in the enumeration. If a task is aborted during this enumeration, there would be a race here and there is a possibility that this aborted task would be included in the enumeration. </p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>If the task is aborted and the memory occupied by its <code class="docutils literal notranslate"><a class="reference internal" href="#structk__thread"><span class="std std-ref"><span class="pre">k_thread</span></span></a></code> structure is reused when this <code class="docutils literal notranslate"><span class="pre">k_thread_foreach_unlocked</span></code> is in progress it might even lead to the system behave unstable. This function may never return, as it would follow some <code class="docutils literal notranslate"><span class="pre">next</span></code> task pointers treating given pointer as a pointer to the <a class="reference internal" href="#structk__thread"><span class="std std-ref">k_thread</span></a> structure while it is something different right now. Do not reuse the memory that was occupied by <a class="reference internal" href="#structk__thread"><span class="std std-ref">k_thread</span></a> structure of aborted task if it was aborted after this function was called in any context. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_cb</strong> – Pointer to the user callback function. </p></li>
+<li><p><strong>user_data</strong> – Pointer to user data.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_stack_alloc">
+<span class="target" id="group__thread__apis_1gafe00cc70bac8a47ba6dda21bde508614"></span><span class="n"><span class="pre">k_thread_stack_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_stack_alloc</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_stack_alloc" title="Link to this definition"></a><br /></dt>
+<dd><p>Dynamically allocate a thread stack. </p>
+<p>Relevant stack creation flags include:<ul class="simple">
+<li><p><a class="reference internal" href="#group__thread__apis_1gacb5340339892f22301e02697c6039ccc"><span class="std std-ref">K_USER</span></a> allocate a userspace thread (requires <code class="docutils literal notranslate"><span class="pre">CONFIG_USERSPACE=y</span></code>)</p></li>
+</ul>
+</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p>CONFIG_DYNAMIC_THREAD </p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>size</strong> – Stack size in bytes. </p></li>
+<li><p><strong>flags</strong> – Stack creation flags, or 0.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>the</strong> – allocated thread stack on success. </p></li>
+<li><p><strong>NULL</strong> – on failure.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_stack_free">
+<span class="target" id="group__thread__apis_1ga95560cb85f6656b981a9a50ff2cd70b7"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_stack_free</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_thread_stack_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">stack</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_stack_free" title="Link to this definition"></a><br /></dt>
+<dd><p>Free a dynamically allocated thread stack. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p>CONFIG_DYNAMIC_THREAD </p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stack</strong> – Pointer to the thread stack.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>-EBUSY</strong> – if the thread stack is in use. </p></li>
+<li><p><strong>-EINVAL</strong> – if <code class="docutils literal notranslate"><span class="pre">stack</span></code> is invalid. </p></li>
+<li><p><strong>-ENOSYS</strong> – if dynamic thread stack allocation is disabled</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_create">
+<span class="target" id="group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"></span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_create</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">new_thread</span></span>, <span class="n"><span class="pre">k_thread_stack_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">stack</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">stack_size</span></span>, <span class="n"><span class="pre">k_thread_entry_t</span></span><span class="w"> </span><span class="n"><span class="pre">entry</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">p1</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">p2</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">p3</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">options</span></span>, <a class="reference internal" href="../timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">delay</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_create" title="Link to this definition"></a><br /></dt>
+<dd><p>Create a thread. </p>
+<p>This routine initializes a thread, then schedules it for execution.</p>
+<p>The new thread may be scheduled for immediate execution or a delayed start. If the newly spawned thread does not have a delayed start the kernel scheduler may preempt the current thread to allow the new thread to execute.</p>
+<p>Thread options are architecture-specific, and can include K_ESSENTIAL, K_FP_REGS, and K_SSE_REGS. Multiple options may be specified by separating them using “|” (the logical OR operator).</p>
+<p>Stack objects passed to this function must be originally defined with either of these macros in order to be portable:</p>
+<p><ul class="simple">
+<li><p><a class="reference internal" href="#group__thread__stack__api_1gac5368ce24fdeab3863b5c8dee2ebd955"><span class="std std-ref">K_THREAD_STACK_DEFINE()</span></a> - For stacks that may support either user or supervisor threads.</p></li>
+<li><p><a class="reference internal" href="#group__thread__stack__api_1ga9e05e3cb5aa5b72d6f19e2f327313271"><span class="std std-ref">K_KERNEL_STACK_DEFINE()</span></a> - For stacks that may support supervisor threads only. These stacks use less memory if CONFIG_USERSPACE is enabled.</p></li>
+</ul>
+</p>
+<p>The stack_size parameter has constraints. It must either be:</p>
+<p><ul class="simple">
+<li><p>The original size value passed to <a class="reference internal" href="#group__thread__stack__api_1gac5368ce24fdeab3863b5c8dee2ebd955"><span class="std std-ref">K_THREAD_STACK_DEFINE()</span></a> or <a class="reference internal" href="#group__thread__stack__api_1ga9e05e3cb5aa5b72d6f19e2f327313271"><span class="std std-ref">K_KERNEL_STACK_DEFINE()</span></a></p></li>
+<li><p>The return value of <a class="reference internal" href="#group__thread__stack__api_1ga775f8e6b4144cfdd24f3261b6db64150"><span class="std std-ref">K_THREAD_STACK_SIZEOF(stack)</span></a> if the stack was defined with <a class="reference internal" href="#group__thread__stack__api_1gac5368ce24fdeab3863b5c8dee2ebd955"><span class="std std-ref">K_THREAD_STACK_DEFINE()</span></a></p></li>
+<li><p>The return value of <a class="reference internal" href="#group__thread__stack__api_1ga57b3824b117c634dbb6052d47dc4301c"><span class="std std-ref">K_KERNEL_STACK_SIZEOF(stack)</span></a> if the stack was defined with <a class="reference internal" href="#group__thread__stack__api_1ga9e05e3cb5aa5b72d6f19e2f327313271"><span class="std std-ref">K_KERNEL_STACK_DEFINE()</span></a>.</p></li>
+</ul>
+</p>
+<p>Using other values, or sizeof(stack) may produce undefined behavior.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>new_thread</strong> – Pointer to uninitialized struct <a class="reference internal" href="#structk__thread"><span class="std std-ref">k_thread</span></a></p></li>
+<li><p><strong>stack</strong> – Pointer to the stack space. </p></li>
+<li><p><strong>stack_size</strong> – Stack size in bytes. </p></li>
+<li><p><strong>entry</strong> – Thread entry function. </p></li>
+<li><p><strong>p1</strong> – 1st entry point parameter. </p></li>
+<li><p><strong>p2</strong> – 2nd entry point parameter. </p></li>
+<li><p><strong>p3</strong> – 3rd entry point parameter. </p></li>
+<li><p><strong>prio</strong> – Thread priority. </p></li>
+<li><p><strong>options</strong> – Thread options. </p></li>
+<li><p><strong>delay</strong> – Scheduling delay, or K_NO_WAIT (for no delay).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>ID of new thread. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_user_mode_enter">
+<span class="target" id="group__thread__apis_1ga3fbe1c8a5f3ef1c25382c7d6fca35764"></span><span class="pre">FUNC_NORETURN</span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_user_mode_enter</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_thread_entry_t</span></span><span class="w"> </span><span class="n"><span class="pre">entry</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">p1</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">p2</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">p3</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_user_mode_enter" title="Link to this definition"></a><br /></dt>
+<dd><p>Drop a thread’s privileges permanently to user mode. </p>
+<p>This allows a supervisor thread to be re-used as a user thread. This function does not return, but control will transfer to the provided entry point as if this was a new user thread.</p>
+<p>The implementation ensures that the stack buffer contents are erased. Any thread-local storage will be reverted to a pristine state.</p>
+<p>Memory domain membership, resource pool assignment, kernel object permissions, priority, and thread options are preserved.</p>
+<p>A common use of this function is to re-use the main thread as a user thread once all supervisor mode-only tasks have been completed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entry</strong> – Function to start executing from </p></li>
+<li><p><strong>p1</strong> – 1st entry point parameter </p></li>
+<li><p><strong>p2</strong> – 2nd entry point parameter </p></li>
+<li><p><strong>p3</strong> – 3rd entry point parameter </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_heap_assign">
+<span class="target" id="group__thread__apis_1ga3f46c06833add2a2e0ddb7242f06702c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_heap_assign</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../memory_management/heap.html#c.k_heap" title="k_heap"><span class="n"><span class="pre">k_heap</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">heap</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_heap_assign" title="Link to this definition"></a><br /></dt>
+<dd><p>Assign a resource memory pool to a thread. </p>
+<p>By default, threads have no resource pool assigned unless their parent thread has a resource pool, in which case it is inherited. Multiple threads may be assigned to the same memory pool.</p>
+<p>Changing a thread’s resource pool will not migrate allocations from the previous pool.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Target thread to assign a memory pool for resource requests. </p></li>
+<li><p><strong>heap</strong> – Heap object to use for resources, or NULL if the thread should no longer have a memory pool. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_join">
+<span class="target" id="group__thread__apis_1ga40a733561eb1f64dcaae0e01b167d233"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_join</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span>, <a class="reference internal" href="../timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_join" title="Link to this definition"></a><br /></dt>
+<dd><p>Sleep until a thread exits. </p>
+<p>The caller will be put to sleep until the target thread exits, either due to being aborted, self-exiting, or taking a fatal error. This API returns immediately if the thread isn’t running.</p>
+<p>This API may only be called from ISRs with a K_NO_WAIT timeout, where it can be useful as a predicate to detect when a thread has aborted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to wait to exit </p></li>
+<li><p><strong>timeout</strong> – upper bound time to wait for the thread to exit. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – success, target thread has exited or wasn’t running </p></li>
+<li><p><strong>-EBUSY</strong> – returned without waiting </p></li>
+<li><p><strong>-EAGAIN</strong> – waiting period timed out </p></li>
+<li><p><strong>-EDEADLK</strong> – target thread is joining on the caller, or target thread is the caller </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_sleep">
+<span class="target" id="group__thread__apis_1ga48d4b041790454da4d68ac8711f29657"></span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_sleep</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="../timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_sleep" title="Link to this definition"></a><br /></dt>
+<dd><p>Put the current thread to sleep. </p>
+<p>This routine puts the current thread to sleep for <em>duration</em>, specified as a <a class="reference internal" href="../timing/clocks.html#structk__timeout__t"><span class="std std-ref">k_timeout_t</span></a> object.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>if <em>timeout</em> is set to K_FOREVER then the thread is suspended.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timeout</strong> – Desired duration of sleep.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero if the requested time has elapsed or if the thread was woken up by the <a class="reference internal" href="#group__thread__apis_1ga9275a019c8ff3c7fe49a81f8c078157e"><span class="std std-ref">k_wakeup</span></a> call, the time left to sleep rounded up to the nearest millisecond. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_msleep">
+<span class="target" id="group__thread__apis_1ga51307cdfe153ab3e918b18755d97c5d9"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_msleep</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">ms</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_msleep" title="Link to this definition"></a><br /></dt>
+<dd><p>Put the current thread to sleep. </p>
+<p>This routine puts the current thread to sleep for <em>duration</em> milliseconds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ms</strong> – Number of milliseconds to sleep.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero if the requested time has elapsed or if the thread was woken up by the <a class="reference internal" href="#group__thread__apis_1ga9275a019c8ff3c7fe49a81f8c078157e"><span class="std std-ref">k_wakeup</span></a> call, the time left to sleep rounded up to the nearest millisecond. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_usleep">
+<span class="target" id="group__thread__apis_1gaeac56bb072ce295b9fdc372ab8cee67e"></span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_usleep</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">us</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_usleep" title="Link to this definition"></a><br /></dt>
+<dd><p>Put the current thread to sleep with microsecond resolution. </p>
+<p>This function is unlikely to work as expected without kernel tuning. In particular, because the lower bound on the duration of a sleep is the duration of a tick, <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYS_CLOCK_TICKS_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_TICKS_PER_SEC</span></code></a></span>  must be adjusted to achieve the resolution desired. The implications of doing this must be understood before attempting to use <a class="reference internal" href="#group__thread__apis_1gaeac56bb072ce295b9fdc372ab8cee67e"><span class="std std-ref">k_usleep()</span></a>. Use with caution.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>us</strong> – Number of microseconds to sleep.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero if the requested time has elapsed or if the thread was woken up by the <a class="reference internal" href="#group__thread__apis_1ga9275a019c8ff3c7fe49a81f8c078157e"><span class="std std-ref">k_wakeup</span></a> call, the time left to sleep rounded up to the nearest microsecond. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_busy_wait">
+<span class="target" id="group__thread__apis_1ga550b642e071480323e589866abb99c22"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_busy_wait</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">usec_to_wait</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_busy_wait" title="Link to this definition"></a><br /></dt>
+<dd><p>Cause the current thread to busy wait. </p>
+<p>This routine causes the current thread to execute a “do nothing” loop for <em>usec_to_wait</em> microseconds.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The clock used for the microsecond-resolution delay here may be skewed relative to the clock used for system timeouts like <a class="reference internal" href="#group__thread__apis_1ga48d4b041790454da4d68ac8711f29657"><span class="std std-ref">k_sleep()</span></a>. For example k_busy_wait(1000) may take slightly more or less time than k_sleep(K_MSEC(1)), with the offset dependent on clock tolerances.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>In case when <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYSTEM_CLOCK_SLOPPY_IDLE</span></code></a></span>  and <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PM"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM</span></code></a></span>  options are enabled, this function may not work. The timer/clock used for delay processing may be disabled/inactive. </p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_can_yield">
+<span class="target" id="group__thread__apis_1ga366b9daa0be65b0a69dbc9f146064b68"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_can_yield</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_can_yield" title="Link to this definition"></a><br /></dt>
+<dd><p>Check whether it is possible to yield in the current context. </p>
+<p>This routine checks whether the kernel is in a state where it is possible to yield or call blocking API’s. It should be used by code that needs to yield to perform correctly, but can feasibly be called from contexts where that is not possible. For example in the PRE_KERNEL initialization step, or when being run from the idle thread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if it is possible to yield in the current context, false otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_yield">
+<span class="target" id="group__thread__apis_1ga08a3484c33444ecedc2d71d78495a295"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_yield</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_yield" title="Link to this definition"></a><br /></dt>
+<dd><p>Yield the current thread. </p>
+<p>This routine causes the current thread to yield execution to another thread of the same or higher priority. If there are no other ready threads of the same or higher priority, the routine returns immediately. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_wakeup">
+<span class="target" id="group__thread__apis_1ga9275a019c8ff3c7fe49a81f8c078157e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_wakeup</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_wakeup" title="Link to this definition"></a><br /></dt>
+<dd><p>Wake up a sleeping thread. </p>
+<p>This routine prematurely wakes up <em>thread</em> from sleeping.</p>
+<p>If <em>thread</em> is not currently sleeping, the routine has no effect.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – ID of thread to wake. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_sched_current_thread_query">
+<span class="target" id="group__thread__apis_1gac3b994b90b5bccded0895304f6b20c5d"></span><span class="pre">__attribute_const__</span><span class="w"> </span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_sched_current_thread_query</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_sched_current_thread_query" title="Link to this definition"></a><br /></dt>
+<dd><p>Query thread ID of the current thread. </p>
+<p>This unconditionally queries the kernel via a system call.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Use <a class="reference internal" href="#group__thread__apis_1ga7ef1ed0fb9513df8096ede1e52fc76b2"><span class="std std-ref">k_current_get()</span></a> unless absolutely sure this is necessary. This should only be used directly where the thread local variable cannot be used or may contain invalid values if thread local storage (TLS) is enabled. If TLS is not enabled, this is the same as <a class="reference internal" href="#group__thread__apis_1ga7ef1ed0fb9513df8096ede1e52fc76b2"><span class="std std-ref">k_current_get()</span></a>.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ID of current thread. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_current_get">
+<span class="target" id="group__thread__apis_1ga7ef1ed0fb9513df8096ede1e52fc76b2"></span><span class="pre">__attribute_const__</span><span class="w"> </span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_current_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_current_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get thread ID of the current thread. </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ID of current thread. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_abort">
+<span class="target" id="group__thread__apis_1ga1f44bb0307bea7a97227764ecd7bf963"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_abort</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_abort" title="Link to this definition"></a><br /></dt>
+<dd><p>Abort a thread. </p>
+<p>This routine permanently stops execution of <em>thread</em>. The thread is taken off all kernel queues it is part of (i.e. the ready queue, the timeout queue, or a kernel object wait queue). However, any kernel resources the thread might currently own (such as mutexes or memory blocks) are not released. It is the responsibility of the caller of this routine to ensure all necessary cleanup is performed.</p>
+<p>After <a class="reference internal" href="#group__thread__apis_1ga1f44bb0307bea7a97227764ecd7bf963"><span class="std std-ref">k_thread_abort()</span></a> returns, the thread is guaranteed not to be running or to become runnable anywhere on the system. Normally this is done via blocking the caller (in the same manner as <a class="reference internal" href="#group__thread__apis_1ga40a733561eb1f64dcaae0e01b167d233"><span class="std std-ref">k_thread_join()</span></a>), but in interrupt context on SMP systems the implementation is required to spin for threads that are running on other CPUs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – ID of thread to abort. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_start">
+<span class="target" id="group__thread__apis_1ga88031bd9fcfcd4305bae4029a4d8416f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_start</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Start an inactive thread. </p>
+<p>If a thread was created with K_FOREVER in the delay parameter, it will not be added to the scheduling queue until this function is called on it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – thread to start </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_timeout_expires_ticks">
+<span class="target" id="group__thread__apis_1gab0b1c85b847fe74170c04538fa9949ff"></span><a class="reference internal" href="../timing/clocks.html#c.k_ticks_t" title="k_ticks_t"><span class="n"><span class="pre">k_ticks_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_timeout_expires_ticks</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_timeout_expires_ticks" title="Link to this definition"></a><br /></dt>
+<dd><p>Get time when a thread wakes up, in system ticks. </p>
+<p>This routine computes the system uptime when a waiting thread next executes, in units of system ticks. If the thread is not waiting, it returns current system time. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_timeout_remaining_ticks">
+<span class="target" id="group__thread__apis_1ga4688c095c86e037a18594efdb9a5e9b9"></span><a class="reference internal" href="../timing/clocks.html#c.k_ticks_t" title="k_ticks_t"><span class="n"><span class="pre">k_ticks_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_timeout_remaining_ticks</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_timeout_remaining_ticks" title="Link to this definition"></a><br /></dt>
+<dd><p>Get time remaining before a thread wakes up, in system ticks. </p>
+<p>This routine computes the time remaining before a waiting thread next executes, in units of system ticks. If the thread is not waiting, it returns zero. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_priority_get">
+<span class="target" id="group__thread__apis_1ga3a46ed8ad2c3b12416fafe11325f82b3"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_priority_get</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_priority_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get a thread’s priority. </p>
+<p>This routine gets the priority of <em>thread</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – ID of thread whose priority is needed.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Priority of <em>thread</em>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_priority_set">
+<span class="target" id="group__thread__apis_1ga24e50a60c524d1eb22fe21cdf269b6a6"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_priority_set</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_priority_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set a thread’s priority. </p>
+<p>This routine immediately changes the priority of <em>thread</em>.</p>
+<p>Rescheduling can occur immediately depending on the priority <em>thread</em> is set to:</p>
+<p><ul class="simple">
+<li><p>If its priority is raised above the priority of the caller of this function, and the caller is preemptible, <em>thread</em> will be scheduled in.</p></li>
+<li><p>If the caller operates on itself, it lowers its priority below that of other threads in the system, and the caller is preemptible, the thread of highest priority will be scheduled in.</p></li>
+</ul>
+</p>
+<p>Priority can be assigned in the range of -CONFIG_NUM_COOP_PRIORITIES to CONFIG_NUM_PREEMPT_PRIORITIES-1, where -CONFIG_NUM_COOP_PRIORITIES is the highest priority.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Changing the priority of a thread currently involved in mutex priority inheritance may result in undefined behavior. </p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – ID of thread whose priority is to be set. </p></li>
+<li><p><strong>prio</strong> – New priority.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_deadline_set">
+<span class="target" id="group__thread__apis_1gad887f16c1dd6f3247682a83beb22d1ce"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_deadline_set</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">deadline</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_deadline_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set deadline expiration time for scheduler. </p>
+<p>This sets the “deadline” expiration as a time delta from the current time, in the same units used by <a class="reference internal" href="../timing/clocks.html#group__clock__apis_1ga208687de625e0036558343b4e66143d3"><span class="std std-ref">k_cycle_get_32()</span></a>. The scheduler (when deadline scheduling is enabled) will choose the next expiring thread when selecting between threads at the same static priority. Threads at different priorities will be scheduled according to their static priority.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Deadlines are stored internally using 32 bit unsigned integers. The number of cycles between the “first” deadline in the scheduler queue and the “last” deadline must be less than 2^31 (i.e a signed non-negative quantity). Failure to adhere to this rule may result in scheduled threads running in an incorrect deadline order.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Despite the API naming, the scheduler makes no guarantees the thread WILL be scheduled within that deadline, nor does it take extra metadata (like e.g. the “runtime” and “period” parameters in Linux sched_setattr()) that allows the kernel to validate the scheduling for achievability. Such features could be implemented above this call, which is simply input to the priority selection logic.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>You should enable <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_DEADLINE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_DEADLINE</span></code></a></span>  in your project configuration.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – A thread on which to set the deadline </p></li>
+<li><p><strong>deadline</strong> – A time delta, in cycle units </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_cpu_mask_clear">
+<span class="target" id="group__thread__apis_1ga80b9c58df6600c7e79f16756c128f44c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_cpu_mask_clear</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_cpu_mask_clear" title="Link to this definition"></a><br /></dt>
+<dd><p>Sets all CPU enable masks to zero. </p>
+<p>After this returns, the thread will no longer be schedulable on any CPUs. The thread must not be currently runnable.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>You should enable <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_CPU_MASK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_CPU_MASK</span></code></a></span>  in your project configuration.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to operate upon </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero on success, otherwise error code </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_cpu_mask_enable_all">
+<span class="target" id="group__thread__apis_1gaedcfeb0964ae72611791241580b2119d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_cpu_mask_enable_all</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_cpu_mask_enable_all" title="Link to this definition"></a><br /></dt>
+<dd><p>Sets all CPU enable masks to one. </p>
+<p>After this returns, the thread will be schedulable on any CPU. The thread must not be currently runnable.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>You should enable <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_CPU_MASK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_CPU_MASK</span></code></a></span>  in your project configuration.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to operate upon </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero on success, otherwise error code </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_cpu_mask_enable">
+<span class="target" id="group__thread__apis_1ga306587604a7496db8059bd395fd90fc0"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_cpu_mask_enable</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">cpu</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_cpu_mask_enable" title="Link to this definition"></a><br /></dt>
+<dd><p>Enable thread to run on specified CPU. </p>
+<p>The thread must not be currently runnable.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>You should enable <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_CPU_MASK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_CPU_MASK</span></code></a></span>  in your project configuration.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to operate upon </p></li>
+<li><p><strong>cpu</strong> – CPU index </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero on success, otherwise error code </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_cpu_mask_disable">
+<span class="target" id="group__thread__apis_1ga89e6c07ac112da75b2ef115d1a557d44"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_cpu_mask_disable</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">cpu</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_cpu_mask_disable" title="Link to this definition"></a><br /></dt>
+<dd><p>Prevent thread to run on specified CPU. </p>
+<p>The thread must not be currently runnable.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>You should enable <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_CPU_MASK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_CPU_MASK</span></code></a></span>  in your project configuration.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to operate upon </p></li>
+<li><p><strong>cpu</strong> – CPU index </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero on success, otherwise error code </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_cpu_pin">
+<span class="target" id="group__thread__apis_1gae9ebd9845e14ed02944ab9282a185c03"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_cpu_pin</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">cpu</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_cpu_pin" title="Link to this definition"></a><br /></dt>
+<dd><p>Pin a thread to a CPU. </p>
+<p>Pin a thread to a CPU by first clearing the cpu mask and then enabling the thread on the selected CPU.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to operate upon </p></li>
+<li><p><strong>cpu</strong> – CPU index </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero on success, otherwise error code </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_suspend">
+<span class="target" id="group__thread__apis_1ga66cf8682fb65870eceb5e57d667a8d4e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_suspend</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_suspend" title="Link to this definition"></a><br /></dt>
+<dd><p>Suspend a thread. </p>
+<p>This routine prevents the kernel scheduler from making <em>thread</em> the current thread. All other internal operations on <em>thread</em> are still performed; for example, kernel objects it is waiting on are still handed to it. Note that any existing timeouts (e.g. <a class="reference internal" href="#group__thread__apis_1ga48d4b041790454da4d68ac8711f29657"><span class="std std-ref">k_sleep()</span></a>, or a timeout argument to <a class="reference internal" href="../synchronization/semaphores.html#group__semaphore__apis_1gac71e2383c1920dddc45a561cacfef090"><span class="std std-ref">k_sem_take()</span></a> et. al.) will be canceled. On resume, the thread will begin running immediately and return from the blocked call.</p>
+<p>When the target thread is active on another CPU, the caller will block until the target thread is halted (suspended or aborted). But if the caller is in an interrupt context, it will spin waiting for that target thread active on another CPU to halt.</p>
+<p>If <em>thread</em> is already suspended, the routine has no effect.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – ID of thread to suspend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_resume">
+<span class="target" id="group__thread__apis_1ga117b26f8569ec3045ead1fad1851663d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_resume</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_resume" title="Link to this definition"></a><br /></dt>
+<dd><p>Resume a suspended thread. </p>
+<p>This routine allows the kernel scheduler to make <em>thread</em> the current thread, when it is next eligible for that role.</p>
+<p>If <em>thread</em> is not currently suspended, the routine has no effect.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – ID of thread to resume. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_sched_time_slice_set">
+<span class="target" id="group__thread__apis_1ga877c1bfeffbf8f097d1656f9e10a66e8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_sched_time_slice_set</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">slice</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_sched_time_slice_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set time-slicing period and scope. </p>
+<p>This routine specifies how the scheduler will perform time slicing of preemptible threads.</p>
+<p>To enable time slicing, <em>slice</em> must be non-zero. The scheduler ensures that no thread runs for more than the specified time limit before other threads of that priority are given a chance to execute. Any thread whose priority is higher than <em>prio</em> is exempted, and may execute as long as desired without being preempted due to time slicing.</p>
+<p>Time slicing only limits the maximum amount of time a thread may continuously execute. Once the scheduler selects a thread for execution, there is no minimum guaranteed time the thread will execute before threads of greater or equal priority are scheduled.</p>
+<p>When the current thread is the only one of that priority eligible for execution, this routine has no effect; the thread is immediately rescheduled after the slice period expires.</p>
+<p>To disable timeslicing, set both <em>slice</em> and <em>prio</em> to zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>slice</strong> – Maximum time slice length (in milliseconds). </p></li>
+<li><p><strong>prio</strong> – Highest thread priority level eligible for time slicing. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_time_slice_set">
+<span class="target" id="group__thread__apis_1ga563928f292a4134acd4142029b60e631"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_time_slice_set</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">th</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">slice_ticks</span></span>, <span class="n"><span class="pre">k_thread_timeslice_fn_t</span></span><span class="w"> </span><span class="n"><span class="pre">expired</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_time_slice_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set thread time slice. </p>
+<p>As for k_sched_time_slice_set, but (when CONFIG_TIMESLICE_PER_THREAD=y) sets the timeslice for a specific thread. When non-zero, this timeslice will take precedence over the global value.</p>
+<p>When such a thread’s timeslice expires, the configured callback will be called before the thread is removed/re-added to the run queue. This callback will occur in interrupt context, and the specified thread is guaranteed to have been preempted by the currently-executing ISR. Such a callback is free to, for example, modify the thread priority or slice time for future execution, suspend the thread, etc…</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Unlike the older API, the time slice parameter here is specified in ticks, not milliseconds. Ticks have always been the internal unit, and not all platforms have integer conversions between the two.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Threads with a non-zero slice time set will be timesliced always, even if they are higher priority than the maximum timeslice priority set via <a class="reference internal" href="#group__thread__apis_1ga877c1bfeffbf8f097d1656f9e10a66e8"><span class="std std-ref">k_sched_time_slice_set()</span></a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The callback notification for slice expiration happens, as it must, while the thread is still “current”, and thus it happens before any registered timeouts at this tick. This has the somewhat confusing side effect that the tick time (c.f. <a class="reference internal" href="../timing/clocks.html#group__clock__apis_1gae3e992cd3257c23d5b26d765fcbb2b69"><span class="std std-ref">k_uptime_get()</span></a>) does not yet reflect the expired ticks. Applications wishing to make fine-grained timing decisions within this callback should use the cycle API, or derived facilities like k_thread_runtime_stats_get().</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>th</strong> – A valid, initialized thread </p></li>
+<li><p><strong>slice_ticks</strong> – Maximum timeslice, in ticks </p></li>
+<li><p><strong>expired</strong> – Callback function called on slice expiration </p></li>
+<li><p><strong>data</strong> – Parameter for the expiration handler </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_sched_lock">
+<span class="target" id="group__thread__apis_1ga4f0c5d0b9f279b12a4ad97db0c116a5f"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_sched_lock</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_sched_lock" title="Link to this definition"></a><br /></dt>
+<dd><p>Lock the scheduler. </p>
+<p>This routine prevents the current thread from being preempted by another thread by instructing the scheduler to treat it as a cooperative thread. If the thread subsequently performs an operation that makes it unready, it will be context switched out in the normal manner. When the thread again becomes the current thread, its non-preemptible status is maintained.</p>
+<p>This routine can be called recursively.</p>
+<p>Owing to clever implementation details, scheduler locks are extremely fast for non-userspace threads (just one byte inc/decrement in the thread struct).</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This works by elevating the thread priority temporarily to a cooperative priority, allowing cheap synchronization vs. other preemptible or cooperative threads running on the current CPU. It does not prevent preemption or asynchrony of other types. It does not prevent threads from running on other CPUs when CONFIG_SMP=y. It does not prevent interrupts from happening, nor does it prevent threads with MetaIRQ priorities from preempting the current thread. In general this is a historical API not well-suited to modern applications, use with care. </p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_sched_unlock">
+<span class="target" id="group__thread__apis_1ga7b26f64523cc4c36522cc828ccf85580"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_sched_unlock</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_sched_unlock" title="Link to this definition"></a><br /></dt>
+<dd><p>Unlock the scheduler. </p>
+<p>This routine reverses the effect of a previous call to <a class="reference internal" href="#group__thread__apis_1ga4f0c5d0b9f279b12a4ad97db0c116a5f"><span class="std std-ref">k_sched_lock()</span></a>. A thread must call the routine once for each time it called <a class="reference internal" href="#group__thread__apis_1ga4f0c5d0b9f279b12a4ad97db0c116a5f"><span class="std std-ref">k_sched_lock()</span></a> before the thread becomes preemptible. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_custom_data_set">
+<span class="target" id="group__thread__apis_1ga4834d9b81ed60c00eee77b0d4f8ab9e4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_custom_data_set</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_custom_data_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set current thread’s custom data. </p>
+<p>This routine sets the custom data for the current thread to &#64; value.</p>
+<p>Custom data is not used by the kernel itself, and is freely available for a thread to use as it sees fit. It can be used as a framework upon which to build thread-local storage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> – New custom data value. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_custom_data_get">
+<span class="target" id="group__thread__apis_1ga19af063cff7b306ba28062996922740d"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_custom_data_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_custom_data_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get current thread’s custom data. </p>
+<p>This routine returns the custom data for the current thread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Current custom data value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_name_set">
+<span class="target" id="group__thread__apis_1ga23107333f134b9c9a8b692374211e841"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_name_set</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">str</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_name_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set current thread name. </p>
+<p>Set the name of the thread to be used when <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_THREAD_MONITOR"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_THREAD_MONITOR</span></code></a></span>  is enabled for tracing and debugging.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to set name, or NULL to set the current thread </p></li>
+<li><p><strong>str</strong> – Name string </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – on success </p></li>
+<li><p><strong>-EFAULT</strong> – Memory access error with supplied string </p></li>
+<li><p><strong>-ENOSYS</strong> – Thread name configuration option not enabled </p></li>
+<li><p><strong>-EINVAL</strong> – Thread name too long </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_name_get">
+<span class="target" id="group__thread__apis_1gadebf45da56dee393164569742459dc0a"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_name_get</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_name_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get thread name. </p>
+<p>Get the name of a thread</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread ID </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Thread</strong> – name, or NULL if configuration not enabled </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_name_copy">
+<span class="target" id="group__thread__apis_1ga07b59ade055c69929ccdc08a14361794"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_name_copy</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread</span></span>, <span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_name_copy" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy the thread name into a supplied buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread</strong> – Thread to obtain name information </p></li>
+<li><p><strong>buf</strong> – Destination buffer </p></li>
+<li><p><strong>size</strong> – Destination buffer size </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-ENOSPC</strong> – Destination buffer too small </p></li>
+<li><p><strong>-EFAULT</strong> – Memory access error </p></li>
+<li><p><strong>-ENOSYS</strong> – Thread name feature not enabled </p></li>
+<li><p><strong>0</strong> – Success </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_thread_state_str">
+<span class="target" id="group__thread__apis_1ga0c6af32096dc7ca391ffe2522bae4cb6"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_thread_state_str</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">k_tid_t</span></span><span class="w"> </span><span class="n"><span class="pre">thread_id</span></span>, <span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">buf_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_thread_state_str" title="Link to this definition"></a><br /></dt>
+<dd><p>Get thread state string. </p>
+<p>This routine generates a human friendly string containing the thread’s state, and copies as much of it as possible into <em>buf</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>thread_id</strong> – Thread ID </p></li>
+<li><p><strong>buf</strong> – Buffer into which to copy state strings </p></li>
+<li><p><strong>buf_size</strong> – Size of the buffer</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Pointer</strong> – to <em>buf</em> if data was copied, else a pointer to “”. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_thread">
+<span class="target" id="structk__thread"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_thread</span></span></span><a class="headerlink" href="#c.k_thread" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;thread.h&gt;</em></div>
+<p>Thread Structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.callee_saved">
+<span class="target" id="structk__thread_1ae804efd7a191ed1022dd2cf5f588b0ef"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_callee_saved</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">callee_saved</span></span></span><a class="headerlink" href="#c.k_thread.callee_saved" title="Link to this definition"></a><br /></dt>
+<dd><p>defined by the architecture, but all archs need these </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.init_data">
+<span class="target" id="structk__thread_1a315fe3ad42c5c4c15d4596e6ceaf0694"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">init_data</span></span></span><a class="headerlink" href="#c.k_thread.init_data" title="Link to this definition"></a><br /></dt>
+<dd><p>static thread init data </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.join_queue">
+<span class="target" id="structk__thread_1aa8c560f5fbaf6cd551be99d491e654f6"></span><span class="n"><span class="pre">_wait_q_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">join_queue</span></span></span><a class="headerlink" href="#c.k_thread.join_queue" title="Link to this definition"></a><br /></dt>
+<dd><p>threads waiting in <a class="reference internal" href="#group__thread__apis_1ga40a733561eb1f64dcaae0e01b167d233"><span class="std std-ref">k_thread_join()</span></a></p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.entry">
+<span class="target" id="structk__thread_1a63d78888376893fe0bdb485c5f114e03"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">__thread_entry</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">entry</span></span></span><a class="headerlink" href="#c.k_thread.entry" title="Link to this definition"></a><br /></dt>
+<dd><p>thread entry and parameters description </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.next_thread">
+<span class="target" id="structk__thread_1a0f0bf272e21ad4709082631a34a8b240"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">next_thread</span></span></span><a class="headerlink" href="#c.k_thread.next_thread" title="Link to this definition"></a><br /></dt>
+<dd><p>next item in list of all threads </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.custom_data">
+<span class="target" id="structk__thread_1a459150bfd58cfb97eca88730eab7f325"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">custom_data</span></span></span><a class="headerlink" href="#c.k_thread.custom_data" title="Link to this definition"></a><br /></dt>
+<dd><p>crude thread-local storage </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.stack_info">
+<span class="target" id="structk__thread_1a8be452e7b016fc901adad8518d7fe518"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_thread_stack_info</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stack_info</span></span></span><a class="headerlink" href="#c.k_thread.stack_info" title="Link to this definition"></a><br /></dt>
+<dd><p>Stack Info. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.mem_domain_info">
+<span class="target" id="structk__thread_1ab2fe91c58940a2f9d9cb7a30aa91cc55"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_mem_domain_info</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mem_domain_info</span></span></span><a class="headerlink" href="#c.k_thread.mem_domain_info" title="Link to this definition"></a><br /></dt>
+<dd><p>memory domain info of the thread </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.stack_obj">
+<span class="target" id="structk__thread_1a40103270ef1e99a43e544b9a6737e96c"></span><span class="n"><span class="pre">k_thread_stack_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">stack_obj</span></span></span><a class="headerlink" href="#c.k_thread.stack_obj" title="Link to this definition"></a><br /></dt>
+<dd><p>Base address of thread stack. </p>
+<p>If memory mapped stack (CONFIG_THREAD_STACK_MEM_MAPPED) is enabled, this is the physical address of the stack. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.syscall_frame">
+<span class="target" id="structk__thread_1a7a6114f1bf7993ad7f80a26f71e7a230"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">syscall_frame</span></span></span><a class="headerlink" href="#c.k_thread.syscall_frame" title="Link to this definition"></a><br /></dt>
+<dd><p>current syscall frame pointer </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.swap_retval">
+<span class="target" id="structk__thread_1ae4cbe01f267cc15663c84c03d80aa3c1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">swap_retval</span></span></span><a class="headerlink" href="#c.k_thread.swap_retval" title="Link to this definition"></a><br /></dt>
+<dd><p>z_swap() return value </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.switch_handle">
+<span class="target" id="structk__thread_1a351c093c8f32f66ab62f364b477128c4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">switch_handle</span></span></span><a class="headerlink" href="#c.k_thread.switch_handle" title="Link to this definition"></a><br /></dt>
+<dd><p>Context handle returned via <a class="reference internal" href="../../../hardware/porting/arch.html#group__arch-threads_1gab411d82ce5b60f062171f5a19e33e025"><span class="std std-ref">arch_switch()</span></a>. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.resource_pool">
+<span class="target" id="structk__thread_1a35b859bded3a270f25ccc40efece7583"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../memory_management/heap.html#c.k_heap" title="k_heap"><span class="n"><span class="pre">k_heap</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">resource_pool</span></span></span><a class="headerlink" href="#c.k_thread.resource_pool" title="Link to this definition"></a><br /></dt>
+<dd><p>resource pool </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.halt_queue">
+<span class="target" id="structk__thread_1ab74f57fca0665fdd599f4f7c51a5d004"></span><span class="n"><span class="pre">_wait_q_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">halt_queue</span></span></span><a class="headerlink" href="#c.k_thread.halt_queue" title="Link to this definition"></a><br /></dt>
+<dd><p>threads waiting in <a class="reference internal" href="#group__thread__apis_1ga66cf8682fb65870eceb5e57d667a8d4e"><span class="std std-ref">k_thread_suspend()</span></a></p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_thread.arch">
+<span class="target" id="structk__thread_1a0fa3dd64d03f6eef06320b51b0623301"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_thread_arch</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch</span></span></span><a class="headerlink" href="#c.k_thread.arch" title="Link to this definition"></a><br /></dt>
+<dd><p>arch-specifics: must always be at the end </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__thread__stack__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Thread</span> <span class="pre">Stack</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Thread Stack APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_STACK_DECLARE">
+<span class="target" id="group__thread__stack__api_1ga1ba82b0f3abe9c573930ea73e9ed528e"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_STACK_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_STACK_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Declare a reference to a thread stack. </p>
+<p>This macro declares the symbol of a thread stack defined elsewhere in the current scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_STACK_ARRAY_DECLARE">
+<span class="target" id="group__thread__stack__api_1gae7562ba4ce258964c7f28eb0611d1b75"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_STACK_ARRAY_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_STACK_ARRAY_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Declare a reference to a thread stack array. </p>
+<p>This macro declares the symbol of a thread stack array defined elsewhere in the current scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks defined </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_PINNED_STACK_ARRAY_DECLARE">
+<span class="target" id="group__thread__stack__api_1gaaf146fa0dc43938d7ac4a8d2e79b673d"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_PINNED_STACK_ARRAY_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_PINNED_STACK_ARRAY_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Declare a reference to a pinned thread stack array. </p>
+<p>This macro declares the symbol of a pinned thread stack array defined elsewhere in the current scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks defined </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_STACK_DEFINE">
+<span class="target" id="group__thread__stack__api_1ga9e05e3cb5aa5b72d6f19e2f327313271"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_STACK_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_STACK_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel kernel stack memory region. </p>
+<p>This defines a region of memory for use as a thread stack, for threads that exclusively run in supervisor mode. This is also suitable for declaring special stacks for interrupt or exception handling.</p>
+<p>Stacks defined with this macro may not host user mode threads.</p>
+<p>It is legal to precede this definition with the ‘static’ keyword.</p>
+<p>It is NOT legal to take the sizeof(sym) and pass that to the stackSize parameter of <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a>, it may not be the same as the ‘size’ parameter. Use <a class="reference internal" href="#group__thread__stack__api_1ga57b3824b117c634dbb6052d47dc4301c"><span class="std std-ref">K_KERNEL_STACK_SIZEOF()</span></a> instead.</p>
+<p>The total amount of memory allocated may be increased to accommodate fixed-size stack overflow guards.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_PINNED_STACK_DEFINE">
+<span class="target" id="group__thread__stack__api_1ga7f6a9e1bd5f99b5240c69d372bfd4aa0"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_PINNED_STACK_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_PINNED_STACK_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel kernel stack memory region in pinned section. </p>
+<p>See <a class="reference internal" href="#group__thread__stack__api_1ga9e05e3cb5aa5b72d6f19e2f327313271"><span class="std std-ref">K_KERNEL_STACK_DEFINE()</span></a> for more information and constraints.</p>
+<p>This puts the stack into the pinned noinit linker section if CONFIG_LINKER_USE_PINNED_SECTION is enabled, or else it would put the stack into the same section as <a class="reference internal" href="#group__thread__stack__api_1ga9e05e3cb5aa5b72d6f19e2f327313271"><span class="std std-ref">K_KERNEL_STACK_DEFINE()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_STACK_ARRAY_DEFINE">
+<span class="target" id="group__thread__stack__api_1gaf05127bd2ab7e8a0aeb394f18cbd923a"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_STACK_ARRAY_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_STACK_ARRAY_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel array of kernel stack memory regions. </p>
+<p>Stacks defined with this macro may not host user mode threads.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Kernel stack array symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks to define </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_PINNED_STACK_ARRAY_DEFINE">
+<span class="target" id="group__thread__stack__api_1ga628f79ffde2cc43cf7b5525e5f4276df"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_PINNED_STACK_ARRAY_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_PINNED_STACK_ARRAY_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel array of kernel stack memory regions in pinned section. </p>
+<p>See <a class="reference internal" href="#group__thread__stack__api_1gaf05127bd2ab7e8a0aeb394f18cbd923a"><span class="std std-ref">K_KERNEL_STACK_ARRAY_DEFINE()</span></a> for more information and constraints.</p>
+<p>This puts the stack into the pinned noinit linker section if CONFIG_LINKER_USE_PINNED_SECTION is enabled, or else it would put the stack into the same section as <a class="reference internal" href="#group__thread__stack__api_1gaf05127bd2ab7e8a0aeb394f18cbd923a"><span class="std std-ref">K_KERNEL_STACK_ARRAY_DEFINE()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Kernel stack array symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks to define </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_STACK_MEMBER">
+<span class="target" id="group__thread__stack__api_1ga600162959def399e70310b944834711f"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_STACK_MEMBER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_STACK_MEMBER" title="Link to this definition"></a><br /></dt>
+<dd><p>Define an embedded stack memory region. </p>
+<p>Used for kernel stacks embedded within other data structures.</p>
+<p>Stacks defined with this macro may not host user mode threads. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_KERNEL_STACK_SIZEOF">
+<span class="target" id="group__thread__stack__api_1ga57b3824b117c634dbb6052d47dc4301c"></span><span class="sig-name descname"><span class="n"><span class="pre">K_KERNEL_STACK_SIZEOF</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_KERNEL_STACK_SIZEOF" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_DECLARE">
+<span class="target" id="group__thread__stack__api_1gab42c634630b892599bdf797e65563a83"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Declare a reference to a thread stack. </p>
+<p>This macro declares the symbol of a thread stack defined elsewhere in the current scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_ARRAY_DECLARE">
+<span class="target" id="group__thread__stack__api_1ga9c7578df16dfbd9067ee2a6ec5fc0ab6"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_ARRAY_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_ARRAY_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Declare a reference to a thread stack array. </p>
+<p>This macro declares the symbol of a thread stack array defined elsewhere in the current scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks defined </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_SIZEOF">
+<span class="target" id="group__thread__stack__api_1ga775f8e6b4144cfdd24f3261b6db64150"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_SIZEOF</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_SIZEOF" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the size in bytes of a stack memory region. </p>
+<p>Convenience macro for passing the desired stack size to <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a> since the underlying implementation may actually create something larger (for instance a guard area).</p>
+<p>The value returned here is not guaranteed to match the ‘size’ parameter passed to K_THREAD_STACK_DEFINE and may be larger, but is always safe to pass to <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a> for the associated stack object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Stack memory symbol </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Size of the stack buffer </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_DEFINE">
+<span class="target" id="group__thread__stack__api_1gac5368ce24fdeab3863b5c8dee2ebd955"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel thread stack memory region. </p>
+<p>This defines a region of memory suitable for use as a thread’s stack.</p>
+<p>This is the generic, historical definition. Align to Z_THREAD_STACK_OBJ_ALIGN and put in ‘noinit’ section so that it isn’t zeroed at boot</p>
+<p>The defined symbol will always be a k_thread_stack_t which can be passed to <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a>, but should otherwise not be manipulated. If the buffer inside needs to be examined, examine thread-&gt;stack_info for the associated thread object to obtain the boundaries.</p>
+<p>It is legal to precede this definition with the ‘static’ keyword.</p>
+<p>It is NOT legal to take the sizeof(sym) and pass that to the stackSize parameter of <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a>, it may not be the same as the ‘size’ parameter. Use <a class="reference internal" href="#group__thread__stack__api_1ga775f8e6b4144cfdd24f3261b6db64150"><span class="std std-ref">K_THREAD_STACK_SIZEOF()</span></a> instead.</p>
+<p>Some arches may round the size of the usable stack region up to satisfy alignment constraints. <a class="reference internal" href="#group__thread__stack__api_1ga775f8e6b4144cfdd24f3261b6db64150"><span class="std std-ref">K_THREAD_STACK_SIZEOF()</span></a> will return the aligned size.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_PINNED_STACK_DEFINE">
+<span class="target" id="group__thread__stack__api_1ga7227f78410cf126deb5b185a0534f7f3"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_PINNED_STACK_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_PINNED_STACK_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel thread stack memory region in pinned section. </p>
+<p>This defines a region of memory suitable for use as a thread’s stack.</p>
+<p>This is the generic, historical definition. Align to Z_THREAD_STACK_OBJ_ALIGN and put in ‘noinit’ section so that it isn’t zeroed at boot</p>
+<p>The defined symbol will always be a k_thread_stack_t which can be passed to <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a>, but should otherwise not be manipulated. If the buffer inside needs to be examined, examine thread-&gt;stack_info for the associated thread object to obtain the boundaries.</p>
+<p>It is legal to precede this definition with the ‘static’ keyword.</p>
+<p>It is NOT legal to take the sizeof(sym) and pass that to the stackSize parameter of <a class="reference internal" href="#group__thread__apis_1gad5b0bff3102f1656089f5875d999a367"><span class="std std-ref">k_thread_create()</span></a>, it may not be the same as the ‘size’ parameter. Use <a class="reference internal" href="#group__thread__stack__api_1ga775f8e6b4144cfdd24f3261b6db64150"><span class="std std-ref">K_THREAD_STACK_SIZEOF()</span></a> instead.</p>
+<p>Some arches may round the size of the usable stack region up to satisfy alignment constraints. <a class="reference internal" href="#group__thread__stack__api_1ga775f8e6b4144cfdd24f3261b6db64150"><span class="std std-ref">K_THREAD_STACK_SIZEOF()</span></a> will return the aligned size.</p>
+<p>This puts the stack into the pinned noinit linker section if CONFIG_LINKER_USE_PINNED_SECTION is enabled, or else it would put the stack into the same section as <a class="reference internal" href="#group__thread__stack__api_1gac5368ce24fdeab3863b5c8dee2ebd955"><span class="std std-ref">K_THREAD_STACK_DEFINE()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_LEN">
+<span class="target" id="group__thread__stack__api_1ga72fa31a9d8e28ccabd6e5e908a24ec00"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_LEN</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_LEN" title="Link to this definition"></a><br /></dt>
+<dd><p>Calculate size of stacks to be allocated in a stack array. </p>
+<p>This macro calculates the size to be allocated for the stacks inside a stack array. It accepts the indicated “size” as a parameter and if required, pads some extra bytes (e.g. for MPU scenarios). Refer K_THREAD_STACK_ARRAY_DEFINE definition to see how this is used. The returned size ensures each array member will be aligned to the required stack base alignment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Appropriate size for an array member </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_ARRAY_DEFINE">
+<span class="target" id="group__thread__stack__api_1gaae2471b24bdc574382f083163fb42597"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_ARRAY_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_ARRAY_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel array of thread stack memory regions. </p>
+<p>Create an array of equally sized stacks. See K_THREAD_STACK_DEFINE definition for additional details and constraints.</p>
+<p>This is the generic, historical definition. Align to Z_THREAD_STACK_OBJ_ALIGN and put in ‘noinit’ section so that it isn’t zeroed at boot</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks to define </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_PINNED_STACK_ARRAY_DEFINE">
+<span class="target" id="group__thread__stack__api_1gaa2e5014926e11e2241141cdd82888b09"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_PINNED_STACK_ARRAY_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">nmemb</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_PINNED_STACK_ARRAY_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a toplevel array of thread stack memory regions in pinned section. </p>
+<p>Create an array of equally sized stacks. See K_THREAD_STACK_DEFINE definition for additional details and constraints.</p>
+<p>This is the generic, historical definition. Align to Z_THREAD_STACK_OBJ_ALIGN and put in ‘noinit’ section so that it isn’t zeroed at boot</p>
+<p>This puts the stack into the pinned noinit linker section if CONFIG_LINKER_USE_PINNED_SECTION is enabled, or else it would put the stack into the same section as <a class="reference internal" href="#group__thread__stack__api_1gac5368ce24fdeab3863b5c8dee2ebd955"><span class="std std-ref">K_THREAD_STACK_DEFINE()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>nmemb</strong> – Number of stacks to define </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_THREAD_STACK_MEMBER">
+<span class="target" id="group__thread__stack__api_1ga753188e7f124f0ee03ed0fa1dad8ecfb"></span><span class="sig-name descname"><span class="n"><span class="pre">K_THREAD_STACK_MEMBER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">sym</span></span>, <span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_THREAD_STACK_MEMBER" title="Link to this definition"></a><br /></dt>
+<dd><p>Define an embedded stack memory region. </p>
+<p>Used for stacks embedded within other data structures. Use is highly discouraged but in some cases necessary. For memory protection scenarios, it is very important that any RAM preceding this member not be writable by threads else a stack overflow will lead to silent corruption. In other words, the containing data structure should live in RAM owned by the kernel.</p>
+<p>A user thread can only be started with a stack defined in this way if the thread starting it is in supervisor mode.</p>
+<p><dl>
+<dt class="sig sig-object cpp">
+<em><span class="pre">Deprecated:</span></em></dt>
+<dd><p>This is now deprecated, as stacks defined in this way are not usable from user mode. Use K_KERNEL_STACK_MEMBER.</p>
+</dd></dl>
+
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sym</strong> – Thread stack symbol name </p></li>
+<li><p><strong>size</strong> – Size of the stack memory region </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

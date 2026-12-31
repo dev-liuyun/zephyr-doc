@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>构建、烧录和调试 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/develop/west/build-flash-debug.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="为二进制文件签名" href="sign.html" />
+    <link rel="prev" title="扩展" href="extensions.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/develop/west/build-flash-debug.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/develop/west/build-flash-debug"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">使用 Zephyr 开发</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html">入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../beyond-GSG.html">入门指南进阶</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../env_vars.html">环境变量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../application/index.html">应用程序开发</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debug/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html">API 状态与指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../languages/index.html">语言支持</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../optimizations/index.html">优化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flash_debug/index.html">烧录与硬件调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html">模块（外部项目）</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">West（Zephyr 的元工具）</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="install.html">安装 West</a></li>
+<li class="toctree-l3"><a class="reference internal" href="release-notes.html">West 发布说明</a></li>
+<li class="toctree-l3"><a class="reference internal" href="troubleshooting.html">West 故障排查</a></li>
+<li class="toctree-l3"><a class="reference internal" href="basics.html">基础知识</a></li>
+<li class="toctree-l3"><a class="reference internal" href="built-in.html">内置命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="workspaces.html">工作区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="manifest.html">West 清单文件（manifest）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="config.html">配置</a></li>
+<li class="toctree-l3"><a class="reference internal" href="extensions.html">扩展</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">构建、烧录和调试</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#building-west-build">构建：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#flashing-west-flash">烧录：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#debugging-west-debug-west-debugserver">调试：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code>、<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debugserver</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#flash-and-debug-runners">烧录和调试运行器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-robot-framework-tests-west-robot">运行 Robot Framework 测试：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">robot</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#simulating-a-board-with-west-simulate">仿真开发板：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">simulate</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hacking">开发与扩展</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#doing-it-by-hand">手动操作</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="sign.html">为二进制文件签名</a></li>
+<li class="toctree-l3"><a class="reference internal" href="zephyr-cmds.html">其他 Zephyr 扩展命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="why.html">历史与动机</a></li>
+<li class="toctree-l3"><a class="reference internal" href="moving-to-west.html">迁移到 West</a></li>
+<li class="toctree-l3"><a class="reference internal" href="without-west.html">不使用 West 的情况下使用 Zephyr</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../test/index.html">测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sca/index.html">静态代码分析（SCA）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../toolchains/index.html">工具链</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools/index.html">工具和 IDE</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">使用 Zephyr 开发</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">West（Zephyr 的元工具）</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>构建、烧录和调试</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/develop/west/build-flash-debug.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/develop/west/build-flash-debug.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20develop/west/build-flash-debug&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60develop/west/build-flash-debug%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="building-flashing-and-debugging">
+<span id="west-build-flash-debug"></span><h1>构建、烧录和调试<a class="headerlink" href="#building-flashing-and-debugging" title="Link to this heading"></a></h1>
+<p>Zephyr 提供了多个 <a class="reference internal" href="extensions.html#west-extensions"><span class="std std-ref">West 扩展命令</span></a>，用于构建和烧录 Zephyr 程序，以及与开发板上运行的 Zephyr 程序交互，包括 <code class="docutils literal notranslate"><span class="pre">build</span></code>、<code class="docutils literal notranslate"><span class="pre">flash</span></code>、<code class="docutils literal notranslate"><span class="pre">debug</span></code>、<code class="docutils literal notranslate"><span class="pre">debugserver</span></code> 和 <code class="docutils literal notranslate"><span class="pre">attach</span></code>。</p>
+<p>有关如何为开发板添加烧录和调试命令支持的信息，请参阅开发板移植指南中的 <a class="reference internal" href="../../hardware/porting/board_porting.html#flash-and-debug-support"><span class="std std-ref">烧录和调试支持</span></a>。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#building-west-build" id="id11">构建：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code></a></p>
+<ul>
+<li><p><a class="reference internal" href="#basics" id="id12">基础用法</a></p></li>
+<li><p><a class="reference internal" href="#sysbuild-multi-domain-builds" id="id13">Sysbuild（多域构建）</a></p></li>
+<li><p><a class="reference internal" href="#examples" id="id14">示例</a></p>
+<ul>
+<li><p><a class="reference internal" href="#forcing-cmake-to-run-again" id="id15">强制重新运行 CMake</a></p></li>
+<li><p><a class="reference internal" href="#setting-a-default-board" id="id16">设置默认开发板</a></p></li>
+<li><p><a class="reference internal" href="#setting-source-and-build-directories" id="id17">设置源代码目录和构建目录</a></p></li>
+<li><p><a class="reference internal" href="#setting-the-build-system-target" id="id18">设置构建系统目标</a></p></li>
+<li><p><a class="reference internal" href="#pristine-builds" id="id19">全新构建</a></p></li>
+<li><p><a class="reference internal" href="#verbose-builds" id="id20">构建时输出详细信息</a></p></li>
+<li><p><a class="reference internal" href="#one-time-cmake-arguments" id="id21">一次性 CMake 参数</a></p></li>
+<li><p><a class="reference internal" href="#permanent-cmake-arguments" id="id22">永久设置 CMake 参数</a></p></li>
+<li><p><a class="reference internal" href="#build-tool-arguments" id="id23">构建工具参数</a></p></li>
+<li><p><a class="reference internal" href="#build-parallelism" id="id24">构建并行度</a></p></li>
+<li><p><a class="reference internal" href="#build-a-single-domain" id="id25">构建单个域</a></p></li>
+<li><p><a class="reference internal" href="#use-a-snippet" id="id26">使用配置片段</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#configuration-options" id="id27">配置选项</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#flashing-west-flash" id="id28">烧录：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code></a></p>
+<ul>
+<li><p><a class="reference internal" href="#id2" id="id29">基础用法</a></p></li>
+<li><p><a class="reference internal" href="#choosing-a-runner" id="id30">选择运行器</a></p></li>
+<li><p><a class="reference internal" href="#configuration-overrides" id="id31">覆盖配置</a></p></li>
+<li><p><a class="reference internal" href="#runner-specific-overrides" id="id32">运行器特有的配置覆盖选项</a></p></li>
+<li><p><a class="reference internal" href="#multi-domain-flashing" id="id33">多域烧录</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#debugging-west-debug-west-debugserver" id="id34">调试：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code>、<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debugserver</span></code></a></p>
+<ul>
+<li><p><a class="reference internal" href="#id3" id="id35">基础用法</a></p></li>
+<li><p><a class="reference internal" href="#id4" id="id36">选择运行器</a></p></li>
+<li><p><a class="reference internal" href="#id5" id="id37">覆盖配置</a></p></li>
+<li><p><a class="reference internal" href="#id6" id="id38">运行器特有的配置覆盖选项</a></p></li>
+<li><p><a class="reference internal" href="#multi-domain-debugging" id="id39">多域调试</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#flash-and-debug-runners" id="id40">烧录和调试运行器</a></p></li>
+<li><p><a class="reference internal" href="#running-robot-framework-tests-west-robot" id="id41">运行 Robot Framework 测试：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">robot</span></code></a></p>
+<ul>
+<li><p><a class="reference internal" href="#id7" id="id42">基础用法</a></p></li>
+<li><p><a class="reference internal" href="#id8" id="id43">运行器特有的配置覆盖选项</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#simulating-a-board-with-west-simulate" id="id44">仿真开发板：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">simulate</span></code></a></p>
+<ul>
+<li><p><a class="reference internal" href="#id9" id="id45">基础用法</a></p></li>
+<li><p><a class="reference internal" href="#id10" id="id46">运行器特有的配置覆盖选项</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#hacking" id="id47">开发与扩展</a></p></li>
+<li><p><a class="reference internal" href="#doing-it-by-hand" id="id48">手动操作</a></p></li>
+</ul>
+</nav>
+<section id="building-west-build">
+<span id="west-building"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">构建：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code></a><a class="headerlink" href="#building-west-build" title="Link to this heading"></a></h2>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span> <span class="pre">-h</span></code> 可快速了解命令用法。</p>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">build</span></code> 命令可帮助你从源码构建 Zephyr 应用程序。可以使用 <a class="reference internal" href="config.html#west-config-cmd"><span class="std std-ref">west config</span></a> 配置该命令的行为。</p>
+<p>默认情况下，该命令会尽量按你的意图执行操作：</p>
+<ul class="simple">
+<li><p>如果当前工作目录中存在名为 <code class="file docutils literal notranslate"><span class="pre">build</span></code> 的 Zephyr 构建目录，则在该目录中进行增量编译。在 Zephyr 构建目录中运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 时也是如此。</p></li>
+<li><p>否则，如果在 Zephyr 应用程序的源代码目录中运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 且未找到构建目录，则会创建一个新的构建目录，并在其中编译应用程序。</p></li>
+</ul>
+<section id="basics">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">基础用法</a><a class="headerlink" href="#basics" title="Link to this heading"></a></h3>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 最简单的方法是进入应用程序的根目录（即包含应用程序 <code class="file docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> 文件的目录），然后运行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b &lt;BOARD&gt;
+</pre></div>
+</div>
+<p>其中，<code class="docutils literal notranslate"><span class="pre">&lt;BOARD&gt;</span></code> 是目标开发板的名称。该名称与使用 <code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">-DBOARD=&lt;BOARD&gt;</span></code> 调用 CMake 时指定的名称完全相同。</p>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>可以使用 <a class="reference internal" href="zephyr-cmds.html#west-boards"><span class="std std-ref">west boards</span></a> 命令列出所有支持的开发板。</p>
+</div>
+<p>系统会创建一个名为 <code class="file docutils literal notranslate"><span class="pre">build</span></code> 的构建目录，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 会运行 CMake 在该目录中生成构建系统，然后在其中编译应用程序。如果 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 找到已有的构建目录，则会直接在其中增量编译应用程序，无需重新运行 CMake。可以使用 <code class="docutils literal notranslate"><span class="pre">--cmake</span></code> 强制重新运行 CMake。</p>
+<p>如果已有构建目录，则无需使用 <code class="docutils literal notranslate"><span class="pre">--board</span></code> 选项，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 可以从 CMake 缓存中确定目标开发板。对于新构建，系统会依次检查 <code class="docutils literal notranslate"><span class="pre">--board</span></code> 选项、<span class="target" id="index-2"></span><a class="reference internal" href="../env_vars.html#envvar-BOARD"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">BOARD</span></code></a> 环境变量和 <code class="docutils literal notranslate"><span class="pre">build.board</span></code> 配置选项。</p>
+</section>
+<section id="sysbuild-multi-domain-builds">
+<span id="west-multi-domain-builds"></span><h3><a class="toc-backref" href="#id13" role="doc-backlink">Sysbuild（多域构建）</a><a class="headerlink" href="#sysbuild-multi-domain-builds" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../../build/sysbuild/index.html#sysbuild"><span class="std std-ref">Sysbuild（系统构建）</span></a> 可用于创建多域构建系统，将适用于一个或多个开发板的多个镜像组合在一起。</p>
+<p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 时，使用 <code class="docutils literal notranslate"><span class="pre">--sysbuild</span></code> 选项选择 <a class="reference internal" href="../../build/sysbuild/index.html#sysbuild"><span class="std std-ref">Sysbuild（系统构建）</span></a> 构建基础设施，以构建多个域。</p>
+<p>有关 Sysbuild 用法的详细信息，请参阅 <a class="reference internal" href="../../build/sysbuild/index.html#sysbuild"><span class="std std-ref">Sysbuild（系统构建）</span></a> 指南。</p>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>可以启用 <code class="docutils literal notranslate"><span class="pre">build.sysbuild</span></code> 配置选项，使 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 默认使用 Sysbuild 进行构建。可以使用 <code class="docutils literal notranslate"><span class="pre">--no-sysbuild</span></code> 为某次构建禁用 Sysbuild。</p>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 会通过 Sysbuild 指定的各域共用的顶层构建目录构建所有域。</p>
+<p>可以使用 <code class="docutils literal notranslate"><span class="pre">--domain</span></code> 参数单独构建多域项目中的某个域。</p>
+</section>
+<section id="examples">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">示例</a><a class="headerlink" href="#examples" title="Link to this heading"></a></h3>
+<p>以下是按用途分类的 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 使用示例。</p>
+<section id="forcing-cmake-to-run-again">
+<h4><a class="toc-backref" href="#id15" role="doc-backlink">强制重新运行 CMake</a><a class="headerlink" href="#forcing-cmake-to-run-again" title="Link to this heading"></a></h4>
+<p>要强制重新运行 CMake，请使用 <code class="docutils literal notranslate"><span class="pre">--cmake</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-c</span></code>）选项:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -c
+</pre></div>
+</div>
+</section>
+<section id="setting-a-default-board">
+<h4><a class="toc-backref" href="#id16" role="doc-backlink">设置默认开发板</a><a class="headerlink" href="#setting-a-default-board" title="Link to this heading"></a></h4>
+<p>要将 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 配置为默认针对 <code class="docutils literal notranslate"><span class="pre">reel_board</span></code> 进行构建，请运行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west config build.board reel_board
+</pre></div>
+</div>
+<p>（此处可以使用 Zephyr 支持的任何其他开发板，不一定要使用 <code class="docutils literal notranslate"><span class="pre">reel_board</span></code>。）</p>
+</section>
+<section id="setting-source-and-build-directories">
+<span id="west-building-dirs"></span><h4><a class="toc-backref" href="#id17" role="doc-backlink">设置源代码目录和构建目录</a><a class="headerlink" href="#setting-source-and-build-directories" title="Link to this heading"></a></h4>
+<p>要显式指定应用程序的源代码目录，请将其路径作为位置参数传入:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b &lt;BOARD&gt; path/to/source/directory
+</pre></div>
+</div>
+<p>要显式指定构建目录，请使用 <code class="docutils literal notranslate"><span class="pre">--build-dir</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-d</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b &lt;BOARD&gt; --build-dir path/to/build/directory
+</pre></div>
+</div>
+<p>要将默认构建目录从 <code class="file docutils literal notranslate"><span class="pre">build</span></code> 更改为其他目录，请使用 <code class="docutils literal notranslate"><span class="pre">build.dir-fmt</span></code> 配置选项。该选项允许使用格式字符串为构建目录命名，例如:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west config build.dir-fmt "build/{board}/{app}"
+</pre></div>
+</div>
+<p>采用上述配置后，运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span> <span class="pre">-b</span> <span class="pre">reel_board</span> <span class="pre">samples/hello_world</span></code> 将使用 <code class="file docutils literal notranslate"><span class="pre">build/reel_board/hello_world</span></code> 作为构建目录。有关此选项的详细信息，请参阅 <a class="reference internal" href="#west-building-config"><span class="std std-ref">配置选项</span></a>。</p>
+</section>
+<section id="setting-the-build-system-target">
+<h4><a class="toc-backref" href="#id18" role="doc-backlink">设置构建系统目标</a><a class="headerlink" href="#setting-the-build-system-target" title="Link to this heading"></a></h4>
+<p>要指定构建系统需要执行的目标，请使用 <code class="docutils literal notranslate"><span class="pre">--target</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-t</span></code>）。</p>
+<p>例如，在安装了 QEMU 的主机平台上，可以使用 <code class="docutils literal notranslate"><span class="pre">run</span></code> 目标，通过一条命令为仿真的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/qemu/x86/doc/index.html#qemu-x86"><span class="xref std std-ref">qemu_x86</span></a> 开发板构建并运行 <a class="reference internal" href="../../samples/hello_world/README.html#hello-world"><span class="std std-ref">Hello World</span></a> 示例:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b qemu_x86 -t run samples/hello_world
+</pre></div>
+</div>
+<p>再如，要使用 <code class="docutils literal notranslate"><span class="pre">-t</span></code> 列出构建系统的所有目标，请运行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -t help
+</pre></div>
+</div>
+<p>最后一个示例展示如何使用 <code class="docutils literal notranslate"><span class="pre">-t</span></code> 执行 <code class="docutils literal notranslate"><span class="pre">pristine</span></code> 目标，以删除构建目录中的所有文件:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -t pristine
+</pre></div>
+</div>
+</section>
+<section id="pristine-builds">
+<span id="west-building-pristine"></span><h4><a class="toc-backref" href="#id19" role="doc-backlink">全新构建</a><a class="headerlink" href="#pristine-builds" title="Link to this heading"></a></h4>
+<p><em>全新</em> 的构建目录实质上等同于新建的构建目录，其中已清除以往构建生成的所有文件。</p>
+<p>要强制 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 在重新运行 CMake 生成构建系统之前清空构建目录，请使用 <code class="docutils literal notranslate"><span class="pre">--pristine=always</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-p=always</span></code>）选项。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--pristine</span></code> 或 <code class="docutils literal notranslate"><span class="pre">-p</span></code> 时不指定值，效果与将其值设为 <code class="docutils literal notranslate"><span class="pre">always</span></code> 相同。例如，以下命令等效:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -p -b reel_board samples/hello_world
+west build -p=always -b reel_board samples/hello_world
+</pre></div>
+</div>
+<p>默认情况下，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 不会尝试检测是否需要清空构建目录。如果尝试为不同的 <code class="docutils literal notranslate"><span class="pre">--board</span></code> 取值复用同一个构建目录，就可能导致错误。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--pristine=auto</span></code> 可以让 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 检测其中部分情况，并在尝试构建之前清空构建目录。</p>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>可以运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">config</span> <span class="pre">build.pristine</span> <span class="pre">always</span></code> 以始终执行全新构建，也可以运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">config</span> <span class="pre">build.pristine</span> <span class="pre">never</span></code> 禁用启发式检测。有关详细信息，请参阅 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 的 <a class="reference internal" href="#west-building-config"><span class="std std-ref">配置选项</span></a>。</p>
+</div>
+</section>
+<section id="verbose-builds">
+<span id="west-building-verbose"></span><h4><a class="toc-backref" href="#id20" role="doc-backlink">构建时输出详细信息</a><a class="headerlink" href="#verbose-builds" title="Link to this heading"></a></h4>
+<p>要打印 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 执行的 CMake 命令和编译器命令，请使用 West 的全局详细输出选项 <code class="docutils literal notranslate"><span class="pre">-v</span></code>:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west -v build -b reel_board samples/hello_world
+</pre></div>
+</div>
+</section>
+<section id="one-time-cmake-arguments">
+<span id="west-building-cmake-args"></span><span id="west-building-generator"></span><h4><a class="toc-backref" href="#id21" role="doc-backlink">一次性 CMake 参数</a><a class="headerlink" href="#one-time-cmake-arguments" title="Link to this heading"></a></h4>
+<p>要向 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 调用的 CMake 传递额外参数，请在命令行末尾添加 <code class="docutils literal notranslate"><span class="pre">--</span></code>，然后在其后指定这些参数。</p>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p>以这种方式传递额外的 CMake 参数会强制 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 重新执行 CMake 构建配置步骤，即使已经生成了构建系统也是如此。这会降低增量构建的速度（但仍远快于从头构建）。</p>
+<p>首次使用 <code class="docutils literal notranslate"><span class="pre">--</span></code> 生成构建目录后，后续运行时请使用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span> <span class="pre">-d</span> <span class="pre">&lt;build-dir&gt;</span></code> 进行增量构建。</p>
+<p>也可以按下一节所述永久设置 CMake 参数，这不会降低增量构建的速度。</p>
+</div>
+<p>例如，要使用 Unix Makefiles 作为 CMake 生成器，替代 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 默认使用的 Ninja，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b reel_board -- -G'Unix Makefiles'
+</pre></div>
+</div>
+<p>要使用 Unix Makefiles 并将 <a class="reference external" href="https://cmake.org/cmake/help/latest/variable/CMAKE_VERBOSE_MAKEFILE.html">CMAKE_VERBOSE_MAKEFILE</a> 设为 <code class="docutils literal notranslate"><span class="pre">ON</span></code>，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b reel_board -- -G'Unix Makefiles' -DCMAKE_VERBOSE_MAKEFILE=ON
+</pre></div>
+</div>
+<p>请注意，即使指定了多个 CMake 参数，<code class="docutils literal notranslate"><span class="pre">--</span></code> 也只出现一次。<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 会将 <code class="docutils literal notranslate"><span class="pre">--</span></code> 之后的所有命令行参数传递给 CMake。</p>
+<p id="west-building-dtc-overlay-file">要将 <a class="reference internal" href="../application/index.html#important-build-vars"><span class="std std-ref">DTC_OVERLAY_FILE</span></a> 设为 <code class="file docutils literal notranslate"><span class="pre">enable-modem.overlay</span></code>，并将该文件用作 <a class="reference internal" href="../../build/dts/index.html#dt-guide"><span class="std std-ref">Devicetree Overlay</span></a>，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -b reel_board -- -DDTC_OVERLAY_FILE=enable-modem.overlay
+</pre></div>
+</div>
+<p>要将 Kconfig 配置片段 <code class="file docutils literal notranslate"><span class="pre">file.conf</span></code> 合并到构建目录中的 <code class="file docutils literal notranslate"><span class="pre">.config</span></code>，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -- -DEXTRA_CONF_FILE=file.conf
+</pre></div>
+</div>
+</section>
+<section id="permanent-cmake-arguments">
+<span id="west-building-cmake-config"></span><h4><a class="toc-backref" href="#id22" role="doc-backlink">永久设置 CMake 参数</a><a class="headerlink" href="#permanent-cmake-arguments" title="Link to this heading"></a></h4>
+<p>上一节介绍了如何为单次执行的 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 命令添加 CMake 参数。如果希望保存 CMake 参数，供 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 每次生成新构建系统时使用，请使用 <code class="docutils literal notranslate"><span class="pre">build.cmake-args</span></code> 配置选项。每当 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 运行 CMake 生成构建系统时，都会按照 Shell 命令行规则拆分该选项的值，并将拆分结果添加到 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 命令行中。</p>
+<p>请记住，默认情况下，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> <strong>会在构建目录中已有构建系统时尽量避免生成新的构建系统</strong>。因此，设置 <code class="docutils literal notranslate"><span class="pre">build.cmake-args</span></code> 后，需要删除现有构建目录或执行一次 <a class="reference internal" href="#west-building-pristine"><span class="std std-ref">全新构建</span></a>，以确保设置生效。</p>
+<p>例如，要始终启用 <strong class="makevar">CMAKE_EXPORT_COMPILE_COMMANDS</strong>，可以运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west config build.cmake-args -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+</pre></div>
+</div>
+<p>（额外的 <code class="docutils literal notranslate"><span class="pre">--</span></code> 用于强制将命令的其余部分视为位置参数。如果省略它，<a class="reference internal" href="config.html#west-config-cmd"><span class="std std-ref">west config</span></a> 会将 <code class="docutils literal notranslate"><span class="pre">-DVAR=VAL</span></code> 这种写法视为使用了自身的 <code class="docutils literal notranslate"><span class="pre">-D</span></code> 选项。）</p>
+<p>要启用 <strong class="makevar">CMAKE_VERBOSE_MAKEFILE</strong>，使 CMake 生成的构建系统始终输出详细信息，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west config build.cmake-args -- -DCMAKE_VERBOSE_MAKEFILE=ON
+</pre></div>
+</div>
+<p>要在 <code class="docutils literal notranslate"><span class="pre">build.cmake-args</span></code> 中保存多个参数，请使用一个可拆分为多个独立参数的字符串（<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 在内部使用 Python 函数 <a class="reference external" href="https://docs.python.org/3/library/shlex.html#shlex.split">shlex.split()</a> 拆分该值）。</p>
+<p>例如，要同时启用 <strong class="makevar">CMAKE_EXPORT_COMPILE_COMMANDS</strong> 和 <strong class="makevar">CMAKE_VERBOSE_MAKEFILE</strong>，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west config build.cmake-args -- "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_VERBOSE_MAKEFILE=ON"
+</pre></div>
+</div>
+<p>如果希望将 CMake 参数保存在单独的文件中，可以将 CMake 的 <code class="docutils literal notranslate"><span class="pre">-C</span> <span class="pre">&lt;initial-cache&gt;</span></code> 选项与 <code class="docutils literal notranslate"><span class="pre">build.cmake-args</span></code> 结合使用。例如，还可以通过创建名为 <code class="file docutils literal notranslate"><span class="pre">~/my-cache.cmake</span></code> 的文件来设置上一示例中的选项，文件内容如下：</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nb">set</span><span class="p">(</span><span class="s">CMAKE_EXPORT_COMPILE_COMMANDS</span><span class="w"> </span><span class="s">ON</span><span class="w"> </span><span class="s">CACHE</span><span class="w"> </span><span class="s">BOOL</span><span class="w"> </span><span class="s2">""</span><span class="p">)</span>
+<span class="nb">set</span><span class="p">(</span><span class="s">CMAKE_VERBOSE_MAKEFILE</span><span class="w"> </span><span class="s">ON</span><span class="w"> </span><span class="s">CACHE</span><span class="w"> </span><span class="s">BOOL</span><span class="w"> </span><span class="s2">""</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>然后运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west config build.cmake-args "-C ~/my-cache.cmake"
+</pre></div>
+</div>
+<p>更多详情请参阅 <a class="reference external" href="https://cmake.org/cmake/help/latest/manual/cmake.1.html">cmake(1) manual page</a> 和 <a class="reference external" href="https://cmake.org/cmake/help/latest/command/set.html">set() command</a> 文档。</p>
+</section>
+<section id="build-tool-arguments">
+<h4><a class="toc-backref" href="#id23" role="doc-backlink">构建工具参数</a><a class="headerlink" href="#build-tool-arguments" title="Link to this heading"></a></h4>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">-o</span></code> 向底层构建工具传递选项。</p>
+<p>此方法适用于基于 <code class="docutils literal notranslate"><span class="pre">ninja</span></code>（<a class="reference internal" href="#west-building-generator"><span class="std std-ref">默认工具</span></a>）和 <code class="docutils literal notranslate"><span class="pre">make</span></code> 的构建系统。</p>
+<p>例如，要将 <code class="docutils literal notranslate"><span class="pre">-dexplain</span></code> 传递给 <code class="docutils literal notranslate"><span class="pre">ninja</span></code>，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -o=-dexplain
+</pre></div>
+</div>
+<p>再例如，要将 <code class="docutils literal notranslate"><span class="pre">--keep-going</span></code> 传递给 <code class="docutils literal notranslate"><span class="pre">make</span></code>，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -o=--keep-going
+</pre></div>
+</div>
+<p>请注意，必须使用 <code class="docutils literal notranslate"><span class="pre">-o=--foo</span></code> 而非 <code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">--foo</span></code>，以免 <code class="docutils literal notranslate"><span class="pre">--foo</span></code> 被视为 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 的选项。</p>
+</section>
+<section id="build-parallelism">
+<h4><a class="toc-backref" href="#id24" role="doc-backlink">构建并行度</a><a class="headerlink" href="#build-parallelism" title="Link to this heading"></a></h4>
+<p>默认情况下，<code class="docutils literal notranslate"><span class="pre">ninja</span></code> 使用所有 CPU 核心进行构建，而 <code class="docutils literal notranslate"><span class="pre">make</span></code> 仅使用一个核心。可以通过这两种工具均支持的 <code class="docutils literal notranslate"><span class="pre">-j</span></code> 选项显式控制构建并行度。</p>
+<p>例如，要使用 4 个核心进行构建，请运行:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build -o=-j4
+</pre></div>
+</div>
+<p>有关 <code class="docutils literal notranslate"><span class="pre">-o</span></code> 选项的详细说明，请参阅上一节。</p>
+</section>
+<section id="build-a-single-domain">
+<h4><a class="toc-backref" href="#id25" role="doc-backlink">构建单个域</a><a class="headerlink" href="#build-a-single-domain" title="Link to this heading"></a></h4>
+<p>在包含 <a class="reference internal" href="../../samples/hello_world/README.html#hello-world"><span class="std std-ref">Hello World</span></a> 和 <a class="reference external" href="https://mcuboot.com/">MCUboot</a> 的多域构建中，可以使用 <code class="docutils literal notranslate"><span class="pre">--domain</span> <span class="pre">hello_world</span></code> 仅构建该域:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build --sysbuild --domain hello_world
+</pre></div>
+</div>
+<p>可以将 <code class="docutils literal notranslate"><span class="pre">--domain</span></code> 参数与 <code class="docutils literal notranslate"><span class="pre">--target</span></code> 参数结合使用，构建指定域中的特定目标，例如:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build --sysbuild --domain hello_world --target help
+</pre></div>
+</div>
+</section>
+<section id="use-a-snippet">
+<h4><a class="toc-backref" href="#id26" role="doc-backlink">使用配置片段</a><a class="headerlink" href="#use-a-snippet" title="Link to this heading"></a></h4>
+<p>请参阅 <a class="reference internal" href="../../build/snippets/using.html#using-snippets"><span class="std std-ref">使用配置片段</span></a>。</p>
+</section>
+</section>
+<section id="configuration-options">
+<span id="west-building-config"></span><h3><a class="toc-backref" href="#id27" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h3>
+<p>可以使用以下选项 <a class="reference internal" href="config.html#west-config-cmd"><span class="std std-ref">配置</span></a> <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code>。</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>选项</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build.board</span></code></p></td>
+<td><p>字符串。如果设置了此选项，在未指定 <code class="docutils literal notranslate"><span class="pre">--board</span></code> 且未设置环境变量 <code class="docutils literal notranslate"><span class="pre">BOARD</span></code> 时，<a class="reference internal" href="#west-building"><span class="std std-ref">west build</span></a> 将使用此选项指定的开发板。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">build.board_warn</span></code></p></td>
+<td><p>布尔值，默认为 <code class="docutils literal notranslate"><span class="pre">true</span></code>。如果设为 <code class="docutils literal notranslate"><span class="pre">false</span></code>，则 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 在无法确定目标开发板时不会发出警告。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build.cmake-args</span></code></p></td>
+<td><p>字符串。如果设置了此选项，每次生成新构建系统时，都会按照 Shell 命令行规则拆分该选项的值并将结果传递给 CMake。请参阅 <a class="reference internal" href="#west-building-cmake-config"><span class="std std-ref">永久设置 CMake 参数</span></a>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">build.dir-fmt</span></code></p></td>
+<td><p>字符串，默认为 <code class="docutils literal notranslate"><span class="pre">build</span></code>。此格式字符串用于指定构建目录，West 每次需要创建或查找构建目录时都会使用它。当前可用的参数如下：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">board</span></code>：开发板名称。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source_dir</span></code>：从当前工作目录到源代码目录的相对路径。如果当前工作目录位于源代码目录内，则该值设为空字符串。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">app</span></code>：源码目录的名称。</p></li>
+</ul>
+</div></blockquote>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build.generator</span></code></p></td>
+<td><p>字符串，默认为 <code class="docutils literal notranslate"><span class="pre">Ninja</span></code>。指定用于创建构建系统的 <a class="reference external" href="https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html">CMake Generator</a>。（若要为单次构建设置生成器，请参阅 <a class="reference internal" href="#west-building-generator"><span class="std std-ref">上述示例</span></a>）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">build.guess-dir</span></code></p></td>
+<td><p>字符串，指定在使用 <code class="docutils literal notranslate"><span class="pre">build.dir-fmt</span></code> 且信息不足以确定构建目录名称时，West 是否尝试推断要使用的构建目录。可取以下值：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">never</span></code>（默认值）：不尝试推断，直接退出并要求用户通过 <code class="docutils literal notranslate"><span class="pre">-d</span></code> 指定构建目录。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">runners</span></code>：使用任一运行器命令时尝试推断目录。这类命令通常包括所有调用外部工具的命令，例如 <code class="docutils literal notranslate"><span class="pre">flash</span></code> 和 <code class="docutils literal notranslate"><span class="pre">debug</span></code>。</p></li>
+</ul>
+</div></blockquote>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build.pristine</span></code></p></td>
+<td><p>字符串。控制 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 在构建前清理构建目录的方式。可取以下值：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">never</span></code>（默认值）：从不自动彻底清理构建目录。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">auto</span></code>：如果构建目录中已有构建系统，且不清理就会导致构建失败（例如，用户指定的开发板或应用程序与先前创建构建目录时使用的不同），则 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 会在构建前自动彻底清理构建目录。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">always</span></code>：只要构建目录中已有构建系统，就始终在构建前彻底清理该目录。</p></li>
+</ul>
+</div></blockquote>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">build.sysbuild</span></code></p></td>
+<td><p>布尔值，默认为 <code class="docutils literal notranslate"><span class="pre">false</span></code>。如果为 <code class="docutils literal notranslate"><span class="pre">true</span></code>，则使用 Sysbuild 基础设施构建应用程序。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="flashing-west-flash">
+<span id="west-flashing"></span><h2><a class="toc-backref" href="#id28" role="doc-backlink">烧录：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code></a><a class="headerlink" href="#flashing-west-flash" title="Link to this heading"></a></h2>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">-h</span></code> 获取更多帮助。</p>
+</div>
+<section id="id2">
+<h3><a class="toc-backref" href="#id29" role="doc-backlink">基础用法</a><a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<p>在 Zephyr 构建目录中重新构建二进制文件并将其烧录到开发板上:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash
+</pre></div>
+</div>
+<p>不指定选项时，其行为与 <code class="docutils literal notranslate"><span class="pre">ninja</span> <span class="pre">flash</span></code>（或 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">flash</span></code> 等）相同。</p>
+<p>要指定构建目录，请使用 <code class="docutils literal notranslate"><span class="pre">--build-dir</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-d</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash --build-dir path/to/build/directory
+</pre></div>
+</div>
+<p>如果未指定构建目录，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 会先在 <code class="file docutils literal notranslate"><span class="pre">build</span></code> 中查找构建目录，然后在当前工作目录中查找。如果设置了 <code class="docutils literal notranslate"><span class="pre">build.dir-fmt</span></code> 配置选项（参阅 <a class="reference internal" href="#west-building-dirs"><span class="std std-ref">设置源代码目录和构建目录</span></a>），<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 会改在该选项指定的位置查找，跳过 <code class="file docutils literal notranslate"><span class="pre">build</span></code>。</p>
+</section>
+<section id="choosing-a-runner">
+<h3><a class="toc-backref" href="#id30" role="doc-backlink">选择运行器</a><a class="headerlink" href="#choosing-a-runner" title="Link to this heading"></a></h3>
+<p>如果 Zephyr 对开发板的支持允许使用多个程序进行烧录，可以通过 <code class="docutils literal notranslate"><span class="pre">--runner</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-r</span></code>）选项指定要使用的程序。例如，如果 West 默认使用 <code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code> 烧录开发板，同时也支持 JLink，可以使用以下命令覆盖默认设置:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash --runner jlink
+</pre></div>
+</div>
+<p>在构建时，可以使用 CMake 变量 <code class="docutils literal notranslate"><span class="pre">BOARD_FLASH_RUNNER</span></code> 覆盖默认烧录运行器，使用 <code class="docutils literal notranslate"><span class="pre">BOARD_DEBUG_RUNNER</span></code> 覆盖默认调试运行器。</p>
+<p>例如:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># Set the default runner to "jlink", overriding the board's
+# usual default.
+west build [...] -- -DBOARD_FLASH_RUNNER=jlink
+</pre></div>
+</div>
+<p>有关设置 CMake 参数的更多信息，请参阅 <a class="reference internal" href="#west-building-cmake-args"><span class="std std-ref">一次性 CMake 参数</span></a> 和 <a class="reference internal" href="#west-building-cmake-config"><span class="std std-ref">永久设置 CMake 参数</span></a>。</p>
+<p>有关 West 使用的 <code class="docutils literal notranslate"><span class="pre">runner</span></code> 库的更多信息，请参阅下文的 <a class="reference internal" href="#west-runner"><span class="std std-ref">烧录和调试运行器</span></a>。可以使用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">-H</span></code> 获取支持烧录的运行器列表。如果在构建目录中运行该命令，或使用 <code class="docutils literal notranslate"><span class="pre">--build-dir</span></code> 选项，还会输出开发板可用运行器的更多信息。</p>
+</section>
+<section id="configuration-overrides">
+<h3><a class="toc-backref" href="#id31" role="doc-backlink">覆盖配置</a><a class="headerlink" href="#configuration-overrides" title="Link to this heading"></a></h3>
+<p>CMake 缓存包含 West 烧录时使用的默认值，例如开发板目录在文件系统中的位置、待烧录的各种格式的 Zephyr 二进制文件路径等。可以在运行时通过附加选项覆盖其中的任意配置。</p>
+<p>例如，要指定其他包含待烧录 Zephyr 镜像的 HEX 文件（假设运行器需要 HEX 文件），同时保留其他烧录配置的默认值，请使用以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash --hex-file path/to/some/other.hex
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">-h</span></code> 的输出包含所有运行器都支持的配置覆盖选项的完整列表。</p>
+</section>
+<section id="runner-specific-overrides">
+<h3><a class="toc-backref" href="#id32" role="doc-backlink">运行器特有的配置覆盖选项</a><a class="headerlink" href="#runner-specific-overrides" title="Link to this heading"></a></h3>
+<p>各运行器可能还支持其他烧录相关选项。例如，某些运行器支持 <code class="docutils literal notranslate"><span class="pre">--erase</span></code> 标志，用于在烧录 Zephyr 镜像前对开发板上的闪存（Flash）执行整片擦除。</p>
+<p>要查看开发板所支持的运行器的全部可用选项及其用法，请使用 <code class="docutils literal notranslate"><span class="pre">--context</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-H</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash --context
+</pre></div>
+</div>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p>注意，短选项名称中的 H 为大写。此操作会重新执行构建，以确保显示的信息是最新的！</p>
+</div>
+<p>在构建目录之外运行 West 时，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">-H</span></code> 仅输出运行器列表。可以使用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">-H</span> <span class="pre">-r</span> <span class="pre">&lt;runner-name&gt;</span></code> 输出指定运行器所支持选项的用法。</p>
+<p>例如，要输出 <code class="docutils literal notranslate"><span class="pre">jlink</span></code> 运行器的用法，请使用以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash -H -r jlink
+</pre></div>
+</div>
+</section>
+<section id="multi-domain-flashing">
+<span id="west-multi-domain-flashing"></span><h3><a class="toc-backref" href="#id33" role="doc-backlink">多域烧录</a><a class="headerlink" href="#multi-domain-flashing" title="Link to this heading"></a></h3>
+<p>检测到 <a class="reference internal" href="#west-multi-domain-builds"><span class="std std-ref">Sysbuild（多域构建）</span></a> 目录时，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 会按照 Sysbuild 定义的顺序烧录所有域。</p>
+<p>可以使用 <code class="docutils literal notranslate"><span class="pre">--domain</span></code> 仅烧录多域项目中某个域的镜像。</p>
+<p>例如，在包含 <a class="reference internal" href="../../samples/hello_world/README.html#hello-world"><span class="std std-ref">Hello World</span></a> 和 <a class="reference external" href="https://mcuboot.com/">MCUboot</a> 的多域构建中，可以使用 <code class="docutils literal notranslate"><span class="pre">--domain</span> <span class="pre">hello_world</span></code> 仅烧录该域的镜像:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west flash --domain hello_world
+</pre></div>
+</div>
+</section>
+</section>
+<section id="debugging-west-debug-west-debugserver">
+<span id="west-debugging"></span><h2><a class="toc-backref" href="#id34" role="doc-backlink">调试：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code>、<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debugserver</span></code></a><a class="headerlink" href="#debugging-west-debug-west-debugserver" title="Link to this heading"></a></h2>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">-h</span></code> 或 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debugserver</span> <span class="pre">-h</span></code> 获取更多帮助。</p>
+</div>
+<section id="id3">
+<h3><a class="toc-backref" href="#id35" role="doc-backlink">基础用法</a><a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
+<p>要将调试器连接到开发板并打开调试控制台（例如 GDB 会话），请在 Zephyr 构建目录中执行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug
+</pre></div>
+</div>
+<p>要将调试器连接到开发板，并打开一个可供调试器（例如 IDE 调试器）连接的本地网络端口，请执行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debugserver
+</pre></div>
+</div>
+<p>不指定选项时，其行为分别与 <code class="docutils literal notranslate"><span class="pre">ninja</span> <span class="pre">debug</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ninja</span> <span class="pre">debugserver</span></code>（或 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">debug</span></code> 等）相同。</p>
+<p>要指定构建目录，请使用 <code class="docutils literal notranslate"><span class="pre">--build-dir</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-d</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug --build-dir path/to/build/directory
+west debugserver --build-dir path/to/build/directory
+</pre></div>
+</div>
+<p>如果未指定构建目录，这些命令会先在 <code class="file docutils literal notranslate"><span class="pre">build</span></code> 中查找构建目录，然后在当前工作目录中查找。如果设置了 <code class="docutils literal notranslate"><span class="pre">build.dir-fmt</span></code> 配置选项（参阅 <a class="reference internal" href="#west-building-dirs"><span class="std std-ref">设置源代码目录和构建目录</span></a>），<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code> 会改在该选项指定的位置查找，跳过 <code class="file docutils literal notranslate"><span class="pre">build</span></code>。</p>
+</section>
+<section id="id4">
+<h3><a class="toc-backref" href="#id36" role="doc-backlink">选择运行器</a><a class="headerlink" href="#id4" title="Link to this heading"></a></h3>
+<p>如果 Zephyr 对开发板的支持允许使用多个程序进行调试，可以通过 <code class="docutils literal notranslate"><span class="pre">--runner</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-r</span></code>）选项指定要使用的程序。例如，如果 West 默认使用 <code class="docutils literal notranslate"><span class="pre">pyocd-gdbserver</span></code> 调试开发板，同时也支持 JLink，可以使用以下命令覆盖默认设置:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug --runner jlink
+west debugserver --runner jlink
+</pre></div>
+</div>
+<p>有关 West 使用的 <code class="docutils literal notranslate"><span class="pre">runner</span></code> 库的更多信息，请参阅下文的 <a class="reference internal" href="#west-runner"><span class="std std-ref">烧录和调试运行器</span></a>。可以使用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">-H</span></code> 获取支持调试的运行器列表。如果在构建目录中运行该命令，或使用 <code class="docutils literal notranslate"><span class="pre">--build-dir</span></code> 选项，还会输出开发板可用运行器的更多信息。</p>
+</section>
+<section id="id5">
+<h3><a class="toc-backref" href="#id37" role="doc-backlink">覆盖配置</a><a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
+<p>CMake 缓存包含 West 调试时使用的默认值，例如开发板目录在文件系统中的位置、包含符号表的 Zephyr 二进制文件路径等。可以在运行时通过附加选项覆盖其中的任意配置。</p>
+<p>例如，要指定其他包含 Zephyr 二进制代码和符号表的 ELF 文件（假设运行器需要 ELF 文件），同时保留其他调试配置的默认值，请使用以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug --elf-file path/to/some/other.elf
+west debugserver --elf-file path/to/some/other.elf
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">-h</span></code> 的输出包含所有运行器支持的覆盖选项的完整列表。</p>
+</section>
+<section id="id6">
+<h3><a class="toc-backref" href="#id38" role="doc-backlink">运行器特有的配置覆盖选项</a><a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p>每个运行器还可能支持其他调试选项。例如，某些运行器支持通过标志设置调试服务器使用的网络端口。</p>
+<p>要查看开发板所支持的运行器的全部可用选项及其用法，请使用 <code class="docutils literal notranslate"><span class="pre">--context</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-H</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug --context
+</pre></div>
+</div>
+<p>（命令 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debugserver</span> <span class="pre">--context</span></code> 会输出相同的内容。）</p>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p>注意，短选项名称中的 H 为大写。此操作会重新执行构建，以确保显示的信息是最新的！</p>
+</div>
+<p>在构建目录之外运行 West 时，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">-H</span></code> 只会输出运行器列表。可以使用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">-H</span> <span class="pre">-r</span> <span class="pre">&lt;runner-name&gt;</span></code> 查看指定运行器所支持选项的用法。</p>
+<p>例如，要输出 <code class="docutils literal notranslate"><span class="pre">jlink</span></code> 运行器的用法，请使用以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug -H -r jlink
+</pre></div>
+</div>
+</section>
+<section id="multi-domain-debugging">
+<span id="west-multi-domain-debugging"></span><h3><a class="toc-backref" href="#id39" role="doc-backlink">多域调试</a><a class="headerlink" href="#multi-domain-debugging" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code> 每次只能调试一个域。检测到 <a class="reference internal" href="#west-multi-domain-builds"><span class="std std-ref">Sysbuild（多域构建）</span></a> 目录时，<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code> 将调试 Sysbuild 指定的 <code class="docutils literal notranslate"><span class="pre">default</span></code> 域。</p>
+<p>默认域为源目录所指定的应用程序。请参见以下示例:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build --sysbuild path/to/source/directory
+</pre></div>
+</div>
+<p>例如，使用 Sysbuild 一同构建 <code class="docutils literal notranslate"><span class="pre">hello_world</span></code> 和 <a class="reference external" href="https://mcuboot.com/">MCUboot</a> 时，<code class="docutils literal notranslate"><span class="pre">hello_world</span></code> 将成为默认域:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west build --sysbuild samples/hello_world
+</pre></div>
+</div>
+<p>因此，要调试 <code class="docutils literal notranslate"><span class="pre">hello_world</span></code>，可以执行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug
+</pre></div>
+</div>
+<p>or:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug --domain hello_world
+</pre></div>
+</div>
+<p>要调试 MCUboot，必须显式指定 MCUboot 为待调试的域:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west debug --domain mcuboot
+</pre></div>
+</div>
+</section>
+</section>
+<section id="flash-and-debug-runners">
+<span id="west-runner"></span><h2><a class="toc-backref" href="#id40" role="doc-backlink">烧录和调试运行器</a><a class="headerlink" href="#flash-and-debug-runners" title="Link to this heading"></a></h2>
+<p>烧录和调试命令使用 Python 封装器调用各种 <a class="reference internal" href="../flash_debug/host-tools.html#flash-debug-host-tools"><span class="std std-ref">烧录与调试主机工具</span></a>。这些封装器均定义在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/west_commands/runners">scripts/west_commands/runners</a> 目录下的 Python 库中。每个封装器称为一个 <em>运行器</em>。运行器可以烧录或调试 Zephyr 程序，也可以同时支持这两项功能。</p>
+<p>该库的核心抽象是 <code class="docutils literal notranslate"><span class="pre">ZephyrBinaryRunner</span></code>，这是一个表示运行器的抽象类。可用的运行器由已导入的 <code class="docutils literal notranslate"><span class="pre">ZephyrBinaryRunner</span></code> 子类决定。<code class="docutils literal notranslate"><span class="pre">ZephyrBinaryRunner</span></code> 位于 <code class="docutils literal notranslate"><span class="pre">runners.core</span></code> 模块中，各运行器的具体实现位于其他子模块中，例如 <code class="docutils literal notranslate"><span class="pre">runners.nrfjprog</span></code>、<code class="docutils literal notranslate"><span class="pre">runners.openocd</span></code> 等。</p>
+</section>
+<section id="running-robot-framework-tests-west-robot">
+<h2><a class="toc-backref" href="#id41" role="doc-backlink">运行 Robot Framework 测试：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">robot</span></code></a><a class="headerlink" href="#running-robot-framework-tests-west-robot" title="Link to this heading"></a></h2>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">robot</span> <span class="pre">-h</span></code> 获取更多帮助信息。</p>
+</div>
+<section id="id7">
+<h3><a class="toc-backref" href="#id42" role="doc-backlink">基础用法</a><a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<p>目前，该命令仅支持一个使用 <code class="docutils literal notranslate"><span class="pre">renode-test</span></code> 的运行器（该工具实质上是用于在 Renode 中运行 Robot 测试的封装器），但可以通过添加其他运行器轻松扩展。</p>
+<p>在 Zephyr 构建目录中，使用以下命令运行 Robot 测试套件:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west robot --runner=renode-robot --testsuite path/to/testsuite.robot
+</pre></div>
+</div>
+<p>这将运行 testsuite.robot 中的所有测试，并打印 Robot Framework 的输出。</p>
+<p>要向 Renode 传递额外参数，请使用 <code class="docutils literal notranslate"><span class="pre">--renode-robot-args</span></code> 选项。例如，要在显示 Robot Framework 输出的同时显示 Renode 日志，可以执行以下命令：</p>
+<blockquote>
+<div><p>west robot –runner=renode-robot –testsuite path/to/testsuite.robot –renode-robot-arg=”–show-log”</p>
+</div></blockquote>
+</section>
+<section id="id8">
+<h3><a class="toc-backref" href="#id43" role="doc-backlink">运行器特有的配置覆盖选项</a><a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
+<p>要查看开发板支持的 Robot 运行器的所有可用选项及其用法，请使用 <code class="docutils literal notranslate"><span class="pre">--context</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-H</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west robot --runner=renode-robot --context
+</pre></div>
+</div>
+<p>要查看“renode-test”运行器支持的所有可用选项，请执行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west robot --runner=renode-robot --renode-robot-help
+</pre></div>
+</div>
+</section>
+</section>
+<section id="simulating-a-board-with-west-simulate">
+<h2><a class="toc-backref" href="#id44" role="doc-backlink">仿真开发板：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">simulate</span></code></a><a class="headerlink" href="#simulating-a-board-with-west-simulate" title="Link to this heading"></a></h2>
+<section id="id9">
+<h3><a class="toc-backref" href="#id45" role="doc-backlink">基础用法</a><a class="headerlink" href="#id9" title="Link to this heading"></a></h3>
+<p>目前，该命令仅支持一个使用 Renode 的运行器，但可以通过添加其他运行器轻松扩展。</p>
+<p>在 Zephyr 构建目录中，使用以下命令运行构建生成的二进制文件:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west simulate --runner=renode
+</pre></div>
+</div>
+<p>这将启动 Renode，根据当前平台的默认 <code class="docutils literal notranslate"><span class="pre">.resc</span></code> 脚本配置仿真，并默认加载 zephyr.elf 文件。随后，在 Renode 的 Monitor 中输入“start”或“s”即可启动仿真。也可以使用运行器提供的参数向 Renode 传递命令来启动仿真：</p>
+<blockquote>
+<div><p>west simulate –runner=renode –renode-command start</p>
+</div></blockquote>
+<p>要向 Renode 本身传递参数，例如让 Renode 以控制台模式启动而不打开独立窗口，可以执行以下命令：</p>
+<blockquote>
+<div><p>west simulate –runner=renode –renode-arg=”–console”</p>
+</div></blockquote>
+<p>此后，无论在控制台模式还是窗口模式下，都可以正常使用 Renode。有关 Renode 的详细用法，请参阅 <a class="reference external" href="http://docs.renode.io">Renode - documentation</a>。</p>
+</section>
+<section id="id10">
+<h3><a class="toc-backref" href="#id46" role="doc-backlink">运行器特有的配置覆盖选项</a><a class="headerlink" href="#id10" title="Link to this heading"></a></h3>
+<p>要查看运行器支持的所有可用选项及其用法，请使用 <code class="docutils literal notranslate"><span class="pre">--context</span></code>（或 <code class="docutils literal notranslate"><span class="pre">-H</span></code>）:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west simulate --runner=renode --context
+</pre></div>
+</div>
+<p>要查看 Renode 支持的所有可用选项，请执行以下命令:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>west simulate --runner=renode --renode-help
+</pre></div>
+</div>
+</section>
+</section>
+<section id="hacking">
+<h2><a class="toc-backref" href="#id47" role="doc-backlink">开发与扩展</a><a class="headerlink" href="#hacking" title="Link to this heading"></a></h2>
+<p>本节介绍烧录和调试命令使用的 <code class="docutils literal notranslate"><span class="pre">runners.core</span></code> 模块。该模块提供了实现这些功能所需的核心抽象。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>这些 API 仅供参考，主要是用于实现多个扩展命令的共享代码，尚不能视为稳定的 API。</p>
+</div>
+<p>开发者可以通过实现新的运行器，为 Zephyr 程序添加新的烧录和调试方式。要将这些支持合入 Zephyr 上游，应将运行器添加到新建或现有的 <code class="docutils literal notranslate"><span class="pre">runners</span></code> 模块中，并在 <code class="file docutils literal notranslate"><span class="pre">runners/__init__.py</span></code> 中导入该运行器。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/west_commands/tests">scripts/west_commands/tests</a> 中的测试用例为 runners 包和各个运行器类提供了单元测试覆盖。</p>
+<p>添加新运行器时，请尽量添加相应的测试。请注意，如果更改导致现有测试用例失败，提交到上游的拉取请求将无法通过 CI 测试。</p>
+</div>
+<p id="module-runners.core">Zephyr 二进制文件运行器核心接口</p>
+<p>该模块提供供外部使用的核心类 ZephyrBinaryRunner，以及供具体运行器类使用的其他辅助工具。</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.BuildConfiguration">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">BuildConfiguration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">build_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.BuildConfiguration" title="Link to this definition"></a></dt>
+<dd><p>此辅助类提供对构建时配置的访问。</p>
+<p>可以像访问字典一样读取对象的配置选项，使用 object[‘CONFIG_FOO’] 或 object.get(‘CONFIG_FOO’)。</p>
+<p>可获取 Kconfig 配置值（从 .config 解析）。</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.BuildConfiguration.getboolean">
+<span class="sig-name descname"><span class="pre">getboolean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">option</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.BuildConfiguration.getboolean" title="Link to this definition"></a></dt>
+<dd><p>如果布尔选项显式设置为 y 或 n，则返回其值。否则返回 False。</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.DeprecatedAction">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">DeprecatedAction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">option_strings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dest</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">const</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">choices</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">help</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metavar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.DeprecatedAction" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.FileType">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">FileType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names=&lt;not</span> <span class="pre">given&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start=1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary=None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.FileType" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="runners.core.MissingProgram">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">MissingProgram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">program</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.MissingProgram" title="Link to this definition"></a></dt>
+<dd><p>用于表示缺少依赖程序的 FileNotFoundError 子类。</p>
+<p>与父类 FileNotFoundError 相比没有显著变化。此子类用于明确指出，所缺少的文件是某个类继续执行所必需的程序。</p>
+<p>filename 属性包含缺失程序的文件名。</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.NetworkPortHelper">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">NetworkPortHelper</span></span><a class="headerlink" href="#runners.core.NetworkPortHelper" title="Link to this definition"></a></dt>
+<dd><p>用于处理本地 IP 网络端口的辅助类。</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.NetworkPortHelper.get_unused_ports">
+<span class="sig-name descname"><span class="pre">get_unused_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">starting_from</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.NetworkPortHelper.get_unused_ports" title="Link to this definition"></a></dt>
+<dd><p>从给定的端口号开始查找未使用的网络端口。</p>
+<p>starting_from 是一个可迭代对象，包含调用方希望使用的端口。</p>
+<p>返回值是一个按输入顺序排列的端口可迭代对象。如果给定端口未被占用，则使用该端口，否则按端口号递增的顺序选择下一个可用端口。</p>
+<p>从此次调用检查端口到实际使用端口期间，端口可能已被绑定，因此调用方仍需处理与返回端口有关的错误。</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.RunnerCaps">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">RunnerCaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">commands:</span> <span class="pre">~typing.Set[str]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dev_id:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flash_addr:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">erase:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reset:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extload:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tool_opt:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hide_load_files:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.RunnerCaps" title="Link to this definition"></a></dt>
+<dd><p>此类表示运行器类具备的能力。</p>
+<p>每项能力均由同名属性表示。标志属性的值为 True 或 False。</p>
+<p>可用的能力如下：</p>
+<ul class="simple">
+<li><p>commands：支持的命令集合，默认为 {‘flash’, ‘debug’, ‘debugserver’, ‘attach’, ‘simulate’, ‘robot’}。</p></li>
+<li><p>dev_id：运行器是否支持通过 -i、–dev-id 选项指定设备标识符。当用户将多个调试器连接到同一台计算机时，可使用此选项选择执行指定命令时使用的调试器。</p></li>
+<li><p>flash_addr：运行器是否支持烧录到任意地址。默认为 False。如果为 True，运行器必须遵循 –dt-flash 选项的设置。</p></li>
+<li><p>erase：运行器是否支持 –erase 选项。此选项会在烧录前对目标设备上所有可寻址的闪存执行整体擦除。在多核 SoC 上，此操作可能仅擦除实际目标内核专用的闪存区域。（此选项可用于清除可能影响 Zephyr 镜像行为的旧设置值或其他子系统状态。某些 SoC 包含类似闪存的区域，底层工具无法在烧录前按扇区擦除这些区域，此时有时也需要使用该选项。nRF SoC 上的 UICR 就是一个例子。）</p></li>
+<li><p>reset：运行器是否支持 –reset 选项。此选项会在烧录操作完成后复位设备。</p></li>
+<li><p>extload：运行器是否支持 –extload 选项。此选项必须指定一次，并会传递给运行器封装的底层工具。</p></li>
+<li><p>tool_opt：运行器是否支持 –tool-opt (-O) 选项。此选项可指定多次，并会传递给运行器封装的底层工具。</p></li>
+<li><p>file：运行器是否支持 –file 选项。此选项明确指定用于烧录的文件，覆盖在构建目录中找到的默认文件。</p></li>
+<li><p>hide_load_files：是否隐藏 elf/hex/bin 文件参数。</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">RunnerConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">build_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">board_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elf_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exe_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hex_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bin_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uf2_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#runners.core.FileType" title="runners.core.FileType"><span class="pre">FileType</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">FileType.OTHER</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gdb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openocd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">openocd_search</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.RunnerConfig" title="Link to this definition"></a></dt>
+<dd><p>运行器的执行时配置。</p>
+<p>这是所有运行器共享的通用对象。各运行器可通过自身的 do_add_parser() 钩子注册特有的配置选项。</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.bin_file">
+<span class="sig-name descname"><span class="pre">bin_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.bin_file" title="Link to this definition"></a></dt>
+<dd><p>编号为 5 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.board_dir">
+<span class="sig-name descname"><span class="pre">board_dir</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#runners.core.RunnerConfig.board_dir" title="Link to this definition"></a></dt>
+<dd><p>编号为 1 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.build_dir">
+<span class="sig-name descname"><span class="pre">build_dir</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#runners.core.RunnerConfig.build_dir" title="Link to this definition"></a></dt>
+<dd><p>编号为 0 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.elf_file">
+<span class="sig-name descname"><span class="pre">elf_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.elf_file" title="Link to this definition"></a></dt>
+<dd><p>编号为 2 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.exe_file">
+<span class="sig-name descname"><span class="pre">exe_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.exe_file" title="Link to this definition"></a></dt>
+<dd><p>编号为 3 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.file">
+<span class="sig-name descname"><span class="pre">file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.file" title="Link to this definition"></a></dt>
+<dd><p>编号为 7 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.file_type">
+<span class="sig-name descname"><span class="pre">file_type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#runners.core.FileType" title="runners.core.FileType"><span class="pre">FileType</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.file_type" title="Link to this definition"></a></dt>
+<dd><p>编号为 8 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.gdb">
+<span class="sig-name descname"><span class="pre">gdb</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.gdb" title="Link to this definition"></a></dt>
+<dd><p>编号为 9 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.hex_file">
+<span class="sig-name descname"><span class="pre">hex_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.hex_file" title="Link to this definition"></a></dt>
+<dd><p>编号为 4 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.openocd">
+<span class="sig-name descname"><span class="pre">openocd</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.openocd" title="Link to this definition"></a></dt>
+<dd><p>编号为 10 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.openocd_search">
+<span class="sig-name descname"><span class="pre">openocd_search</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#runners.core.RunnerConfig.openocd_search" title="Link to this definition"></a></dt>
+<dd><p>编号为 11 的字段的别名</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.RunnerConfig.uf2_file">
+<span class="sig-name descname"><span class="pre">uf2_file</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#runners.core.RunnerConfig.uf2_file" title="Link to this definition"></a></dt>
+<dd><p>字段 6 的别名</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.SysbuildConfiguration">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">SysbuildConfiguration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">build_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.SysbuildConfiguration" title="Link to this definition"></a></dt>
+<dd><p>此辅助类提供对 Sysbuild 构建阶段配置的访问。</p>
+<p>可以像访问字典一样读取配置选项，使用 object[‘SB_CONFIG_FOO’] 或 object.get(‘SB_CONFIG_FOO’)。</p>
+<p>可获取 Kconfig 配置值（从 .config 解析）。</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">runners.core.</span></span><span class="sig-name descname"><span class="pre">ZephyrBinaryRunner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#runners.core.RunnerConfig" title="runners.core.RunnerConfig"><span class="pre">RunnerConfig</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner" title="Link to this definition"></a></dt>
+<dd><p>二进制文件运行器（烧录器、调试器）的抽象基类。</p>
+<p><strong>注意</strong>：此类的 API 自引入以来很少发生变化，但尚未被视为稳定的 Zephyr API，可能随时更改，恕不另行通知。</p>
+<p>除少数例外，Zephyr 支持的开发板必须提供通用的烧录方式（将 Zephyr 固件二进制文件永久写入设备以供运行）和调试方式（将主机工作站上的断点调试器和程序加载器连接到正在运行的目标设备）。</p>
+<p>Zephyr 构建系统通过管理以下四个顶层命令来支持这些操作：</p>
+<ul class="simple">
+<li><p>‘flash’：将先前配置好的二进制文件烧录到开发板，在目标设备上启动程序，然后返回。</p></li>
+<li><p>‘debug’：通过调试协议连接到开发板，烧写闪存，然后让用户进入已从当前二进制文件加载符号表的调试器界面，并阻塞直至调试器退出。</p></li>
+<li><p>‘debugserver’：通过开发板专用的调试协议建立连接，然后复位并暂停目标设备。确保此时用户能够连接到已从二进制文件加载符号表的调试服务器。</p></li>
+<li><p>‘attach’：通过调试协议连接到开发板，然后让用户进入已从当前二进制文件加载符号表的调试器界面，并阻塞直至调试器退出。与 ‘debug’ 不同，此命令不会烧写闪存。</p></li>
+</ul>
+<p>此类为这些命令提供 API。每个子类简称为“运行器”（runner）。每个运行器都有一个名称（如 ‘pyocd’），并声明其支持的命令（如 ‘flash’）。开发板（如 ‘nrf52dk/nrf52832’）向 Zephyr 构建系统声明与其兼容的运行器，并提供配置运行器以适配该开发板所需的信息。</p>
+<p>随后，构建系统会在构建目录中存入足够的信息，以便通过此类的 create() 方法创建和使用运行器。该方法提供命令行参数解析 API。也可以直接实例化子类来创建运行器。</p>
+<p>要定义自己的运行器，需要执行以下操作：</p>
+<ol class="arabic simple">
+<li><p>定义 ZephyrBinaryRunner 的子类，并实现其抽象方法。可能还需要重写 capabilities()。</p></li>
+<li><p>确保导入定义运行器类的 Python 模块，例如通过编辑此包的 __init__.py 文件来实现（否则 get_runners() 将无法正常工作）。</p></li>
+<li><p>在开发板的 board.cmake 文件中向 Zephyr 构建系统提供运行器的名称。</p></li>
+</ol>
+<p>其他建议：</p>
+<ul class="simple">
+<li><p>如果需要导入标准库以外的模块，请务必捕获 ImportError，并在缺少模块时推迟到运行阶段再抛出 RuntimeError。这样既不会影响无需使用该运行器的用户，也能让需要使用该运行器但未安装必要模块的用户清楚地了解错误原因。</p></li>
+<li><p>如果需要向用户询问信息（例如使用 input()），请在 create() 类方法中进行，避免在 do_run() 中询问。这样可以确保 __init__() 获得调用 do_run() 所需的全部信息，同时避免在命令行应用程序之外实例化运行器时调用 input()。</p></li>
+<li><p>使用 self.logger 通过标准库的日志 API 记录消息。日志记录器的名称为 “runner.&lt;your-runner-name()&gt;”。</p></li>
+</ul>
+<p>为支持 Zephyr 构建系统通过命令行调用，运行器通过通用的 add_parser() 方法（以及该方法委托调用的运行器专用 do_add_parser() 方法）定义各自基于 argparse 的接口，并通过 create() 方法根据 RunnerConfig 和解析后的运行器专用参数创建自身实例。</p>
+<p>运行器使用多种主机工具和配置值，此类对它们的用户接口进行了抽象。每个运行器子类都应通过构造函数接收执行这些命令之一所需的所有值。命令的实际执行由 run() 方法负责。</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.add_parser">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">add_parser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parser</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.add_parser" title="Link to this definition"></a></dt>
+<dd><p>为此运行器添加子命令解析器。</p>
+<p>给定的 parser 对象是 argparse 模块中的子命令解析器。有关详细信息，请参阅 argparse.ArgumentParser.add_subparsers() 的文档。</p>
+<p>唯一的通用可选参数为：</p>
+<ul class="simple">
+<li><p>–dt-flash（如果运行器支持 flash_addr）</p></li>
+</ul>
+<p>通过 do_add_parser() 钩子添加运行器专用选项。</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.build_conf">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">build_conf</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#runners.core.BuildConfiguration" title="runners.core.BuildConfiguration"><span class="pre">BuildConfiguration</span></a></em><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.build_conf" title="Link to this definition"></a></dt>
+<dd><p>获取构建目录对应的 BuildConfiguration 对象。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.call">
+<span class="sig-name descname"><span class="pre">call</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cmd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.call" title="Link to this definition"></a></dt>
+<dd><p>供子类使用的 subprocess.call() 封装方法。</p>
+<p>为确保调试日志准确，子类应使用此方法在子进程中运行命令并获取其返回码，避免直接使用 subprocess。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.capabilities">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">capabilities</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#runners.core.RunnerCaps" title="runners.core.RunnerCaps"><span class="pre">RunnerCaps</span></a></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.capabilities" title="Link to this definition"></a></dt>
+<dd><p>返回表示此运行器所支持功能的 RunnerCaps 对象。</p>
+<p>此实现返回默认支持的功能。</p>
+<p>子类应根据需要重写此方法。</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.cfg">
+<span class="sig-name descname"><span class="pre">cfg</span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.cfg" title="Link to this definition"></a></dt>
+<dd><p>此实例的 RunnerConfig 对象。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.check_call">
+<span class="sig-name descname"><span class="pre">check_call</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cmd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.check_call" title="Link to this definition"></a></dt>
+<dd><p>供子类使用的 subprocess.check_call() 封装方法。</p>
+<p>为确保调试日志准确，子类应使用此方法在子进程中运行命令并检查命令是否成功执行，避免直接使用 subprocess。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.check_output">
+<span class="sig-name descname"><span class="pre">check_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cmd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.check_output" title="Link to this definition"></a></dt>
+<dd><p>供子类使用的 subprocess.check_output() 封装方法。</p>
+<p>为确保调试日志准确，子类应使用此方法在子进程中运行命令并检查命令是否成功执行，避免直接使用 subprocess。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.create">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#runners.core.RunnerConfig" title="runners.core.RunnerConfig"><span class="pre">RunnerConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Namespace</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#runners.core.ZephyrBinaryRunner" title="runners.core.ZephyrBinaryRunner"><span class="pre">ZephyrBinaryRunner</span></a></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.create" title="Link to this definition"></a></dt>
+<dd><p>根据命令行参数创建实例。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cfg</span></code>：运行器配置（传递给基类的 __init__ 方法）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">args</span></code>：按照 <code class="docutils literal notranslate"><span class="pre">add_parser()</span></code> 的规定从执行环境中解析出的参数。</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.dev_id_help">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dev_id_help</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.dev_id_help" title="Link to this definition"></a></dt>
+<dd><p>获取 –dev-id 选项的 ArgParse 帮助文本。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.do_add_parser">
+<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">do_add_parser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parser</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.do_add_parser" title="Link to this definition"></a></dt>
+<dd><p>用于添加运行器专用选项的钩子。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.do_create">
+<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">do_create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#runners.core.RunnerConfig" title="runners.core.RunnerConfig"><span class="pre">RunnerConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Namespace</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#runners.core.ZephyrBinaryRunner" title="runners.core.ZephyrBinaryRunner"><span class="pre">ZephyrBinaryRunner</span></a></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.do_create" title="Link to this definition"></a></dt>
+<dd><p>用于根据命令行参数创建实例的钩子。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.do_run">
+<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">do_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">command</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.do_run" title="Link to this definition"></a></dt>
+<dd><p>运行器的具体实现，run() 将执行任务委托给此方法。请在子类中实现。</p>
+<p>如果命令不受支持，则引发 ValueError 异常。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.ensure_output">
+<span class="sig-name descname"><span class="pre">ensure_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.ensure_output" title="Link to this definition"></a></dt>
+<dd><p>确保 self.cfg 包含指定的输出产物。</p>
+<p>例如，ensure_output(‘bin’) 确保 self.cfg.bin_file 指向现有文件。如果文件不存在或未定义该属性，则报错。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>output_type</strong> – 指定输出类型名称的字符串。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.extload_help">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">extload_help</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.extload_help" title="Link to this definition"></a></dt>
+<dd><p>获取 –extload 选项的 ArgParse 帮助文本。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.flash_address_from_build_conf">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">flash_address_from_build_conf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">build_conf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#runners.core.BuildConfiguration" title="runners.core.BuildConfiguration"><span class="pre">BuildConfiguration</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.flash_address_from_build_conf" title="Link to this definition"></a></dt>
+<dd><p>如果 build_conf 中的 CONFIG_HAS_FLASH_LOAD_OFFSET 为 n，则返回 CONFIG_FLASH_BASE_ADDRESS 的值。否则，返回 CONFIG_FLASH_BASE_ADDRESS + CONFIG_FLASH_LOAD_OFFSET。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.get_flash_address">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_flash_address</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Namespace</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_conf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#runners.core.BuildConfiguration" title="runners.core.BuildConfiguration"><span class="pre">BuildConfiguration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.get_flash_address" title="Link to this definition"></a></dt>
+<dd><p>用于提取闪存地址的辅助方法。</p>
+<p>如果 args.dt_flash 为真，则返回通过 ZephyrBinaryRunner.flash_address_from_build_conf(build_conf) 获取的地址。</p>
+<p>否则（即 args.dt_flash 为 False 时），返回默认值。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.get_runners">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_runners</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#runners.core.ZephyrBinaryRunner" title="runners.core.ZephyrBinaryRunner"><span class="pre">ZephyrBinaryRunner</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.get_runners" title="Link to this definition"></a></dt>
+<dd><p>获取当前已定义的所有运行器类的列表。</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.logger">
+<span class="sig-name descname"><span class="pre">logger</span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.logger" title="Link to this definition"></a></dt>
+<dd><p>此实例的 logging.Logger 对象。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.name">
+<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.name" title="Link to this definition"></a></dt>
+<dd><p>返回此运行器向用户显示的名称。</p>
+<p>命名时，请根据工具名称（如 openocd、jlink 等）或目标架构或开发板的名称（如 xtensa 等），选用简短的全小写名称。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.popen_ignore_int">
+<span class="sig-name descname"><span class="pre">popen_ignore_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cmd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Popen</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.popen_ignore_int" title="Link to this definition"></a></dt>
+<dd><p>启动子进程执行命令，并确保该进程忽略 SIGINT。</p>
+<p>必须手动终止返回的 subprocess.Popen 对象所对应的子进程。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.require">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">require</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">program</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.require" title="Link to this definition"></a></dt>
+<dd><p>确保所需程序已安装后再继续执行。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>program</strong> – 所需程序的名称或其可执行文件的路径。</p></li>
+<li><p><strong>path</strong> – 用于搜索程序可执行文件的 PATH。默认在系统 PATH 中搜索。</p></li>
+</ul>
+</dd>
+</dl>
+<p>如果 <code class="docutils literal notranslate"><span class="pre">program</span></code> 是现有程序可执行文件的绝对路径，则调用成功。否则，尝试按名称在系统 PATH 中查找该程序。如果提供了自定义 PATH，则在该 PATH 中查找。</p>
+<p>如果找到该程序，则返回其路径。否则，引发 MissingProgram 异常。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">command</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.run" title="Link to this definition"></a></dt>
+<dd><p>执行命令（’flash’、’debug’、’debugserver’、’attach’）。</p>
+<p>这是该运行器的主入口。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.run_client">
+<span class="sig-name descname"><span class="pre">run_client</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.run_client" title="Link to this definition"></a></dt>
+<dd><p>运行一个处理 SIGINT 信号的客户端。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.run_server_and_client">
+<span class="sig-name descname"><span class="pre">run_server_and_client</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">server</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.run_server_and_client" title="Link to this definition"></a></dt>
+<dd><p>运行忽略 SIGINT 的服务器和处理 SIGINT 的客户端。</p>
+<p>此例程以跨平台的方式执行以下操作：</p>
+<ul class="simple">
+<li><p>为 <code class="docutils literal notranslate"><span class="pre">server</span></code> 命令创建 Popen 对象，使服务器进程忽略 SIGINT</p></li>
+<li><p>在子进程中运行 <code class="docutils literal notranslate"><span class="pre">client</span></code>，同时暂时忽略 SIGINT</p></li>
+<li><p>在客户端退出后清理服务器进程。</p></li>
+<li><p>如果提供了关键字参数，则会将其传递给服务器和客户端的子进程调用。</p></li>
+</ul>
+<p>例如，可用于启动 GDB 服务器和客户端。</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.sysbuild_conf">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sysbuild_conf</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#runners.core.SysbuildConfiguration" title="runners.core.SysbuildConfiguration"><span class="pre">SysbuildConfiguration</span></a></em><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.sysbuild_conf" title="Link to this definition"></a></dt>
+<dd><p>获取 Sysbuild 目录对应的 SysbuildConfiguration 对象。</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.thread_info_enabled">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">thread_info_enabled</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.thread_info_enabled" title="Link to this definition"></a></dt>
+<dd><p>如果 self.build_conf 中启用了 CONFIG_DEBUG_THREAD_INFO，则返回 True。</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="runners.core.ZephyrBinaryRunner.tool_opt_help">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">tool_opt_help</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#runners.core.ZephyrBinaryRunner.tool_opt_help" title="Link to this definition"></a></dt>
+<dd><p>获取 –tool-opt 选项的 ArgParse 帮助文本。</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="doing-it-by-hand">
+<h2><a class="toc-backref" href="#id48" role="doc-backlink">手动操作</a><a class="headerlink" href="#doing-it-by-hand" title="Link to this heading"></a></h2>
+<p>如果不想使用 West 烧录或调试开发板，只需在构建目录中查找构建系统输出的二进制文件。这些文件的名称通常为 <code class="docutils literal notranslate"><span class="pre">zephyr/zephyr.elf</span></code>、<code class="docutils literal notranslate"><span class="pre">zephyr/zephyr.hex</span></code> 等，具体取决于开发板与构建系统的集成方式。你可以使用自行选择的其他工具将这些二进制文件烧录到开发板上，也可以根据需要将其用于调试，例如从中获取符号表。</p>
+<p>默认情况下，这些 West 命令会在烧录和调试之前重新构建二进制文件。也可以使用 Zephyr 构建系统提供的常规构建目标来完成此操作（实际上，这些命令正是这样做的）。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设备固件升级 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/device_mgmt/dfu.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="空中下载更新（OTA）" href="ota.html" />
+    <link rel="prev" title="SMP 传输规范" href="smp_transport.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/dfu.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/device_mgmt/dfu"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">设备管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mcumgr.html">MCUmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_handlers.html">MCUmgr 处理函数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_callbacks.html">MCUmgr 回调</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_backporting.html">修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_protocol.html">SMP 协议规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_transport.html">SMP 传输规范</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">设备固件升级</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#bootloaders">引导加载程序（Bootloader）</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ota.html">空中下载更新（OTA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ec_host_cmd.html">EC 主机命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#smp-groups">SMP 组</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">设备管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>设备固件升级</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/dfu.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/device_mgmt/dfu.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/device_mgmt/dfu&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/device_mgmt/dfu%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="device-firmware-upgrade">
+<span id="dfu"></span><h1>设备固件升级<a class="headerlink" href="#device-firmware-upgrade" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>设备固件升级子系统提供了在运行时升级基于 Zephyr 的应用程序镜像所需的框架。目前，该子系统由两个模块组成：</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/subsys/dfu/boot/">subsys/dfu/boot/</a>：与引导加载程序（Bootloader）对接的接口代码</p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/subsys/dfu/img_util/">subsys/dfu/img_util/</a>：镜像管理代码</p></li>
+</ul>
+<p>DFU 子系统负责镜像管理，不涉及将镜像发送到目标设备所需的传输协议或管理协议本身。有关这些协议和框架的信息，请参阅 <a class="reference internal" href="index.html#device-mgmt"><span class="std std-ref">设备管理</span></a> 一节。</p>
+<section id="flash-image">
+<span id="flash-img-api"></span><h3>闪存镜像<a class="headerlink" href="#flash-image" title="Link to this heading"></a></h3>
+<p>闪存镜像 API 是设备固件升级（DFU）子系统的一部分，在 Flash Stream 之上提供了一层抽象，以简化将固件镜像分块写入闪存的操作。</p>
+<section id="api-reference">
+<h4>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h4>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__flash__img__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Flash</span> <span class="pre">image</span> <span class="pre">API</span></span></dt>
+<dd><p>Abstraction layer to write firmware images to flash. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_img_init_id">
+<span class="target" id="group__flash__img__api_1ga1b194edcb7e4ae34717d011f08d93e0c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_init_id</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_img_context" title="flash_img_context"><span class="n"><span class="pre">flash_img_context</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ctx</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">area_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_img_init_id" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize context needed for writing the image to the flash. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – context to be initialized </p></li>
+<li><p><strong>area_id</strong> – flash area id of partition where the image should be written</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_img_init">
+<span class="target" id="group__flash__img__api_1gac6d1d7811516493242b318be2ecd82df"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_img_context" title="flash_img_context"><span class="n"><span class="pre">flash_img_context</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ctx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_img_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize context needed for writing the image to the flash. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – context to be initialized</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_img_bytes_written">
+<span class="target" id="group__flash__img__api_1gac1ef017d400bda921ca894d13126b390"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_bytes_written</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_img_context" title="flash_img_context"><span class="n"><span class="pre">flash_img_context</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ctx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_img_bytes_written" title="Link to this definition"></a><br /></dt>
+<dd><p>Read number of bytes of the image written to the flash. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – context</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of bytes written to the image flash. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_img_buffered_write">
+<span class="target" id="group__flash__img__api_1gae3cb2d6be9f993bcf5a97931475d9a6d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_buffered_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_img_context" title="flash_img_context"><span class="n"><span class="pre">flash_img_context</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ctx</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">flush</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_img_buffered_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Process input buffers to be written to the image slot 1. </p>
+<p>flash memory in single blocks. Will store remainder between calls.</p>
+<p>A final call to this function with flush set to true will write out the remaining block buffer to flash. Since flash is written to in blocks, the contents of flash from the last byte written up to the next multiple of CONFIG_IMG_BLOCK_BUF_SIZE is padded with 0xff.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – context </p></li>
+<li><p><strong>data</strong> – data to write </p></li>
+<li><p><strong>len</strong> – Number of bytes to write </p></li>
+<li><p><strong>flush</strong> – when true this forces any buffered data to be written to flash</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_img_check">
+<span class="target" id="group__flash__img__api_1ga5a025255d8bf4a94f9e8d315d5502e88"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_check</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_img_context" title="flash_img_context"><span class="n"><span class="pre">flash_img_context</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ctx</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_img_check" title="flash_img_check"><span class="n"><span class="pre">flash_img_check</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fic</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">area_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_img_check" title="Link to this definition"></a><br /></dt>
+<dd><p>Verify flash memory length bytes integrity from a flash area. </p>
+<p>The start point is indicated by an offset value.</p>
+<p>The function is enabled via CONFIG_IMG_ENABLE_IMAGE_CHECK Kconfig options.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – <strong>[in]</strong> context. </p></li>
+<li><p><strong>fic</strong> – <strong>[in]</strong> flash img check data. </p></li>
+<li><p><strong>area_id</strong> – <strong>[in]</strong> flash area id of partition where the image should be verified.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.flash_img_context">
+<span class="target" id="structflash__img__context"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_context</span></span></span><a class="headerlink" href="#c.flash_img_context" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;flash_img.h&gt;</em></div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c">
+<span class="target" id="structflash__img__check"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_img_check</span></span></span><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;flash_img.h&gt;</em></div>
+<p>Structure for verify flash region integrity. </p>
+<p>Match vector length is fixed and depends on size from hash algorithm used to verify flash integrity. The current available algorithm is SHA-256. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_img_check.clen">
+<span class="target" id="structflash__img__check_1abac05d254f5fc46093808083c86be379"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">clen</span></span></span><a class="headerlink" href="#c.flash_img_check.clen" title="Link to this definition"></a><br /></dt>
+<dd><p>Match vector data. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+<section id="mcuboot-api">
+<span id="id1"></span><h3>MCUboot API<a class="headerlink" href="#mcuboot-api" title="Link to this heading"></a></h3>
+<p>MCUboot API 用于获取应用程序镜像的版本信息和启动状态，还可以选择下次启动时使用的应用程序镜像和启动类型。</p>
+<section id="id2">
+<h4>API 参考<a class="headerlink" href="#id2" title="Link to this heading"></a></h4>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mcuboot__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">MCUboot</span> <span class="pre">image</span> <span class="pre">control</span> <span class="pre">API</span></span></dt>
+<dd><p>MCUboot public API for MCUboot control of image boot process. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_SWAP_TYPE_NONE">
+<span class="target" id="group__mcuboot__api_1gabb6482b898e8307074d8aef01b1102b7"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_SWAP_TYPE_NONE</span></span></span><a class="headerlink" href="#c.BOOT_SWAP_TYPE_NONE" title="Link to this definition"></a><br /></dt>
+<dd><p>Attempt to boot the contents of slot 0. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_SWAP_TYPE_TEST">
+<span class="target" id="group__mcuboot__api_1ga3aa4415c47231a120c4cab455ea0beef"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_SWAP_TYPE_TEST</span></span></span><a class="headerlink" href="#c.BOOT_SWAP_TYPE_TEST" title="Link to this definition"></a><br /></dt>
+<dd><p>Swap to slot 1. </p>
+<p>Absent a confirm command, revert back on next boot. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_SWAP_TYPE_PERM">
+<span class="target" id="group__mcuboot__api_1ga09ebc9ba28e294e71388480bb9e4f677"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_SWAP_TYPE_PERM</span></span></span><a class="headerlink" href="#c.BOOT_SWAP_TYPE_PERM" title="Link to this definition"></a><br /></dt>
+<dd><p>Swap to slot 1, and permanently switch to booting its contents. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_SWAP_TYPE_REVERT">
+<span class="target" id="group__mcuboot__api_1ga8ca7bd765c6ab669db0774c0b0122494"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_SWAP_TYPE_REVERT</span></span></span><a class="headerlink" href="#c.BOOT_SWAP_TYPE_REVERT" title="Link to this definition"></a><br /></dt>
+<dd><p>Swap back to alternate slot. </p>
+<p>A confirm changes this state to NONE. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_SWAP_TYPE_FAIL">
+<span class="target" id="group__mcuboot__api_1ga28cb43e6bfacdd285d95751cda80de13"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_SWAP_TYPE_FAIL</span></span></span><a class="headerlink" href="#c.BOOT_SWAP_TYPE_FAIL" title="Link to this definition"></a><br /></dt>
+<dd><p>Swap failed because image to be run is not valid. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_IMG_VER_STRLEN_MAX">
+<span class="target" id="group__mcuboot__api_1ga1e697351ff503f9a53b17916e63cce06"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_IMG_VER_STRLEN_MAX</span></span></span><a class="headerlink" href="#c.BOOT_IMG_VER_STRLEN_MAX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_UPGRADE_TEST">
+<span class="target" id="group__mcuboot__api_1ga9ed69fcd1ebf57cc356ce2bb835853f7"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_UPGRADE_TEST</span></span></span><a class="headerlink" href="#c.BOOT_UPGRADE_TEST" title="Link to this definition"></a><br /></dt>
+<dd><p>Boot upgrade request modes. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.BOOT_UPGRADE_PERMANENT">
+<span class="target" id="group__mcuboot__api_1gab48b79d246df6ebc712040c5ee00aa73"></span><span class="sig-name descname"><span class="n"><span class="pre">BOOT_UPGRADE_PERMANENT</span></span></span><a class="headerlink" href="#c.BOOT_UPGRADE_PERMANENT" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_read_bank_header">
+<span class="target" id="group__mcuboot__api_1ga652ffad55e2917c62a62f6463935fe59"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_read_bank_header</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">area_id</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.mcuboot_img_header" title="mcuboot_img_header"><span class="n"><span class="pre">mcuboot_img_header</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">header</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">header_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_read_bank_header" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the MCUboot image header information from an image bank. </p>
+<p>This attempts to parse the image header, From the start of the <em>area_id</em> image.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>area_id</strong> – <a class="reference internal" href="../storage/flash_map/flash_map.html#structflash__area"><span class="std std-ref">flash_area</span></a> ID of image bank which stores the image. </p></li>
+<li><p><strong>header</strong> – On success, the returned header information is available in this structure. </p></li>
+<li><p><strong>header_size</strong> – Size of the header structure passed by the caller. If this is not large enough to contain all of the necessary information, an error is returned. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Zero on success, a negative value on error. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_is_img_confirmed">
+<span class="target" id="group__mcuboot__api_1ga2eadd700521a8b94dea3d3d04c9f5bd8"></span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_is_img_confirmed</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_is_img_confirmed" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if the currently running image is confirmed as OK. </p>
+<p>MCUboot can perform “test” upgrades. When these occur, a new firmware image is installed and booted, but the old version will be reverted at the next reset unless the new image explicitly marks itself OK.</p>
+<p>This routine can be used to check if the currently running image has been marked as OK.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__mcuboot__api_1ga95ccc9e1c7460fec16b9ce9ac8ad7a72"><span class="std std-ref">boot_write_img_confirmed()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the image is confirmed as OK, false otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_write_img_confirmed">
+<span class="target" id="group__mcuboot__api_1ga95ccc9e1c7460fec16b9ce9ac8ad7a72"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_write_img_confirmed</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_write_img_confirmed" title="Link to this definition"></a><br /></dt>
+<dd><p>Marks the currently running image as confirmed. </p>
+<p>This routine attempts to mark the currently running firmware image as OK, which will install it permanently, preventing MCUboot from reverting it for an older image at the next reset.</p>
+<p>This routine is safe to call if the current image has already been confirmed. It will return a successful result in this case.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_write_img_confirmed_multi">
+<span class="target" id="group__mcuboot__api_1gaa0f2410f520ef57e6d793c169639a6f8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_write_img_confirmed_multi</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">image_index</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_write_img_confirmed_multi" title="Link to this definition"></a><br /></dt>
+<dd><p>Marks the image with the given index in the primary slot as confirmed. </p>
+<p>This routine attempts to mark the firmware image in the primary slot as OK, which will install it permanently, preventing MCUboot from reverting it for an older image at the next reset.</p>
+<p>This routine is safe to call if the current image has already been confirmed. It will return a successful result in this case.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>image_index</strong> – Image pair index.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.mcuboot_swap_type">
+<span class="target" id="group__mcuboot__api_1gaa0ce517ba1c0b21c4898762fab959b12"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mcuboot_swap_type</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.mcuboot_swap_type" title="Link to this definition"></a><br /></dt>
+<dd><p>Determines the action, if any, that mcuboot will take on the next reboot. </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a BOOT_SWAP_TYPE_[…] constant on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.mcuboot_swap_type_multi">
+<span class="target" id="group__mcuboot__api_1ga1e679c6fefe7deaaed9a2265ce69cf1e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mcuboot_swap_type_multi</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">image_index</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.mcuboot_swap_type_multi" title="Link to this definition"></a><br /></dt>
+<dd><p>Determines the action, if any, that mcuboot will take on the next reboot. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>image_index</strong> – Image pair index.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a BOOT_SWAP_TYPE_[…] constant on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_request_upgrade">
+<span class="target" id="group__mcuboot__api_1gad47f2356938a7b5acf8e0bbe4d9e4494"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_request_upgrade</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">permanent</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_request_upgrade" title="Link to this definition"></a><br /></dt>
+<dd><p>Marks the image in slot 1 as pending. </p>
+<p>On the next reboot, the system will perform a boot of the slot 1 image.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>permanent</strong> – Whether the image should be used permanently or only tested once: BOOT_UPGRADE_TEST=run image once, then confirm or revert. BOOT_UPGRADE_PERMANENT=run image forever. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_request_upgrade_multi">
+<span class="target" id="group__mcuboot__api_1gae9e0e43663c3671aa4b4df6d30511d39"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_request_upgrade_multi</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">image_index</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">permanent</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_request_upgrade_multi" title="Link to this definition"></a><br /></dt>
+<dd><p>Marks the image with the given index in the secondary slot as pending. </p>
+<p>On the next reboot, the system will perform a boot of the secondary slot image.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>image_index</strong> – Image pair index. </p></li>
+<li><p><strong>permanent</strong> – Whether the image should be used permanently or only tested once: BOOT_UPGRADE_TEST=run image once, then confirm or revert. BOOT_UPGRADE_PERMANENT=run image forever. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_erase_img_bank">
+<span class="target" id="group__mcuboot__api_1ga03b691762d00e4cab6a5bd91979d8d80"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_erase_img_bank</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">area_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_erase_img_bank" title="Link to this definition"></a><br /></dt>
+<dd><p>Erase the image Bank. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>area_id</strong> – <a class="reference internal" href="../storage/flash_map/flash_map.html#structflash__area"><span class="std std-ref">flash_area</span></a> ID of image bank to be erased. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_get_area_trailer_status_offset">
+<span class="target" id="group__mcuboot__api_1ga6fa12d4058bbb78b7d8f35b436f0009c"></span><span class="n"><span class="pre">ssize_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_get_area_trailer_status_offset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">area_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_get_area_trailer_status_offset" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the offset of the status in the image bank. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>area_id</strong> – <a class="reference internal" href="../storage/flash_map/flash_map.html#structflash__area"><span class="std std-ref">flash_area</span></a> ID of image bank to get the status offset </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a positive offset on success, negative errno code on fail </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.boot_get_trailer_status_offset">
+<span class="target" id="group__mcuboot__api_1ga7b4443f339f2935895f01dfb80c6b460"></span><span class="n"><span class="pre">ssize_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">boot_get_trailer_status_offset</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">area_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.boot_get_trailer_status_offset" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the offset of the status from an image bank size. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>area_size</strong> – size of image bank </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>offset of the status. When negative the status will not fit the given size </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.mcuboot_img_sem_ver">
+<span class="target" id="structmcuboot__img__sem__ver"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mcuboot_img_sem_ver</span></span></span><a class="headerlink" href="#c.mcuboot_img_sem_ver" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;mcuboot.h&gt;</em></div>
+<p>MCUboot image header representation for image version. </p>
+<p>The header for an MCUboot firmware image contains an embedded version number, in semantic versioning format. This structure represents the information it contains. </p>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.mcuboot_img_header_v1">
+<span class="target" id="structmcuboot__img__header__v1"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mcuboot_img_header_v1</span></span></span><a class="headerlink" href="#c.mcuboot_img_header_v1" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;mcuboot.h&gt;</em></div>
+<p>Model for the MCUboot image header as of version 1. </p>
+<p>This represents the data present in the image header, in version 1 of the header format.</p>
+<p>Some information present in the header but not currently relevant to applications is omitted. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mcuboot_img_header_v1.image_size">
+<span class="target" id="structmcuboot__img__header__v1_1a83a042079d850f383eef7a46cad14fa4"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">image_size</span></span></span><a class="headerlink" href="#c.mcuboot_img_header_v1.image_size" title="Link to this definition"></a><br /></dt>
+<dd><p>The size of the image, in bytes. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mcuboot_img_header_v1.sem_ver">
+<span class="target" id="structmcuboot__img__header__v1_1a01dd3b50bb00accf4108b08c01df4e2b"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.mcuboot_img_sem_ver" title="mcuboot_img_sem_ver"><span class="n"><span class="pre">mcuboot_img_sem_ver</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sem_ver</span></span></span><a class="headerlink" href="#c.mcuboot_img_header_v1.sem_ver" title="Link to this definition"></a><br /></dt>
+<dd><p>The image version. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.mcuboot_img_header">
+<span class="target" id="structmcuboot__img__header"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mcuboot_img_header</span></span></span><a class="headerlink" href="#c.mcuboot_img_header" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;mcuboot.h&gt;</em></div>
+<p>Model for the MCUBoot image header. </p>
+<p>This contains the decoded image header, along with the major version of MCUboot that the header was built for.</p>
+<p>(The MCUboot project guarantees that incompatible changes to the image header will result in major version changes to the bootloader itself, and will be detectable in the persistent representation of the header.) </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mcuboot_img_header.mcuboot_version">
+<span class="target" id="structmcuboot__img__header_1ab5147e9586062d4dd5b381af13f1e82d"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mcuboot_version</span></span></span><a class="headerlink" href="#c.mcuboot_img_header.mcuboot_version" title="Link to this definition"></a><br /></dt>
+<dd><p>The version of MCUboot the header is built for. </p>
+<p>The value 1 corresponds to MCUboot versions 1.x.y. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mcuboot_img_header.v1">
+<span class="target" id="structmcuboot__img__header_1aff12aff412ea774f96948e7db0b25009"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.mcuboot_img_header_v1" title="mcuboot_img_header_v1"><span class="n"><span class="pre">mcuboot_img_header_v1</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">v1</span></span></span><a class="headerlink" href="#c.mcuboot_img_header.v1" title="Link to this definition"></a><br /></dt>
+<dd><p>Header information for MCUboot version 1. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mcuboot_img_header.h">
+<span class="target" id="structmcuboot__img__header_1a34f5595bbd5b974c04386b568c88e39f"></span><span class="k"><span class="pre">union</span></span><span class="w"> </span><a class="reference internal" href="#c.mcuboot_img_header" title="mcuboot_img_header"><span class="n"><span class="pre">mcuboot_img_header</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">h</span></span></span><a class="headerlink" href="#c.mcuboot_img_header.h" title="Link to this definition"></a><br /></dt>
+<dd><p>The header information. </p>
+<p>It is only valid to access fields in the union member corresponding to the mcuboot_version field above. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+</section>
+<section id="bootloaders">
+<h2>引导加载程序（Bootloader）<a class="headerlink" href="#bootloaders" title="Link to this heading"></a></h2>
+<section id="mcuboot">
+<span id="id3"></span><h3>MCUboot<a class="headerlink" href="#mcuboot" title="Link to this heading"></a></h3>
+<p>Zephyr 直接兼容开源、跨 RTOS 的 <a class="reference external" href="https://mcuboot.com/">MCUboot boot loader</a>。Zephyr 可与 MCUboot 交互，并支持其要求的镜像格式，因此在使用 MCUboot 作为 Zephyr 的引导加载程序（Bootloader）时，可以使用设备固件升级功能。MCUboot 的源代码托管在 <a class="reference external" href="https://github.com/runtimeco/mcuboot">MCUboot GitHub Project</a> 页面上。</p>
+<p>要在 Zephyr 中使用 MCUboot，需要注意以下事项：</p>
+<ol class="arabic simple">
+<li><p>需要定义 MCUboot 所需的闪存分区，详情请参阅 <a class="reference internal" href="../storage/flash_map/flash_map.html#flash-map-api"><span class="std std-ref">闪存映射表</span></a>。</p></li>
+<li><p>需要将闪存分区指定为选定的代码分区</p></li>
+</ol>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">/</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">   </span><span class="nf">chosen</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">zephyr</span><span class="p">,</span><span class="n">code-partition</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">slot0_partition</span><span class="p">;</span>
+<span class="w">   </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>需要在应用程序的 <code class="file docutils literal notranslate"><span class="pre">.conf</span></code> 文件中启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_BOOTLOADER_MCUBOOT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BOOTLOADER_MCUBOOT</span></code></a> Kconfig 选项，以构建与 MCUboot 兼容的 Zephyr 镜像</p></li>
+<li><p>需要构建 MCUboot 本身并将其烧录到设备上</p></li>
+<li><p>可能需要采取预防措施，避免整片擦除闪存，并确保将 Zephyr 应用程序镜像烧录到正确的偏移位置（紧接在引导加载程序之后）</p></li>
+</ol>
+<p>有关在 Zephyr 中使用 MCUboot 的更多详细信息，请参阅 MCUboot 网站上的 <a class="reference external" href="https://docs.mcuboot.com/readme-zephyr">MCUboot with Zephyr</a> 文档页面。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

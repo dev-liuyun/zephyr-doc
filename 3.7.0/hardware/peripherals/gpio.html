@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>通用输入/输出（GPIO） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/gpio.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="硬件信息" href="hwinfo.html" />
+    <link rel="prev" title="GNSS（全球卫星导航系统）" href="gnss.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/gpio.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/gpio"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="w1.html">1-Wire 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">通用输入/输出（GPIO）</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c.html">集成电路间（I2C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mspi.html">多位 SPI 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm.html">脉宽调制（PWM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rtc.html">实时时钟（RTC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spi.html">串行外设接口 (SPI) 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>通用输入/输出（GPIO）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/gpio.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/gpio.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/gpio&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/gpio%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="general-purpose-input-output-gpio">
+<span id="gpio-api"></span><h1>通用输入/输出（GPIO）<a class="headerlink" href="#general-purpose-input-output-gpio" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+</section>
+<section id="configuration-options">
+<h2>配置选项<a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_GPIO"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GPIO</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/basic/threads/README.html#multi-thread-blinky" title="创建多个线程，使 LED 闪烁并将信息打印到控制台。">Basic thread manipulation</a></dt><dd><p>创建多个线程，使 LED 闪烁并将信息打印到控制台。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/basic/blinky/README.html#blinky" title="使用 GPIO API 使 LED 持续闪烁。">Blinky</a></dt><dd><p>使用 GPIO API 使 LED 持续闪烁。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/basic/button/README.html#button" title="使用中断处理 GPIO 输入。">Button</a></dt><dd><p>使用中断处理 GPIO 输入。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/basic/custom_dts_binding/README.html#gpio-custom-dts-binding" title="使用自定义 Devicetree Binding 控制 GPIO。">GPIO with custom Devicetree binding</a></dt><dd><p>使用自定义 Devicetree Binding 控制 GPIO。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/drivers/lcd_hd44780/README.html#lcd-hd44780" title="使用 GPIO 引脚控制基于 HD44780 的 LCD 显示屏。">HD44780 LCD controller</a></dt><dd><p>使用 GPIO 引脚控制基于 HD44780 的 LCD 显示屏。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/shields/x_nucleo_53l0a1/README.html#x-nucleo-53l0a1" title="与 X-NUCLEO-53L0A1 Shield 上的七段数码管和 VL53L0X 测距传感器交互。">X-NUCLEO-53L0A1 shield</a></dt><dd><p>与 X-NUCLEO-53L0A1 Shield 上的七段数码管和 VL53L0X 测距传感器交互。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__gpio__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">GPIO</span> <span class="pre">Driver</span> <span class="pre">APIs</span></span></dt>
+<dd><p>GPIO Driver APIs. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>1.0 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>1.0.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-gpio-input/output-configuration-flags">GPIO input/output configuration flags</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INPUT">
+<span class="target" id="group__gpio__interface_1ga7be6a0cc9aa65da1d4ee5751b4085853"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INPUT</span></span></span><a class="headerlink" href="#c.GPIO_INPUT" title="Link to this definition"></a><br /></dt>
+<dd><p>Enables pin as input. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OUTPUT">
+<span class="target" id="group__gpio__interface_1ga0db9fe8a278e6ab7c5c6f14fe58e5eb1"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OUTPUT</span></span></span><a class="headerlink" href="#c.GPIO_OUTPUT" title="Link to this definition"></a><br /></dt>
+<dd><p>Enables pin as output, no change to the output state. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DISCONNECTED">
+<span class="target" id="group__gpio__interface_1gaf82306c09450f6933366c4b821db21ed"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DISCONNECTED</span></span></span><a class="headerlink" href="#c.GPIO_DISCONNECTED" title="Link to this definition"></a><br /></dt>
+<dd><p>Disables pin for both input and output. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OUTPUT_LOW">
+<span class="target" id="group__gpio__interface_1gaf85baf9f9c1ba554324b4cd7064487b0"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OUTPUT_LOW</span></span></span><a class="headerlink" href="#c.GPIO_OUTPUT_LOW" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO pin as output and initializes it to a low state. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OUTPUT_HIGH">
+<span class="target" id="group__gpio__interface_1ga10d31f204c0e927017d571352422fb09"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OUTPUT_HIGH</span></span></span><a class="headerlink" href="#c.GPIO_OUTPUT_HIGH" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO pin as output and initializes it to a high state. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OUTPUT_INACTIVE">
+<span class="target" id="group__gpio__interface_1ga1e1d6be5f2f788f89468a0ce8b854634"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OUTPUT_INACTIVE</span></span></span><a class="headerlink" href="#c.GPIO_OUTPUT_INACTIVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO pin as output and initializes it to a logic 0. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OUTPUT_ACTIVE">
+<span class="target" id="group__gpio__interface_1ga0f5cc126d6a690eb3e303eb29aa718ce"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OUTPUT_ACTIVE</span></span></span><a class="headerlink" href="#c.GPIO_OUTPUT_ACTIVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO pin as output and initializes it to a logic 1. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-gpio-interrupt-configuration-flags">GPIO interrupt configuration flags</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">GPIO_INT_*</span></code> flags are used to specify how input GPIO pins will trigger interrupts.</p>
+<p>The interrupts can be sensitive to pin physical or logical level. Interrupts sensitive to pin logical level take into account GPIO_ACTIVE_LOW flag. If a pin was configured as Active Low, physical level low will be considered as logical level 1 (an active state), physical level high will be considered as logical level 0 (an inactive state). The GPIO controller should reset the interrupt status, such as clearing the pending bit, etc, when configuring the interrupt triggering properties. Applications should use the <code class="docutils literal notranslate"><span class="pre">GPIO_INT_MODE_ENABLE_ONLY</span></code> and <code class="docutils literal notranslate"><span class="pre">GPIO_INT_MODE_DISABLE_ONLY</span></code> flags to enable and disable interrupts on the pin without changing any GPIO settings. </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_DISABLE">
+<span class="target" id="group__gpio__interface_1ga91657faac28f9b213105dd61a419dd5a"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_DISABLE</span></span></span><a class="headerlink" href="#c.GPIO_INT_DISABLE" title="Link to this definition"></a><br /></dt>
+<dd><p>Disables GPIO pin interrupt. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_EDGE_RISING">
+<span class="target" id="group__gpio__interface_1gaed642a4e482f73aa917477370d0e241b"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_EDGE_RISING</span></span></span><a class="headerlink" href="#c.GPIO_INT_EDGE_RISING" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin rising edge and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_EDGE_FALLING">
+<span class="target" id="group__gpio__interface_1ga73bed10383a27d4a03feb300e64af8e8"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_EDGE_FALLING</span></span></span><a class="headerlink" href="#c.GPIO_INT_EDGE_FALLING" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin falling edge and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_EDGE_BOTH">
+<span class="target" id="group__gpio__interface_1ga10fa307ab17d02819108165a09f8e08b"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_EDGE_BOTH</span></span></span><a class="headerlink" href="#c.GPIO_INT_EDGE_BOTH" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin rising or falling edge and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_LEVEL_LOW">
+<span class="target" id="group__gpio__interface_1gaddbb5ad576875af9c2d73b73df55c893"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_LEVEL_LOW</span></span></span><a class="headerlink" href="#c.GPIO_INT_LEVEL_LOW" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin physical level low and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_LEVEL_HIGH">
+<span class="target" id="group__gpio__interface_1ga233690d9a6a64bc9f804e3caa6d4a88f"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_LEVEL_HIGH</span></span></span><a class="headerlink" href="#c.GPIO_INT_LEVEL_HIGH" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin physical level high and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_EDGE_TO_INACTIVE">
+<span class="target" id="group__gpio__interface_1ga7b922529a3cb9396b0d82ca823e9d010"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_EDGE_TO_INACTIVE</span></span></span><a class="headerlink" href="#c.GPIO_INT_EDGE_TO_INACTIVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin state change to logical level 0 and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_EDGE_TO_ACTIVE">
+<span class="target" id="group__gpio__interface_1ga35d2ff0e041236d82004a4bb2b5bf634"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_EDGE_TO_ACTIVE</span></span></span><a class="headerlink" href="#c.GPIO_INT_EDGE_TO_ACTIVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin state change to logical level 1 and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_LEVEL_INACTIVE">
+<span class="target" id="group__gpio__interface_1gacb9bb1b63f172af2da7eb193e234c4f2"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_LEVEL_INACTIVE</span></span></span><a class="headerlink" href="#c.GPIO_INT_LEVEL_INACTIVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin logical level 0 and enables it. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_LEVEL_ACTIVE">
+<span class="target" id="group__gpio__interface_1gae51c68ff83959994bb942bb253505ca1"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_LEVEL_ACTIVE</span></span></span><a class="headerlink" href="#c.GPIO_INT_LEVEL_ACTIVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to be triggered on pin logical level 1 and enables it. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-gpio-pin-active-level-flags">GPIO pin active level flags</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_ACTIVE_LOW">
+<span class="target" id="group__gpio__interface_1ga62cea8989df2425e5e5e712217d65f46"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_ACTIVE_LOW</span></span></span><a class="headerlink" href="#c.GPIO_ACTIVE_LOW" title="Link to this definition"></a><br /></dt>
+<dd><p>GPIO pin is active (has logical value ‘1’) in low state. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_ACTIVE_HIGH">
+<span class="target" id="group__gpio__interface_1gad93badd2828d065e7fd14cf40dd05039"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_ACTIVE_HIGH</span></span></span><a class="headerlink" href="#c.GPIO_ACTIVE_HIGH" title="Link to this definition"></a><br /></dt>
+<dd><p>GPIO pin is active (has logical value ‘1’) in high state. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-gpio-pin-drive-flags">GPIO pin drive flags</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OPEN_DRAIN">
+<span class="target" id="group__gpio__interface_1ga72b7ac5b3613d972b88268bee9068e35"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OPEN_DRAIN</span></span></span><a class="headerlink" href="#c.GPIO_OPEN_DRAIN" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO output in open drain mode (wired AND). </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>‘Open Drain’ mode also known as ‘Open Collector’ is an output configuration which behaves like a switch that is either connected to ground or disconnected. </p>
+</div>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_OPEN_SOURCE">
+<span class="target" id="group__gpio__interface_1ga5ace024873272a3f6727fc186afa0320"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_OPEN_SOURCE</span></span></span><a class="headerlink" href="#c.GPIO_OPEN_SOURCE" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO output in open source mode (wired OR). </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>‘Open Source’ is a term used by software engineers to describe output mode opposite to ‘Open Drain’. It behaves like a switch that is either connected to power supply or disconnected. There exist no corresponding hardware schematic and the term is generally unknown to hardware engineers. </p>
+</div>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-gpio-pin-bias-flags">GPIO pin bias flags</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_PULL_UP">
+<span class="target" id="group__gpio__interface_1gaaa7921da231fd2b96575fa522e2c1970"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_PULL_UP</span></span></span><a class="headerlink" href="#c.GPIO_PULL_UP" title="Link to this definition"></a><br /></dt>
+<dd><p>Enables GPIO pin pull-up. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_PULL_DOWN">
+<span class="target" id="group__gpio__interface_1gadec1802e074f3021d464da09cd66c7cf"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_PULL_DOWN</span></span></span><a class="headerlink" href="#c.GPIO_PULL_DOWN" title="Link to this definition"></a><br /></dt>
+<dd><p>Enable GPIO pin pull-down. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-unnamed-group">Unnamed Group</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.STM32_GPIO_WKUP">
+<span class="target" id="group__gpio__interface_1ga9a05f736e9ee915f591a65a7f6d382d3"></span><span class="sig-name descname"><span class="n"><span class="pre">STM32_GPIO_WKUP</span></span></span><a class="headerlink" href="#c.STM32_GPIO_WKUP" title="Link to this definition"></a><br /></dt>
+<dd><p>STM32 GPIO specific flags. </p>
+<p>The driver flags are encoded in the 8 upper bits of <a class="reference internal" href="#group__gpio__interface_1gad435719dccdc37c05852960a7218fbd2"><span class="std std-ref">gpio_dt_flags_t</span></a> as follows:</p>
+<p><ul class="simple">
+<li><p>Bit 8: Configure a GPIO pin to power on the system after Poweroff. Configures a GPIO pin to power on the system after Poweroff. This flag is reserved to GPIO pins that are associated with wake-up pins in STM32 PWR devicetree node, through the property “wkup-gpios”. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_GET_BY_IDX">
+<span class="target" id="group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_GET_BY_IDX</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">prop</span></span>, <span class="n"><span class="pre">idx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_GET_BY_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code>. </p>
+<p>This returns a static initializer for a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> structure given a devicetree node identifier, a property specifying a GPIO and an index.</p>
+<p>Example devicetree fragment: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span> n: node {
+    foo-gpios = &lt;&amp;gpio0 1 GPIO_ACTIVE_LOW&gt;,
+                &lt;&amp;gpio1 2 GPIO_ACTIVE_LOW&gt;;
+ }
+</pre></div>
+</div>
+</p>
+<p>Example usage: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span> const struct gpio_dt_spec spec = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(n),
+                                                     foo_gpios, 1);
+ // Initializes 'spec' to:
+ // {
+ //         .port = DEVICE_DT_GET(DT_NODELABEL(gpio1)),
+ //         .pin = 2,
+ //         .dt_flags = GPIO_ACTIVE_LOW
+ // }
+</pre></div>
+</div>
+</p>
+<p>The ‘gpio’ field must still be checked for readiness, e.g. using <a class="reference internal" href="../../kernel/drivers/index.html#group__device__model_1gaa4944bd850e90cbd52b0489f9b12edfb"><span class="std std-ref">device_is_ready()</span></a>. It is an error to use this macro unless the node exists, has the given property, and that property specifies a GPIO controller, pin number, and flags as shown above.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – devicetree node identifier </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+<li><p><strong>idx</strong> – logical index into “prop” </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_GET_BY_IDX_OR">
+<span class="target" id="group__gpio__interface_1ga3db4fa464e191016287f4c4d7eb9a983"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_GET_BY_IDX_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">prop</span></span>, <span class="n"><span class="pre">idx</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_GET_BY_IDX_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX()</span></a>, with a fallback to a default value. </p>
+<p>If the devicetree node identifier ‘node_id’ refers to a node with a property ‘prop’, this expands to <code class="docutils literal notranslate"><a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref"><span class="pre">GPIO_DT_SPEC_GET_BY_IDX(node_id,</span> <span class="pre">prop,</span> <span class="pre">idx)</span></span></a></code>. The <code class="docutils literal notranslate"><span class="pre">default_value</span></code> parameter is not expanded in this case.</p>
+<p>Otherwise, this expands to <code class="docutils literal notranslate"><span class="pre">default_value</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – devicetree node identifier </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+<li><p><strong>idx</strong> – logical index into “prop” </p></li>
+<li><p><strong>default_value</strong> – fallback value to expand to </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property, or default_value if the node or property do not exist </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_GET">
+<span class="target" id="group__gpio__interface_1ga2fa6bb5880f46984f9fc29c70f7d503e"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">prop</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX(node_id, prop, 0)</span></a>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – devicetree node identifier </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_GET_OR">
+<span class="target" id="group__gpio__interface_1ga26b2205aa82819df1d80a22761352e71"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_GET_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">prop</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_GET_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <a class="reference internal" href="#group__gpio__interface_1ga3db4fa464e191016287f4c4d7eb9a983"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX_OR(node_id, prop, 0, default_value)</span></a>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1ga3db4fa464e191016287f4c4d7eb9a983"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX_OR()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – devicetree node identifier </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+<li><p><strong>default_value</strong> – fallback value to expand to </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_INST_GET_BY_IDX">
+<span class="target" id="group__gpio__interface_1gabbdbef450f14fd0af73667e2728ad084"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_INST_GET_BY_IDX</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">prop</span></span>, <span class="n"><span class="pre">idx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_INST_GET_BY_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> from a DT_DRV_COMPAT instance’s GPIO property at an index. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+<li><p><strong>idx</strong> – logical index into “prop” </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_INST_GET_BY_IDX_OR">
+<span class="target" id="group__gpio__interface_1gaf07edf6bc88af18e9976c76f6c3c3bf1"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_INST_GET_BY_IDX_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">prop</span></span>, <span class="n"><span class="pre">idx</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_INST_GET_BY_IDX_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> from a DT_DRV_COMPAT instance’s GPIO property at an index, with fallback. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+<li><p><strong>idx</strong> – logical index into “prop” </p></li>
+<li><p><strong>default_value</strong> – fallback value to expand to </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_INST_GET">
+<span class="target" id="group__gpio__interface_1ga168f5c6e39a0111191f606a9a0826e89"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_INST_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">prop</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_INST_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <a class="reference internal" href="#group__gpio__interface_1gabbdbef450f14fd0af73667e2728ad084"><span class="std std-ref">GPIO_DT_SPEC_INST_GET_BY_IDX(inst, prop, 0)</span></a>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1gabbdbef450f14fd0af73667e2728ad084"><span class="std std-ref">GPIO_DT_SPEC_INST_GET_BY_IDX()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_SPEC_INST_GET_OR">
+<span class="target" id="group__gpio__interface_1gae6b4a354c3cf0e042a390aac4bc37c69"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_SPEC_INST_GET_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">prop</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_SPEC_INST_GET_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <a class="reference internal" href="#group__gpio__interface_1gaf07edf6bc88af18e9976c76f6c3c3bf1"><span class="std std-ref">GPIO_DT_SPEC_INST_GET_BY_IDX_OR(inst, prop, 0, default_value)</span></a>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1gabbdbef450f14fd0af73667e2728ad084"><span class="std std-ref">GPIO_DT_SPEC_INST_GET_BY_IDX()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>prop</strong> – lowercase-and-underscores property name </p></li>
+<li><p><strong>default_value</strong> – fallback value to expand to </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>static initializer for a struct <a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> for the property </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_RESERVED_RANGES_NGPIOS">
+<span class="target" id="group__gpio__interface_1ga439c3d29aa585b00853aba6d6416028a"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_RESERVED_RANGES_NGPIOS</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">ngpios</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_RESERVED_RANGES_NGPIOS" title="Link to this definition"></a><br /></dt>
+<dd><p>Makes a bitmask of reserved GPIOs from DT <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> property and <code class="docutils literal notranslate"><span class="pre">&quot;ngpios&quot;</span></code> argument. </p>
+<p>This macro returns the value as a bitmask of the <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> property. This property defines the disabled (or ‘reserved’) GPIOs in the range <code class="docutils literal notranslate"><span class="pre">0</span></code>…ngpios-1 and is specified as an array of value’s pairs that define the start offset and size of the reserved ranges.</p>
+<p>For example, setting “gpio-reserved-ranges = &lt;3 2&gt;, &lt;10 1&gt;;” means that GPIO offsets 3, 4 and 10 cannot be used even if <code class="docutils literal notranslate"><span class="pre">ngpios</span></code> = &lt;18&gt;.</p>
+<p>The implementation constraint is inherited from common DT limitations: a maximum of 64 pairs can be used (with result limited to bitsize of <a class="reference internal" href="#group__gpio__interface_1ga7f40ed51f14fd8000e9b52ab347b273f"><span class="std std-ref">gpio_port_pins_t</span></a> type).</p>
+<p>NB: Due to the nature of C macros, some incorrect tuple definitions (for example, overlapping or out of range) will produce undefined results.</p>
+<p>Also be aware that if <code class="docutils literal notranslate"><span class="pre">ngpios</span></code> is less than 32 (bit size of DT int type), then all unused MSBs outside the range defined by <code class="docutils literal notranslate"><span class="pre">ngpios</span></code> will be marked as reserved too.</p>
+<p>Example devicetree fragment:</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">a</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"some,gpio-controller"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">32</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="n">gpio-reserved-ranges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="w">  </span><span class="mi">4</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">5</span><span class="w">  </span><span class="mi">3</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">9</span><span class="w">  </span><span class="mi">5</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">11</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">15</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                                </span><span class="o">&lt;</span><span class="mi">18</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">21</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">23</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">25</span><span class="w"> </span><span class="mi">4</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">30</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="nf">b</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"some,gpio-controller"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">18</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="n">gpio-reserved-ranges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">3</span><span class="w"> </span><span class="mi">2</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">10</span><span class="w"> </span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="p">{</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">ngpios</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">gpios_reserved</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="n">dev_cfg_a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DT_PROP_OR</span><span class="p">(</span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">ngpios</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">        </span><span class="p">.</span><span class="n">gpios_reserved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_DT_RESERVED_RANGES_NGPIOS</span><span class="p">(</span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">a</span><span class="p">),</span>
+<span class="n">DT_PROP</span><span class="p">(</span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">ngpios</span><span class="p">)),</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="n">dev_cfg_b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DT_PROP_OR</span><span class="p">(</span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">b</span><span class="p">),</span><span class="w"> </span><span class="n">ngpios</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">        </span><span class="p">.</span><span class="n">gpios_reserved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_DT_RESERVED_RANGES_NGPIOS</span><span class="p">(</span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">b</span><span class="p">),</span>
+<span class="n">DT_PROP</span><span class="p">(</span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">b</span><span class="p">),</span><span class="w"> </span><span class="n">ngpios</span><span class="p">)),</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>This expands to:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="p">{</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">ngpios</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">gpios_reserved</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="n">dev_cfg_a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">gpios_reserved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xdeadbeef</span><span class="p">,</span>
+<span class="c1">// 0b1101 1110 1010 1101 1011 1110 1110 1111</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="n">dev_cfg_b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">18</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">gpios_reserved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xfffc0418</span><span class="p">,</span>
+<span class="c1">// 0b1111 1111 1111 1100 0000 0100 0001 1000</span>
+<span class="c1">// unused MSBs were marked as reserved too</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – GPIO controller node identifier. </p></li>
+<li><p><strong>ngpios</strong> – number of GPIOs. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>the bitmask of reserved gpios </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_RESERVED_RANGES">
+<span class="target" id="group__gpio__interface_1ga648fcc0633d57b52d3df683efda98440"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_RESERVED_RANGES</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_RESERVED_RANGES" title="Link to this definition"></a><br /></dt>
+<dd><p>Makes a bitmask of reserved GPIOs from the <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;ngpios&quot;</span></code> DT properties values. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – GPIO controller node identifier. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>the bitmask of reserved gpios </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_INST_RESERVED_RANGES_NGPIOS">
+<span class="target" id="group__gpio__interface_1gaebaea00f6f7649c61651e8d50c7cdf07"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_INST_RESERVED_RANGES_NGPIOS</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">ngpios</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_INST_RESERVED_RANGES_NGPIOS" title="Link to this definition"></a><br /></dt>
+<dd><p>Makes a bitmask of reserved GPIOs from a DT_DRV_COMPAT instance’s <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> property and <code class="docutils literal notranslate"><span class="pre">&quot;ngpios&quot;</span></code> argument. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1ga648fcc0633d57b52d3df683efda98440"><span class="std std-ref">GPIO_DT_RESERVED_RANGES()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>ngpios</strong> – number of GPIOs </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>the bitmask of reserved gpios </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_INST_RESERVED_RANGES">
+<span class="target" id="group__gpio__interface_1ga9136b467eaddcc734bc6a0a7d8b34e14"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_INST_RESERVED_RANGES</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_INST_RESERVED_RANGES" title="Link to this definition"></a><br /></dt>
+<dd><p>Make a bitmask of reserved GPIOs from a DT_DRV_COMPAT instance’s GPIO <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;ngpios&quot;</span></code> properties. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1ga648fcc0633d57b52d3df683efda98440"><span class="std std-ref">GPIO_DT_RESERVED_RANGES()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>the bitmask of reserved gpios </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_PORT_PIN_MASK_NGPIOS_EXC">
+<span class="target" id="group__gpio__interface_1ga274e09d7082d97b2f90c6a7fd4b71d49"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_PORT_PIN_MASK_NGPIOS_EXC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">ngpios</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_PORT_PIN_MASK_NGPIOS_EXC" title="Link to this definition"></a><br /></dt>
+<dd><p>Makes a bitmask of allowed GPIOs from DT <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> property and <code class="docutils literal notranslate"><span class="pre">&quot;ngpios&quot;</span></code> argument. </p>
+<p>This macro is paired with <a class="reference internal" href="#group__gpio__interface_1ga439c3d29aa585b00853aba6d6416028a"><span class="std std-ref">GPIO_DT_RESERVED_RANGES_NGPIOS()</span></a>, however unlike the latter, it returns a bitmask of ALLOWED gpios.</p>
+<p>Example devicetree fragment:</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">a</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">   </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"some,gpio-controller"</span><span class="p">;</span>
+<span class="w">   </span><span class="n">ngpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">32</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">   </span><span class="n">gpio-reserved-ranges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="w"> </span><span class="mi">8</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">9</span><span class="w"> </span><span class="mi">5</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">15</span><span class="w"> </span><span class="mi">16</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="p">{</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">port_pin_mask</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="n">dev_cfg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="p">.</span><span class="n">port_pin_mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPIO_DT_PORT_PIN_MASK_NGPIOS_EXC</span><span class="p">(</span>
+<span class="w">                           </span><span class="n">DT_LABEL</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="mi">32</span><span class="p">),</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>This expands to:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="p">{</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">port_pin_mask</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">some_config</span><span class="w"> </span><span class="n">dev_cfg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="p">.</span><span class="n">port_pin_mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x80004100</span><span class="p">,</span>
+<span class="c1">// 0b1000 0000 0000 0000 0100 0001 00000 000</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – GPIO controller node identifier. </p></li>
+<li><p><strong>ngpios</strong> – number of GPIOs </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>the bitmask of allowed gpios </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_INST_PORT_PIN_MASK_NGPIOS_EXC">
+<span class="target" id="group__gpio__interface_1ga856fe8042e496a39ef3a4e19fff2c4ce"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_INST_PORT_PIN_MASK_NGPIOS_EXC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">ngpios</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.GPIO_DT_INST_PORT_PIN_MASK_NGPIOS_EXC" title="Link to this definition"></a><br /></dt>
+<dd><p>Makes a bitmask of allowed GPIOs from a DT_DRV_COMPAT instance’s <code class="docutils literal notranslate"><span class="pre">&quot;gpio-reserved-ranges&quot;</span></code> property and <code class="docutils literal notranslate"><span class="pre">&quot;ngpios&quot;</span></code> argument. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p>GPIO_DT_NGPIOS_PORT_PIN_MASK_EXC() </p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>ngpios</strong> – number of GPIOs </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>the bitmask of allowed gpios </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_MAX_PINS_PER_PORT">
+<span class="target" id="group__gpio__interface_1ga1449ba90eaec5e6144fe4faae21f2e3f"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_MAX_PINS_PER_PORT</span></span></span><a class="headerlink" href="#c.GPIO_MAX_PINS_PER_PORT" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum number of pins that are supported by <code class="docutils literal notranslate"><a class="reference internal" href="#group__gpio__interface_1ga7f40ed51f14fd8000e9b52ab347b273f"><span class="std std-ref"><span class="pre">gpio_port_pins_t</span></span></a></code>. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_DT_FLAGS_MASK">
+<span class="target" id="group__gpio__interface_1ga335bf7efee07e03961ab91a86295897a"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_DT_FLAGS_MASK</span></span></span><a class="headerlink" href="#c.GPIO_DT_FLAGS_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask for DT GPIO flags. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.GPIO_INT_WAKEUP">
+<span class="target" id="group__gpio__interface_1ga644109ce84c8feffe1226b9b50122a96"></span><span class="sig-name descname"><span class="n"><span class="pre">GPIO_INT_WAKEUP</span></span></span><a class="headerlink" href="#c.GPIO_INT_WAKEUP" title="Link to this definition"></a><br /></dt>
+<dd><p>Configures GPIO interrupt to wakeup the system from low power mode. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.gpio_port_pins_t">
+<span class="target" id="group__gpio__interface_1ga7f40ed51f14fd8000e9b52ab347b273f"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_pins_t</span></span></span><a class="headerlink" href="#c.gpio_port_pins_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Identifies a set of pins associated with a port. </p>
+<p>The pin with index n is present in the set if and only if the bit identified by (1U &lt;&lt; n) is set. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.gpio_port_value_t">
+<span class="target" id="group__gpio__interface_1gabcebe24c93486896e1dfc2459ec25693"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_value_t</span></span></span><a class="headerlink" href="#c.gpio_port_value_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Provides values for a set of pins associated with a port. </p>
+<p>The value for a pin with index n is high (physical mode) or active (logical mode) if and only if the bit identified by (1U &lt;&lt; n) is set. Otherwise the value for the pin is low (physical mode) or inactive (logical mode).</p>
+<p>Values of this type are often paired with a <code class="docutils literal notranslate"><a class="reference internal" href="#group__gpio__interface_1ga7f40ed51f14fd8000e9b52ab347b273f"><span class="std std-ref"><span class="pre">gpio_port_pins_t</span></span></a></code> value that specifies which encoded pin values are valid for the operation. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.gpio_pin_t">
+<span class="target" id="group__gpio__interface_1ga38179eb7a46a743c12cfac28f347fb34"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_t</span></span></span><a class="headerlink" href="#c.gpio_pin_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Provides a type to hold a GPIO pin index. </p>
+<p>This reduced-size type is sufficient to record a pin number, e.g. from a devicetree GPIOS property. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.gpio_dt_flags_t">
+<span class="target" id="group__gpio__interface_1gad435719dccdc37c05852960a7218fbd2"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_dt_flags_t</span></span></span><a class="headerlink" href="#c.gpio_dt_flags_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Provides a type to hold GPIO devicetree flags. </p>
+<p>All GPIO flags that can be expressed in devicetree fit in the low 16 bits of the full flags field, so use a reduced-size type to record that part of a GPIOS property.</p>
+<p>The lower 8 bits are used for standard flags. The upper 8 bits are reserved for SoC specific flags. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.gpio_flags_t">
+<span class="target" id="group__gpio__interface_1ga5f5cb5e7dae6d58e072bb450af029d2e"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_flags_t</span></span></span><a class="headerlink" href="#c.gpio_flags_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Provides a type to hold GPIO configuration flags. </p>
+<p>This type is sufficient to hold all flags used to control GPIO configuration, whether pin or interrupt. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.gpio_callback_handler_t">
+<span class="target" id="group__gpio__interface_1gaf0aa40279d32b1b8332f2f23a39510af"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">gpio_callback_handler_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_callback" title="gpio_callback"><span class="n"><span class="pre">gpio_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cb</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pins</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.gpio_callback_handler_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Define the application callback handler function signature. </p>
+<p>
+Note: cb pointer can be used to retrieve private data through <a class="reference internal" href="../../kernel/util/index.html#group__sys-util_1gac5bc561d1bfd1bf68877fe577779bd2f"><span class="std std-ref">CONTAINER_OF()</span></a> if original struct <a class="reference internal" href="#structgpio__callback"><span class="std std-ref">gpio_callback</span></a> is stored in another private structure. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param port<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Device struct for the GPIO device. </p>
+</dd>
+<dt class="field-even">Param cb<span class="colon">:</span></dt>
+<dd class="field-even"><p>Original struct <a class="reference internal" href="#structgpio__callback"><span class="std std-ref">gpio_callback</span></a> owning this handler </p>
+</dd>
+<dt class="field-odd">Param pins<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Mask of pins that triggers the callback handler</p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_is_ready_dt">
+<span class="target" id="group__gpio__interface_1gaaec9ad17c08a0d527d66445fe82d8327"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_is_ready_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_is_ready_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate that GPIO port is ready. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>true</strong> – if the GPIO spec is ready for use. </p></li>
+<li><p><strong>false</strong> – if the GPIO spec is not ready for use. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_interrupt_configure">
+<span class="target" id="group__gpio__interface_1ga9618f254365381063439a0e9c5e787cb"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_interrupt_configure</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span>, <a class="reference internal" href="#c.gpio_flags_t" title="gpio_flags_t"><span class="n"><span class="pre">gpio_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_interrupt_configure" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure pin interrupt. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function can also be used to configure interrupts on pins not controlled directly by the GPIO module. That is, pins which are routed to other modules such as I2C, SPI, UART.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number. </p></li>
+<li><p><strong>flags</strong> – Interrupt configuration flags as defined by GPIO_INT_*.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENOSYS</strong> – If the operation is not implemented by the driver. </p></li>
+<li><p><strong>-ENOTSUP</strong> – If any of the configuration options is not supported (unless otherwise directed by flag documentation). </p></li>
+<li><p><strong>-EINVAL</strong> – Invalid argument. </p></li>
+<li><p><strong>-EBUSY</strong> – Interrupt line required to configure pin interrupt is already in use. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_interrupt_configure_dt">
+<span class="target" id="group__gpio__interface_1ga24f0b4ad30e6a8c81f51a2813478c793"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_interrupt_configure_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <a class="reference internal" href="#c.gpio_flags_t" title="gpio_flags_t"><span class="n"><span class="pre">gpio_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_interrupt_configure_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure pin interrupts from a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_interrupt_configure(spec-&gt;port, spec-&gt;pin, flags);
+</pre></div>
+</div>
+</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">spec-&gt;dt_flags</span></code> value is not used.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree </p></li>
+<li><p><strong>flags</strong> – interrupt configuration flags </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1ga9618f254365381063439a0e9c5e787cb"><span class="std std-ref">gpio_pin_interrupt_configure()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_configure">
+<span class="target" id="group__gpio__interface_1gaed4a2051d76db7eead8ed1719ce2ba33"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_configure</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span>, <a class="reference internal" href="#c.gpio_flags_t" title="gpio_flags_t"><span class="n"><span class="pre">gpio_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_configure" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure a single pin. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number to configure. </p></li>
+<li><p><strong>flags</strong> – Flags for pin configuration: ‘GPIO input/output configuration flags’, ‘GPIO pin drive flags’, ‘GPIO pin bias flags’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENOTSUP</strong> – if any of the configuration options is not supported (unless otherwise directed by flag documentation). </p></li>
+<li><p><strong>-EINVAL</strong> – Invalid argument. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_configure_dt">
+<span class="target" id="group__gpio__interface_1ga423db4f985098ddcaa504ec430e91913"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_configure_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <a class="reference internal" href="#c.gpio_flags_t" title="gpio_flags_t"><span class="n"><span class="pre">gpio_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">extra_flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_configure_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure a single pin from a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> and some extra flags. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_configure(spec-&gt;port, spec-&gt;pin, spec-&gt;dt_flags | extra_flags);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree </p></li>
+<li><p><strong>extra_flags</strong> – additional flags </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1gaed4a2051d76db7eead8ed1719ce2ba33"><span class="std std-ref">gpio_pin_configure()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_get_direction">
+<span class="target" id="group__gpio__interface_1gad2b2945dbe6987ac425e000721a894c4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_get_direction</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">map</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">inputs</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">outputs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_get_direction" title="Link to this definition"></a><br /></dt>
+<dd><p>Get direction of select pins in a port. </p>
+<p>Retrieve direction of each pin specified in <code class="docutils literal notranslate"><span class="pre">map</span></code>.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">inputs</span></code> or <code class="docutils literal notranslate"><span class="pre">outputs</span></code> is NULL, then this function does not get the respective input or output direction information.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>map</strong> – Bitmap of pin directions to query. </p></li>
+<li><p><strong>inputs</strong> – Pointer to a variable where input directions will be stored. </p></li>
+<li><p><strong>outputs</strong> – Pointer to a variable where output directions will be stored.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENOSYS</strong> – if the underlying driver does not support this call. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_is_input">
+<span class="target" id="group__gpio__interface_1ga1454bc223fc2200aff3c4aab7d747da2"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_is_input</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_is_input" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if <code class="docutils literal notranslate"><span class="pre">pin</span></code> is configured for input. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number to query the direction of</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>1</strong> – if <code class="docutils literal notranslate"><span class="pre">pin</span></code> is configured as <a class="reference internal" href="#group__gpio__interface_1ga7be6a0cc9aa65da1d4ee5751b4085853"><span class="std std-ref">GPIO_INPUT</span></a>. </p></li>
+<li><p><strong>0</strong> – if <code class="docutils literal notranslate"><span class="pre">pin</span></code> is not configured as <a class="reference internal" href="#group__gpio__interface_1ga7be6a0cc9aa65da1d4ee5751b4085853"><span class="std std-ref">GPIO_INPUT</span></a>. </p></li>
+<li><p><strong>-ENOSYS</strong> – if the underlying driver does not support this call. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_is_input_dt">
+<span class="target" id="group__gpio__interface_1ga7aaec28a83cac63bd87fc94cc72664b1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_is_input_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_is_input_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if a single pin from <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> is configured for input. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_is_input(spec-&gt;port, spec-&gt;pin);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A value from <a class="reference internal" href="#group__gpio__interface_1ga1454bc223fc2200aff3c4aab7d747da2"><span class="std std-ref">gpio_pin_is_input()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_is_output">
+<span class="target" id="group__gpio__interface_1ga3b854d759180e222299ea445b401acc1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_is_output</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_is_output" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if <code class="docutils literal notranslate"><span class="pre">pin</span></code> is configured for output. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number to query the direction of</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>1</strong> – if <code class="docutils literal notranslate"><span class="pre">pin</span></code> is configured as <a class="reference internal" href="#group__gpio__interface_1ga0db9fe8a278e6ab7c5c6f14fe58e5eb1"><span class="std std-ref">GPIO_OUTPUT</span></a>. </p></li>
+<li><p><strong>0</strong> – if <code class="docutils literal notranslate"><span class="pre">pin</span></code> is not configured as <a class="reference internal" href="#group__gpio__interface_1ga0db9fe8a278e6ab7c5c6f14fe58e5eb1"><span class="std std-ref">GPIO_OUTPUT</span></a>. </p></li>
+<li><p><strong>-ENOSYS</strong> – if the underlying driver does not support this call. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_is_output_dt">
+<span class="target" id="group__gpio__interface_1ga2255c5681d17952ab89a4b6016d8e80d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_is_output_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_is_output_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if a single pin from <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> is configured for output. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_is_output(spec-&gt;port, spec-&gt;pin);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A value from <a class="reference internal" href="#group__gpio__interface_1ga3b854d759180e222299ea445b401acc1"><span class="std std-ref">gpio_pin_is_output()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_get_config">
+<span class="target" id="group__gpio__interface_1ga133284b60a13c6dc50b87c1d04259f5e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_get_config</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span>, <a class="reference internal" href="#c.gpio_flags_t" title="gpio_flags_t"><span class="n"><span class="pre">gpio_flags_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_get_config" title="Link to this definition"></a><br /></dt>
+<dd><p>Get a configuration of a single pin. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number which configuration is get. </p></li>
+<li><p><strong>flags</strong> – Pointer to variable in which the current configuration will be stored if function is successful.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENOSYS</strong> – if getting current pin configuration is not implemented by the driver. </p></li>
+<li><p><strong>-EINVAL</strong> – Invalid argument. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_get_config_dt">
+<span class="target" id="group__gpio__interface_1ga820448aa4be8b14839bc6a00c9f34bb4"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_get_config_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <a class="reference internal" href="#c.gpio_flags_t" title="gpio_flags_t"><span class="n"><span class="pre">gpio_flags_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_get_config_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Get a configuration of a single pin from a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_get_config(spec-&gt;port, spec-&gt;pin, flags);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree </p></li>
+<li><p><strong>flags</strong> – Pointer to variable in which the current configuration will be stored if function is successful. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1gaed4a2051d76db7eead8ed1719ce2ba33"><span class="std std-ref">gpio_pin_configure()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_get_raw">
+<span class="target" id="group__gpio__interface_1gae2a49b36cae2e17fc665a3bd844f50b4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_get_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_value_t" title="gpio_port_value_t"><span class="n"><span class="pre">gpio_port_value_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_get_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Get physical level of all input pins in a port. </p>
+<p>A low physical level on the pin will be interpreted as value 0. A high physical level will be interpreted as value 1. This function ignores GPIO_ACTIVE_LOW flag.</p>
+<p>Value of a pin with index n will be represented by bit n in the returned port value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>value</strong> – Pointer to a variable where pin values will be stored.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_get">
+<span class="target" id="group__gpio__interface_1gae578c8163fb8fe5600d1ca9e5d7526b1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_value_t" title="gpio_port_value_t"><span class="n"><span class="pre">gpio_port_value_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get logical level of all input pins in a port. </p>
+<p>Get logical level of an input pin taking into account GPIO_ACTIVE_LOW flag. If pin is configured as Active High, a low physical level will be interpreted as logical value 0. If pin is configured as Active Low, a low physical level will be interpreted as logical value 1.</p>
+<p>Value of a pin with index n will be represented by bit n in the returned port value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>value</strong> – Pointer to a variable where pin values will be stored.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_set_masked_raw">
+<span class="target" id="group__gpio__interface_1ga9e7b50d720fda362941acc1e3b3b2922"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_set_masked_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">mask</span></span>, <a class="reference internal" href="#c.gpio_port_value_t" title="gpio_port_value_t"><span class="n"><span class="pre">gpio_port_value_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_set_masked_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Set physical level of output pins in a port. </p>
+<p>Writing value 0 to the pin will set it to a low physical level. Writing value 1 will set it to a high physical level. This function ignores GPIO_ACTIVE_LOW flag.</p>
+<p>Pin with index n is represented by bit n in mask and value parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>mask</strong> – Mask indicating which pins will be modified. </p></li>
+<li><p><strong>value</strong> – Value assigned to the output pins.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_set_masked">
+<span class="target" id="group__gpio__interface_1gac653e70270019d599732ab78693dd1fd"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_set_masked</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">mask</span></span>, <a class="reference internal" href="#c.gpio_port_value_t" title="gpio_port_value_t"><span class="n"><span class="pre">gpio_port_value_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_set_masked" title="Link to this definition"></a><br /></dt>
+<dd><p>Set logical level of output pins in a port. </p>
+<p>Set logical level of an output pin taking into account GPIO_ACTIVE_LOW flag. Value 0 sets the pin in logical 0 / inactive state. Value 1 sets the pin in logical 1 / active state. If pin is configured as Active High, the default, setting it in inactive state will force the pin to a low physical level. If pin is configured as Active Low, setting it in inactive state will force the pin to a high physical level.</p>
+<p>Pin with index n is represented by bit n in mask and value parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>mask</strong> – Mask indicating which pins will be modified. </p></li>
+<li><p><strong>value</strong> – Value assigned to the output pins.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_set_bits_raw">
+<span class="target" id="group__gpio__interface_1ga18e6ca0df95566fecc0633efb04a075a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_set_bits_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_set_bits_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Set physical level of selected output pins to high. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pins</strong> – Value indicating which pins will be modified.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_set_bits">
+<span class="target" id="group__gpio__interface_1ga570b669af237df991c4a55cff6ec3253"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_set_bits</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_set_bits" title="Link to this definition"></a><br /></dt>
+<dd><p>Set logical level of selected output pins to active. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pins</strong> – Value indicating which pins will be modified.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_clear_bits_raw">
+<span class="target" id="group__gpio__interface_1ga9d2c9daeec7ce127fc786ead566ad27f"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_clear_bits_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_clear_bits_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Set physical level of selected output pins to low. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pins</strong> – Value indicating which pins will be modified.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_clear_bits">
+<span class="target" id="group__gpio__interface_1gac1660707a44cc8a3aa08b25685b4b20b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_clear_bits</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_clear_bits" title="Link to this definition"></a><br /></dt>
+<dd><p>Set logical level of selected output pins to inactive. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pins</strong> – Value indicating which pins will be modified.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_toggle_bits">
+<span class="target" id="group__gpio__interface_1ga82977d8706fb9f464db455bd0e9ac2e4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_toggle_bits</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_toggle_bits" title="Link to this definition"></a><br /></dt>
+<dd><p>Toggle level of selected output pins. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pins</strong> – Value indicating which pins will be modified.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_set_clr_bits_raw">
+<span class="target" id="group__gpio__interface_1ga6e7ca22e83a70d3ddcf0de068b377c2d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_set_clr_bits_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">set_pins</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">clear_pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_set_clr_bits_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Set physical level of selected output pins. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>set_pins</strong> – Value indicating which pins will be set to high. </p></li>
+<li><p><strong>clear_pins</strong> – Value indicating which pins will be set to low.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_port_set_clr_bits">
+<span class="target" id="group__gpio__interface_1ga77880d217f5dd1fc1c72ce791254449b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_port_set_clr_bits</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">set_pins</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">clear_pins</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_port_set_clr_bits" title="Link to this definition"></a><br /></dt>
+<dd><p>Set logical level of selected output pins. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>set_pins</strong> – Value indicating which pins will be set to active. </p></li>
+<li><p><strong>clear_pins</strong> – Value indicating which pins will be set to inactive.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_get_raw">
+<span class="target" id="group__gpio__interface_1ga0fc52723b78019258bb306c771c430a1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_get_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_get_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Get physical level of an input pin. </p>
+<p>A low physical level on the pin will be interpreted as value 0. A high physical level will be interpreted as value 1. This function ignores GPIO_ACTIVE_LOW flag.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>1</strong> – If pin physical level is high. </p></li>
+<li><p><strong>0</strong> – If pin physical level is low. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_get">
+<span class="target" id="group__gpio__interface_1ga154a4ea3d3084910f02df31dc0779be6"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get logical level of an input pin. </p>
+<p>Get logical level of an input pin taking into account GPIO_ACTIVE_LOW flag. If pin is configured as Active High, a low physical level will be interpreted as logical value 0. If pin is configured as Active Low, a low physical level will be interpreted as logical value 1.</p>
+<p>Note: If pin is configured as Active High, the default, <a class="reference internal" href="#group__gpio__interface_1ga154a4ea3d3084910f02df31dc0779be6"><span class="std std-ref">gpio_pin_get()</span></a> function is equivalent to <a class="reference internal" href="#group__gpio__interface_1ga0fc52723b78019258bb306c771c430a1"><span class="std std-ref">gpio_pin_get_raw()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>1</strong> – If pin logical value is 1 / active. </p></li>
+<li><p><strong>0</strong> – If pin logical value is 0 / inactive. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_get_dt">
+<span class="target" id="group__gpio__interface_1gaabeb2d0d98856c7ff78be36651d6bbc1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_get_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_get_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Get logical level of an input pin from a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_get(spec-&gt;port, spec-&gt;pin);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1ga154a4ea3d3084910f02df31dc0779be6"><span class="std std-ref">gpio_pin_get()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_set_raw">
+<span class="target" id="group__gpio__interface_1gae28f0fa2576530083aa86d819d0d5cca"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_set_raw</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_set_raw" title="Link to this definition"></a><br /></dt>
+<dd><p>Set physical level of an output pin. </p>
+<p>Writing value 0 to the pin will set it to a low physical level. Writing any value other than 0 will set it to a high physical level. This function ignores GPIO_ACTIVE_LOW flag.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number. </p></li>
+<li><p><strong>value</strong> – Value assigned to the pin.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_set">
+<span class="target" id="group__gpio__interface_1gabfab69282fb99be119760436f2d18a9b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_set</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set logical level of an output pin. </p>
+<p>Set logical level of an output pin taking into account GPIO_ACTIVE_LOW flag. Value 0 sets the pin in logical 0 / inactive state. Any value other than 0 sets the pin in logical 1 / active state. If pin is configured as Active High, the default, setting it in inactive state will force the pin to a low physical level. If pin is configured as Active Low, setting it in inactive state will force the pin to a high physical level.</p>
+<p>Note: If pin is configured as Active High, <a class="reference internal" href="#group__gpio__interface_1gabfab69282fb99be119760436f2d18a9b"><span class="std std-ref">gpio_pin_set()</span></a> function is equivalent to <a class="reference internal" href="#group__gpio__interface_1gae28f0fa2576530083aa86d819d0d5cca"><span class="std std-ref">gpio_pin_set_raw()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number. </p></li>
+<li><p><strong>value</strong> – Value assigned to the pin.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_set_dt">
+<span class="target" id="group__gpio__interface_1ga541064fb9e575c0c559c101754466fa8"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_set_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_set_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Set logical level of a output pin from a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_set(spec-&gt;port, spec-&gt;pin, value);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree </p></li>
+<li><p><strong>value</strong> – Value assigned to the pin. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1gabfab69282fb99be119760436f2d18a9b"><span class="std std-ref">gpio_pin_set()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_toggle">
+<span class="target" id="group__gpio__interface_1gaabf948471d313ff19410f1741dd16957"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_toggle</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_toggle" title="Link to this definition"></a><br /></dt>
+<dd><p>Toggle pin level. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>pin</strong> – Pin number.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EIO</strong> – I/O error when accessing an external GPIO chip. </p></li>
+<li><p><strong>-EWOULDBLOCK</strong> – if operation would block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_pin_toggle_dt">
+<span class="target" id="group__gpio__interface_1ga3272e866489da6c2e12c48f803c59e81"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_pin_toggle_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_pin_toggle_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Toggle pin level from a <code class="docutils literal notranslate"><a class="reference internal" href="#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_pin_toggle(spec-&gt;port, spec-&gt;pin);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1gaabf948471d313ff19410f1741dd16957"><span class="std std-ref">gpio_pin_toggle()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_init_callback">
+<span class="target" id="group__gpio__interface_1ga7a7dd7c1f3a2135a9f378e1c34b6232c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_init_callback</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_callback" title="gpio_callback"><span class="n"><span class="pre">gpio_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span>, <a class="reference internal" href="#c.gpio_callback_handler_t" title="gpio_callback_handler_t"><span class="n"><span class="pre">gpio_callback_handler_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">handler</span></span>, <a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">pin_mask</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_init_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>Helper to initialize a struct <a class="reference internal" href="#structgpio__callback"><span class="std std-ref">gpio_callback</span></a> properly. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>callback</strong> – A valid Application’s callback structure pointer. </p></li>
+<li><p><strong>handler</strong> – A valid handler function pointer. </p></li>
+<li><p><strong>pin_mask</strong> – A bit mask of relevant pins for the handler </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_add_callback">
+<span class="target" id="group__gpio__interface_1ga05fd15af20386d69f9332354285b0cca"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_add_callback</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_callback" title="gpio_callback"><span class="n"><span class="pre">gpio_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_add_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>Add an application callback. </p>
+<p>
+Note: enables to add as many callback as needed on the same port. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Callbacks may be added to the device from within a callback handler invocation, but whether they are invoked for the current GPIO event is not specified.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>callback</strong> – A valid Application’s callback structure pointer. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful </p></li>
+<li><p><strong>-ENOSYS</strong> – If driver does not implement the operation </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_add_callback_dt">
+<span class="target" id="group__gpio__interface_1ga54845eb95bc9636c3e6ff285300b6979"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_add_callback_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_callback" title="gpio_callback"><span class="n"><span class="pre">gpio_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_add_callback_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Add an application callback. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_add_callback(spec-&gt;port, callback);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree. </p></li>
+<li><p><strong>callback</strong> – A valid application’s callback structure pointer. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1ga05fd15af20386d69f9332354285b0cca"><span class="std std-ref">gpio_add_callback()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_remove_callback">
+<span class="target" id="group__gpio__interface_1gac1e94ba8faac79f469447e9b5d2f8c06"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_remove_callback</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">port</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_callback" title="gpio_callback"><span class="n"><span class="pre">gpio_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_remove_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>Remove an application callback. </p>
+<p>
+Note: enables to remove as many callbacks as added through <a class="reference internal" href="#group__gpio__interface_1ga05fd15af20386d69f9332354285b0cca"><span class="std std-ref">gpio_add_callback()</span></a>. </p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>It is explicitly permitted, within a callback handler, to remove the registration for the callback that is running, i.e. <code class="docutils literal notranslate"><span class="pre">callback</span></code>. Attempts to remove other registrations on the same device may result in undefined behavior, including failure to invoke callbacks that remain registered and unintended invocation of removed callbacks.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>port</strong> – Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>callback</strong> – A valid application’s callback structure pointer. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful </p></li>
+<li><p><strong>-ENOSYS</strong> – If driver does not implement the operation </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_remove_callback_dt">
+<span class="target" id="group__gpio__interface_1ga2c9f8fee2addfc0aeeeeb011d534f304"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_remove_callback_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.gpio_callback" title="gpio_callback"><span class="n"><span class="pre">gpio_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_remove_callback_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Remove an application callback. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gpio_remove_callback(spec-&gt;port, callback);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – GPIO specification from devicetree. </p></li>
+<li><p><strong>callback</strong> – A valid application’s callback structure pointer. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__gpio__interface_1gac1e94ba8faac79f469447e9b5d2f8c06"><span class="std std-ref">gpio_remove_callback()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.gpio_get_pending_int">
+<span class="target" id="group__gpio__interface_1ga3f9e45de172a27f49c31a072c0c241e1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_get_pending_int</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.gpio_get_pending_int" title="Link to this definition"></a><br /></dt>
+<dd><p>Function to get pending interrupts. </p>
+<p>The purpose of this function is to return the interrupt status register for the device. This is especially useful when waking up from low power states to check the wake up source.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>status</strong> – != 0 if at least one gpio interrupt is pending. </p></li>
+<li><p><strong>0</strong> – if no gpio interrupt is pending. </p></li>
+<li><p><strong>-ENOSYS</strong> – If driver does not implement the operation </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.gpio_dt_spec">
+<span class="target" id="structgpio__dt__spec"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_dt_spec</span></span></span><a class="headerlink" href="#c.gpio_dt_spec" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;gpio.h&gt;</em></div>
+<p>Container for GPIO pin information specified in devicetree. </p>
+<p>This type contains a pointer to a GPIO device, pin number for a pin controlled by that device, and the subset of pin configuration flags which may be given in devicetree.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1gacb1077b77aecf8f1a9c7636ea583c4cf"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1ga3db4fa464e191016287f4c4d7eb9a983"><span class="std std-ref">GPIO_DT_SPEC_GET_BY_IDX_OR</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1ga2fa6bb5880f46984f9fc29c70f7d503e"><span class="std std-ref">GPIO_DT_SPEC_GET</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__gpio__interface_1ga26b2205aa82819df1d80a22761352e71"><span class="std std-ref">GPIO_DT_SPEC_GET_OR</span></a></p>
+</div>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_dt_spec.port">
+<span class="target" id="structgpio__dt__spec_1a5d617d47e2f568c7a4402a8f5a40ed4f"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">port</span></span></span><a class="headerlink" href="#c.gpio_dt_spec.port" title="Link to this definition"></a><br /></dt>
+<dd><p>GPIO device controlling the pin. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_dt_spec.pin">
+<span class="target" id="structgpio__dt__spec_1ad7e6fbb0cba0be94a47d4f2add056c84"></span><a class="reference internal" href="#c.gpio_pin_t" title="gpio_pin_t"><span class="n"><span class="pre">gpio_pin_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pin</span></span></span><a class="headerlink" href="#c.gpio_dt_spec.pin" title="Link to this definition"></a><br /></dt>
+<dd><p>The pin’s number on the device. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_dt_spec.dt_flags">
+<span class="target" id="structgpio__dt__spec_1ae3b90e7e22708798c67da94f72ad1ab0"></span><a class="reference internal" href="#c.gpio_dt_flags_t" title="gpio_dt_flags_t"><span class="n"><span class="pre">gpio_dt_flags_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dt_flags</span></span></span><a class="headerlink" href="#c.gpio_dt_spec.dt_flags" title="Link to this definition"></a><br /></dt>
+<dd><p>The pin’s configuration flags as specified in devicetree. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.gpio_driver_config">
+<span class="target" id="structgpio__driver__config"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_driver_config</span></span></span><a class="headerlink" href="#c.gpio_driver_config" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;gpio.h&gt;</em></div>
+<p>This structure is common to all GPIO drivers and is expected to be the first element in the object pointed to by the config field in the device structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_driver_config.port_pin_mask">
+<span class="target" id="structgpio__driver__config_1af73c0d9d433b86b9d0e0c6703e737052"></span><a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">port_pin_mask</span></span></span><a class="headerlink" href="#c.gpio_driver_config.port_pin_mask" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask identifying pins supported by the controller. </p>
+<p>Initialization of this mask is the responsibility of device instance generation in the driver. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.gpio_driver_data">
+<span class="target" id="structgpio__driver__data"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_driver_data</span></span></span><a class="headerlink" href="#c.gpio_driver_data" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;gpio.h&gt;</em></div>
+<p>This structure is common to all GPIO drivers and is expected to be the first element in the driver’s struct driver_data declaration. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_driver_data.invert">
+<span class="target" id="structgpio__driver__data_1ab62038a3c7c341cafda6665dfab3f169"></span><a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">invert</span></span></span><a class="headerlink" href="#c.gpio_driver_data.invert" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask identifying pins that are configured as active low. </p>
+<p>Management of this mask is the responsibility of the wrapper functions in this header. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.gpio_callback">
+<span class="target" id="structgpio__callback"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio_callback</span></span></span><a class="headerlink" href="#c.gpio_callback" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;gpio.h&gt;</em></div>
+<p>GPIO callback structure. </p>
+<p>Used to register a callback in the driver instance callback list. As many callbacks as needed can be added as long as each of them are unique pointers of struct <a class="reference internal" href="#structgpio__callback"><span class="std std-ref">gpio_callback</span></a>. Beware such structure should not be allocated on stack.</p>
+<p>Note: To help setting it, see <a class="reference internal" href="#group__gpio__interface_1ga7a7dd7c1f3a2135a9f378e1c34b6232c"><span class="std std-ref">gpio_init_callback()</span></a> below </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_callback.node">
+<span class="target" id="structgpio__callback_1ab60e7093072964bd818d536c746211e4"></span><a class="reference internal" href="../../kernel/data_structures/slist.html#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">node</span></span></span><a class="headerlink" href="#c.gpio_callback.node" title="Link to this definition"></a><br /></dt>
+<dd><p>This is meant to be used in the driver and the user should not mess with it (see drivers/gpio/gpio_utils.h). </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_callback.handler">
+<span class="target" id="structgpio__callback_1af89dc41cbd610d81ac03cae7ab764ceb"></span><a class="reference internal" href="#c.gpio_callback_handler_t" title="gpio_callback_handler_t"><span class="n"><span class="pre">gpio_callback_handler_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">handler</span></span></span><a class="headerlink" href="#c.gpio_callback.handler" title="Link to this definition"></a><br /></dt>
+<dd><p>Actual callback function being called when relevant. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.gpio_callback.pin_mask">
+<span class="target" id="structgpio__callback_1ace5c2b83f1d51f73877a1f2c54ba8c67"></span><a class="reference internal" href="#c.gpio_port_pins_t" title="gpio_port_pins_t"><span class="n"><span class="pre">gpio_port_pins_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pin_mask</span></span></span><a class="headerlink" href="#c.gpio_callback.pin_mask" title="Link to this definition"></a><br /></dt>
+<dd><p>A mask of pins the callback is interested in, if 0 the callback will never be called. </p>
+<p>Such pin_mask can be modified whenever necessary by the owner, and thus will affect the handler being called or not. The selected pins must be configured to trigger an interrupt. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

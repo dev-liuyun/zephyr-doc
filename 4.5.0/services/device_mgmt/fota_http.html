@@ -1,0 +1,657 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基于 HTTP 的固件空中升级（FOTA） &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/device_mgmt/fota_http.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="EC 主机命令" href="ec_host_cmd.html" />
+    <link rel="prev" title="空中下载更新（OTA）" href="ota.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/device_mgmt/fota_http.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/device_mgmt/fota_http"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../connectivity/index.html">连接性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../messaging.html">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../observability.html">日志、跟踪与调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储与配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../security.html">安全性</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">设备管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mcumgr.html">MCUmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_handlers.html">MCUmgr 处理函数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_callbacks.html">MCUmgr 回调</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_protocol.html">SMP 协议规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_transport.html">SMP 传输规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dfu.html">设备固件升级</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ota.html">空中下载更新（OTA）</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">基于 HTTP 的固件空中升级（FOTA）</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#update-cycle">更新周期</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#threads-and-stack">线程与栈</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#redirects-and-resume">重定向与断点续传</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#multiple-images">多镜像</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#downgrade-protection">降级保护</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tls">TLS</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#shell-commands">Shell 命令行命令</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="ec_host_cmd.html">EC 主机命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">设备管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>基于 HTTP 的固件空中升级（FOTA）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/device_mgmt/fota_http.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/device_mgmt/fota_http.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/device_mgmt/fota_http&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/device_mgmt/fota_http%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="firmware-over-the-air-over-http">
+<span id="fota-http"></span><h1>基于 HTTP 的固件空中升级（FOTA）<a class="headerlink" href="#firmware-over-the-air-over-http" title="链接到此标题。"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="链接到此标题。"></a></h2>
+<p>FOTA HTTP 库从 HTTP 服务器下载固件镜像，并将其直接写入当前未运行镜像的 MCUboot 槽位。随后，应用程序可以请求交换镜像、确认新镜像或擦除槽位。与 <a class="reference internal" href="ota.html#ota"><span class="std std-ref">hawkBit 或 UpdateHub</span></a> 不同，此过程不涉及设备管理协议。任何能够提供文件的 Web 服务器均可作为更新源，因此该库非常适合简单部署和台架测试。</p>
+<p>镜像数据在接收过程中通过 <a class="reference internal" href="dfu.html#flash-img-api"><span class="std std-ref">闪存镜像</span></a> 以流式方式写入闪存（Flash），因此镜像大小不受 RAM 容量限制。写入过程中会逐步擦除槽位，并在写入首个字节之前清除该槽位的 MCUboot 尾部信息，确保不会将先前镜像的残留信息误判为待执行的交换请求。</p>
+<p>下载完成后，该库从闪存回读 MCUboot 头部。如果数据不是镜像，则返回 <code class="docutils literal notranslate"><span class="pre">-ENOEXEC</span></code>。该库不验证签名。MCUboot 会在启动镜像之前验证签名，并根据验证结果决定是否运行镜像。启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_SHA256_CHECK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_SHA256_CHECK</span></code></a> 后，可选择将镜像的 SHA-256 摘要与调用方提供的摘要进行比较，以便在重启前发现传输过程中发生的数据损坏。如果镜像未通过摘要比较或下文所述的降级检查，该库会将其从槽位中擦除。如果下载中途失败，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gaad1653d95d0d798c63e2d4b3f9ff9324"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_apply()</span></code></a> 将拒绝使用该槽位，直到再次向该槽位成功下载镜像，同时保留已下载的部分数据以供断点续传。</p>
+</section>
+<section id="update-cycle">
+<h2>更新周期<a class="headerlink" href="#update-cycle" title="链接到此标题。"></a></h2>
+<p>典型流程如下：</p>
+<ol class="arabic simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga8aa13892a735e7f2826c00dab36b0a08"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_download()</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gaf730ea430346720f05dd7f290eef69c6"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_download_async()</span></code></a> 将镜像下载到次槽位。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structfota__http__download__params.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">fota_http_download_params</span></code></a> 中的可选成员 <code class="docutils literal notranslate"><span class="pre">sha256</span></code>、<code class="docutils literal notranslate"><span class="pre">resume</span></code> 以及 TLS 相关成员仅在启用对应的 Kconfig 选项时才存在。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gaad1653d95d0d798c63e2d4b3f9ff9324"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_apply()</span></code></a> 将镜像标记为用于测试启动或永久使用。</p></li>
+<li><p>设备重启，MCUboot 换入新镜像。</p></li>
+<li><p>测试启动时，应用程序会执行自检并调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gab3d4aa4a5842bf739e4554a40e8b4db5"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_confirm()</span></code></a>。如果未调用该函数，MCUboot 将在下次重启时回退到先前的镜像。</p></li>
+</ol>
+<p>回退操作要求 MCUboot 使用支持回退的模式，例如 swap-using-move 或 swap-using-offset。在 overwrite-only 模式下，一旦完成交换，先前的镜像便不复存在，确认操作也不会生效，因此请检查开发板的 Sysbuild 配置所选择的模式。</p>
+<p>测试镜像运行期间，次槽位保存着 MCUboot 回退时要使用的镜像，因此在调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gab3d4aa4a5842bf739e4554a40e8b4db5"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_confirm()</span></code></a> 之前，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga8aa13892a735e7f2826c00dab36b0a08"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_download()</span></code></a> 会拒绝下载并返回 <code class="docutils literal notranslate"><span class="pre">-EPERM</span></code>。</p>
+</section>
+<section id="threads-and-stack">
+<h2>线程与栈<a class="headerlink" href="#threads-and-stack" title="链接到此标题。"></a></h2>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga8aa13892a735e7f2826c00dab36b0a08"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_download()</span></code></a> 在整个传输过程中阻塞调用线程，并需要足够的栈空间供 HTTP 客户端使用。使用 HTTPS 时，还需为 TLS 握手预留足够的栈空间。启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_ASYNC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_ASYNC</span></code></a> 后，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gaf730ea430346720f05dd7f290eef69c6"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_download_async()</span></code></a> 在该库自有的线程上执行相同的传输操作，线程栈大小由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_THREAD_STACK_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_THREAD_STACK_SIZE</span></code></a> 指定，传输结果通过完成回调报告。Shell 命令行命令采用异步方式，因此不受 Shell 命令行栈大小的影响。仅调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga8aa13892a735e7f2826c00dab36b0a08"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_download()</span></code></a> 的应用程序可保持禁用该选项，从而避免占用额外的线程栈空间。</p>
+<p>同一时间只能执行一个下载任务。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gac67bbc767cf189830d071651b6b5d986"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_cancel()</span></code></a> 会在下一个数据片段到达或请求超时时中止当前传输。</p>
+</section>
+<section id="redirects-and-resume">
+<h2>重定向与断点续传<a class="headerlink" href="#redirects-and-resume" title="链接到此标题。"></a></h2>
+<p>对于状态码为 301、302、303、307 或 308 的响应，最多跟随 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_MAX_REDIRECTS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_MAX_REDIRECTS</span></code></a> 次重定向。<code class="docutils literal notranslate"><span class="pre">Location</span></code> 标头既可以包含绝对 URL，也可以仅包含路径。</p>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_RESUME"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_RESUME</span></code></a> 后，该库会在传输过程中及传输失败时将下载偏移量保存到设置中。后续下载时，若设置了 <code class="docutils literal notranslate"><span class="pre">resume</span></code> 参数，则通过 HTTP <code class="docutils literal notranslate"><span class="pre">Range</span></code> 请求从该偏移量继续下载。仅当 URL 和镜像索引与中断的下载一致时，才会复用该偏移量。如果服务器曾发送 <code class="docutils literal notranslate"><span class="pre">ETag</span></code> 或 <code class="docutils literal notranslate"><span class="pre">Last-Modified</span></code> 标头，请求还会通过 <code class="docutils literal notranslate"><span class="pre">If-Range</span></code> 标头携带相应的值，以便在服务器上的文件发生变化时从头重新下载。如果服务器忽略 <code class="docutils literal notranslate"><span class="pre">Range</span></code> 标头并返回完整文件，传输将从头重新开始。收到 <code class="docutils literal notranslate"><span class="pre">416</span> <span class="pre">Range</span> <span class="pre">Not</span> <span class="pre">Satisfiable</span></code> 响应时也会如此。当文件缩短至其长度小于已保存的偏移量时，服务器就会返回此响应。如果验证器的值过长而无法存储，该库也会丢弃已保存的进度，以便下次从头下载，避免对可能已发生变化的文件执行断点续传。镜像下载完成后，偏移量将被清除。</p>
+</section>
+<section id="multiple-images">
+<h2>多镜像<a class="headerlink" href="#multiple-images" title="链接到此标题。"></a></h2>
+<p>在包含多个可更新镜像的布局中，<code class="docutils literal notranslate"><span class="pre">image_index</span></code> 参数用于选择下载目标次槽位。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gaad1653d95d0d798c63e2d4b3f9ff9324"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_apply()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gab3d4aa4a5842bf739e4554a40e8b4db5"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_confirm()</span></code></a> 均接受相同的索引，因此，即使布局中包含另一台设备的固件，本设备也只会确认自己已验证的镜像。如果多个镜像必须配合运行，请在重启前下载并应用所有镜像。MCUboot 会验证整组镜像并一次性将其换入。随后，请逐一确认各个镜像，因为未确认的镜像会单独回退。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga7f4caeac9e7f14e24da6d403b4730ded"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_confirm_pending()</span></code></a> 仅报告镜像 0 的状态，因此更新多个镜像的应用程序需要自行跟踪其余镜像的状态。通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_REJECT_DOWNGRADE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_REJECT_DOWNGRADE</span></code></a> 启用的降级检查仅适用于镜像 0。</p>
+<p>使用 direct-XIP 引导加载程序（Bootloader）时，镜像的运行槽位在链接时便已确定，因此设备必须获取针对空闲槽位构建的镜像变体。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga7f0b137c19a30942725406abdcf89497"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_get_download_slot()</span></code></a> 会报告哪个槽位处于空闲状态。此功能仅适用于单镜像布局。对于首个镜像之后的每个镜像，该库始终将其上传到对应槽位对中编号为奇数的槽位。这种做法适用于交换模式和覆盖模式，但不适用于 direct-XIP 模式。</p>
+</section>
+<section id="downgrade-protection">
+<h2>降级保护<a class="headerlink" href="#downgrade-protection" title="链接到此标题。"></a></h2>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_REJECT_DOWNGRADE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_REJECT_DOWNGRADE</span></code></a> 后，该库会将下载的镜像头部中的版本号与当前运行镜像的版本号进行比较。如果下载的版本较旧，则下载失败，并擦除被拒绝的镜像，以防误用。此检查旨在为应用程序提供便利。强制执行的策略应在引导加载程序（Bootloader）中实现，请参阅 MCUboot 的防降级和硬件防回滚选项。</p>
+</section>
+<section id="tls">
+<h2>TLS<a class="headerlink" href="#tls" title="链接到此标题。"></a></h2>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_TLS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_TLS</span></code></a> 后，支持 <code class="docutils literal notranslate"><span class="pre">https</span></code> URL。该库根据 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_TLS_SEC_TAG"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_TLS_SEC_TAG</span></code></a> 指定的安全标签或下载参数中传入的标签查找服务器的 CA 证书。可使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#ga511dd696af7bd7b61a9924ca64964f32"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_tls_add_ca()</span></code></a> 或直接使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__tls__credentials.html#ga640ff6dd3eb4d5017feaab6fab2bb2f7"><code class="xref c c-func docutils literal notranslate"><span class="pre">tls_credential_add()</span></code></a> 注册该证书。对于双向 TLS，请使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html#gacdeabce6009b1b1b9b10cfe6fe9fd9d9"><code class="xref c c-func docutils literal notranslate"><span class="pre">fota_http_tls_add_client_cert()</span></code></a> 注册客户端证书和密钥。</p>
+<p>默认要求验证对端身份，生产环境中应保留 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_TLS_PEER_VERIFY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_TLS_PEER_VERIFY</span></code></a> 的默认值。该库会对照证书验证 URL 中的主机名。如果 URL 使用 IP 地址，而证书中没有匹配的条目，请通过 <code class="docutils literal notranslate"><span class="pre">tls_hostname</span></code> 参数传入预期的主机名。</p>
+<p>仅在启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MBEDTLS_HAVE_TIME_DATE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MBEDTLS_HAVE_TIME_DATE</span></code></a> 时，才会强制检查证书有效期。此时，设备必须在首次下载前设置正确的系统日期和时间。可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_TLS_VERSION_1_3"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_TLS_VERSION_1_3</span></code></a> 选择 TLS 1.3。</p>
+</section>
+<section id="shell-commands">
+<h2>Shell 命令行命令<a class="headerlink" href="#shell-commands" title="链接到此标题。"></a></h2>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_FOTA_HTTP_SHELL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FOTA_HTTP_SHELL</span></code></a> 后，可在控制台通过 <code class="docutils literal notranslate"><span class="pre">fota</span></code> 命令使用该库的功能：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">fota download &lt;url&gt; [resume] [image=&lt;n&gt;]   download an image</span>
+<span class="go">fota cancel                                abort the download in progress</span>
+<span class="go">fota apply [permanent] [image=&lt;n&gt;]         boot the downloaded image on the next reset</span>
+<span class="go">fota confirm [image]                       confirm the running image</span>
+<span class="go">fota status                                show images and confirmation state</span>
+<span class="go">fota erase [image]                         erase the secondary slot</span>
+</pre></div>
+</div>
+<p>完整操作流程请参阅 <a class="reference internal" href="../../samples/subsys/mgmt/fota_http/README.html#fota-http" title="Download a signed firmware image over HTTP into the MCUboot secondary slot and swap to it.">Firmware Over-the-Air over HTTP</a> 示例。</p>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h2>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fota__http.html"><span class="pre">fota_http</span></a></dt>
+</dl>
+
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<ul class="code-sample-list">
+<li><span class="code-sample-name"><a class="reference internal" href="../../samples/subsys/mgmt/fota_http/README.html#fota-http" title="Download a signed firmware image over HTTP into the MCUboot secondary slot and swap to it.">Firmware Over-the-Air over HTTP</a></span><span class="code-sample-description">Download a signed firmware image over HTTP into the MCUboot secondary
+slot and swap to it.</span></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

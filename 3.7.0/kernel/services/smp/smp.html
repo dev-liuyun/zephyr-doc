@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>对称多处理 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/smp/smp.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="队列" href="../data_passing/queues.html" />
+    <link rel="prev" title="事件" href="../synchronization/events.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/smp/smp.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/smp/smp"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../threads/index.html">线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scheduling/index.html">调度</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../scheduling/index.html#cpu-idling">CPU 空闲</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/system_threads.html">系统线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/workqueue.html">工作队列线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/nothread.html">无线程运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../interrupts.html">中断</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../polling.html">轮询 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/semaphores.html">信号量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/mutexes.html">互斥锁</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/condvar.html">条件变量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/events.html">事件</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">对称多处理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#timing">计时</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>对称多处理</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/smp/smp.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/smp/smp.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/smp/smp&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/smp/smp%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="symmetric-multiprocessing">
+<span id="smp-arch"></span><h1>对称多处理<a class="headerlink" href="#symmetric-multiprocessing" title="Link to this heading"></a></h1>
+<p>在多处理器架构上，Zephyr 支持使用多个物理 CPU 运行 Zephyr 应用程序代码。这里的“对称”是指默认情况下不会对任何特定 CPU 进行特殊处理。任何处理器都可以运行任意 Zephyr 线程，并访问所有受支持的标准 Zephyr API。</p>
+<p>应用程序无需编写特殊代码即可利用此功能。如果受支持的双处理器设备上有两个可运行的 Zephyr 应用程序线程，它们将同时运行。</p>
+<p>SMP 由 Kconfig 选项 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SMP"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SMP</span></code></a> 控制。必须将此选项设为“y”才能启用 SMP 功能，否则将构建单处理器内核。通常，支持 SMP 的平台默认会启用此选项。启用后，可在构建时通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MP_MAX_NUM_CPUS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MP_MAX_NUM_CPUS</span></code></a> 查看可用的物理 CPU 数量。此选项同样默认采用平台上可用的 CPU 数量，通常无需在应用程序中修改。不过，出于特殊目的（例如测试或预留一个物理 CPU 来运行非 Zephyr 代码），可以将该选项设为较小的值，但不能超过实际可用的 CPU 数量。</p>
+<section id="synchronization">
+<h2>同步<a class="headerlink" href="#synchronization" title="Link to this heading"></a></h2>
+<p>在应用程序层面，Zephyr 的核心 IPC 和同步原语在 SMP 内核下的行为均保持不变。例如，应用程序仍然可以使用信号量来实现阻塞式互斥。</p>
+<p>不过，在最底层，Zephyr 代码经常使用 <a class="reference internal" href="../interrupts.html#c.irq_lock" title="irq_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_lock()</span></code></a>/<a class="reference internal" href="../interrupts.html#c.irq_unlock" title="irq_unlock"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_unlock()</span></code></a> 原语，通过屏蔽中断来实现细粒度的临界区。这些 API 通过模拟层（见下文）仍可正常工作，但仅靠屏蔽中断已无法实现互斥。即使当前 CPU 在执行临界区代码时不会被中断，其他 CPU 仍可能同时运行并读取或修改同一份数据！</p>
+<section id="spinlocks">
+<h3>自旋锁<a class="headerlink" href="#spinlocks" title="Link to this heading"></a></h3>
+<p>SMP 系统提供了约束更严格的 <a class="reference internal" href="#c.k_spin_lock" title="k_spin_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_spin_lock()</span></code></a> 原语。它不仅像 <a class="reference internal" href="../interrupts.html#c.irq_lock" title="irq_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_lock()</span></code></a> 一样屏蔽本地中断，还会在返回调用者之前，以原子方式确认共享锁变量已被修改。必要时，它会反复检查（即“自旋”），等待其他 CPU 释放锁。Zephyr 默认在已有的 <code class="xref c c-struct docutils literal notranslate"><span class="pre">atomic_</span></code> 层之上实现 <a class="reference internal" href="#c.k_spin_lock" title="k_spin_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_spin_lock()</span></code></a> 和 <a class="reference internal" href="#c.k_spin_unlock" title="k_spin_unlock"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_spin_unlock()</span></code></a>，该层本身通常使用编译器内建函数实现。各架构也可以出于性能考虑提供自己的实现。</p>
+<p>IRQ 锁与自旋锁的一个重要区别在于，早期的 IRQ 锁 API 天然支持递归加锁。由于锁是全局的，因此允许在临界区内嵌套加锁。自旋锁则可以彼此独立，可为不同的子系统或数据结构分别设置锁，避免多个 CPU 争用同一个全局资源。但这也意味着自旋锁不得递归使用。已经持有某个锁的代码不得尝试再次获取该锁，否则会发生死锁（不过，允许嵌套使用 <strong>不同的</strong> 自旋锁）。Zephyr 提供了校验层来检测和报告此类错误。</p>
+<p>在单处理器系统上，自旋锁的数据部分（原子锁变量）并非必需，因此会被省略。除上述递归语义外，在单 CPU 环境中，自旋锁生成的代码与传统 IRQ 锁完全相同。事实上，Zephyr 的整个内核核心现已改为仅使用自旋锁。</p>
+</section>
+<section id="legacy-irq-lock-emulation">
+<h3>传统 irq_lock() 的模拟实现<a class="headerlink" href="#legacy-irq-lock-emulation" title="Link to this heading"></a></h3>
+<p>为兼容使用单处理器锁定 API 编写的应用程序，<a class="reference internal" href="../interrupts.html#c.irq_lock" title="irq_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_lock()</span></code></a> 和 <a class="reference internal" href="../interrupts.html#c.irq_unlock" title="irq_unlock"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_unlock()</span></code></a> 在 SMP 系统上仍与旧版本保持完全相同的语义。两者通过一个全局自旋锁实现，该锁维护嵌套计数，并支持在上下文切换到持锁线程时以原子方式重新获取锁。内核确保在任何时刻，所有 CPU 中只有一个线程可以持有该锁，在上下文切换时释放该锁，并在线程切入时根据需要重新获取该锁，以恢复线程的锁定状态。其他 CPU 将自旋等待锁释放。</p>
+<p>然而，这一过程的开销会对性能产生可测量的影响。与单处理器应用程序不同，SMP 应用程序调用 <a class="reference internal" href="../interrupts.html#c.irq_lock" title="irq_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_lock()</span></code></a> 时，执行的操作远不止一次极短的中断屏蔽操作（通常只需约 1 条指令）。考虑到这一点以及 IRQ 锁是全局锁，计划在 SMP 环境中运行的代码应尽可能使用自旋锁 API。</p>
+</section>
+</section>
+<section id="cpu-mask">
+<h2>CPU 掩码<a class="headerlink" href="#cpu-mask" title="Link to this heading"></a></h2>
+<p>实时应用程序通常需要主动将工作分配到各个物理 CPU 上，而非完全依赖内核调度器决定执行哪些线程。Zephyr 提供了一套由 Kconfig 变量 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_CPU_MASK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_CPU_MASK</span></code></a> 控制的 API，可为每个线程关联一组特定的 CPU，指定该线程可在哪些 CPU 上运行。</p>
+<p>默认情况下，新线程可以在任意 CPU 上运行。调用 <a class="reference internal" href="../threads/index.html#c.k_thread_cpu_mask_disable" title="k_thread_cpu_mask_disable"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_cpu_mask_disable()</span></code></a> 并指定 CPU ID 后，该线程将无法再在指定的 CPU 上运行。同样，调用 <a class="reference internal" href="../threads/index.html#c.k_thread_cpu_mask_enable" title="k_thread_cpu_mask_enable"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_cpu_mask_enable()</span></code></a> 可重新允许该线程在此 CPU 上运行。为方便使用，还提供了 <a class="reference internal" href="../threads/index.html#c.k_thread_cpu_mask_clear" title="k_thread_cpu_mask_clear"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_cpu_mask_clear()</span></code></a> 和 <a class="reference internal" href="../threads/index.html#c.k_thread_cpu_mask_enable_all" title="k_thread_cpu_mask_enable_all"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_cpu_mask_enable_all()</span></code></a> API。显然，不允许对处于可运行状态的线程调用这些 API。目标线程必须处于阻塞或挂起状态，否则将返回 <code class="docutils literal notranslate"><span class="pre">-EINVAL</span></code>。</p>
+<p>请注意，启用此功能后，调度器在执行各 CPU 的掩码检查时，其算法要求遍历整个列表。内核不会为每个 CPU 单独维护运行队列。因此，无法发挥 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_SCALABLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_SCALABLE</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_MULTIQ"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_MULTIQ</span></code></a> 调度器后端的性能优势。只有选择 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_DUMB"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_DUMB</span></code></a> 后端时，才能处理 CPU 掩码。配置层会强制执行此要求。</p>
+</section>
+<section id="smp-boot-process">
+<h2>SMP 启动过程<a class="headerlink" href="#smp-boot-process" title="Link to this heading"></a></h2>
+<p>Zephyr SMP 内核的初始启动过程与单处理器内核完全相同。辅助 CPU 在架构层中初始处于禁用状态。在其他 CPU 上线之前，所有标准内核初始化工作（包括设备初始化）均在单个 CPU 上完成。</p>
+<p>在即将进入应用程序的 <code class="xref c c-func docutils literal notranslate"><span class="pre">main()</span></code> 函数时，内核调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_smp_init()</span></code> 启动 SMP 初始化流程。该函数遍历已配置的 CPU，并针对每个 CPU 调用架构层的 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_cpu_start" title="arch_cpu_start"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_cpu_start()</span></code></a>。传递给该函数的参数包括供目标 CPU 用作栈的内存区域（实际使用的是之后将用作该 CPU 中断栈的区域）、在该 CPU 上运行的本地 <code class="xref c c-func docutils literal notranslate"><span class="pre">smp_init_top()</span></code> 回调函数的地址，以及指向“启动标志”的指针，该标志用作原子信号。</p>
+<p>随后，架构层在每个 CPU 上调用本地 SMP 初始化例程（<code class="xref c c-func docutils literal notranslate"><span class="pre">smp_init_top()</span></code>）。请注意，此时中断仍被屏蔽。该例程负责调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">smp_timer_init()</span></code>，设置定时器驱动所需的状态。在许多架构上，每个 CPU 都有独立的定时器，需要在辅助 CPU 上对其进行专门配置。随后，该例程自旋等待主线程释放原子“启动标志”，以确保在运行任何 Zephyr 应用程序代码之前完成所有 SMP 初始化工作。最后，该例程调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_swap()</span></code>，通过标准调度器 API 将控制权移交给适当的可运行线程。</p>
+<figure class="align-center" id="id1">
+<img alt="SMP 初始化" src="../../../_images/smpinit.svg" />
+<figcaption>
+<p><span class="caption-text">SMP 初始化流程示例，展示了包含两个 CPU 和两个同时开始运行的应用程序线程的配置。</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="interprocessor-interrupts">
+<h2>处理器间中断<a class="headerlink" href="#interprocessor-interrupts" title="Link to this heading"></a></h2>
+<p>在多处理器环境中运行时，有时需要在另一个处理器上同步处理本地 CPU 修改的状态。</p>
+<p>例如，Zephyr 的 <a class="reference internal" href="../threads/index.html#c.k_thread_abort" title="k_thread_abort"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> API 必须等到被中止的线程不再处于可运行状态后才能返回。如果该线程当前正在另一个 CPU 上运行，实现这一要求就比较困难。</p>
+<p>另一个例子是低功耗空闲。许多设备明确要求系统在空闲时进入低功耗模式，并尽可能禁用或延后处理中断（包括周期性定时器中断）。如果一个 CPU 处于这种状态，而另一个 CPU 上有线程变为可运行状态，则空闲 CPU 无法“唤醒”以处理新增的可运行负载。</p>
+<p>因此，Zephyr 的 SMP 架构应尽可能实现处理器间中断（IPI）。当前框架非常简单。架构层至少要提供 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_sched_broadcast_ipi" title="arch_sched_broadcast_ipi"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_sched_broadcast_ipi()</span></code></a> 调用，调用后会在所有 CPU 上触发中断（通常不包括当前 CPU，但也允许包括当前 CPU）。如果架构支持定向 IPI（参见 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_ARCH_HAS_DIRECTED_IPIS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_HAS_DIRECTED_IPIS</span></code></a>），架构层还要提供 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_sched_directed_ipi" title="arch_sched_directed_ipi"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_sched_directed_ipi()</span></code></a> 调用，调用后会在指定的 CPU 上触发中断。中断触发后，这些 CPU 会调用调度器中实现的 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_sched_ipi()</span></code> 函数。预计这些 API 将逐步扩展以支持更多功能（例如跨 CPU 调用），此处专用于调度器的调用也将基于更通用的框架实现。</p>
+<p>请注意，并非所有 SMP 架构都有可用的 IPI 机制（可能缺少该机制，也可能只是缺少相关文档或尚未实现）。在这些情况下，Zephyr 提供了行为正确但性能可能并非最优的后备方案。</p>
+<p>借助这一机制，<a class="reference internal" href="../threads/index.html#c.k_thread_abort" title="k_thread_abort"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a> 在 SMP 中的实现只需稍作扩展。如果线程确实正在另一个 CPU 上运行（调度器内部可以原子方式检测这一点），则广播 IPI 并自旋等待，直到该线程进入“DEAD”状态或重新进入队列（后一种情况下，按单处理器模式下的相同方式终止该线程）。请注意，任何中断退出时都会检查线程是否已被中止，因此 IPI 本身无需特殊处理。这也使得在 IPI 不可用时可以采用合理的后备方案，即直接自旋等待目标 CPU 收到任意中断，不过等待时间可能会长得多！</p>
+<p>同样，使用空的 IPI 处理程序即可轻松实现空闲唤醒。如果向空运行队列中添加线程（此时可能存在空闲 CPU），则广播 IPI。其他 CPU 随后便可在退出中断时发现新线程，并在该线程可用时切换到它。</p>
+<p>然而，如果没有 IPI，依赖中断唤醒的低功耗空闲模式就无法让新线程同步运行。这种情况下的变通方案需要做出较大调整。Zephyr <strong>不会</strong> 进入系统空闲处理程序，而是在空闲循环中自旋，高频检查调度器状态，以发现新线程（但不会直接针对调度器状态自旋，否则会引发严重的锁竞争）。预计有功耗限制的 SMP 应用程序都会提供 IPI，因此这段代码仅用于测试或无功耗要求的系统。</p>
+<section id="ipi-cascades">
+<h3>IPI 级联<a class="headerlink" href="#ipi-cascades" title="Link to this heading"></a></h3>
+<p>内核无法控制系统中各 CPU 处理 IPI 的顺序。通常这不会造成问题，只需一轮 IPI 即可触发 N 个 CPU 重新调度，使其执行优先级最高的 N 个就绪线程。使用 CPU 掩码时，可在这 N 个 CPU 上调度的有效线程集合可能不止一个（注意区分有效线程集合与最优线程集合），而一轮 IPI 可能不足以使调度结果符合其中任何一个有效集合。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>不使用 CPU 掩码时，最优线程集合与有效线程集合相同。使用 CPU 掩码时，则可能存在多个有效集合，其中一个可能是最优集合。</p>
+<p>为更清楚地说明两者的区别，考虑一个具有两个 CPU 的系统，其中就绪线程 T1 和 T2 的优先级分别为 1 和 2。假设 T2 绑定到 CPU0，而 T1 未绑定到任何 CPU。如果 CPU0 执行 T2，CPU1 执行 T1，则该线程集合既有效又最优。如果 CPU0 执行 T1，CPU1 处于空闲状态，则该线程集合同样有效，但并非最优。</p>
+</div>
+<p>当一轮 IPI 不足以产生有效集合时，实际执行的线程集合预计会接近某个有效集合，后续 IPI 通常很快就能纠正这一情况。如果既不能接受这种近似结果，也不能接受这种延迟，则可启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_IPI_CASCADE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_IPI_CASCADE</span></code></a>，允许内核生成级联 IPI，直到内核为各 CPU 选出有效的就绪线程集合。</p>
+<p>IPI 级联会带来三类开销或不利影响，因此默认禁用。第一类是发送 IPI 的 CPU 产生的开销。新线程抢占原线程时，必须将原线程与其他 CPU 上正在执行的线程进行比较。第二类是接收 IPI 的 CPU 处理这些中断所产生的开销。第三类是线程运行时看起来断断续续，因为上述第一类检查引发的级联可能导致线程刚被切入就又被切出。</p>
+</section>
+</section>
+<section id="smp-kernel-internals">
+<h2>SMP 内核内部机制<a class="headerlink" href="#smp-kernel-internals" title="Link to this heading"></a></h2>
+<p>总体而言，Zephyr 内核代码无需区分是否使用 SMP，与应用程序代码一样，无论有多少个可用 CPU，都能正确运行。不过，少数部分的结构或行为有明显变化。</p>
+<section id="per-cpu-data">
+<h3>各 CPU 独立的数据<a class="headerlink" href="#per-cpu-data" title="Link to this heading"></a></h3>
+<p>在 SMP 模式下，内核核心数据中的许多成员都需要为每个 CPU 单独实现。例如，由于多个线程并发运行，线程指针 <code class="docutils literal notranslate"><span class="pre">_current</span></code> 必须指向当前 CPU 上正在运行的线程。同样，内核需要为每个物理 CPU 创建并分配独立的中断栈，并分别维护用于判断是否处于 ISR 上下文的中断嵌套计数。</p>
+<p>这些字段现已移至 <code class="xref c c-struct docutils literal notranslate"><span class="pre">_kernel</span></code> 结构体内独立的 <code class="xref c c-struct docutils literal notranslate"><span class="pre">_cpu</span></code> 结构体实例中。前者包含一个按 ID 索引的 <code class="docutils literal notranslate"><span class="pre">cpus[]</span></code> 数组。为兼容旧版单处理器代码，内核提供了兼容字段，使其仍可使用旧语法和汇编偏移量访问 <code class="docutils literal notranslate"><span class="pre">cpus[0]</span></code> 的字段。</p>
+<p>请注意，架构层必须满足一项重要要求，即在内核上下文中能够快速获取指向该 CPU 结构体的指针。实现 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_curr_cpu" title="arch_curr_cpu"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_curr_cpu()</span></code></a> 时，应使用 CPU 提供的寄存器或寻址模式，确保该指针值在任意上下文切换或中断前后保持不变，并可供所有内核态代码访问。</p>
+<p>同样，在单处理器系统中，Zephyr 只需创建一个优先级最低的全局“空闲线程”，而在 SMP 系统中，可能需要为每个 CPU 创建一个空闲线程。因此，调度器内部的“_is_idle()”判断逻辑也变得更加复杂。该判断位于对性能敏感的热点路径上，无法再简单地通过比较线程指针是否等于某个已知静态变量的地址来完成。在 SMP 模式下，线程结构体中有一个专门的字段用于标识空闲线程。</p>
+</section>
+<section id="switch-based-context-switching">
+<h3>基于 switch 的上下文切换<a class="headerlink" href="#switch-based-context-switching" title="Link to this heading"></a></h3>
+<p>Zephyr 传统的上下文切换原语是 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_swap()</span></code>。遗憾的是，该函数没有用于指定目标线程的参数。其设计一直假定，调度器在上次修改自身状态时就已做出抢占决策，并将选出的“下一个线程”的指针缓存到某个位置，架构层的上下文切换原语只需通过结构体偏移量即可找到该指针。这种方法在 SMP 系统中不可行，因为自当前 CPU 上次退出调度器以来，其他 CPU 可能已经修改了调度器的状态（例如，其他 CPU 可能已经在运行缓存指针所指向的线程！）。</p>
+<p>因此，在 SMP 系统中，必须在调用 swap 时同步决定切换到哪个线程。为避免让各架构的汇编代码处理调度器的内部状态，Zephyr 要求 SMP 系统提供一个更底层的上下文切换原语。调用 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_switch" title="arch_switch"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_switch()</span></code></a> 时始终屏蔽中断，该函数仅接受两个参数。第一个参数是目标上下文的不透明句柄（由架构定义），第二个参数是指向此类句柄的指针，用于存储切出线程的上下文句柄。内核在此原语的基础上实现了可移植的 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_swap()</span></code>，并在其中封装了相关调度逻辑，架构层无需了解这些逻辑。</p>
+<p>同样，采用 switch 机制的架构应在退出中断时调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_get_next_switch_handle()</span></code>，从调度器获取下一个要运行的线程。<code class="xref c c-func docutils literal notranslate"><span class="pre">z_get_next_switch_handle()</span></code> 的参数可以是被中断线程的“句柄”，其类型与 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_switch" title="arch_switch"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_switch()</span></code></a> 使用的不透明句柄类型相同。如果该线程暂时还不能交由调度器调度，则传入 NULL。具体传入句柄值还是 NULL，取决于 CPU 中断模式的实现方式。</p>
+<p>对于 CPU 寄存器数量较多的架构，为尽量降低中断延迟，通常在发生中断时仅将调用者保存寄存器的值压入当前线程的栈中。为尽量降低上下文切换延迟，仅在调用 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_switch" title="arch_switch"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_switch()</span></code></a> 时才保存被调用者保存寄存器的值。此类架构必须以 NULL 为参数调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_get_next_switch_handle()</span></code>，以判断是否有新线程需要调度。如果有，则继续调用该架构实现的 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_switch" title="arch_switch"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_switch()</span></code></a> 或其派生函数，否则直接退出中断模式。在前一种情况下，切换代码必须在完整保存切出线程的上下文后，将生成的句柄存入该线程的“switch_handle”字段。</p>
+<p>如果架构在进入中断模式时就已保存线程的全部状态，则可将该线程的句柄直接传给 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_get_next_switch_handle()</span></code>，一步完成处理。</p>
+<p>请注意，SMP 要求启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_USE_SWITCH"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USE_SWITCH</span></code></a>，但反过来并不成立。即使构建单处理器架构时将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SMP"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SMP</span></code></a> 设为 No，该架构仍可选择使用 <a class="reference internal" href="../../../hardware/porting/arch.html#c.arch_switch" title="arch_switch"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_switch()</span></code></a> 实现上下文切换。</p>
+</section>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__spinlock__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Spinlock</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Spinlock APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_SPINLOCK_BREAK">
+<span class="target" id="group__spinlock__apis_1ga7b16542003f7eca7f5bcae5ba494f823"></span><span class="sig-name descname"><span class="n"><span class="pre">K_SPINLOCK_BREAK</span></span></span><a class="headerlink" href="#c.K_SPINLOCK_BREAK" title="Link to this definition"></a><br /></dt>
+<dd><p>Leaves a code block guarded with <a class="reference internal" href="#group__spinlock__apis_1ga6d0db300193464dc4e603110e891f856"><span class="std std-ref">K_SPINLOCK</span></a> after releasing the lock. </p>
+<p>See <a class="reference internal" href="#group__spinlock__apis_1ga6d0db300193464dc4e603110e891f856"><span class="std std-ref">K_SPINLOCK</span></a> for details. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_SPINLOCK">
+<span class="target" id="group__spinlock__apis_1ga6d0db300193464dc4e603110e891f856"></span><span class="sig-name descname"><span class="n"><span class="pre">K_SPINLOCK</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">lck</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_SPINLOCK" title="Link to this definition"></a><br /></dt>
+<dd><p>Guards a code block with the given spinlock, automatically acquiring the lock before executing the code block. </p>
+<p>The lock will be released either when reaching the end of the code block or when leaving the block with <a class="reference internal" href="#group__spinlock__apis_1ga7b16542003f7eca7f5bcae5ba494f823"><span class="std std-ref">K_SPINLOCK_BREAK</span></a>.</p>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">K_SPINLOCK</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mylock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">  </span><span class="p">...</span><span class="n">execute</span><span class="w"> </span><span class="n">statements</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">lock</span><span class="w"> </span><span class="n">held</span><span class="p">...</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">some_condition</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span><span class="n">release</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">lock</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">leave</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">guarded</span><span class="w"> </span><span class="n">section</span><span class="w"> </span><span class="n">prematurely</span><span class="o">:</span>
+<span class="n">K_SPINLOCK_BREAK</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="p">...</span><span class="n">execute</span><span class="w"> </span><span class="n">statements</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">the</span><span class="w"> </span><span class="n">lock</span><span class="w"> </span><span class="n">held</span><span class="p">...</span>
+
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Behind the scenes this pattern expands to a for-loop whose body is executed exactly once:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">k_spinlock_key_t</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_spin_lock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mylock</span><span class="p">);</span><span class="w"> </span><span class="p">...;</span><span class="w"> </span><span class="n">k_spin_unlock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">mylock</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>In user mode the spinlock must be placed in memory accessible to the application, see K_APP_DMEM and K_APP_BMEM macros for details.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>The code block must execute to its end or be left by calling <a class="reference internal" href="#group__spinlock__apis_1ga7b16542003f7eca7f5bcae5ba494f823"><span class="std std-ref">K_SPINLOCK_BREAK</span></a>. Otherwise, e.g. if exiting the block with a break, goto or return statement, the spinlock will not be released on exit.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lck</strong> – Spinlock used to guard the enclosed code block. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.k_spinlock_key_t">
+<span class="target" id="group__spinlock__apis_1gacacd3d3bbd31416dbbf6a0239be82ef0"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">z_spinlock_key</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_spinlock_key_t</span></span></span><a class="headerlink" href="#c.k_spinlock_key_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Spinlock key type. </p>
+<p>This type defines a “key” value used by a spinlock implementation to store the system interrupt state at the time of a call to <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a>. It is expected to be passed to a matching <a class="reference internal" href="#group__spinlock__apis_1gaa54fc60d17d1033276aed4605671ed8e"><span class="std std-ref">k_spin_unlock()</span></a>.</p>
+<p>This type is opaque and should not be inspected by application code. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_spin_lock">
+<span class="target" id="group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"></span><span class="pre">ALWAYS_INLINE</span><span class="w"> </span><span class="k"><span class="pre">static</span></span><span class="w"> </span><a class="reference internal" href="#c.k_spinlock_key_t" title="k_spinlock_key_t"><span class="n"><span class="pre">k_spinlock_key_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_spin_lock</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_spinlock" title="k_spinlock"><span class="n"><span class="pre">k_spinlock</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">l</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_spin_lock" title="Link to this definition"></a><br /></dt>
+<dd><p>Lock a spinlock. </p>
+<p>This routine locks the specified spinlock, returning a key handle representing interrupt state needed at unlock time. Upon returning, the calling thread is guaranteed not to be suspended or interrupted on its current CPU until it calls <a class="reference internal" href="#group__spinlock__apis_1gaa54fc60d17d1033276aed4605671ed8e"><span class="std std-ref">k_spin_unlock()</span></a>. The implementation guarantees mutual exclusion: exactly one thread on one CPU will return from <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a> at a time. Other CPUs trying to acquire a lock already held by another CPU will enter an implementation-defined busy loop (“spinning”) until the lock is released.</p>
+<p>Separate spin locks may be nested. It is legal to lock an (unlocked) spin lock while holding a different lock. Spin locks are not recursive, however: an attempt to acquire a spin lock that the CPU already holds will deadlock.</p>
+<p>In circumstances where only one CPU exists, the behavior of <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a> remains as specified above, though obviously no spinning will take place. Implementations may be free to optimize in uniprocessor contexts such that the locking reduces to an interrupt mask operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>l</strong> – A pointer to the spinlock to lock </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A key value that must be passed to <a class="reference internal" href="#group__spinlock__apis_1gaa54fc60d17d1033276aed4605671ed8e"><span class="std std-ref">k_spin_unlock()</span></a> when the lock is released. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_spin_trylock">
+<span class="target" id="group__spinlock__apis_1ga680d878eaa0e7a2f10c6e992791855ee"></span><span class="pre">ALWAYS_INLINE</span><span class="w"> </span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_spin_trylock</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_spinlock" title="k_spinlock"><span class="n"><span class="pre">k_spinlock</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">l</span></span>, <a class="reference internal" href="#c.k_spinlock_key_t" title="k_spinlock_key_t"><span class="n"><span class="pre">k_spinlock_key_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">k</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_spin_trylock" title="Link to this definition"></a><br /></dt>
+<dd><p>Attempt to lock a spinlock. </p>
+<p>This routine makes one attempt to lock <code class="docutils literal notranslate"><span class="pre">l</span></code>. If it is successful, then it will store the key into <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__spinlock__apis_1gaa54fc60d17d1033276aed4605671ed8e"><span class="std std-ref">k_spin_unlock</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>l</strong> – <strong>[in]</strong> A pointer to the spinlock to lock </p></li>
+<li><p><strong>k</strong> – <strong>[out]</strong> A pointer to the spinlock key </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – on success </p></li>
+<li><p><strong>-EBUSY</strong> – if another thread holds the lock</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_spin_unlock">
+<span class="target" id="group__spinlock__apis_1gaa54fc60d17d1033276aed4605671ed8e"></span><span class="pre">ALWAYS_INLINE</span><span class="w"> </span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_spin_unlock</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_spinlock" title="k_spinlock"><span class="n"><span class="pre">k_spinlock</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">l</span></span>, <a class="reference internal" href="#c.k_spinlock_key_t" title="k_spinlock_key_t"><span class="n"><span class="pre">k_spinlock_key_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">key</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_spin_unlock" title="Link to this definition"></a><br /></dt>
+<dd><p>Unlock a spin lock. </p>
+<p>This releases a lock acquired by <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a>. After this function is called, any CPU will be able to acquire the lock. If other CPUs are currently spinning inside <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a> waiting for this lock, exactly one of them will return synchronously with the lock held.</p>
+<p>Spin locks must be properly nested. A call to <a class="reference internal" href="#group__spinlock__apis_1gaa54fc60d17d1033276aed4605671ed8e"><span class="std std-ref">k_spin_unlock()</span></a> must be made on the lock object most recently locked using <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a>, using the key value that it returned. Attempts to unlock mis-nested locks, or to unlock locks that are not held, or to passing a key parameter other than the one returned from <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a>, are illegal. When CONFIG_SPIN_VALIDATE is set, some of these errors can be detected by the framework.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>l</strong> – A pointer to the spinlock to release </p></li>
+<li><p><strong>key</strong> – The value returned from <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a> when this lock was acquired </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_spinlock">
+<span class="target" id="structk__spinlock"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_spinlock</span></span></span><a class="headerlink" href="#c.k_spinlock" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spinlock.h&gt;</em></div>
+<p>Kernel Spin Lock. </p>
+<p>This struct defines a spin lock record on which CPUs can wait with <a class="reference internal" href="#group__spinlock__apis_1gaac60da4347f5b29ff8c4e5f24c99b3bf"><span class="std std-ref">k_spin_lock()</span></a>. Any number of spinlocks may be defined in application code. </p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

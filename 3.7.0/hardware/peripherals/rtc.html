@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时时钟（RTC） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/rtc.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="稳压器与稳流器" href="regulators.html" />
+    <link rel="prev" title="脉宽调制（PWM）" href="pwm.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/rtc.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/rtc"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="w1.html">1-Wire 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gpio.html">通用输入/输出（GPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c.html">集成电路间（I2C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mspi.html">多位 SPI 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm.html">脉宽调制（PWM）</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">实时时钟（RTC）</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#history-of-rtcs-in-zephyr">Zephyr 中 RTC 的发展历程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#rtc-device-driver-test-suite">RTC 设备驱动测试套件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#rtc-emulated-device">RTC 仿真设备</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spi.html">串行外设接口 (SPI) 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>实时时钟（RTC）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/rtc.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/rtc.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/rtc&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/rtc%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="real-time-clock-rtc">
+<span id="rtc-api"></span><h1>实时时钟（RTC）<a class="headerlink" href="#real-time-clock-rtc" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text"><strong>术语表</strong></span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 27.3%" />
+<col style="width: 72.7%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>术语</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>实时时钟</p></td>
+<td><p>以分解时间格式计时的低功耗设备</p></td>
+</tr>
+<tr class="row-odd"><td><p>实时计数器</p></td>
+<td><p>可用于计时的低功耗计数器</p></td>
+</tr>
+<tr class="row-even"><td><p>RTC</p></td>
+<td><p>实时时钟的英文缩写</p></td>
+</tr>
+</tbody>
+</table>
+<p>RTC 是一种以分解时间格式计时的低功耗设备。请勿将其与低功耗计数器混淆，后者有时与 RTC 的名称或缩写相同，甚至两者都相同。</p>
+<p>RTC 通常针对低能耗进行优化，即使系统处于低功耗状态，通常也会保持运行。</p>
+<p>RTC 通常具有一个或多个闹钟，可配置为在指定时间触发。这些闹钟常用于将系统从低功耗状态唤醒。</p>
+</section>
+<section id="history-of-rtcs-in-zephyr">
+<h2>Zephyr 中 RTC 的发展历程<a class="headerlink" href="#history-of-rtcs-in-zephyr" title="Link to this heading"></a></h2>
+<p>在此 API 创建之前，Zephyr 已通过 <a class="reference internal" href="counter.html#counter-api"><span class="std std-ref">计数器</span></a> API 支持 RTC。当时使用 Unix 时间戳表示时间，内部采用分解时间表示法的 RTC 驱动负责在分解时间与 Unix 时间戳之间进行转换。</p>
+<p>这种方式存在以下缺点：硬件计数器无法设置为指定计数值，导致所有 RTC 都必须使用设备专用 API 设置时间；需要将 Unix 时间转换为分解时间，而在某些情况下这种转换并无必要；缺少输入时钟校准和更新回调等常用功能。</p>
+</section>
+<section id="configuration-options">
+<h2>配置选项<a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_ALARM"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_ALARM</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_UPDATE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_UPDATE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_CALIBRATION"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_CALIBRATION</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__rtc__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">RTC</span> <span class="pre">Interface</span></span></dt>
+<dd><p>RTC Interface. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>3.4 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>0.1.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-rtc-interface-alarm">RTC Interface Alarm</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_alarm_get_supported_fields">
+<span class="target" id="group__rtc__interface_1ga62f8ece98065b9bd892908e2f0b1f9bb"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_alarm_get_supported_fields</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">mask</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_alarm_get_supported_fields" title="Link to this definition"></a><br /></dt>
+<dd><p>API for getting the supported fields of the RTC alarm time. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Bits in the mask param are defined here <a class="reference internal" href="#group__rtc__interface_1RTC_ALARM_TIME_MASK"><span class="std std-ref">RTC_ALARM_TIME_MASK</span></a>.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>id</strong> – Id of the alarm </p></li>
+<li><p><strong>mask</strong> – Mask of fields in the alarm time which are supported</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if id is out of range or time is invalid </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_alarm_set_time">
+<span class="target" id="group__rtc__interface_1ga1fc9f0ec9642dfbf742ea541a20bdad5"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_alarm_set_time</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">mask</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtc_time" title="rtc_time"><span class="n"><span class="pre">rtc_time</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timeptr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_alarm_set_time" title="Link to this definition"></a><br /></dt>
+<dd><p>API for setting RTC alarm time. </p>
+<p>To enable an RTC alarm, one or more fields of the RTC alarm time must be enabled. The mask designates which fields of the RTC alarm time to enable. If the mask parameter is 0, the alarm will be disabled. The RTC alarm will trigger when all enabled fields of the alarm time match the RTC time.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The timeptr param may be NULL if the mask param is 0 </p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Only the enabled fields in the timeptr param need to be configured </p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Bits in the mask param are defined here <a class="reference internal" href="#group__rtc__interface_1RTC_ALARM_TIME_MASK"><span class="std std-ref">RTC_ALARM_TIME_MASK</span></a></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>id</strong> – Id of the alarm </p></li>
+<li><p><strong>mask</strong> – Mask of fields in the alarm time to enable </p></li>
+<li><p><strong>timeptr</strong> – The alarm time to set</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if id is out of range or time is invalid </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_alarm_get_time">
+<span class="target" id="group__rtc__interface_1gacba4edcec86ccbea5cd676924840c47a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_alarm_get_time</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">mask</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtc_time" title="rtc_time"><span class="n"><span class="pre">rtc_time</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timeptr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_alarm_get_time" title="Link to this definition"></a><br /></dt>
+<dd><p>API for getting RTC alarm time. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Bits in the mask param are defined here <a class="reference internal" href="#group__rtc__interface_1RTC_ALARM_TIME_MASK"><span class="std std-ref">RTC_ALARM_TIME_MASK</span></a></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>id</strong> – Id of the alarm </p></li>
+<li><p><strong>mask</strong> – Destination for mask of fields which are enabled in the alarm time </p></li>
+<li><p><strong>timeptr</strong> – Destination for the alarm time</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if id is out of range </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_alarm_is_pending">
+<span class="target" id="group__rtc__interface_1ga531c379c437a91df44a45e95063700e8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_alarm_is_pending</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_alarm_is_pending" title="Link to this definition"></a><br /></dt>
+<dd><p>API for testing if RTC alarm is pending. </p>
+<p>Test whether or not the alarm with id is pending. If the alarm is pending, the pending status is cleared.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>id</strong> – Id of the alarm to test</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>1 if alarm was pending </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 if alarm was not pending </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-EINVAL if id is out of range </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_alarm_set_callback">
+<span class="target" id="group__rtc__interface_1ga77ccb9e6bd32e97016e01729d95074b6"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_alarm_set_callback</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span>, <a class="reference internal" href="#c.rtc_alarm_callback" title="rtc_alarm_callback"><span class="n"><span class="pre">rtc_alarm_callback</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_alarm_set_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>API for setting alarm callback. </p>
+<p>Setting the alarm callback for an alarm, will enable the alarm callback. When the callback for an alarm is enabled, the alarm triggered event will invoke the callback, after which the alarm pending status will be cleared automatically. The alarm will remain enabled until manually disabled using <a class="reference internal" href="#group__rtc__interface_1ga1fc9f0ec9642dfbf742ea541a20bdad5"><span class="std std-ref">rtc_alarm_set_time()</span></a>.</p>
+<p>To disable the alarm callback for an alarm, the <code class="docutils literal notranslate"><span class="pre">callback</span></code> and <code class="docutils literal notranslate"><span class="pre">user_data</span></code> parameters must be set to NULL. When the alarm callback for an alarm is disabled, the alarm triggered event will set the alarm status to “pending”. To check if the alarm status is “pending”, use <a class="reference internal" href="#group__rtc__interface_1ga531c379c437a91df44a45e95063700e8"><span class="std std-ref">rtc_alarm_is_pending()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>id</strong> – Id of the alarm for which the callback shall be set </p></li>
+<li><p><strong>callback</strong> – Callback called when alarm occurs </p></li>
+<li><p><strong>user_data</strong> – Optional user data passed to callback</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if id is out of range </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-rtc-interface-update">RTC Interface Update</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_update_set_callback">
+<span class="target" id="group__rtc__interface_1gad9a48c4e7a05ee20c0edc96c348c9a45"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_update_set_callback</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <a class="reference internal" href="#c.rtc_update_callback" title="rtc_update_callback"><span class="n"><span class="pre">rtc_update_callback</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_update_set_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>API for setting update callback. </p>
+<p>Setting the update callback will enable the update callback. The update callback will be invoked every time the RTC clock is updated by 1 second. It can be used to synchronize the RTC clock with other clock sources.</p>
+<p>To disable the update callback for the RTC clock, the <code class="docutils literal notranslate"><span class="pre">callback</span></code> and <code class="docutils literal notranslate"><span class="pre">user_data</span></code> parameters must be set to NULL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>callback</strong> – Callback called when update occurs </p></li>
+<li><p><strong>user_data</strong> – Optional user data passed to callback</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-rtc-interface-calibration">RTC Interface Calibration</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_set_calibration">
+<span class="target" id="group__rtc__interface_1ga13395c6b38e06bcda23cc0e9c299c445"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_set_calibration</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">calibration</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_set_calibration" title="Link to this definition"></a><br /></dt>
+<dd><p>API for setting RTC calibration. </p>
+<p>Calibration is applied to the RTC clock input. A positive calibration value will increase the frequency of the RTC clock, a negative value will decrease the frequency of the RTC clock.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__rtc__interface_1gacca437e504026d800aa481b870291fda"><span class="std std-ref">rtc_calibration_from_frequency()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>calibration</strong> – Calibration to set in parts per billion</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if calibration is out of range </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_get_calibration">
+<span class="target" id="group__rtc__interface_1gab29bc6bcea5eb71e03d3e6181d4bec2f"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_get_calibration</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">calibration</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_get_calibration" title="Link to this definition"></a><br /></dt>
+<dd><p>API for getting RTC calibration. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>calibration</strong> – Destination for calibration in parts per billion</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-ENOTSUP if API is not supported by hardware </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-rtc-interface-helpers">RTC Interface Helpers</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_time_to_tm">
+<span class="target" id="group__rtc__interface_1gac2bb774a4b512f76c35a0a6723a7c807"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">tm</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtc_time_to_tm</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtc_time" title="rtc_time"><span class="n"><span class="pre">rtc_time</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timeptr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_time_to_tm" title="Link to this definition"></a><br /></dt>
+<dd><p>Convenience function for safely casting a <a class="reference internal" href="#structrtc__time"><span class="std std-ref">rtc_time</span></a> pointer to a tm pointer. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_calibration_from_frequency">
+<span class="target" id="group__rtc__interface_1gacca437e504026d800aa481b870291fda"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_calibration_from_frequency</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">frequency</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_calibration_from_frequency" title="Link to this definition"></a><br /></dt>
+<dd><p>Determine required calibration to 1 Hertz from frequency. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frequency</strong> – Frequency of the RTC in nano Hertz</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The required calibration in parts per billion </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-rtc-alarm-time-mask">RTC Alarm Time Mask</p>
+<p>Mask for alarm time fields to enable when setting alarm time</p>
+<p><span class="target" id="group__rtc__interface_1RTC_ALARM_TIME_MASK"></span></p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_SECOND">
+<span class="target" id="group__rtc__interface_1gaae487761ea0c904f5715748dab5b03db"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_SECOND</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_SECOND" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_MINUTE">
+<span class="target" id="group__rtc__interface_1ga72eb18edb7399ce82fa4693e1301fa94"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_MINUTE</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_MINUTE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_HOUR">
+<span class="target" id="group__rtc__interface_1ga31c1ba78aebf43d539aed3ed107a8132"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_HOUR</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_HOUR" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_MONTHDAY">
+<span class="target" id="group__rtc__interface_1ga08fa103b0055eecd4b887973f06beed7"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_MONTHDAY</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_MONTHDAY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_MONTH">
+<span class="target" id="group__rtc__interface_1ga2233ee12335b762b728d47afa6c72d02"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_MONTH</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_MONTH" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_YEAR">
+<span class="target" id="group__rtc__interface_1ga2d4baf31c5ba6703ebe64dbd212883ee"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_YEAR</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_YEAR" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_WEEKDAY">
+<span class="target" id="group__rtc__interface_1ga8e3cb85959d06f9b8603142156556ca3"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_WEEKDAY</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_WEEKDAY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_YEARDAY">
+<span class="target" id="group__rtc__interface_1gad72da3fb8be2c5726bab837fcb97a67e"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_YEARDAY</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_YEARDAY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTC_ALARM_TIME_MASK_NSEC">
+<span class="target" id="group__rtc__interface_1gaf8efe72ee6c332b21827317dde6b9766"></span><span class="sig-name descname"><span class="n"><span class="pre">RTC_ALARM_TIME_MASK_NSEC</span></span></span><a class="headerlink" href="#c.RTC_ALARM_TIME_MASK_NSEC" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.rtc_update_callback">
+<span class="target" id="group__rtc__interface_1ga99e4869ee85507befc7e7cf129b45b07"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtc_update_callback</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.rtc_update_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>RTC update event callback. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Device instance invoking the handler </p>
+</dd>
+<dt class="field-even">Param user_data<span class="colon">:</span></dt>
+<dd class="field-even"><p>Optional user data provided when update irq callback is set </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.rtc_alarm_callback">
+<span class="target" id="group__rtc__interface_1ga8fc3b6037a95e97b686875beff9a581d"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtc_alarm_callback</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.rtc_alarm_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>RTC alarm triggered callback. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Device instance invoking the handler </p>
+</dd>
+<dt class="field-even">Param id<span class="colon">:</span></dt>
+<dd class="field-even"><p>Alarm id </p>
+</dd>
+<dt class="field-odd">Param user_data<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Optional user data passed with the alarm configuration </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_set_time">
+<span class="target" id="group__rtc__interface_1ga52982b434c740e86aa5f3e35e9bee4a7"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_set_time</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtc_time" title="rtc_time"><span class="n"><span class="pre">rtc_time</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timeptr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_set_time" title="Link to this definition"></a><br /></dt>
+<dd><p>API for setting RTC time. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>timeptr</strong> – The time to set</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if RTC time is invalid or exceeds hardware capabilities </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtc_get_time">
+<span class="target" id="group__rtc__interface_1ga208321104a1cdb39173317e6911aea87"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_get_time</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtc_time" title="rtc_time"><span class="n"><span class="pre">rtc_time</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timeptr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtc_get_time" title="Link to this definition"></a><br /></dt>
+<dd><p>API for getting RTC time. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Device instance </p></li>
+<li><p><strong>timeptr</strong> – Destination for the time</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-ENODATA if RTC time has not been set </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-errno code if failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtc_time">
+<span class="target" id="structrtc__time"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtc_time</span></span></span><a class="headerlink" href="#c.rtc_time" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtc.h&gt;</em></div>
+<p>Structure for storing date and time values with sub-second precision. </p>
+<p>The structure is 1-1 mapped to the struct tm for the members <code class="docutils literal notranslate"><span class="pre">tm_sec</span></code> to <code class="docutils literal notranslate"><span class="pre">tm_isdst</span></code> making it compatible with the standard time library.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Use <a class="reference internal" href="#group__rtc__interface_1gac2bb774a4b512f76c35a0a6723a7c807"><span class="std std-ref">rtc_time_to_tm()</span></a> to safely cast from a <a class="reference internal" href="#structrtc__time"><span class="std std-ref">rtc_time</span></a> pointer to a tm pointer. </p>
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_sec">
+<span class="target" id="structrtc__time_1aed2640702991b684601d1771847bb50f"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_sec</span></span></span><a class="headerlink" href="#c.rtc_time.tm_sec" title="Link to this definition"></a><br /></dt>
+<dd><p>Seconds [0, 59]. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_min">
+<span class="target" id="structrtc__time_1a927b7e67b64708f671c1fe9409e9d794"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_min</span></span></span><a class="headerlink" href="#c.rtc_time.tm_min" title="Link to this definition"></a><br /></dt>
+<dd><p>Minutes [0, 59]. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_hour">
+<span class="target" id="structrtc__time_1aee14d277ac0339f587f4b946be53dc09"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_hour</span></span></span><a class="headerlink" href="#c.rtc_time.tm_hour" title="Link to this definition"></a><br /></dt>
+<dd><p>Hours [0, 23]. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_mday">
+<span class="target" id="structrtc__time_1af56ccbce4cca252d2ab0d7516cc5e2db"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_mday</span></span></span><a class="headerlink" href="#c.rtc_time.tm_mday" title="Link to this definition"></a><br /></dt>
+<dd><p>Day of the month [1, 31]. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_mon">
+<span class="target" id="structrtc__time_1aa17515d6d722d1e6e4427a129c8de9f8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_mon</span></span></span><a class="headerlink" href="#c.rtc_time.tm_mon" title="Link to this definition"></a><br /></dt>
+<dd><p>Month [0, 11]. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_year">
+<span class="target" id="structrtc__time_1ad3fcf9be156258688742a511e8b36277"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_year</span></span></span><a class="headerlink" href="#c.rtc_time.tm_year" title="Link to this definition"></a><br /></dt>
+<dd><p>Year - 1900. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_wday">
+<span class="target" id="structrtc__time_1ac44442e37e069314e2b6bae0f0747f49"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_wday</span></span></span><a class="headerlink" href="#c.rtc_time.tm_wday" title="Link to this definition"></a><br /></dt>
+<dd><p>Day of the week [0, 6] (Sunday = 0) (Unknown = -1). </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_yday">
+<span class="target" id="structrtc__time_1a5a7837a78fb662831fa3186377d63375"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_yday</span></span></span><a class="headerlink" href="#c.rtc_time.tm_yday" title="Link to this definition"></a><br /></dt>
+<dd><p>Day of the year [0, 365] (Unknown = -1). </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_isdst">
+<span class="target" id="structrtc__time_1aa26da32caecabf386e9a204937d9f786"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_isdst</span></span></span><a class="headerlink" href="#c.rtc_time.tm_isdst" title="Link to this definition"></a><br /></dt>
+<dd><p>Daylight saving time flag [-1] (Unknown = -1). </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtc_time.tm_nsec">
+<span class="target" id="structrtc__time_1a876a66e76c713ead7c5eb2cc65d141ed"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tm_nsec</span></span></span><a class="headerlink" href="#c.rtc_time.tm_nsec" title="Link to this definition"></a><br /></dt>
+<dd><p>Nanoseconds [0, 999999999] (Unknown = 0). </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="rtc-device-driver-test-suite">
+<h2>RTC 设备驱动测试套件<a class="headerlink" href="#rtc-device-driver-test-suite" title="Link to this heading"></a></h2>
+<p>该测试套件用于验证 RTC 设备驱动的行为，可移植到不同的开发板。它使用 Devicetree 别名 <code class="docutils literal notranslate"><span class="pre">rtc</span></code> 指定待测试的 RTC 设备。</p>
+<p>该测试套件涵盖以下测试项：</p>
+<ul class="simple">
+<li><p>设置和获取时间。</p></li>
+<li><p>RTC 时间是否正确递增。</p></li>
+<li><p>闹钟功能（若硬件支持），分别测试启用和禁用回调的情况</p></li>
+<li><p>校准功能（若硬件支持）。</p></li>
+</ul>
+<p>校准测试会测试一系列数值，并将其输出到控制台以供手动比较。用户必须检查设置值和读取值，确保其有效。</p>
+<p>默认情况下，仅启用必需的时间设置和读取功能测试。要测试可选的闹钟、更新事件回调和时钟校准功能，必须分别选择 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_ALARM"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_ALARM</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_UPDATE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_UPDATE</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_CALIBRATION"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_CALIBRATION</span></code></a> 来启用这些功能。</p>
+<p>以下示例为 <code class="docutils literal notranslate"><span class="pre">native_sim</span></code> 开发板构建测试套件。要为其他开发板构建测试套件，请将 <code class="docutils literal notranslate"><span class="pre">native_sim</span></code> 替换为目标开发板的名称。</p>
+<p>要使用默认配置构建测试应用程序，仅测试必需的功能，可参考以下命令：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># From the root of the zephyr repository</span>
+west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>native_sim<span class="w"> </span>tests/drivers/rtc/rtc_api
+</pre></div>
+</div>
+<p>要在构建测试时启用其他 RTC 功能，请使用 menuconfig 更新配置以启用这些功能。可参考以下命令：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># From the root of the zephyr repository</span>
+west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>native_sim<span class="w"> </span>tests/drivers/rtc/rtc_api
+west<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>menuconfig
+</pre></div>
+</div>
+<p>然后使用以下命令构建测试应用程序：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># From the root of the zephyr repository</span>
+west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>native_sim<span class="w"> </span>tests/drivers/rtc/rtc_api
+</pre></div>
+</div>
+<p>要运行测试套件，请将应用程序烧录到开发板并运行，测试结果将输出到控制台。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>在实际硬件上测试时，每项测试最长耗时 30 秒。</p>
+</div>
+</section>
+<section id="rtc-emulated-device">
+<span id="rtc-api-emul-dev"></span><h2>RTC 仿真设备<a class="headerlink" href="#rtc-emulated-device" title="Link to this heading"></a></h2>
+<p>RTC 仿真设备完整实现了 RTC API，其行为与实际 RTC 设备一致，但存在以下限制：</p>
+<ul class="simple">
+<li><p>应用程序重新初始化后，RTC 时间不会保留。</p></li>
+<li><p>应用程序重新初始化后，RTC 闹钟设置不会保留。</p></li>
+<li><p>RTC 时间会随时间推移而发生漂移。</p></li>
+</ul>
+<p>每次初始化应用程序时，RTC 的时间和闹钟都会重置。在使用 <a class="reference internal" href="#c.rtc_set_time" title="rtc_set_time"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtc_set_time()</span></code></a> 设置时间之前，调用 <a class="reference internal" href="#c.rtc_get_time" title="rtc_get_time"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtc_get_time()</span></code></a> 读取时间将返回 <code class="docutils literal notranslate"><span class="pre">-ENODATA</span></code>。设置时间后，RTC 的行为将与实际 RTC 一致，直至应用程序复位。</p>
+<p>RTC 仿真设备驱动适用于 compatible 为 <a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-rtc-emul"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,rtc-emul</span></code></a> 的设备，选择 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC</span></code></a> 后，该驱动将纳入构建。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

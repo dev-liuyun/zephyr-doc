@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMP 传输规范 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/device_mgmt/smp_transport.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="设备固件升级" href="dfu.html" />
+    <link rel="prev" title="Shell 命令行管理" href="smp_groups/smp_group_9.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/smp_transport.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/device_mgmt/smp_transport"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">设备管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mcumgr.html">MCUmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_handlers.html">MCUmgr 处理函数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_callbacks.html">MCUmgr 回调</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_backporting.html">修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_protocol.html">SMP 协议规范</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">SMP 传输规范</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#ble-bluetooth-low-energy">BLE（Bluetooth Low Energy，低功耗蓝牙）</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#uart-serial-and-console">UART/串口和控制台</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dfu.html">设备固件升级</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ota.html">空中下载更新（OTA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ec_host_cmd.html">EC 主机命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#smp-groups">SMP 组</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">设备管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>SMP 传输规范</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/smp_transport.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/device_mgmt/smp_transport.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/device_mgmt/smp_transport&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/device_mgmt/smp_transport%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="smp-transport-specification">
+<span id="mcumgr-smp-transport-specification"></span><h1>SMP 传输规范<a class="headerlink" href="#smp-transport-specification" title="Link to this heading"></a></h1>
+<p>本文档介绍了实现服务端和客户端 SMP 传输所需的信息。</p>
+<section id="ble-bluetooth-low-energy">
+<span id="mcumgr-smp-transport-ble"></span><h2>BLE（Bluetooth Low Energy，低功耗蓝牙）<a class="headerlink" href="#ble-bluetooth-low-energy" title="Link to this heading"></a></h2>
+<p>MCUmgr 客户端在实现 SMP 客户端时，需要使用以下 BLE 特征：</p>
+<ul class="simple">
+<li><p><strong>服务 UUID</strong>：<cite>8D53DC1D-1DB7-4CD3-868B-8A527460AA84</cite></p></li>
+<li><p><strong>特征 UUID</strong>：<cite>DA2E7828-FBCE-4E01-AE9E-261174997C48</cite></p></li>
+</ul>
+<p>所有 SMP 通信均使用同一个 GATT 特征。SMP 请求通过 GATT 无响应写入（Write Without Response）命令发送。SMP 响应以 GATT 通知（Notification）的形式发送。</p>
+<p>如果 SMP 请求或响应过大，无法容纳在单条 GATT 命令中，发送方会将其分片为多个数据包。对请求或响应进行分片时无需额外的成帧处理，只需将载荷拆分到多个数据包中。由于 GATT 保证数据包按序交付，首个分片中的 SMP 报头已包含重组所需的全部信息。</p>
+</section>
+<section id="uart-serial-and-console">
+<span id="mcumgr-smp-transport-uart"></span><h2>UART/串口和控制台<a class="headerlink" href="#uart-serial-and-console" title="Link to this heading"></a></h2>
+<p>Zephyr 的 MCUmgr 子系统所采用的 SMP 协议规范使用基本的数据成帧机制，以支持 UART 通道复用。复用要求每帧以两字节标记开头，以换行符结尾。目前，MCUmgr 将帧大小限制为 127 字节，尽管协议本身并无此限制。该限制包含前缀和换行符，因此实际允许的载荷大小为 124 字节。</p>
+<p>尽管 Zephyr 目前没有提供此类传输方式，但可以基于 UART 传输实现 MCUmgr 客户端/服务端，完全不使用成帧机制，或采用硬件串口控制或其他成帧方式。</p>
+<section id="frame-fragmenting">
+<h3>帧分片<a class="headerlink" href="#frame-fragmenting" title="Link to this heading"></a></h3>
+<p>通过串口传输时，SMP 协议数据按 MTU 大小分帧。每帧由两字节的起始标记、帧体和结尾的换行符组成。</p>
+<p>帧分为四种类型：起始帧、中间帧、结束帧和单帧。各类帧的起始标记和/或帧体内容有所不同。</p>
+<section id="frame-formats">
+<h4>帧格式<a class="headerlink" href="#frame-formats" title="Link to this heading"></a></h4>
+<p>起始帧后可以跟随零个或多个中间帧，最后必须跟随一个结束帧。帧体始终采用 Base64 编码，因此大小为 MTU - 3 的帧体实际可承载 N = (MTU - 3) / 4 * 3 字节的原始数据。</p>
+<p>起始帧的帧体前有一个两字节的数据包总长度字段，采用大端序编码，其值等于原始帧体大小加上 CRC16 所占的两个字节。这意味着起始帧实际允许的帧体大小为 N - 2 字节。</p>
+<p>如果正文大小小于 N - 4，则可在单个帧中传输完整正文及其前面的长度字段和后面的 CRC。此处将这种帧称为起始终止帧，具体说明见下文。</p>
+<p>起始帧格式：</p>
+<table class="docutils align-center">
+<thead>
+<tr class="row-odd"><th class="head"><p>内容</p></th>
+<th class="head"><p>大小</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0x06 0x09</p></td>
+<td><p>2 字节</p></td>
+<td><p>帧起始标记</p></td>
+</tr>
+<tr class="row-odd"><td><p>&lt;base64-i&gt;</p></td>
+<td><p>不超过 MTU - 3 字节</p></td>
+<td><p>经 Base64 编码的正文</p></td>
+</tr>
+<tr class="row-even"><td><p>0x0a</p></td>
+<td><p>1 字节</p></td>
+<td><p>帧终止符</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;base64-i&gt;</span></code> 是经 Base64 编码的正文，其编码前的格式如下：</p>
+<table class="docutils align-center">
+<thead>
+<tr class="row-odd"><th class="head"><p>内容</p></th>
+<th class="head"><p>大小</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>总长度</p></td>
+<td><p>2 字节</p></td>
+<td><p>采用大端字节序的 16 位数值，表示正文总长度加上 CRC16 所占的 2 字节。注意，总长度字段本身的大小不计入总长度值。</p></td>
+</tr>
+<tr class="row-odd"><td><p>正文</p></td>
+<td><p>不超过 MTU - 5</p></td>
+<td><p>原始正文数据片段</p></td>
+</tr>
+</tbody>
+</table>
+<p>起始终止帧的格式与起始帧类似，区别在于 <code class="docutils literal notranslate"><span class="pre">&lt;base64-i&gt;</span></code> 的定义。</p>
+<p>起始终止帧中的 <code class="docutils literal notranslate"><span class="pre">&lt;base64-i&gt;</span></code> 是经 Base64 编码的数据，其编码前的格式如下：</p>
+<table class="docutils align-center">
+<thead>
+<tr class="row-odd"><th class="head"><p>内容</p></th>
+<th class="head"><p>大小</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>总长度</p></td>
+<td><p>2 字节</p></td>
+<td><p>采用大端字节序的 16 位数值，表示正文总长度加上 CRC16 所占的 2 字节。注意，总长度字段本身的大小不计入总长度值。</p></td>
+</tr>
+<tr class="row-odd"><td><p>正文</p></td>
+<td><p>不超过 MTU - 7</p></td>
+<td><p>原始正文数据片段</p></td>
+</tr>
+<tr class="row-even"><td><p>crc16</p></td>
+<td><p>2 字节</p></td>
+<td><p>整个数据包正文的 CRC16 校验值，不包括正文前面的长度字段。</p></td>
+</tr>
+</tbody>
+</table>
+<p>续帧用于接续前一个起始帧或其他续帧。续帧格式如下：</p>
+<table class="docutils align-center">
+<thead>
+<tr class="row-odd"><th class="head"><p>内容</p></th>
+<th class="head"><p>大小</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0x04 0x14</p></td>
+<td><p>2 字节</p></td>
+<td><p>帧起始标记</p></td>
+</tr>
+<tr class="row-odd"><td><p>&lt;base64-i&gt;</p></td>
+<td><p>不超过 MTU - 3 字节</p></td>
+<td><p>经 Base64 编码的正文</p></td>
+</tr>
+<tr class="row-even"><td><p>0x0a</p></td>
+<td><p>1 字节</p></td>
+<td><p>帧终止符</p></td>
+</tr>
+</tbody>
+</table>
+<p>续帧中的 <code class="docutils literal notranslate"><span class="pre">&lt;base64-i&gt;</span></code> 是经 Base64 编码的数据，其编码前的格式如下：</p>
+<table class="docutils align-center">
+<thead>
+<tr class="row-odd"><th class="head"><p>内容</p></th>
+<th class="head"><p>大小</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>正文</p></td>
+<td><p>不超过 MTU - 3</p></td>
+<td><p>原始正文数据片段</p></td>
+</tr>
+</tbody>
+</table>
+<p>终止续帧中的 <code class="docutils literal notranslate"><span class="pre">&lt;base64-i&gt;</span></code> 是经 Base64 编码的数据，其编码前的格式如下：</p>
+<table class="docutils align-center">
+<thead>
+<tr class="row-odd"><th class="head"><p>内容</p></th>
+<th class="head"><p>大小</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>正文</p></td>
+<td><p>不超过 MTU - 3</p></td>
+<td><p>原始正文数据片段</p></td>
+</tr>
+<tr class="row-odd"><td><p>crc16</p></td>
+<td><p>2 字节</p></td>
+<td><p>整个数据包正文的 CRC16 校验值，不包括正文前面的长度字段。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="crc-details">
+<h4>CRC 详细说明<a class="headerlink" href="#crc-details" title="Link to this heading"></a></h4>
+<p>终止类型帧中的 CRC16 仅对原始数据进行计算，不包括数据包长度。CRC16 的多项式为 0x1021，初始值为 0。</p>
+</section>
+</section>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mcumgr__transport__smp"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">MCUmgr</span> <span class="pre">transport</span> <span class="pre">SMP</span> <span class="pre">API</span></span></dt>
+<dd><p>MCUmgr transport SMP API. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.smp_transport_out_fn">
+<span class="target" id="group__mcumgr__transport__smp_1ga4da3579b031ba6a90448ad9248f52155"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_out_fn</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../connectivity/networking/api/net_buf.html#c.net_buf" title="net_buf"><span class="n"><span class="pre">net_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">nb</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_transport_out_fn" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP transmit callback for transport. </p>
+<p>The supplied <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> is always consumed, regardless of return code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param nb<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> to transmit.</p>
+</dd>
+<dt class="field-even">Return<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, <a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gac5d8757a7ca945c77f405764b85ad5c5"><span class="std std-ref">mcumgr_err_t</span></a> code on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.smp_transport_get_mtu_fn">
+<span class="target" id="group__mcumgr__transport__smp_1ga2085e89b99428a61596d90e084d7c5e2"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_get_mtu_fn</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../connectivity/networking/api/net_buf.html#c.net_buf" title="net_buf"><span class="n"><span class="pre">net_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">nb</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_transport_get_mtu_fn" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP MTU query callback for transport. </p>
+<p>The supplied <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> should contain a request received from the peer whose MTU is being queried. This function takes a <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> parameter because some transports store connection-specific information in the <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> user header (e.g., the BLE transport stores the peer address).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param nb<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Contains a request from the relevant peer.</p>
+</dd>
+<dt class="field-even">Return<span class="colon">:</span></dt>
+<dd class="field-even"><p>The transport’s MTU; 0 if transmission is currently not possible. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.smp_transport_ud_copy_fn">
+<span class="target" id="group__mcumgr__transport__smp_1ga840da7e00d590459b656dcbe0dd6f6f4"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_ud_copy_fn</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../connectivity/networking/api/net_buf.html#c.net_buf" title="net_buf"><span class="n"><span class="pre">net_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dst</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../connectivity/networking/api/net_buf.html#c.net_buf" title="net_buf"><span class="n"><span class="pre">net_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_transport_ud_copy_fn" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP copy user_data callback. </p>
+<p>The supplied src <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> should contain a user_data that cannot be copied using regular memcpy function (e.g., the BLE transport <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> user_data stores the connection reference that has to be incremented when is going to be used by another buffer).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dst<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Source buffer user_data pointer. </p>
+</dd>
+<dt class="field-even">Param src<span class="colon">:</span></dt>
+<dd class="field-even"><p>Destination buffer user_data pointer.</p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 on success, <a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gac5d8757a7ca945c77f405764b85ad5c5"><span class="std std-ref">mcumgr_err_t</span></a> code on failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.smp_transport_ud_free_fn">
+<span class="target" id="group__mcumgr__transport__smp_1ga0f249aa3fed3044d9bad811e92e4135c"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_ud_free_fn</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ud</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_transport_ud_free_fn" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP free user_data callback. </p>
+<p>This function frees <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> user data, because some transports store connection-specific information in the <a class="reference internal" href="../../connectivity/networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> user data (e.g., the BLE transport stores the connection reference that has to be decreased).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param ud<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Contains a user_data pointer to be freed. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.smp_transport_query_valid_check_fn">
+<span class="target" id="group__mcumgr__transport__smp_1ga77d54c0bd6afc69f73613575b671e089"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_query_valid_check_fn</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../connectivity/networking/api/net_buf.html#c.net_buf" title="net_buf"><span class="n"><span class="pre">net_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">nb</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_transport_query_valid_check_fn" title="Link to this definition"></a><br /></dt>
+<dd><p>Function for checking if queued data is still valid. </p>
+<p>This function is used to check if queued SMP data is still valid e.g. on a remote device disconnecting, this is triggered when <a class="reference internal" href="#group__mcumgr__transport__smp_1ga87ccc623b5907d7d65b24ed99bd57ec5"><span class="std std-ref">smp_rx_remove_invalid()</span></a> is called.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param nb<span class="colon">:</span></dt>
+<dd class="field-odd"><p>net buf containing queued request. </p>
+</dd>
+<dt class="field-even">Param arg<span class="colon">:</span></dt>
+<dd class="field-even"><p>Argument provided when calling <a class="reference internal" href="#group__mcumgr__transport__smp_1ga87ccc623b5907d7d65b24ed99bd57ec5"><span class="std std-ref">smp_rx_remove_invalid()</span></a> function.</p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>false if data is no longer valid/should be freed, true otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.smp_transport_type">
+<span class="target" id="group__mcumgr__transport__smp_1ga5d886a11df0c49ca18e23e246ab2fab9"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_type</span></span></span><a class="headerlink" href="#c.smp_transport_type" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP transport type for client registration. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_transport_type.SMP_SERIAL_TRANSPORT">
+<span class="target" id="group__mcumgr__transport__smp_1gga5d886a11df0c49ca18e23e246ab2fab9ab1660bb2a08be903905358e410761342"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SMP_SERIAL_TRANSPORT</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.smp_transport_type.SMP_SERIAL_TRANSPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP serial. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_transport_type.SMP_BLUETOOTH_TRANSPORT">
+<span class="target" id="group__mcumgr__transport__smp_1gga5d886a11df0c49ca18e23e246ab2fab9a952714e2058663eb43695a9a3b65dcbe"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SMP_BLUETOOTH_TRANSPORT</span></span></span><a class="headerlink" href="#c.smp_transport_type.SMP_BLUETOOTH_TRANSPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP bluetooth. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_transport_type.SMP_SHELL_TRANSPORT">
+<span class="target" id="group__mcumgr__transport__smp_1gga5d886a11df0c49ca18e23e246ab2fab9a71731051dadd60e06afe426da4ed7b43"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SMP_SHELL_TRANSPORT</span></span></span><a class="headerlink" href="#c.smp_transport_type.SMP_SHELL_TRANSPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP shell. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_transport_type.SMP_UDP_IPV4_TRANSPORT">
+<span class="target" id="group__mcumgr__transport__smp_1gga5d886a11df0c49ca18e23e246ab2fab9adc8f1680bea910f7daaf191f3f07b74f"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SMP_UDP_IPV4_TRANSPORT</span></span></span><a class="headerlink" href="#c.smp_transport_type.SMP_UDP_IPV4_TRANSPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP UDP IPv4. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_transport_type.SMP_UDP_IPV6_TRANSPORT">
+<span class="target" id="group__mcumgr__transport__smp_1gga5d886a11df0c49ca18e23e246ab2fab9a1fbca254a684aac8d15c8b067aa994f7"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SMP_UDP_IPV6_TRANSPORT</span></span></span><a class="headerlink" href="#c.smp_transport_type.SMP_UDP_IPV6_TRANSPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP UDP IPv6. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_transport_type.SMP_USER_DEFINED_TRANSPORT">
+<span class="target" id="group__mcumgr__transport__smp_1gga5d886a11df0c49ca18e23e246ab2fab9aa25faa37d758689aa33a3c7d1320b863"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">SMP_USER_DEFINED_TRANSPORT</span></span></span><a class="headerlink" href="#c.smp_transport_type.SMP_USER_DEFINED_TRANSPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP user defined type. </p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.smp_transport_init">
+<span class="target" id="group__mcumgr__transport__smp_1gaf275034765327b52b900046d71c411ee"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.smp_transport" title="smp_transport"><span class="n"><span class="pre">smp_transport</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">smpt</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.smp_transport_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initializes a Zephyr SMP transport object. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>smpt</strong> – The transport to construct.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 If successful </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Negative errno code if failure. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.smp_rx_remove_invalid">
+<span class="target" id="group__mcumgr__transport__smp_1ga87ccc623b5907d7d65b24ed99bd57ec5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_rx_remove_invalid</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.smp_transport" title="smp_transport"><span class="n"><span class="pre">smp_transport</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">zst</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.smp_rx_remove_invalid" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to remove queued requests for an SMP transport that are no longer valid. </p>
+<p>A <a class="reference internal" href="#group__mcumgr__transport__smp_1ga77d54c0bd6afc69f73613575b671e089"><span class="std std-ref">smp_transport_query_valid_check_fn()</span></a> function must be registered for this to function. If the <a class="reference internal" href="#group__mcumgr__transport__smp_1ga77d54c0bd6afc69f73613575b671e089"><span class="std std-ref">smp_transport_query_valid_check_fn()</span></a> function returns false during a callback, the queried command will classed as invalid and dropped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>zst</strong> – The transport to use. </p></li>
+<li><p><strong>arg</strong> – Argument provided to callback <a class="reference internal" href="#group__mcumgr__transport__smp_1ga77d54c0bd6afc69f73613575b671e089"><span class="std std-ref">smp_transport_query_valid_check_fn()</span></a> function. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.smp_rx_clear">
+<span class="target" id="group__mcumgr__transport__smp_1ga662f893037193923610de1e8793fd971"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_rx_clear</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.smp_transport" title="smp_transport"><span class="n"><span class="pre">smp_transport</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">zst</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.smp_rx_clear" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to clear pending queued requests for an SMP transport. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>zst</strong> – The transport to use. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.smp_client_transport_register">
+<span class="target" id="group__mcumgr__transport__smp_1gafb488cd9854b74c8e5802db3c8fe6116"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_client_transport_register</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.smp_client_transport_entry" title="smp_client_transport_entry"><span class="n"><span class="pre">smp_client_transport_entry</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">entry</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.smp_client_transport_register" title="Link to this definition"></a><br /></dt>
+<dd><p>Register a Zephyr SMP transport object for client. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entry</strong> – The transport to construct. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.smp_client_transport_get">
+<span class="target" id="group__mcumgr__transport__smp_1ga67c3481cdc81c20e0c35b4eaa185619e"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.smp_transport" title="smp_transport"><span class="n"><span class="pre">smp_transport</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smp_client_transport_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">smpt_type</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.smp_client_transport_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Discover a registered SMP transport client object. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>smpt_type</strong> – Type of transport</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to registered object. Unknown type return NULL. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.smp_transport_api_t">
+<span class="target" id="structsmp__transport__api__t"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport_api_t</span></span></span><a class="headerlink" href="#c.smp_transport_api_t" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;smp.h&gt;</em></div>
+<p>Function pointers of SMP transport functions, if a handler is NULL then it is not supported/implemented. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_transport_api_t.output">
+<span class="target" id="structsmp__transport__api__t_1aa779d7dcea55385963a0c0054b95f9da"></span><a class="reference internal" href="#c.smp_transport_out_fn" title="smp_transport_out_fn"><span class="n"><span class="pre">smp_transport_out_fn</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">output</span></span></span><a class="headerlink" href="#c.smp_transport_api_t.output" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport’s send function. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_transport_api_t.get_mtu">
+<span class="target" id="structsmp__transport__api__t_1a798d89289e913d966cbc1b914fe47952"></span><a class="reference internal" href="#c.smp_transport_get_mtu_fn" title="smp_transport_get_mtu_fn"><span class="n"><span class="pre">smp_transport_get_mtu_fn</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">get_mtu</span></span></span><a class="headerlink" href="#c.smp_transport_api_t.get_mtu" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport’s get-MTU function. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_transport_api_t.ud_copy">
+<span class="target" id="structsmp__transport__api__t_1ae3153c9a27123de510e4ee83cc9c0c62"></span><a class="reference internal" href="#c.smp_transport_ud_copy_fn" title="smp_transport_ud_copy_fn"><span class="n"><span class="pre">smp_transport_ud_copy_fn</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ud_copy</span></span></span><a class="headerlink" href="#c.smp_transport_api_t.ud_copy" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport buffer user_data copy function. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_transport_api_t.ud_free">
+<span class="target" id="structsmp__transport__api__t_1acc98fb8a8e7e674ec907939831de1809"></span><a class="reference internal" href="#c.smp_transport_ud_free_fn" title="smp_transport_ud_free_fn"><span class="n"><span class="pre">smp_transport_ud_free_fn</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ud_free</span></span></span><a class="headerlink" href="#c.smp_transport_api_t.ud_free" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport buffer user_data free function. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_transport_api_t.query_valid_check">
+<span class="target" id="structsmp__transport__api__t_1a811fefe5287c7050701705f8db51f16d"></span><a class="reference internal" href="#c.smp_transport_query_valid_check_fn" title="smp_transport_query_valid_check_fn"><span class="n"><span class="pre">smp_transport_query_valid_check_fn</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">query_valid_check</span></span></span><a class="headerlink" href="#c.smp_transport_api_t.query_valid_check" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport’s check function for if a query is valid. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.smp_transport">
+<span class="target" id="structsmp__transport"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_transport</span></span></span><a class="headerlink" href="#c.smp_transport" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;smp.h&gt;</em></div>
+<p>SMP transport object for sending SMP responses. </p>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.smp_client_transport_entry">
+<span class="target" id="structsmp__client__transport__entry"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_client_transport_entry</span></span></span><a class="headerlink" href="#c.smp_client_transport_entry" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;smp.h&gt;</em></div>
+<p>SMP Client transport structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_client_transport_entry.smpt">
+<span class="target" id="structsmp__client__transport__entry_1aebf774d7d0fe4eebe2e230a3680e0acf"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.smp_transport" title="smp_transport"><span class="n"><span class="pre">smp_transport</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">smpt</span></span></span><a class="headerlink" href="#c.smp_client_transport_entry.smpt" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport structure pointer. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.smp_client_transport_entry.smpt_type">
+<span class="target" id="structsmp__client__transport__entry_1a6a8a368d3db1f03b4e6774d4a86123c2"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smpt_type</span></span></span><a class="headerlink" href="#c.smp_client_transport_entry.smpt_type" title="Link to this definition"></a><br /></dt>
+<dd><p>Transport type. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

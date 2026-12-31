@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>脉宽调制（PWM） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/pwm.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="实时时钟（RTC）" href="rtc.html" />
+    <link rel="prev" title="PS/2" href="ps2.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/pwm.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/pwm"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="w1.html">1-Wire 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gpio.html">通用输入/输出（GPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c.html">集成电路间（I2C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mspi.html">多位 SPI 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">脉宽调制（PWM）</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="rtc.html">实时时钟（RTC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spi.html">串行外设接口 (SPI) 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>脉宽调制（PWM）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/pwm.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/pwm.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/pwm&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/pwm%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="pulse-width-modulation-pwm">
+<span id="pwm-api"></span><h1>脉宽调制（PWM）<a class="headerlink" href="#pulse-width-modulation-pwm" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/basic/fade_led/README.html#fade-led" title="使用 PWM API 使 LED 渐亮渐灭。">Fade LED</a></dt><dd><p>使用 PWM API 使 LED 渐亮渐灭。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/basic/blinky_pwm/README.html#pwm-blinky" title="使用 PWM API 使 LED 闪烁。">PWM Blinky</a></dt><dd><p>使用 PWM API 使 LED 闪烁。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/basic/rgb_led/README.html#rgb-led" title="使用 PWM API 驱动 RGB LED。">PWM RGB LED</a></dt><dd><p>使用 PWM API 驱动 RGB LED。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/basic/servo_motor/README.html#servo-motor" title="使用 PWM API 驱动舵机。">Servomotor</a></dt><dd><p>使用 PWM API 驱动舵机。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__pwm__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">PWM</span> <span class="pre">Interface</span></span></dt>
+<dd><p>PWM Interface. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>1.0 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>1.0.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-pwm-capture-configuration-flags">PWM capture configuration flags</p>
+<p><span class="target" id="group__pwm__interface_1PWM_CAPTURE_FLAGS"></span></p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_CAPTURE_TYPE_PERIOD">
+<span class="target" id="group__pwm__interface_1ga5b4b41ccdf8810a77f71c2155a521f44"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_CAPTURE_TYPE_PERIOD</span></span></span><a class="headerlink" href="#c.PWM_CAPTURE_TYPE_PERIOD" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin capture captures period. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_CAPTURE_TYPE_PULSE">
+<span class="target" id="group__pwm__interface_1gab883b83cc5418555a437ce128f32ab01"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_CAPTURE_TYPE_PULSE</span></span></span><a class="headerlink" href="#c.PWM_CAPTURE_TYPE_PULSE" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin capture captures pulse width. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_CAPTURE_TYPE_BOTH">
+<span class="target" id="group__pwm__interface_1ga76175b0c2d5187ded5bbd314dc798bd5"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_CAPTURE_TYPE_BOTH</span></span></span><a class="headerlink" href="#c.PWM_CAPTURE_TYPE_BOTH" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin capture captures both period and pulse width. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_CAPTURE_MODE_SINGLE">
+<span class="target" id="group__pwm__interface_1gad59fe75340facda843cad06993cf1814"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_CAPTURE_MODE_SINGLE</span></span></span><a class="headerlink" href="#c.PWM_CAPTURE_MODE_SINGLE" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin capture captures a single period/pulse width. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_CAPTURE_MODE_CONTINUOUS">
+<span class="target" id="group__pwm__interface_1gabe9bbff9832b4fa40faa057fad8fdaa9"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_CAPTURE_MODE_CONTINUOUS</span></span></span><a class="headerlink" href="#c.PWM_CAPTURE_MODE_CONTINUOUS" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin capture captures period/pulse width continuously. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-pwm-period-set-helpers">PWM period set helpers</p>
+<p>The period cell in the PWM specifier needs to be provided in nanoseconds.</p>
+<p>However, in some applications it is more convenient to use another scale. </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_NSEC">
+<span class="target" id="group__pwm__interface_1ga17f20d628bcc81d5023c39e4cdfad405"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_NSEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_NSEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Specify PWM period in nanoseconds. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_USEC">
+<span class="target" id="group__pwm__interface_1ga368f28c8daaee25e546484bd908e675e"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_USEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_USEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Specify PWM period in microseconds. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_MSEC">
+<span class="target" id="group__pwm__interface_1ga1cccc226a23866dd2dcac9467ff3af0e"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_MSEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_MSEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Specify PWM period in milliseconds. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_SEC">
+<span class="target" id="group__pwm__interface_1ga4da4565d4dbded0efb640bd538cba3c2"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_SEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_SEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Specify PWM period in seconds. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_HZ">
+<span class="target" id="group__pwm__interface_1ga4a5edbee48c4a5706cf75524aef2364a"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_HZ</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_HZ" title="Link to this definition"></a><br /></dt>
+<dd><p>Specify PWM frequency in hertz. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_KHZ">
+<span class="target" id="group__pwm__interface_1gaf846cf23d31d14296e0cbc1f82a530f4"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_KHZ</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">x</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_KHZ" title="Link to this definition"></a><br /></dt>
+<dd><p>Specify PWM frequency in kilohertz. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-pwm-polarity-flags">PWM polarity flags</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">PWM_POLARITY_*</span></code> flags are used with <a class="reference internal" href="#group__pwm__interface_1gaff280789f7b45fdefc354b3f841fe3ef"><span class="std std-ref">pwm_set_cycles()</span></a>, <a class="reference internal" href="#group__pwm__interface_1gadd9049c9a56cd9419736b3514e42dc01"><span class="std std-ref">pwm_set()</span></a> or <a class="reference internal" href="#group__pwm__interface_1ga9603146d7f9c2690c1e1983113d6c6bb"><span class="std std-ref">pwm_configure_capture()</span></a> to specify the polarity of a PWM channel.</p>
+<p>The flags are on the lower 8bits of the <a class="reference internal" href="#group__pwm__interface_1gae1dcfb878163da76041efcedf0960fa0"><span class="std std-ref">pwm_flags_t</span></a></p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_POLARITY_NORMAL">
+<span class="target" id="group__pwm__interface_1ga2c706bbada711f383d7b42f09dace861"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_POLARITY_NORMAL</span></span></span><a class="headerlink" href="#c.PWM_POLARITY_NORMAL" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin normal polarity (active-high pulse). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_POLARITY_INVERTED">
+<span class="target" id="group__pwm__interface_1ga930c0ab50f81aeb571af9747947d7fae"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_POLARITY_INVERTED</span></span></span><a class="headerlink" href="#c.PWM_POLARITY_INVERTED" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM pin inverted polarity (active-low pulse). </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_GET_BY_NAME">
+<span class="target" id="group__pwm__interface_1ga88b92c580860441c83d1b03db25fc4f1"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_GET_BY_NAME</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">name</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_GET_BY_NAME" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a>. </p>
+<p>This returns a static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> given a devicetree node identifier and an index.</p>
+<p>Example devicetree fragment:</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nl">n</span><span class="p">:</span><span class="w"> </span><span class="nf">node</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pwms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">pwm1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="na">PWM_POLARITY_NORMAL</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">           </span><span class="o">&lt;&amp;</span><span class="na">pwm2</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="mi">2000</span><span class="w"> </span><span class="na">PWM_POLARITY_INVERTED</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">pwm-names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"alpha"</span><span class="p">,</span><span class="w"> </span><span class="s">"beta"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">pwm_dt_spec</span><span class="w"> </span><span class="n">spec</span><span class="w"> </span><span class="o">=</span>
+<span class="n">PWM_DT_SPEC_GET_BY_NAME</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">alpha</span><span class="p">);</span>
+
+<span class="c1">// Initializes 'spec' to:</span>
+<span class="c1">// {</span>
+<span class="c1">//         .dev = DEVICE_DT_GET(DT_NODELABEL(pwm1)),</span>
+<span class="c1">//         .channel = 1,</span>
+<span class="c1">//         .period = 1000,</span>
+<span class="c1">//         .flags = PWM_POLARITY_NORMAL,</span>
+<span class="c1">// }</span>
+</pre></div>
+</div>
+<p>The device (dev) must still be checked for readiness, e.g. using <a class="reference internal" href="../../kernel/drivers/index.html#group__device__model_1gaa4944bd850e90cbd52b0489f9b12edfb"><span class="std std-ref">device_is_ready()</span></a>. It is an error to use this macro unless the node exists, has the ‘pwms’ property, and that ‘pwms’ property specifies a PWM controller, a channel, a period in nanoseconds and optionally flags.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga104a81a3481362d2da9046c0e93a8cd0"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_NAME</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier. </p></li>
+<li><p><strong>name</strong> – Lowercase-and-underscores name of a pwms element as defined by the node’s pwm-names property.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_INST_GET_BY_NAME">
+<span class="target" id="group__pwm__interface_1ga104a81a3481362d2da9046c0e93a8cd0"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_INST_GET_BY_NAME</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">name</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_INST_GET_BY_NAME" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> from a DT_DRV_COMPAT instance. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga88b92c580860441c83d1b03db25fc4f1"><span class="std std-ref">PWM_DT_SPEC_GET_BY_NAME</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>name</strong> – Lowercase-and-underscores name of a pwms element as defined by the node’s pwm-names property.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_GET_BY_NAME_OR">
+<span class="target" id="group__pwm__interface_1ga5557add2123a7138b64997cd070e0ee6"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_GET_BY_NAME_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_GET_BY_NAME_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="#group__pwm__interface_1ga88b92c580860441c83d1b03db25fc4f1"><span class="std std-ref">PWM_DT_SPEC_GET_BY_NAME()</span></a>, with a fallback to a default value. </p>
+<p>If the devicetree node identifier ‘node_id’ refers to a node with a property ‘pwms’, this expands to <code class="docutils literal notranslate"><a class="reference internal" href="#group__pwm__interface_1ga88b92c580860441c83d1b03db25fc4f1"><span class="std std-ref"><span class="pre">PWM_DT_SPEC_GET_BY_NAME(node_id,</span> <span class="pre">name)</span></span></a></code>. The <code class="docutils literal notranslate"><span class="pre">default_value</span></code> parameter is not expanded in this case. Otherwise, this expands to <code class="docutils literal notranslate"><span class="pre">default_value</span></code>.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1gac00e53eccaf9eb515aed0921404adb31"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_NAME_OR</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier. </p></li>
+<li><p><strong>name</strong> – Lowercase-and-underscores name of a pwms element as defined by the node’s pwm-names property </p></li>
+<li><p><strong>default_value</strong> – Fallback value to expand to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property, or <code class="docutils literal notranslate"><span class="pre">default_value</span></code> if the node or property do not exist.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_INST_GET_BY_NAME_OR">
+<span class="target" id="group__pwm__interface_1gac00e53eccaf9eb515aed0921404adb31"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_INST_GET_BY_NAME_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_INST_GET_BY_NAME_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="#group__pwm__interface_1ga104a81a3481362d2da9046c0e93a8cd0"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_NAME()</span></a>, with a fallback to a default value. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga5557add2123a7138b64997cd070e0ee6"><span class="std std-ref">PWM_DT_SPEC_GET_BY_NAME_OR</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>name</strong> – Lowercase-and-underscores name of a pwms element as defined by the node’s pwm-names property. </p></li>
+<li><p><strong>default_value</strong> – Fallback value to expand to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property, or <code class="docutils literal notranslate"><span class="pre">default_value</span></code> if the node or property do not exist.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_GET_BY_IDX">
+<span class="target" id="group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_GET_BY_IDX</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">idx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_GET_BY_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a>. </p>
+<p>This returns a static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> given a devicetree node identifier and an index.</p>
+<p>Example devicetree fragment:</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nl">n</span><span class="p">:</span><span class="w"> </span><span class="nf">node</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pwms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">pwm1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="na">PWM_POLARITY_NORMAL</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">           </span><span class="o">&lt;&amp;</span><span class="na">pwm2</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="mi">2000</span><span class="w"> </span><span class="na">PWM_POLARITY_INVERTED</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">pwm_dt_spec</span><span class="w"> </span><span class="n">spec</span><span class="w"> </span><span class="o">=</span>
+<span class="n">PWM_DT_SPEC_GET_BY_IDX</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="c1">// Initializes 'spec' to:</span>
+<span class="c1">// {</span>
+<span class="c1">//         .dev = DEVICE_DT_GET(DT_NODELABEL(pwm2)),</span>
+<span class="c1">//         .channel = 3,</span>
+<span class="c1">//         .period = 2000,</span>
+<span class="c1">//         .flags = PWM_POLARITY_INVERTED,</span>
+<span class="c1">// }</span>
+</pre></div>
+</div>
+<p>The device (dev) must still be checked for readiness, e.g. using <a class="reference internal" href="../../kernel/drivers/index.html#group__device__model_1gaa4944bd850e90cbd52b0489f9b12edfb"><span class="std std-ref">device_is_ready()</span></a>. It is an error to use this macro unless the node exists, has the ‘pwms’ property, and that ‘pwms’ property specifies a PWM controller, a channel, a period in nanoseconds and optionally flags.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga3c1c557fa4461e61f4a147fc72f87f8d"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_IDX</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier. </p></li>
+<li><p><strong>idx</strong> – Logical index into ‘pwms’ property.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_INST_GET_BY_IDX">
+<span class="target" id="group__pwm__interface_1ga3c1c557fa4461e61f4a147fc72f87f8d"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_INST_GET_BY_IDX</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">idx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_INST_GET_BY_IDX" title="Link to this definition"></a><br /></dt>
+<dd><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> from a DT_DRV_COMPAT instance. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>idx</strong> – Logical index into ‘pwms’ property.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_GET_BY_IDX_OR">
+<span class="target" id="group__pwm__interface_1gaf5808fd88b101208681820b53bca33e1"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_GET_BY_IDX_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">idx</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_GET_BY_IDX_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="#group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX()</span></a>, with a fallback to a default value. </p>
+<p>If the devicetree node identifier ‘node_id’ refers to a node with a property ‘pwms’, this expands to <code class="docutils literal notranslate"><a class="reference internal" href="#group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"><span class="std std-ref"><span class="pre">PWM_DT_SPEC_GET_BY_IDX(node_id,</span> <span class="pre">idx)</span></span></a></code>. The <code class="docutils literal notranslate"><span class="pre">default_value</span></code> parameter is not expanded in this case. Otherwise, this expands to <code class="docutils literal notranslate"><span class="pre">default_value</span></code>.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga7eeef648c3142fced48b7ab52c9c1ead"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_IDX_OR</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier. </p></li>
+<li><p><strong>idx</strong> – Logical index into ‘pwms’ property. </p></li>
+<li><p><strong>default_value</strong> – Fallback value to expand to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property, or <code class="docutils literal notranslate"><span class="pre">default_value</span></code> if the node or property do not exist.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_INST_GET_BY_IDX_OR">
+<span class="target" id="group__pwm__interface_1ga7eeef648c3142fced48b7ab52c9c1ead"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_INST_GET_BY_IDX_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">idx</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_INST_GET_BY_IDX_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Like <a class="reference internal" href="#group__pwm__interface_1ga3c1c557fa4461e61f4a147fc72f87f8d"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_IDX()</span></a>, with a fallback to a default value. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1gaf5808fd88b101208681820b53bca33e1"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX_OR</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>idx</strong> – Logical index into ‘pwms’ property. </p></li>
+<li><p><strong>default_value</strong> – Fallback value to expand to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property, or <code class="docutils literal notranslate"><span class="pre">default_value</span></code> if the node or property do not exist.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_GET">
+<span class="target" id="group__pwm__interface_1ga59a79f0b77c5b71252bde126f333a84b"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"><span class="std std-ref"><span class="pre">PWM_DT_SPEC_GET_BY_IDX(node_id,</span> <span class="pre">0)</span></span></a></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1gaa346428c6cb1f11aafaa6306486e8a4b"><span class="std std-ref">PWM_DT_SPEC_INST_GET</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_INST_GET">
+<span class="target" id="group__pwm__interface_1gaa346428c6cb1f11aafaa6306486e8a4b"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_INST_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_INST_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__pwm__interface_1ga3c1c557fa4461e61f4a147fc72f87f8d"><span class="std std-ref"><span class="pre">PWM_DT_SPEC_INST_GET_BY_IDX(inst,</span> <span class="pre">0)</span></span></a></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga3c1c557fa4461e61f4a147fc72f87f8d"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_IDX</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga59a79f0b77c5b71252bde126f333a84b"><span class="std std-ref">PWM_DT_SPEC_GET</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_GET_OR">
+<span class="target" id="group__pwm__interface_1ga82f8efe8f0bc088fdda58c09dd4be4ff"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_GET_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_GET_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__pwm__interface_1gaf5808fd88b101208681820b53bca33e1"><span class="std std-ref"><span class="pre">PWM_DT_SPEC_GET_BY_IDX_OR(node_id,</span> <span class="pre">0,</span> <span class="pre">default_value)</span></span></a></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1gaf5808fd88b101208681820b53bca33e1"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX_OR</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga6bd84121715beb62a3ca2672dfae0630"><span class="std std-ref">PWM_DT_SPEC_INST_GET_OR</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier. </p></li>
+<li><p><strong>default_value</strong> – Fallback value to expand to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PWM_DT_SPEC_INST_GET_OR">
+<span class="target" id="group__pwm__interface_1ga6bd84121715beb62a3ca2672dfae0630"></span><span class="sig-name descname"><span class="n"><span class="pre">PWM_DT_SPEC_INST_GET_OR</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">default_value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.PWM_DT_SPEC_INST_GET_OR" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__pwm__interface_1ga7eeef648c3142fced48b7ab52c9c1ead"><span class="std std-ref"><span class="pre">PWM_DT_SPEC_INST_GET_BY_IDX_OR(inst,</span> <span class="pre">0,</span> <span class="pre">default_value)</span></span></a></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga7eeef648c3142fced48b7ab52c9c1ead"><span class="std std-ref">PWM_DT_SPEC_INST_GET_BY_IDX_OR</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga82f8efe8f0bc088fdda58c09dd4be4ff"><span class="std std-ref">PWM_DT_SPEC_GET_OR</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – DT_DRV_COMPAT instance number </p></li>
+<li><p><strong>default_value</strong> – Fallback value to expand to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Static initializer for a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> for the property.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.pwm_flags_t">
+<span class="target" id="group__pwm__interface_1gae1dcfb878163da76041efcedf0960fa0"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_flags_t</span></span></span><a class="headerlink" href="#c.pwm_flags_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Provides a type to hold PWM configuration flags. </p>
+<p>The lower 8 bits are used for standard flags. The upper 8 bits are reserved for SoC specific flags.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1PWM_CAPTURE_FLAGS"><span class="std std-ref">PWM_CAPTURE_FLAGS</span></a>. </p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.pwm_capture_callback_handler_t">
+<span class="target" id="group__pwm__interface_1ga2395ef29b77674d9f1b56d8091b8695a"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">pwm_capture_callback_handler_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">period_cycles</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">pulse_cycles</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">status</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.pwm_capture_callback_handler_t" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM capture callback handler function signature. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The callback handler will be called in interrupt context.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected to enable PWM capture support.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> PWM device instance. </p>
+</dd>
+<dt class="field-even">Param channel<span class="colon">:</span></dt>
+<dd class="field-even"><p>PWM channel.</p>
+</dd>
+<dt class="field-odd">Param period_cycles<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Captured PWM period width (in clock cycles). HW specific. </p>
+</dd>
+<dt class="field-even">Param pulse_cycles<span class="colon">:</span></dt>
+<dd class="field-even"><p>Captured PWM pulse width (in clock cycles). HW specific. </p>
+</dd>
+<dt class="field-odd">Param status<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Status for the PWM capture (0 if no error, negative errno otherwise. See <a class="reference internal" href="#group__pwm__interface_1ga09767ae3c8d970675dbf9e3e50291743"><span class="std std-ref">pwm_capture_cycles()</span></a> return value descriptions for details). </p>
+</dd>
+<dt class="field-even">Param user_data<span class="colon">:</span></dt>
+<dd class="field-even"><p>User data passed to <a class="reference internal" href="#group__pwm__interface_1ga9603146d7f9c2690c1e1983113d6c6bb"><span class="std std-ref">pwm_configure_capture()</span></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_set_cycles">
+<span class="target" id="group__pwm__interface_1gaff280789f7b45fdefc354b3f841fe3ef"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_set_cycles</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">period</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">pulse</span></span>, <a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_set_cycles" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the period and pulse width for a single PWM output. </p>
+<p>The PWM period and pulse width will synchronously be set to the new values without glitches in the PWM signal, but the call will not block for the change to take effect.</p>
+<p>
+Passing 0 as <code class="docutils literal notranslate"><span class="pre">pulse</span></code> will cause the pin to be driven to a constant inactive level. Passing a non-zero <code class="docutils literal notranslate"><span class="pre">pulse</span></code> equal to <code class="docutils literal notranslate"><span class="pre">period</span></code> will cause the pin to be driven to a constant active level.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all PWM controllers support synchronous, glitch-free updates of the PWM period and pulse width. Depending on the hardware, changing the PWM period and/or pulse width may cause a glitch in the generated PWM signal.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Some multi-channel PWM controllers share the PWM period across all channels. Depending on the hardware, changing the PWM period for one channel may affect the PWM period for the other channels of the same PWM controller.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>period</strong> – Period (in clock cycles) set to the PWM. HW specific. </p></li>
+<li><p><strong>pulse</strong> – Pulse width (in clock cycles) set to the PWM. HW specific. </p></li>
+<li><p><strong>flags</strong> – Flags for pin configuration.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EINVAL</strong> – If pulse &gt; period. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_get_cycles_per_sec">
+<span class="target" id="group__pwm__interface_1ga310d416087a619f90e946222668135af"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_get_cycles_per_sec</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cycles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_get_cycles_per_sec" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the clock rate (cycles per second) for a single PWM output. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>cycles</strong> – <strong>[out]</strong> Pointer to the memory to store clock rate (cycles per sec). HW specific.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_set">
+<span class="target" id="group__pwm__interface_1gadd9049c9a56cd9419736b3514e42dc01"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_set</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">period</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">pulse</span></span>, <a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the period and pulse width in nanoseconds for a single PWM output. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Utility macros such as <a class="reference internal" href="#group__pwm__interface_1ga1cccc226a23866dd2dcac9467ff3af0e"><span class="std std-ref">PWM_MSEC()</span></a> can be used to convert from other scales or units to nanoseconds, the units used by this function.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>period</strong> – Period (in nanoseconds) set to the PWM. </p></li>
+<li><p><strong>pulse</strong> – Pulse width (in nanoseconds) set to the PWM. </p></li>
+<li><p><strong>flags</strong> – Flags for pin configuration (polarity).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENOTSUP</strong> – If requested period or pulse cycles are not supported. </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_set_dt">
+<span class="target" id="group__pwm__interface_1ga225ce58ceb3de3d76df3e03439d655b9"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_set_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.pwm_dt_spec" title="pwm_dt_spec"><span class="n"><span class="pre">pwm_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">period</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">pulse</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_set_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the period and pulse width in nanoseconds from a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a> (with custom period). </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>pwm_set(spec-&gt;dev, spec-&gt;channel, period, pulse, spec-&gt;flags)
+</pre></div>
+</div>
+</p>
+<p>The period specified in <code class="docutils literal notranslate"><span class="pre">spec</span></code> is ignored. This API call can be used when the period specified in Devicetree needs to be changed at runtime.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga8ff263177143d33c6d0a284b837bc4da"><span class="std std-ref">pwm_set_pulse_dt()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – <strong>[in]</strong> PWM specification from devicetree. </p></li>
+<li><p><strong>period</strong> – Period (in nanoseconds) set to the PWM. </p></li>
+<li><p><strong>pulse</strong> – Pulse width (in nanoseconds) set to the PWM.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A value from <a class="reference internal" href="#group__pwm__interface_1gadd9049c9a56cd9419736b3514e42dc01"><span class="std std-ref">pwm_set()</span></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_set_pulse_dt">
+<span class="target" id="group__pwm__interface_1ga8ff263177143d33c6d0a284b837bc4da"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_set_pulse_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.pwm_dt_spec" title="pwm_dt_spec"><span class="n"><span class="pre">pwm_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">pulse</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_set_pulse_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the period and pulse width in nanoseconds from a struct <a class="reference internal" href="#structpwm__dt__spec"><span class="std std-ref">pwm_dt_spec</span></a>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>pwm_set(spec-&gt;dev, spec-&gt;channel, spec-&gt;period, pulse, spec-&gt;flags)
+</pre></div>
+</div>
+</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga8ff263177143d33c6d0a284b837bc4da"><span class="std std-ref">pwm_set_pulse_dt()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – <strong>[in]</strong> PWM specification from devicetree. </p></li>
+<li><p><strong>pulse</strong> – Pulse width (in nanoseconds) set to the PWM.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A value from <a class="reference internal" href="#group__pwm__interface_1gadd9049c9a56cd9419736b3514e42dc01"><span class="std std-ref">pwm_set()</span></a>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_cycles_to_usec">
+<span class="target" id="group__pwm__interface_1gae57fb205e43dde82d96abe79966539a9"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_cycles_to_usec</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">usec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_cycles_to_usec" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert from PWM cycles to microseconds. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>cycles</strong> – Cycles to be converted. </p></li>
+<li><p><strong>usec</strong> – <strong>[out]</strong> Pointer to the memory to store calculated usec.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ERANGE</strong> – If result is too large. </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_cycles_to_nsec">
+<span class="target" id="group__pwm__interface_1ga6f0281398611dd876386c66a63373a2e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_cycles_to_nsec</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">nsec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_cycles_to_nsec" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert from PWM cycles to nanoseconds. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>cycles</strong> – Cycles to be converted. </p></li>
+<li><p><strong>nsec</strong> – <strong>[out]</strong> Pointer to the memory to store the calculated nsec.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ERANGE</strong> – If result is too large. </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_configure_capture">
+<span class="target" id="group__pwm__interface_1ga9603146d7f9c2690c1e1983113d6c6bb"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_configure_capture</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span>, <a class="reference internal" href="#c.pwm_capture_callback_handler_t" title="pwm_capture_callback_handler_t"><span class="n"><span class="pre">pwm_capture_callback_handler_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_configure_capture" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure PWM period/pulse width capture for a single PWM input. </p>
+<p>After configuring PWM capture using this function, the capture can be enabled/disabled using <a class="reference internal" href="#group__pwm__interface_1gad14ca53862a465d1789e8936ce394f9a"><span class="std std-ref">pwm_enable_capture()</span></a> and <a class="reference internal" href="#group__pwm__interface_1ga1df2bb40af2fa3ce945cc9cd67edc2bf"><span class="std std-ref">pwm_disable_capture()</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This API function cannot be invoked from user space due to the use of a function callback. In user space, one of the simpler API functions (<a class="reference internal" href="#group__pwm__interface_1ga09767ae3c8d970675dbf9e3e50291743"><span class="std std-ref">pwm_capture_cycles()</span></a>, <a class="reference internal" href="#group__pwm__interface_1ga3a1552ea924eeec21477396da6d3890b"><span class="std std-ref">pwm_capture_usec()</span></a>, or <a class="reference internal" href="#group__pwm__interface_1ga6489095d890224d23c5ed05bc884d24a"><span class="std std-ref">pwm_capture_nsec()</span></a>) can be used instead.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected for this function to be available.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>flags</strong> – PWM capture flags </p></li>
+<li><p><strong>cb</strong> – <strong>[in]</strong> Application callback handler function to be called upon capture </p></li>
+<li><p><strong>user_data</strong> – <strong>[in]</strong> User data to pass to the application callback handler function</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EINVAL</strong> – if invalid function parameters were given </p></li>
+<li><p><strong>-ENOSYS</strong> – if PWM capture is not supported or the given flags are not supported </p></li>
+<li><p><strong>-EIO</strong> – if IO error occurred while configuring </p></li>
+<li><p><strong>-EBUSY</strong> – if PWM capture is already in progress </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_enable_capture">
+<span class="target" id="group__pwm__interface_1gad14ca53862a465d1789e8936ce394f9a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_enable_capture</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_enable_capture" title="Link to this definition"></a><br /></dt>
+<dd><p>Enable PWM period/pulse width capture for a single PWM input. </p>
+<p>The PWM pin must be configured using <a class="reference internal" href="#group__pwm__interface_1ga9603146d7f9c2690c1e1983113d6c6bb"><span class="std std-ref">pwm_configure_capture()</span></a> prior to calling this function.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected for this function to be available.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EINVAL</strong> – if invalid function parameters were given </p></li>
+<li><p><strong>-ENOSYS</strong> – if PWM capture is not supported </p></li>
+<li><p><strong>-EIO</strong> – if IO error occurred while enabling PWM capture </p></li>
+<li><p><strong>-EBUSY</strong> – if PWM capture is already in progress </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_disable_capture">
+<span class="target" id="group__pwm__interface_1ga1df2bb40af2fa3ce945cc9cd67edc2bf"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_disable_capture</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_disable_capture" title="Link to this definition"></a><br /></dt>
+<dd><p>Disable PWM period/pulse width capture for a single PWM input. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected for this function to be available.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EINVAL</strong> – if invalid function parameters were given </p></li>
+<li><p><strong>-ENOSYS</strong> – if PWM capture is not supported </p></li>
+<li><p><strong>-EIO</strong> – if IO error occurred while disabling PWM capture </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_capture_cycles">
+<span class="target" id="group__pwm__interface_1ga09767ae3c8d970675dbf9e3e50291743"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_capture_cycles</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">period</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pulse</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_capture_cycles" title="Link to this definition"></a><br /></dt>
+<dd><p>Capture a single PWM period/pulse width in clock cycles for a single PWM input. </p>
+<p>This API function wraps calls to <a class="reference internal" href="#group__pwm__interface_1ga9603146d7f9c2690c1e1983113d6c6bb"><span class="std std-ref">pwm_configure_capture()</span></a>, <a class="reference internal" href="#group__pwm__interface_1gad14ca53862a465d1789e8936ce394f9a"><span class="std std-ref">pwm_enable_capture()</span></a>, and <a class="reference internal" href="#group__pwm__interface_1ga1df2bb40af2fa3ce945cc9cd67edc2bf"><span class="std std-ref">pwm_disable_capture()</span></a> and passes the capture result to the caller. The function is blocking until either the PWM capture is completed or a timeout occurs.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected for this function to be available.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>flags</strong> – PWM capture flags. </p></li>
+<li><p><strong>period</strong> – <strong>[out]</strong> Pointer to the memory to store the captured PWM period width (in clock cycles). HW specific. </p></li>
+<li><p><strong>pulse</strong> – <strong>[out]</strong> Pointer to the memory to store the captured PWM pulse width (in clock cycles). HW specific. </p></li>
+<li><p><strong>timeout</strong> – Waiting period for the capture to complete.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EBUSY</strong> – PWM capture already in progress. </p></li>
+<li><p><strong>-EAGAIN</strong> – Waiting period timed out. </p></li>
+<li><p><strong>-EIO</strong> – IO error while capturing. </p></li>
+<li><p><strong>-ERANGE</strong> – If result is too large. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_capture_usec">
+<span class="target" id="group__pwm__interface_1ga3a1552ea924eeec21477396da6d3890b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_capture_usec</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">period</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pulse</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_capture_usec" title="Link to this definition"></a><br /></dt>
+<dd><p>Capture a single PWM period/pulse width in microseconds for a single PWM input. </p>
+<p>This API function wraps calls to <a class="reference internal" href="#group__pwm__interface_1ga09767ae3c8d970675dbf9e3e50291743"><span class="std std-ref">pwm_capture_cycles()</span></a> and <a class="reference internal" href="#group__pwm__interface_1gae57fb205e43dde82d96abe79966539a9"><span class="std std-ref">pwm_cycles_to_usec()</span></a> and passes the capture result to the caller. The function is blocking until either the PWM capture is completed or a timeout occurs.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected for this function to be available.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>flags</strong> – PWM capture flags. </p></li>
+<li><p><strong>period</strong> – <strong>[out]</strong> Pointer to the memory to store the captured PWM period width (in usec). </p></li>
+<li><p><strong>pulse</strong> – <strong>[out]</strong> Pointer to the memory to store the captured PWM pulse width (in usec). </p></li>
+<li><p><strong>timeout</strong> – Waiting period for the capture to complete.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EBUSY</strong> – PWM capture already in progress. </p></li>
+<li><p><strong>-EAGAIN</strong> – Waiting period timed out. </p></li>
+<li><p><strong>-EIO</strong> – IO error while capturing. </p></li>
+<li><p><strong>-ERANGE</strong> – If result is too large. </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_capture_nsec">
+<span class="target" id="group__pwm__interface_1ga6489095d890224d23c5ed05bc884d24a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_capture_nsec</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">channel</span></span>, <a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">flags</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">period</span></span>, <span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pulse</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_capture_nsec" title="Link to this definition"></a><br /></dt>
+<dd><p>Capture a single PWM period/pulse width in nanoseconds for a single PWM input. </p>
+<p>This API function wraps calls to <a class="reference internal" href="#group__pwm__interface_1ga09767ae3c8d970675dbf9e3e50291743"><span class="std std-ref">pwm_capture_cycles()</span></a> and <a class="reference internal" href="#group__pwm__interface_1ga6f0281398611dd876386c66a63373a2e"><span class="std std-ref">pwm_cycles_to_nsec()</span></a> and passes the capture result to the caller. The function is blocking until either the PWM capture is completed or a timeout occurs.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PWM_CAPTURE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PWM_CAPTURE</span></code></a></span>  must be selected for this function to be available.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> PWM device instance. </p></li>
+<li><p><strong>channel</strong> – PWM channel. </p></li>
+<li><p><strong>flags</strong> – PWM capture flags. </p></li>
+<li><p><strong>period</strong> – <strong>[out]</strong> Pointer to the memory to store the captured PWM period width (in nsec). </p></li>
+<li><p><strong>pulse</strong> – <strong>[out]</strong> Pointer to the memory to store the captured PWM pulse width (in nsec). </p></li>
+<li><p><strong>timeout</strong> – Waiting period for the capture to complete.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-EBUSY</strong> – PWM capture already in progress. </p></li>
+<li><p><strong>-EAGAIN</strong> – Waiting period timed out. </p></li>
+<li><p><strong>-EIO</strong> – IO error while capturing. </p></li>
+<li><p><strong>-ERANGE</strong> – If result is too large. </p></li>
+<li><p><strong>-errno</strong> – Other negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.pwm_is_ready_dt">
+<span class="target" id="group__pwm__interface_1ga70aad0d88e8041c880499e7cdaa9ae57"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_is_ready_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.pwm_dt_spec" title="pwm_dt_spec"><span class="n"><span class="pre">pwm_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.pwm_is_ready_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate that the PWM device is ready. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – PWM specification from devicetree</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>true</strong> – If the PWM device is ready for use </p></li>
+<li><p><strong>false</strong> – If the PWM device is not ready for use </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.pwm_dt_spec">
+<span class="target" id="structpwm__dt__spec"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">pwm_dt_spec</span></span></span><a class="headerlink" href="#c.pwm_dt_spec" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;pwm.h&gt;</em></div>
+<p>Container for PWM information specified in devicetree. </p>
+<p>This type contains a pointer to a PWM device, channel number (controlled by the PWM device), the PWM signal period in nanoseconds and the flags applicable to the channel. Note that not all PWM drivers support flags. In such case, flags will be set to 0.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga88b92c580860441c83d1b03db25fc4f1"><span class="std std-ref">PWM_DT_SPEC_GET_BY_NAME</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga5557add2123a7138b64997cd070e0ee6"><span class="std std-ref">PWM_DT_SPEC_GET_BY_NAME_OR</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga7e8375bcf95ae6a9500ce3aba4586de4"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1gaf5808fd88b101208681820b53bca33e1"><span class="std std-ref">PWM_DT_SPEC_GET_BY_IDX_OR</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga59a79f0b77c5b71252bde126f333a84b"><span class="std std-ref">PWM_DT_SPEC_GET</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__pwm__interface_1ga82f8efe8f0bc088fdda58c09dd4be4ff"><span class="std std-ref">PWM_DT_SPEC_GET_OR</span></a></p>
+</div>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.pwm_dt_spec.dev">
+<span class="target" id="structpwm__dt__spec_1ad9f2991bcf978940e638d17c5e17311e"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">dev</span></span></span><a class="headerlink" href="#c.pwm_dt_spec.dev" title="Link to this definition"></a><br /></dt>
+<dd><p>PWM device instance. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.pwm_dt_spec.channel">
+<span class="target" id="structpwm__dt__spec_1a739a2672afa1d56ec1d865d6d5be47b2"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">channel</span></span></span><a class="headerlink" href="#c.pwm_dt_spec.channel" title="Link to this definition"></a><br /></dt>
+<dd><p>Channel number. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.pwm_dt_spec.period">
+<span class="target" id="structpwm__dt__spec_1a935c72595e2248ab75ce0c43a394c0b3"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">period</span></span></span><a class="headerlink" href="#c.pwm_dt_spec.period" title="Link to this definition"></a><br /></dt>
+<dd><p>Period in nanoseconds. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.pwm_dt_spec.flags">
+<span class="target" id="structpwm__dt__spec_1a2ddb45cbde80314a5a50dffe2e43921b"></span><a class="reference internal" href="#c.pwm_flags_t" title="pwm_flags_t"><span class="n"><span class="pre">pwm_flags_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.pwm_dt_spec.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Flags. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

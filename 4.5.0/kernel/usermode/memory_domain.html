@@ -1,0 +1,826 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内存保护设计 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/kernel/usermode/memory_domain.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="内核对象" href="kernelobjects.html" />
+    <link rel="prev" title="概述" href="overview.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/kernel/usermode/memory_domain.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/kernel/usermode/memory_domain"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">用户模式</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="overview.html">概述</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">内存保护设计</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#boot-time-memory-configuration">启动时内存配置</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-stack-overflow">硬件栈溢出检测</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#thread-stack">线程栈</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#thread-resource-pools">线程资源池</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#memory-domains">内存域</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#memory-partitions">内存分区</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#manual-memory-partitions">手动定义内存分区</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#automatic-memory-partitions">自动定义内存分区</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#pre-defined-memory-partitions">预定义内存分区</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#memory-domain-usage">内存域的使用</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#create-a-memory-domain">创建内存域</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#add-memory-partitions-into-a-memory-domain">向内存域添加内存分区</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#memory-domain-assignment">内存域分配</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#remove-a-memory-partition-from-a-memory-domain">从内存域中移除内存分区</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#available-partition-attributes">可用的分区属性</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="kernelobjects.html">内核对象</a></li>
+<li class="toctree-l3"><a class="reference internal" href="syscalls.html">系统调用</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpu_stack_objects.html">MPU 栈对象</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpu_userspace.html">基于 MPU 的用户空间</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../precision_timing.html">精密计时</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cleanup.html">基于作用域的清理辅助工具</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">用户模式</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>内存保护设计</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/kernel/usermode/memory_domain.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/kernel/usermode/memory_domain.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20kernel/usermode/memory_domain&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/usermode/memory_domain%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="memory-protection-design">
+<span id="memory-domain"></span><h1>内存保护设计<a class="headerlink" href="#memory-protection-design" title="链接到此标题。"></a></h1>
+<p>Zephyr 的内存保护设计主要面向配备 MPU（内存保护单元）硬件的微控制器。Zephyr 也支持一些配备分页式 MMU（内存管理单元）的架构，例如 x86。在这种情况下，MMU 使用恒等映射页表，发挥与 MPU 相同的作用。</p>
+<p>下文统一使用 MPU 术语。对于配备 MMU 的系统，可以将其视为拥有无限个可编程区域的 MPU 系统。</p>
+<p>启用 Zephyr 内存保护功能后，内存访问配置分为以下几个层次：</p>
+<section id="boot-time-memory-configuration">
+<h2>启动时内存配置<a class="headerlink" href="#boot-time-memory-configuration" title="链接到此标题。"></a></h2>
+<p>这是内核启动后的 MPU 配置，应包含以下内容：</p>
+<ul class="simple">
+<li><p>为确保硬件和驱动正常工作，对需要特殊缓存或写回策略的内存区域进行配置。请注意，大多数 MPU 都提供默认内存访问策略映射，可将其启用为“背景”映射，覆盖所有未配置 MPU 区域的内存范围。强烈建议使用此功能，以便为最终用户保留尽可能多的可用 MPU 区域。在 ARMv7-M/ARMv8-M 上，这称为系统地址映射（System Address Map），其他 CPU 也可能具备类似功能。有关如何在 Devicetree 中标注系统映射的信息，请参阅 <a class="reference internal" href="../../services/mem_mgmt/index.html#mem-mgmt-api"><span class="std std-ref">内存属性</span></a>。</p></li>
+<li><p>为程序代码和只读数据配置一个或多个用户模式可访问的只读、可执行区域。还可以进一步划分为用于只读数据的只读区域和用于代码的只读、可执行区域，但这需要额外占用一个 MPU 区域。必须进行此类配置，以便在用户模式下运行的线程能够读取只读数据并取指。</p></li>
+<li><p>根据配置，设置用户模式可访问的读写区域，以支持 GCOV、HEP 等附加功能。</p></li>
+</ul>
+<p>如果已有允许特权模式访问所需全部内存的背景映射，并且已定义允许用户模式访问代码和只读数据的区域，则启动时的配置就已满足要求。</p>
+</section>
+<section id="hardware-stack-overflow">
+<h2>硬件栈溢出检测<a class="headerlink" href="#hardware-stack-overflow" title="链接到此标题。"></a></h2>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_STACK_PROTECTION"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_STACK_PROTECTION</span></code></a> 是一项可选功能，用于检测系统在特权模式下运行时发生的栈缓冲区溢出。该功能只能检测整个栈缓冲区的溢出，无法检测单个栈帧的溢出。要检测单个栈帧的溢出，请使用由编译器辅助实现的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_STACK_CANARIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_STACK_CANARIES</span></code></a>。</p>
+<p>与特权模式下发生的任何崩溃一样，特权模式下发生栈溢出后，无法保证系统整体仍能正常运行。任何此类溢出都应视为严重错误。不过，了解这些溢出何时发生仍然非常有用，因为缺少可靠的检测机制时，栈缓冲区溢出会导致系统莫名崩溃或出现未定义行为。</p>
+<p>一些系统通过在运行时创建一个只读的 MPU“保护”区域来实现此功能。该区域位于特权模式栈缓冲区的起始位置，或紧邻缓冲区之前。一旦发生栈溢出，就会触发异常。</p>
+<p>此功能为可选功能，检测用户模式下的栈溢出无需启用它。根据 MPU 的设计，禁用此功能可能会释放 1 至 2 个 MPU 区域。</p>
+<p>其他系统的 CPU 可能提供专门的栈溢出检测功能，因此无需额外占用 MPU 区域。</p>
+</section>
+<section id="thread-stack">
+<h2>线程栈<a class="headerlink" href="#thread-stack" title="链接到此标题。"></a></h2>
+<p>任何在用户模式下运行的线程都需要访问自己的栈缓冲区。通过上下文切换进入用户模式线程时，系统会根据栈缓冲区的边界配置专用 MPU 区域或 MMU 页表项。如果线程超出其栈缓冲区的范围，就会开始将数据压入无权访问的内存，从而触发内存访问违规异常。</p>
+<p>请注意，用户线程可以访问同一内存域中其他用户线程的栈。这是架构支持内存域的最低要求。如果架构通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ARCH_MEM_DOMAIN_SUPPORTS_ISOLATED_STACKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_MEM_DOMAIN_SUPPORTS_ISOLATED_STACKS</span></code></a> 声明支持栈隔离，则可以进一步限制栈访问权限，使每个用户线程只能访问自己的栈。支持此功能的架构默认启用栈隔离。如果架构支持这两种运行模式，则可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MEM_DOMAIN_ISOLATED_STACKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MEM_DOMAIN_ISOLATED_STACKS</span></code></a> 选择禁用栈隔离。不过，某些架构可能始终启用栈隔离，因此无法禁用此选项。无论这些 Kconfig 选项如何设置，用户线程都无法访问其所属内存域之外的其他用户线程的栈。</p>
+</section>
+<section id="thread-resource-pools">
+<h2>线程资源池<a class="headerlink" href="#thread-resource-pools" title="链接到此标题。"></a></h2>
+<p>少数内核 API 以系统调用的方式调用时，需要从堆中分配内存。这些内存仅供内核使用，用户模式无法直接访问。要使用这些系统调用，调用线程必须将自身关联到一个资源池，即一个 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__heap.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_heap</span></code></a> 对象。通过 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_thread_malloc()</span></code> 从线程的资源池中分配内存，并通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga79b63cc93b3358cf82d74f40e73b69d5"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_free()</span></code></a> 释放内存。</p>
+<p>以下列出了使用资源池的 API，并为不希望在应用程序中从堆分配内存的用户注明了可用的替代方案：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__stack__apis.html#gab97d924db1aef3f6adade156a107d45c"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_stack_alloc_init()</span></code></a> 初始化 k_stack，并从资源池中分配存储缓冲区，无需用户提供缓冲区。也可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__stack__apis.html#ga8c9ca77e5de3c9757dcd4ecb55797835"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_STACK_DEFINE()</span></code></a> 声明在启动时自动初始化的 k_stack，或在特权模式下使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__stack__apis.html#ga4400a39ef48289305cf66a092d5c6c7d"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_stack_init()</span></code></a> 初始化 k_stack。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__msgq__apis.html#gabe7305b8f442ebdc147dbbc6e8cf92fc"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_msgq_alloc_init()</span></code></a> 初始化 k_msgq 对象，并从资源池中分配存储缓冲区，无需用户提供缓冲区。也可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__msgq__apis.html#ga95ef93002766901511d09c8cd8f8293b"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_MSGQ_DEFINE()</span></code></a> 声明在启动时自动初始化的 k_msgq，或在特权模式下使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__msgq__apis.html#ga54a5cdcaea2236c383ace433fedc0d39"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_msgq_init()</span></code></a> 初始化 k_msgq。</p></li>
+<li><p>在用户模式下调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 时，需要在内核侧创建所提供的事件数组的副本，以供等待事件期间使用。无论 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 因何原因返回，系统都会释放该副本。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__queue__apis.html#gacf3dba40125073c11075e5a134919f88"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_queue_alloc_prepend()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__queue__apis.html#ga690f3a1450e946d75f31b3e499d1d06a"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_queue_alloc_append()</span></code></a> 会分配一个容器结构体来存放数据，因为维护队列所需的内部管理信息无法存放在用户提供的内存中。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__usermode__apis.html#ga5bba3a354fbc63673c76c9815db40812"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_object_alloc()</span></code></a> 允许在运行时动态分配完整的内核对象，并向调用者返回指向该对象的可用指针。</p></li>
+</ul>
+</div></blockquote>
+<p>相关 API 为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#ga3f46c06833add2a2e0ddb7242f06702c"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_heap_assign()</span></code></a>，它为目标线程指定一个 k_heap，供上述内存分配操作使用。</p>
+<p>如果已启用系统堆，则可以通过 <code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_system_pool_assign()</span></code> 使用系统堆，但建议系统上运行的各个逻辑上独立的应用程序分别使用自己的资源池。</p>
+</section>
+<section id="memory-domains">
+<h2>内存域<a class="headerlink" href="#memory-domains" title="链接到此标题。"></a></h2>
+<p>内核确保所有用户线程都能访问自己的栈缓冲区、程序代码和只读数据。可以通过内存域 API 授予用户线程访问其他内存块的权限。</p>
+<p>从概念上讲，内存域是若干内存分区的集合。一个内存域可包含的内存分区数量上限取决于可用的 MPU 区域数量。因此，应尽量减少启动时占用的 MPU 区域数量。</p>
+<p>内存域的设计目的 <em>并非</em> 控制特权模式下的内存访问。但在某些情况下，内存域对特权模式访问的影响可能无法避免。例如，某些架构不允许定义在用户模式下只读、在特权模式下可读写的区域。使用此类区域时必须格外小心，以免内核在访问这些区域时意外崩溃。任何尝试使用内存域 API 控制特权模式访问权限的做法，即使在最好的情况下也会导致未定义行为。按照设计，特权模式的访问策略应仅由启动时配置的内存区域控制。</p>
+<p>内存域 API 仅可在特权模式下使用。用户模式对内存域的控制仅限于用户线程创建的子线程会自动加入父线程所属的内存域。</p>
+<p>所有线程都属于某个内存域，包括特权线程（尽管这不会影响其内存访问权限）。如果线程既未被明确分配到某个内存域，也未从父线程继承内存域成员资格，系统就会将其分配到默认内存域 <code class="docutils literal notranslate"><span class="pre">k_mem_domain_default</span></code>。主线程启动时属于默认内存域。</p>
+<section id="memory-partitions">
+<h3>内存分区<a class="headerlink" href="#memory-partitions" title="链接到此标题。"></a></h3>
+<p>每个内存分区由内存地址、大小和访问属性组成。内存分区用于控制对系统内存的访问。定义内存分区时须遵守以下约束：</p>
+<ul class="simple">
+<li><p>分区必须对应底层内存管理硬件可编程配置的内存区域，并满足底层硬件的所有约束。例如，许多基于 MPU 的系统要求分区大小为 2 的幂，且按自身大小对齐。对于基于 MMU 的系统，分区必须按页对齐，且大小必须为页大小的整数倍。</p></li>
+<li><p>同一内存域内的分区不得相互重叠。内存域内的分区之间没有优先级之分。通常认为内存域内的分区优先级高于启动时配置的任何内存区域，但内存域分区能否与启动时配置的内存区域重叠取决于具体架构。</p></li>
+<li><p>可以在多个内存域中指定同一分区。例如，多个内存域可以授予对同一共享内存区域的访问权限。</p></li>
+<li><p>必须谨慎确定通过分区开放哪些内存。不应允许用户模式直接访问任何包含内核私有数据的内存。</p></li>
+<li><p>内存域分区用于控制对系统 RAM 的访问。某些架构可能不支持配置非 RAM 区域的内存分区，基于 MMU 的系统就是如此。</p></li>
+</ul>
+<p>定义内存分区有两种方式，分别是手动定义和自动定义。</p>
+<section id="manual-memory-partitions">
+<h4>手动定义内存分区<a class="headerlink" href="#manual-memory-partitions" title="链接到此标题。"></a></h4>
+<p>以下代码声明了一个全局数组 <code class="docutils literal notranslate"><span class="pre">buf</span></code>，然后为其声明一个可添加到内存域的读写分区：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint8_t</span><span class="w"> </span><span class="nf">__aligned</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+
+<span class="n">K_MEM_PARTITION_DEFINE</span><span class="p">(</span><span class="n">my_partition</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">),</span>
+<span class="w">                       </span><span class="n">K_MEM_PARTITION_P_RW_U_RW</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>当需要将分散在多个 C 文件中的多个对象放入同一分区时，这种方法的可扩展性较差。</p>
+</section>
+<section id="automatic-memory-partitions">
+<h4>自动定义内存分区<a class="headerlink" href="#automatic-memory-partitions" title="链接到此标题。"></a></h4>
+<p>自动内存分区由构建系统创建。所有需要放入分区的全局变量都要标记其目标分区。随后，构建系统会将这些变量合并到一个连续的内存块中，在启动时将所有 BSS 变量清零，并定义一个基地址和大小适当的内存分区，以容纳所有已标记的数据。</p>
+<figure class="align-center" id="id1">
+<img alt="内存域自动构建流程" src="../../_images/auto_mem_domain.svg" />
+<figcaption>
+<p><span class="caption-text">内存域自动构建流程</span><a class="headerlink" href="#id1" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>自动内存分区只能配置为读写区域，使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__mem__domain__apis__app.html#gaba1614a7fa1a2ce2fc7cfd6ecfc02796"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_APPMEM_PARTITION_DEFINE()</span></code></a> 定义。随后，使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__mem__domain__apis__app.html#gace571a7f6ee313a732976cc863b5d0e6"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_APP_DMEM()</span></code></a> 将已初始化的全局变量放入该分区，使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__mem__domain__apis__app.html#ga8fd691f9c9007ec80432c19f7ce84881"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_APP_BMEM()</span></code></a> 将 BSS 全局变量放入该分区。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/app_memory/app_memdomain.h&gt;</span>
+
+<span class="cm">/* Declare a k_mem_partition "my_partition" that is read-write to</span>
+<span class="cm"> * user mode. Note that we do not specify a base address or size.</span>
+<span class="cm"> */</span>
+<span class="n">K_APPMEM_PARTITION_DEFINE</span><span class="p">(</span><span class="n">my_partition</span><span class="p">);</span>
+
+<span class="cm">/* The global variable var1 will be inside the bounds of my_partition</span>
+<span class="cm"> * and be initialized with 37 at boot.</span>
+<span class="cm"> */</span>
+<span class="n">K_APP_DMEM</span><span class="p">(</span><span class="n">my_partition</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">var1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">37</span><span class="p">;</span>
+
+<span class="cm">/* The global variable var2 will be inside the bounds of my_partition</span>
+<span class="cm"> * and be zeroed at boot size K_APP_BMEM() was used, indicating a BSS</span>
+<span class="cm"> * variable.</span>
+<span class="cm"> */</span>
+<span class="n">K_APP_BMEM</span><span class="p">(</span><span class="n">my_partition</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">var2</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>构建系统会确保 <code class="docutils literal notranslate"><span class="pre">my_partition</span></code> 的基地址正确对齐，且区域总大小符合内存管理硬件的要求，必要时会添加填充。</p>
+<p>如果需要创建多个分区，可以使用 <code class="docutils literal notranslate"><span class="pre">app_macro_support.h</span></code> 中提供的可变参数预处理宏：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">FOR_EACH</span><span class="p">(</span><span class="n">K_APPMEM_PARTITION_DEFINE</span><span class="p">,</span><span class="w"> </span><span class="n">part0</span><span class="p">,</span><span class="w"> </span><span class="n">part1</span><span class="p">,</span><span class="w"> </span><span class="n">part2</span><span class="p">);</span>
+</pre></div>
+</div>
+<section id="automatic-partitions-for-static-library-globals">
+<h5>静态库全局变量的自动分区<a class="headerlink" href="#automatic-partitions-for-static-library-globals" title="链接到此标题。"></a></h5>
+<p>构建时设置自动内存分区的逻辑位于 <code class="docutils literal notranslate"><span class="pre">scripts/build/gen_app_partitions.py</span></code>。如果将静态库链接到 Zephyr 中，可以使用 <code class="docutils literal notranslate"><span class="pre">--library</span></code> 参数将该库中的所有全局变量放入指定的内存分区。</p>
+<p>例如，如果启用了 Newlib C 库，则需要将 Newlib 的所有全局变量放入 <code class="docutils literal notranslate"><span class="pre">z_libc_partition</span></code>。在顶层 <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> 中调用该脚本时，会添加以下内容：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>gen_app_partitions.py ... --library libc.a z_libc_partition ..
+</pre></div>
+</div>
+<p>对于预编译库，目前不支持在项目级配置文件或构建文件中指定此设置，必须修改顶层 <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code>。</p>
+<p>对于使用 <code class="docutils literal notranslate"><span class="pre">zephyr_library</span></code> 或 <code class="docutils literal notranslate"><span class="pre">zephyr_library_named</span></code> 创建的 Zephyr 库，可以使用 <code class="docutils literal notranslate"><span class="pre">zephyr_library_app_memory</span></code> 函数指定存放该库所有全局变量的内存分区。</p>
+</section>
+</section>
+<section id="pre-defined-memory-partitions">
+<span id="memory-domain-predefined-partitions"></span><h4>预定义内存分区<a class="headerlink" href="#pre-defined-memory-partitions" title="链接到此标题。"></a></h4>
+<p>系统预定义了以下几个内存分区：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">z_malloc_partition</span></code> - 此分区包含 libc 的 malloc() 使用的系统全局内存池。由于可能出现资源饥饿问题，不建议从全局内存池分配堆内存，建议定义多个 sys_heap 对象，并将其分别分配给特定的内存域。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">z_libc_partition</span></code> - 包含 C 库和运行时所需的全局变量。使用 Minimal C 库或 Newlib C 库时必须配置此分区。启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_STACK_CANARIES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_STACK_CANARIES</span></code></a> 时也必须配置此分区。</p></li>
+</ul>
+</div></blockquote>
+<p>各库的专用分区列在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/app_memory/partitions.h">include/zephyr/app_memory/partitions.h</a> 中。例如，要在用户模式下使用 MBEDTLS 库，必须将 <code class="docutils literal notranslate"><span class="pre">k_mbedtls_partition</span></code> 添加到内存域中。</p>
+</section>
+</section>
+<section id="memory-domain-usage">
+<h3>内存域的使用<a class="headerlink" href="#memory-domain-usage" title="链接到此标题。"></a></h3>
+<section id="create-a-memory-domain">
+<h4>创建内存域<a class="headerlink" href="#create-a-memory-domain" title="链接到此标题。"></a></h4>
+<p>使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__mem__domain.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_mem_domain</span></code></a> 类型的变量定义内存域。随后必须调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__mem__domain__apis.html#ga8a987bc85c02925685fe87213fe26c5a"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_domain_init()</span></code></a> 对其进行初始化。</p>
+<p>以下代码定义并初始化了一个空内存域。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_mem_domain</span><span class="w"> </span><span class="n">app0_domain</span><span class="p">;</span>
+
+<span class="n">k_mem_domain_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app0_domain</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="add-memory-partitions-into-a-memory-domain">
+<h4>向内存域添加内存分区<a class="headerlink" href="#add-memory-partitions-into-a-memory-domain" title="链接到此标题。"></a></h4>
+<p>向内存域添加内存分区有两种方式。</p>
+<p>第一个代码示例展示了如何在创建内存域时添加内存分区。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* the start address of the MPU region needs to align with its size */</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="nf">__aligned</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="n">app0_buf</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="nf">__aligned</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="n">app1_buf</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+
+<span class="n">K_MEM_PARTITION_DEFINE</span><span class="p">(</span><span class="n">app0_part0</span><span class="p">,</span><span class="w"> </span><span class="n">app0_buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">app0_buf</span><span class="p">),</span>
+<span class="w">                       </span><span class="n">K_MEM_PARTITION_P_RW_U_RW</span><span class="p">);</span>
+
+<span class="n">K_MEM_PARTITION_DEFINE</span><span class="p">(</span><span class="n">app0_part1</span><span class="p">,</span><span class="w"> </span><span class="n">app1_buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">app1_buf</span><span class="p">),</span>
+<span class="w">                       </span><span class="n">K_MEM_PARTITION_P_RW_U_RO</span><span class="p">);</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">k_mem_partition</span><span class="w"> </span><span class="o">*</span><span class="n">app0_parts</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">app0_part0</span><span class="p">,</span>
+<span class="w">    </span><span class="n">app0_part1</span>
+<span class="p">};</span>
+
+<span class="n">k_mem_domain_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app0_domain</span><span class="p">,</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">app0_parts</span><span class="p">),</span><span class="w"> </span><span class="n">app0_parts</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>第二个代码示例展示了如何向已初始化的内存域逐个添加内存分区。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* the start address of the MPU region needs to align with its size */</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="nf">__aligned</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="n">app0_buf</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="nf">__aligned</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="n">app1_buf</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+
+<span class="n">K_MEM_PARTITION_DEFINE</span><span class="p">(</span><span class="n">app0_part0</span><span class="p">,</span><span class="w"> </span><span class="n">app0_buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">app0_buf</span><span class="p">),</span>
+<span class="w">                       </span><span class="n">K_MEM_PARTITION_P_RW_U_RW</span><span class="p">);</span>
+
+<span class="n">K_MEM_PARTITION_DEFINE</span><span class="p">(</span><span class="n">app0_part1</span><span class="p">,</span><span class="w"> </span><span class="n">app1_buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">app1_buf</span><span class="p">),</span>
+<span class="w">                       </span><span class="n">K_MEM_PARTITION_P_RW_U_RO</span><span class="p">);</span>
+
+<span class="n">k_mem_domain_add_partition</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app0_domain</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">app0_part0</span><span class="p">);</span>
+<span class="n">k_mem_domain_add_partition</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app0_domain</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">app0_part1</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>内存分区的最大数量受 MPU 区域的最大数量或 MMU 页表的最大数量限制。</p>
+</div>
+</section>
+<section id="memory-domain-assignment">
+<h4>内存域分配<a class="headerlink" href="#memory-domain-assignment" title="链接到此标题。"></a></h4>
+<p>任何线程都可以加入内存域，任何内存域也都可以容纳多个线程。通过以下 API 调用将线程分配给内存域：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">k_mem_domain_add_thread</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app0_domain</span><span class="p">,</span><span class="w"> </span><span class="n">app_thread_id</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>如果线程已属于其他内存域（包括默认内存域），则会将其从原内存域中移除，并加入新的内存域。</p>
+<p>此外，如果某个线程属于一个内存域，则它创建的子线程也将属于该内存域。</p>
+</section>
+<section id="remove-a-memory-partition-from-a-memory-domain">
+<h4>从内存域中移除内存分区<a class="headerlink" href="#remove-a-memory-partition-from-a-memory-domain" title="链接到此标题。"></a></h4>
+<p>以下代码展示了如何从内存域中移除内存分区。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">k_mem_domain_remove_partition</span><span class="p">(</span><span class="o">&amp;</span><span class="n">app0_domain</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">app0_part1</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>k_mem_domain_remove_partition() API 会查找与给定参数匹配的内存分区，并将该分区从内存域中移除。</p>
+</section>
+<section id="available-partition-attributes">
+<h4>可用的分区属性<a class="headerlink" href="#available-partition-attributes" title="链接到此标题。"></a></h4>
+<p>定义分区时，需要为其设置访问权限属性。由于内存分区的访问控制依赖于 MPU 或 MMU，因此可用的分区属性取决于具体架构。</p>
+<p>特定架构支持的所有分区属性都列在该架构的专用头文件 <code class="docutils literal notranslate"><span class="pre">include/zephyr/arch/&lt;arch</span> <span class="pre">name&gt;/arch.h</span></code> 中（例如 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/arch/arm/arch.h">include/zephyr/arch/arm/arch.h</a>）。以下是一些分区属性示例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Denote partition is privileged read/write, unprivileged read/write */</span>
+<span class="n">K_MEM_PARTITION_P_RW_U_RW</span>
+<span class="cm">/* Denote partition is privileged read/write, unprivileged read-only */</span>
+<span class="n">K_MEM_PARTITION_P_RW_U_RO</span>
+</pre></div>
+</div>
+<p>在几乎所有情况下，选择 <code class="docutils literal notranslate"><span class="pre">K_MEM_PARTITION_P_RW_U_RW</span></code> 都是合适的。</p>
+</section>
+</section>
+</section>
+<section id="configuration-options">
+<h2>配置选项<a class="headerlink" href="#configuration-options" title="链接到此标题。"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MAX_DOMAIN_PARTITIONS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MAX_DOMAIN_PARTITIONS</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h2>
+<p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/kernel.h">include/zephyr/kernel.h</a> 提供以下内存域 API：</p>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__mem__domain__apis.html"><span class="pre">mem_domain_apis</span></a></dt>
+</dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

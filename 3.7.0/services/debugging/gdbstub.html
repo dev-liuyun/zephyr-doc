@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDB 调试桩 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/debugging/gdbstub.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="Cortex-M 调试监视器" href="debugmon.html" />
+    <link rel="prev" title="核心转储" href="coredump.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/debugging/gdbstub.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/debugging/gdbstub"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">调试</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="thread-analyzer.html">线程分析器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">GDB 调试桩</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#features">功能</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#enabling-gdb-stub">启用 GDB 调试桩</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#debugging">调试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#example">示例</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="debugmon.html">Cortex-M 调试监视器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_stp_decoder.html">MIPI STP 解码器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symtab.html">符号表（Symtab）</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">调试</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>GDB 调试桩</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/debugging/gdbstub.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/debugging/gdbstub.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/debugging/gdbstub&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/debugging/gdbstub%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="gdb-stub">
+<span id="gdbstub"></span><h1>GDB 调试桩<a class="headerlink" href="#gdb-stub" title="Link to this heading"></a></h1>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#overview" id="id3">概述</a></p></li>
+<li><p><a class="reference internal" href="#features" id="id4">功能</a></p></li>
+<li><p><a class="reference internal" href="#enabling-gdb-stub" id="id5">启用 GDB 调试桩</a></p>
+<ul>
+<li><p><a class="reference internal" href="#using-serial-backend" id="id6">使用串口后端</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#debugging" id="id7">调试</a></p>
+<ul>
+<li><p><a class="reference internal" href="#id2" id="id8">使用串口后端</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#example" id="id9">示例</a></p></li>
+</ul>
+</nav>
+<section id="overview">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">概述</a><a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>gdbstub 功能实现了 GDB 远程串行协议（RSP），支持使用 GDB 远程调试 Zephyr。</p>
+<p>该协议支持多种连接方式，包括串口、UDP/IP 和 TCP/IP。Zephyr 目前仅支持通过串口设备通信。</p>
+<p>GDB 程序充当客户端，Zephyr gdbstub 充当服务器。启用此功能后，<code class="xref c c-func docutils literal notranslate"><span class="pre">gdb_init()</span></code> 启动 gdbstub 服务，随后 Zephyr 暂停执行，等待 GDB 连接。建立连接后，即可与 Zephyr 进行同步交互。请注意，目前尚不支持向目标设备异步发送命令。</p>
+</section>
+<section id="features">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">功能</a><a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<p>支持以下功能：</p>
+<ul class="simple">
+<li><p>添加和删除断点</p></li>
+<li><p>控制目标设备继续执行或单步执行</p></li>
+<li><p>打印调用栈回溯信息</p></li>
+<li><p>读写通用寄存器</p></li>
+<li><p>读写内存</p></li>
+</ul>
+</section>
+<section id="enabling-gdb-stub">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">启用 GDB 调试桩</a><a class="headerlink" href="#enabling-gdb-stub" title="Link to this heading"></a></h2>
+<p>可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_GDBSTUB"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GDBSTUB</span></code></a> 选项启用 GDB 调试桩。</p>
+<section id="using-serial-backend">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">使用串口后端</a><a class="headerlink" href="#using-serial-backend" title="Link to this heading"></a></h3>
+<p>可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_GDBSTUB_SERIAL_BACKEND"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GDBSTUB_SERIAL_BACKEND</span></code></a> 选项启用 GDB 调试桩的串口后端。</p>
+<p>由于串口后端使用 UART 设备收发 GDB 命令，</p>
+<ul class="simple">
+<li><p>如果开发板上有空闲的 UART 设备，请将 chosen 节点的 <code class="docutils literal notranslate"><span class="pre">zephyr,gdbstub-uart</span></code> 属性设为指向该空闲 UART 设备，以免 <code class="xref c c-func docutils literal notranslate"><span class="pre">printk()</span></code> 和日志消息输出到 GDB 使用的 UART 设备。</p></li>
+<li><p>对于只有一个 UART 设备的开发板，如果 <code class="xref c c-func docutils literal notranslate"><span class="pre">printk()</span></code> 和日志也使用该 UART 设备输出，则必须禁用这两项功能。否则，GDB 相关消息可能与日志消息交错，导致意外后果。通常可通过禁用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PRINTK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PRINTK</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_LOG"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_LOG</span></code></a> 来实现。</p></li>
+</ul>
+</section>
+</section>
+<section id="debugging">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">调试</a><a class="headerlink" href="#debugging" title="Link to this heading"></a></h2>
+<section id="id2">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">使用串口后端</a><a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
+<ol class="arabic">
+<li><p>启用 GDB 调试桩和串口后端后进行构建。</p></li>
+<li><p>将构建生成的镜像烧录到开发板，然后复位开发板。</p>
+<ul class="simple">
+<li><p>此时程序应暂停在 <code class="xref c c-func docutils literal notranslate"><span class="pre">gdb_init()</span></code> 处。</p></li>
+</ul>
+</li>
+<li><p>在开发主机上运行 GDB 并连接到 GDB 调试桩。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>target<span class="w"> </span>remote<span class="w"> </span>&lt;serial<span class="w"> </span>device&gt;
+</pre></div>
+</div>
+<p>例如：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>target<span class="w"> </span>remote<span class="w"> </span>/dev/ttyUSB1
+</pre></div>
+</div>
+</li>
+<li><p>此时即可使用 GDB 命令开始调试。</p></li>
+</ol>
+</section>
+</section>
+<section id="example">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">示例</a><a class="headerlink" href="#example" title="Link to this heading"></a></h2>
+<p>测试应用程序 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/tests/subsys/debug/gdbstub">tests/subsys/debug/gdbstub</a> 中的测试用例 <code class="docutils literal notranslate"><span class="pre">debug.gdbstub.breakpoints</span></code> 演示了如何使用 Zephyr GDB 调试桩。该测试应用程序还包含一个通过自定义端口 <code class="docutils literal notranslate"><span class="pre">tcp:1235</span></code> 连接到 QEMU GDB 调试桩的测试用例，用作验证测试脚本本身的参考。</p>
+<p>在 <span class="target" id="index-2"></span><a class="reference internal" href="../../develop/env_vars.html#envvar-ZEPHYR_BASE"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">ZEPHYR_BASE</span></code></a> 目录下使用以下命令运行测试：</p>
+<blockquote>
+<div><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/twister -p qemu_x86 -T tests/subsys/debug/gdbstub</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>测试应能成功运行。下面将从 GDB 用户的角度，逐步演示类似的操作，说明 Zephyr GDB 调试桩的工作原理。</p>
+<p>在以下代码片段中，请将 <code class="docutils literal notranslate"><span class="pre">&lt;SDK</span> <span class="pre">install</span> <span class="pre">directory&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">&lt;build_directory&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">&lt;ZEPHYR_BASE&gt;</span></code> 替换为相应的实际目录，预期输出中的路径也应以实际目录为准。</p>
+<ol class="arabic">
+<li><p>打开两个终端窗口。</p></li>
+<li><p>在第一个终端中构建并运行测试应用程序：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># From the root of the zephyr repository</span>
+west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>qemu_x86<span class="w"> </span>tests/subsys/debug/gdbstub<span class="w"> </span>--<span class="w"> </span><span class="s1">'-DCONFIG_QEMU_EXTRA_FLAGS="-serial tcp:localhost:5678,server"'</span>
+west<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>run
+</pre></div>
+</div>
+<p>请注意，这里通过设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_QEMU_EXTRA_FLAGS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_QEMU_EXTRA_FLAGS</span></code></a> 将 QEMU 的串行控制台端口重定向到 <code class="docutils literal notranslate"><span class="pre">localhost</span></code> 的 TCP 端口 <code class="docutils literal notranslate"><span class="pre">5678</span></code>，等待后续步骤中通过 GDB 的 <code class="docutils literal notranslate"><span class="pre">remote</span></code> 命令发起的连接。</p>
+</li>
+<li><p>在第二个终端中启动 GDB：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&lt;SDK<span class="w"> </span>install<span class="w"> </span>directory&gt;/x86_64-zephyr-elf/bin/x86_64-zephyr-elf-gdb
+</pre></div>
+</div>
+<ol class="arabic">
+<li><p>向 GDB 指定构建生成的 ELF 文件的路径：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) symbol-file &lt;build directory&gt;/zephyr/zephyr.elf
+</pre></div>
+</div>
+<p>GDB 的响应：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Reading symbols from &lt;build directory&gt;/zephyr/zephyr.elf...
+</pre></div>
+</div>
+</li>
+<li><p>让 GDB 连接到 Zephyr gdbstub 串口后端。此前已通过 QEMU 的 <code class="docutils literal notranslate"><span class="pre">-serial</span></code> 选项将串口重定向到 TCP 端口，使该后端能够作为服务器接受连接。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) target remote localhost:5678
+</pre></div>
+</div>
+<p>GDB 的响应：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Remote debugging using localhost:5678
+arch_gdb_init () at &lt;ZEPHYR_BASE&gt;/arch/x86/core/ia32/gdbstub.c:252
+252     }
+</pre></div>
+</div>
+<p>GDB 还会显示代码暂停执行的位置。本例中，代码暂停在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/arch/x86/core/ia32/gdbstub.c">arch/x86/core/ia32/gdbstub.c</a> 的第 252 行。</p>
+</li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">bt</span></code> 或 <code class="docutils literal notranslate"><span class="pre">backtrace</span></code> 命令显示栈帧回溯信息。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) bt
+#0  arch_gdb_init () at &lt;ZEPHYR_BASE&gt;/arch/x86/core/ia32/gdbstub.c:252
+#1  0x00104140 in gdb_init () at &lt;ZEPHYR_BASE&gt;/zephyr/subsys/debug/gdbstub.c:852
+#2  0x00109c13 in z_sys_init_run_level (level=INIT_LEVEL_PRE_KERNEL_2) at &lt;ZEPHYR_BASE&gt;/kernel/init.c:360
+#3  0x00109e73 in z_cstart () at &lt;ZEPHYR_BASE&gt;/kernel/init.c:630
+#4  0x00104422 in z_prep_c (arg=0x1245bc &lt;x86_cpu_boot_arg&gt;) at &lt;ZEPHYR_BASE&gt;/arch/x86/core/prep_c.c:80
+#5  0x001000c9 in __csSet () at &lt;ZEPHYR_BASE&gt;/arch/x86/core/ia32/crt0.S:290
+#6  0x001245bc in uart_dev ()
+#7  0x00134988 in z_interrupt_stacks ()
+#8  0x00000000 in ?? ()
+</pre></div>
+</div>
+</li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">list</span></code> 命令显示程序暂停执行处及其附近的源代码。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) list
+247             __asm__ volatile ("int3");
+248
+249     #ifdef CONFIG_GDBSTUB_TRACE
+250             printk("gdbstub:%s GDB is connected\n", __func__);
+251     #endif
+252     }
+253
+254     /* Hook current IDT. */
+255     _EXCEPTION_CONNECT_NOCODE(z_gdb_debug_isr, IV_DEBUG, 3);
+256     _EXCEPTION_CONNECT_NOCODE(z_gdb_break_isr, IV_BREAKPOINT, 3);
+</pre></div>
+</div>
+</li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">s</span></code> 或 <code class="docutils literal notranslate"><span class="pre">step</span></code> 命令单步执行程序，直到进入另一行源代码。此时，程序已执行完 <a class="reference internal" href="../../hardware/porting/arch.html#c.arch_gdb_init" title="arch_gdb_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_init()</span></code></a> 并在 <code class="xref c c-func docutils literal notranslate"><span class="pre">gdb_init()</span></code> 中继续执行。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) s
+gdb_init () at &lt;ZEPHYR_BASE&gt;/subsys/debug/gdbstub.c:857
+857     return 0;
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) list
+852             arch_gdb_init();
+853
+854     #ifdef CONFIG_GDBSTUB_TRACE
+855             printk("gdbstub:%s exit\n", __func__);
+856     #endif
+857             return 0;
+858     }
+859
+860     #ifdef CONFIG_XTENSA
+861     /*
+</pre></div>
+</div>
+</li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">br</span></code> 或 <code class="docutils literal notranslate"><span class="pre">break</span></code> 命令设置断点。本例在 <code class="xref c c-func docutils literal notranslate"><span class="pre">main()</span></code> 处设置断点，然后使用 <code class="docutils literal notranslate"><span class="pre">c</span></code>（<code class="docutils literal notranslate"><span class="pre">continue</span></code>）命令让程序继续执行，无需人工干预。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) break main
+Breakpoint 1 at 0x10064d: file &lt;ZEPHYR_BASE&gt;/tests/subsys/debug/gdbstub/src/main.c, line 27.
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) continue
+Continuing.
+</pre></div>
+</div>
+<p>程序执行到 <code class="xref c c-func docutils literal notranslate"><span class="pre">main()</span></code> 时将暂停，GDB 提示符会重新出现。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Breakpoint 1, main () at &lt;ZEPHYR_BASE&gt;/tests/subsys/debug/gdbstub/src/main.c:27
+27              printk("%s():enter\n", __func__);
+</pre></div>
+</div>
+<p>此时，GDB 正在 <code class="xref c c-func docutils literal notranslate"><span class="pre">main()</span></code> 的起始位置等待命令：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) list
+22
+23      int main(void)
+24      {
+25              int ret;
+26
+27              printk("%s():enter\n", __func__);
+28              ret = test();
+29              printk("ret=%d\n", ret);
+30              return 0;
+31      }
+</pre></div>
+</div>
+</li>
+<li><p>可以使用 <code class="docutils literal notranslate"><span class="pre">p</span></code> 或 <code class="docutils literal notranslate"><span class="pre">print</span></code> 命令查看 <code class="docutils literal notranslate"><span class="pre">ret</span></code> 的值。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) p ret
+$1 = 1273788
+</pre></div>
+</div>
+<p>由于 <code class="docutils literal notranslate"><span class="pre">ret</span></code> 尚未初始化，其值不确定。</p>
+</li>
+<li><p>如果此时使用单步执行命令（<code class="docutils literal notranslate"><span class="pre">s</span></code> 或 <code class="docutils literal notranslate"><span class="pre">step</span></code>），程序将继续执行，跳过 <code class="xref c c-func docutils literal notranslate"><span class="pre">test()</span></code> 的内部代码。要查看 <code class="xref c c-func docutils literal notranslate"><span class="pre">test()</span></code> 内部代码的执行过程，可以在 <code class="xref c c-func docutils literal notranslate"><span class="pre">test()</span></code> 处设置断点，也可以直接使用 <code class="docutils literal notranslate"><span class="pre">si</span></code>（<code class="docutils literal notranslate"><span class="pre">stepi</span></code>）执行一条机器指令，这样也会进入该函数。使用 GDB 的 <code class="docutils literal notranslate"><span class="pre">finish</span></code> 命令可让程序继续执行，直到函数返回，无需人工干预。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) finish
+Run till exit from #0  test () at &lt;ZEPHYR_BASE&gt;/tests/subsys/debug/gdbstub/src/main.c:17
+0x00100667 in main () at &lt;ZEPHYR_BASE&gt;/tests/subsys/debug/gdbstub/src/main.c:28
+28              ret = test();
+Value returned is $2 = 30
+</pre></div>
+</div>
+</li>
+<li><p>再次查看 <code class="docutils literal notranslate"><span class="pre">ret</span></code> 的值，此时它应为 <code class="xref c c-func docutils literal notranslate"><span class="pre">test()</span></code> 的返回值。有时需要再执行一次 <code class="docutils literal notranslate"><span class="pre">step</span></code> 才能完成赋值，本例就是如此。这是因为赋值代码在函数返回后才执行。工具链生成的赋值代码是机器指令，在对应的 C 源文件中看不到这些指令。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(gdb) p ret
+$3 = 1273788
+(gdb) step
+29              printk("ret=%d\n", ret);
+(gdb) p ret
+$4 = 30
+</pre></div>
+</div>
+</li>
+<li><p>如果此时执行 <code class="docutils literal notranslate"><span class="pre">continue</span></code>，程序将一直运行，因为没有其他断点能让程序再次暂停。由于 Zephyr gdbstub 尚不支持此功能，目前无法在 GDB 中通过 <kbd class="kbd compound docutils literal notranslate"><kbd class="kbd docutils literal notranslate">Ctrl</kbd>-<kbd class="kbd docutils literal notranslate">C</kbd></kbd> 中断程序执行。请切换到运行 Zephyr 镜像的 QEMU 所在的第一个控制台，使用 <kbd class="kbd compound docutils literal notranslate"><kbd class="kbd docutils literal notranslate">Ctrl</kbd>+<kbd class="kbd docutils literal notranslate">a</kbd> <kbd class="kbd docutils literal notranslate">x</kbd></kbd> 手动停止 QEMU。使用 Twister 执行同一测试时，Twister 会自动停止 QEMU 实例。</p></li>
+</ol>
+</li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

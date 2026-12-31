@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>连接实现 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/connectivity/networking/conn_mgr/implementation.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="LoRa 和 LoRaWAN" href="../../lora_lorawan/index.html" />
+    <link rel="prev" title="概述" href="main.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/connectivity/networking/conn_mgr/implementation.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/connectivity/networking/conn_mgr/implementation"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">连接功能</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../bluetooth/index.html">Bluetooth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../canbus/index.html">控制器局域网（CAN）总线协议</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">网络</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../overview.html">概述</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../net-stack-architecture.html">网络协议栈架构</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../net_config_guide.html">网络配置指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../networking_with_host.html">与主机系统联网</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../network_monitoring.html">监控网络流量</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/index.html">网络 API</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">连接管理器</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="main.html">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="main.html#connectivity-monitoring">连接监控</a></li>
+<li class="toctree-l4"><a class="reference internal" href="main.html#connectivity-control">连接控制</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">连接实现</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usb/index.html">USB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">连接功能</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">网络</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">连接管理器</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>连接实现</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/connectivity/networking/conn_mgr/implementation.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/connectivity/networking/conn_mgr/implementation.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20connectivity/networking/conn_mgr/implementation&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60connectivity/networking/conn_mgr/implementation%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="connectivity-implementations">
+<span id="conn-mgr-impl"></span><h1>连接实现<a class="headerlink" href="#connectivity-implementations" title="Link to this heading"></a></h1>
+<section id="overview">
+<span id="conn-mgr-impl-overview"></span><h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>连接实现是针对特定技术的模块，使特定的 Zephyr 网络接口能够支持 <a class="reference internal" href="main.html#conn-mgr-control"><span class="std std-ref">连接控制</span></a>。这些模块负责将通用的 <a class="reference internal" href="main.html#conn-mgr-control-api"><span class="std std-ref">连接控制 API</span></a> 调用转换为特定于硬件的操作，还负责实现标准化的 <a class="reference internal" href="main.html#conn-mgr-control-persistence-timeouts"><span class="std std-ref">连接保持和超时</span></a> 行为。</p>
+<p>有关如何编写符合规范的连接实现，详见 <a class="reference internal" href="#conn-mgr-impl-guidelines"><span class="std std-ref">实现指南</span></a>。</p>
+</section>
+<section id="architecture">
+<span id="conn-mgr-impl-architecture"></span><h2>架构<a class="headerlink" href="#architecture" title="Link to this heading"></a></h2>
+<p>通过 <a class="reference internal" href="#conn-mgr-impl-api"><span class="std std-ref">实现 API</span></a>，可以在构建时使用 <a class="reference internal" href="#c.CONN_MGR_CONN_DEFINE" title="CONN_MGR_CONN_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_CONN_DEFINE</span></code></a> 来 <a class="reference internal" href="#conn-mgr-impl-defining"><span class="std std-ref">定义</span></a> 连接实现。</p>
+<p>这会创建一个 <a class="reference internal" href="#c.conn_mgr_conn_impl" title="conn_mgr_conn_impl"><code class="xref c c-struct docutils literal notranslate"><span class="pre">conn_mgr_conn_impl</span></code></a> 结构体的静态实例，该实例保存对传入的 <a class="reference internal" href="#c.conn_mgr_conn_api" title="conn_mgr_conn_api"><code class="xref c c-struct docutils literal notranslate"><span class="pre">conn_mgr_conn_api</span></code></a> 结构体的引用（应在该结构体中填入实现所需的回调函数）。</p>
+<p>定义后，即可按名称引用连接实现，并使用 <a class="reference internal" href="#c.CONN_MGR_BIND_CONN" title="CONN_MGR_BIND_CONN"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_BIND_CONN</span></code></a> 将其绑定到任意尚未绑定的网络接口。注意避免将两个连接实现绑定到同一网络接口。</p>
+<p>网络接口绑定后，即可对其调用 <a class="reference internal" href="main.html#conn-mgr-control-api"><span class="std std-ref">连接控制 API</span></a> 函数。这些调用会转换为对 <a class="reference internal" href="#c.conn_mgr_conn_api" title="conn_mgr_conn_api"><code class="xref c c-struct docutils literal notranslate"><span class="pre">conn_mgr_conn_api</span></code></a> 中相应实现函数的调用。</p>
+<p>绑定网络接口不会直接修改其 <a class="reference internal" href="../api/net_if.html#c.net_if" title="net_if"><code class="xref c c-struct docutils literal notranslate"><span class="pre">接口结构体</span></code></a>。</p>
+<p>绑定时会创建一个 <a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><code class="xref c c-struct docutils literal notranslate"><span class="pre">conn_mgr_conn_binding</span></code></a> 实例，并将其追加到内部的 <a class="reference internal" href="../../../kernel/iterable_sections/index.html#iterable-sections-api"><span class="std std-ref">可迭代段</span></a> 中。</p>
+<p>该绑定结构体包含对已绑定网络接口及其连接实现的引用，以及一个指向该接口专属 <a class="reference internal" href="#conn-mgr-impl-ctx"><span class="std std-ref">上下文指针</span></a> 的指针。</p>
+<p>随后可遍历此可迭代段，查找指定网络接口是否绑定了连接实现，以及绑定的是哪个实现。<a class="reference internal" href="main.html#conn-mgr-control-api"><span class="std std-ref">连接控制 API</span></a> 中的大多数函数都使用这一查找过程。由于查找开销相对较高，应尽量减少对这些函数的调用。</p>
+<p>同一个连接实现可以绑定到多个网络接口。详见 <a class="reference internal" href="#conn-mgr-impl-guidelines-no-instancing"><span class="std std-ref">不要为连接实现创建多个实例</span></a>。</p>
+<figure class="align-center align-default" id="id1">
+<span id="conn-mgr-integration-diagram-detailed"></span><img alt="连接管理器与 Zephyr 及应用程序集成的详细示意图。" src="../../../_images/integration_diagram_detailed.svg" />
+<figcaption>
+<p><span class="caption-text">连接管理器与 Zephyr 及应用程序集成的详细示意图。</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+<div class="legend">
+<p>简化版请参见 <a class="reference internal" href="main.html#conn-mgr-integration-diagram-simple"><span class="std std-ref">此处</span></a>。</p>
+</div>
+</figcaption>
+</figure>
+</section>
+<section id="context-pointer">
+<span id="conn-mgr-impl-ctx"></span><h2>上下文指针<a class="headerlink" href="#context-pointer" title="Link to this heading"></a></h2>
+<p>由于多个 Zephyr 网络接口可以共享同一个连接实现，每个绑定都会实例化一个专属的上下文容器（<a class="reference internal" href="#conn-mgr-impl-declaring"><span class="std std-ref">类型可配置</span></a>）。每个绑定在实例化时都会保存对该容器的引用，连接实现可通过此引用访问各网络接口的状态信息。</p>
+<p>另请参见 <a class="reference internal" href="#conn-mgr-impl-guidelines-binding-access"><span class="std std-ref">访问绑定前必须先加锁</span></a> 和 <a class="reference internal" href="#conn-mgr-impl-guidelines-no-instancing"><span class="std std-ref">不要为连接实现创建多个实例</span></a>。</p>
+</section>
+<section id="defining-an-implementation">
+<span id="conn-mgr-impl-defining"></span><h2>定义连接实现<a class="headerlink" href="#defining-an-implementation" title="Link to this heading"></a></h2>
+<p>可按如下方式定义连接实现：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Create the API implementation functions */</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">my_connect_impl</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">conn_mgr_conn_binding</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">binding</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* Cause your underlying technology to associate */</span>
+<span class="p">}</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">my_disconnect_impl</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">conn_mgr_conn_binding</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">binding</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* Cause your underlying technology to disassociate */</span>
+<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">my_init_impl</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">conn_mgr_conn_binding</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">binding</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* Perform any required initialization for your underlying technology */</span>
+<span class="p">}</span>
+
+<span class="cm">/* Declare the API struct */</span>
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">conn_mgr_conn_api</span><span class="w"> </span><span class="n">my_impl_api</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">connect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_connect_impl</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">disconnect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_disconnect_impl</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">init</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_init_impl</span><span class="p">,</span>
+<span class="w">        </span><span class="cm">/* ... so on */</span>
+<span class="p">};</span>
+
+<span class="cm">/* Define the implementation (named MY_CONNECTIVITY_IMPL) */</span>
+<span class="n">CONN_MGR_CONN_DEFINE</span><span class="p">(</span><span class="n">MY_CONNECTIVITY_IMPL</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_impl_api</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>还必须 <a class="reference internal" href="#conn-mgr-impl-declaring-ctx"><span class="std std-ref">声明上下文指针类型</span></a>，上述定义才能生效。</p>
+</div>
+</section>
+<section id="declaring-an-implementation-publicly">
+<span id="conn-mgr-impl-declaring"></span><h2>公开声明连接实现<a class="headerlink" href="#declaring-an-implementation-publicly" title="Link to this heading"></a></h2>
+<p>定义连接实现后，可在头文件中按如下方式声明，使其他编译单元也能使用该实现：</p>
+<div class="literal-block-wrapper docutils container" id="id2">
+<div class="code-block-caption"><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">my_connectivity_header.h</span></code></span><a class="headerlink" href="#id2" title="Link to this code"></a></div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">CONN_MGR_CONN_DECLARE_PUBLIC</span><span class="p">(</span><span class="n">MY_CONNECTIVITY_IMPL</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<p>所有需要引用该实现的编译单元都必须包含此声明所在的头文件。</p>
+</section>
+<section id="declaring-a-context-type">
+<span id="conn-mgr-impl-declaring-ctx"></span><h2>声明上下文类型<a class="headerlink" href="#declaring-a-context-type" title="Link to this heading"></a></h2>
+<p>要使 <a class="reference internal" href="#c.CONN_MGR_CONN_DEFINE" title="CONN_MGR_CONN_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_CONN_DEFINE</span></code></a> 生效，必须声明相应的上下文指针类型。这是因为每个连接绑定都包含一个 <a class="reference internal" href="#conn-mgr-impl-ctx"><span class="std std-ref">上下文指针</span></a>，其类型为该绑定关联的上下文指针类型。</p>
+<p>如果使用 <a class="reference internal" href="#c.CONN_MGR_CONN_DECLARE_PUBLIC" title="CONN_MGR_CONN_DECLARE_PUBLIC"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_CONN_DECLARE_PUBLIC</span></code></a>，请在声明连接实现的同时声明此类型：</p>
+<div class="literal-block-wrapper docutils container" id="id3">
+<div class="code-block-caption"><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">my_connectivity_impl.h</span></code></span><a class="headerlink" href="#id3" title="Link to this code"></a></div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_CONNECTIVITY_IMPL_CTX_TYPE struct my_context_type *</span>
+<span class="n">CONN_MGR_CONN_DECLARE_PUBLIC</span><span class="p">(</span><span class="n">MY_CONNECTIVITY_IMPL</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<p>然后，确保在调用 <a class="reference internal" href="#c.CONN_MGR_CONN_DEFINE" title="CONN_MGR_CONN_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_CONN_DEFINE</span></code></a> 之前包含该头文件：</p>
+<div class="literal-block-wrapper docutils container" id="id4">
+<div class="code-block-caption"><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">my_connectivity_impl.c</span></code></span><a class="headerlink" href="#id4" title="Link to this code"></a></div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"my_connectivity_impl.h"</span>
+
+<span class="n">CONN_MGR_CONN_DEFINE</span><span class="p">(</span><span class="n">MY_CONNECTIVITY_IMPL</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_impl_api</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<p>否则，只需紧接在调用 <a class="reference internal" href="#c.CONN_MGR_CONN_DEFINE" title="CONN_MGR_CONN_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_CONN_DEFINE</span></code></a> 之前声明上下文指针类型即可：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_CONNECTIVITY_IMPL_CTX_TYPE struct my_context_type *</span>
+<span class="n">CONN_MGR_CONN_DEFINE</span><span class="p">(</span><span class="n">MY_CONNECTIVITY_IMPL</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_impl_api</span><span class="p">);</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>命名很重要。上下文指针类型的名称必须由连接实现声明中使用的名称加上 <code class="docutils literal notranslate"><span class="pre">_CTX_TYPE</span></code> 后缀组成。</p>
+<p>在上例中，由于连接实现名为 <code class="docutils literal notranslate"><span class="pre">MY_CONNECTIVITY_IMPL</span></code>，因此上下文类型名为 <code class="docutils literal notranslate"><span class="pre">MY_CONNECTIVITY_IMPL_CTX_TYPE</span></code>。</p>
+</div>
+<p>如果连接实现不需要上下文指针，只需将该类型声明为 void：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_CONNECTIVITY_IMPL_CTX_TYPE void *</span>
+</pre></div>
+</div>
+</section>
+<section id="binding-an-iface-to-an-implementation">
+<span id="conn-mgr-impl-binding"></span><h2>将网络接口绑定到连接实现<a class="headerlink" href="#binding-an-iface-to-an-implementation" title="Link to this heading"></a></h2>
+<p>在网络接口的设备定义之后，可在任意位置调用 <a class="reference internal" href="#c.CONN_MGR_BIND_CONN" title="CONN_MGR_BIND_CONN"><code class="xref c c-macro docutils literal notranslate"><span class="pre">CONN_MGR_BIND_CONN</span></code></a>，将已定义的连接实现绑定到该网络接口：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Define an iface */</span>
+<span class="n">NET_DEVICE_INIT</span><span class="p">(</span><span class="n">my_iface</span><span class="p">,</span>
+<span class="w">        </span><span class="cm">/* ... the specifics here don't matter ... */</span>
+<span class="p">);</span>
+
+<span class="cm">/* Now bind MY_CONNECTIVITY_IMPL to that iface --</span>
+<span class="cm"> * the name used should match with the above</span>
+<span class="cm"> */</span>
+<span class="n">CONN_MGR_BIND_CONN</span><span class="p">(</span><span class="n">my_iface</span><span class="p">,</span><span class="w"> </span><span class="n">MY_CONNECTIVITY_IMPL</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="connectivity-implementation-guidelines">
+<span id="conn-mgr-impl-guidelines"></span><h2>连接实现指南<a class="headerlink" href="#connectivity-implementation-guidelines" title="Link to this heading"></a></h2>
+<p>连接管理器将许多行为和功能交由各连接实现分别实现，而非集中实现所有功能。</p>
+<p>这种方式使连接管理器保持精简，同时允许各连接实现自行选择最合适的方式来实现这些行为。不过，这种方式的前提是所有连接实现都能严格按要求实现所承担的功能。</p>
+<p>为确保所有连接实现的行为保持一致，编写自己的实现时请遵循以下准则：</p>
+<section id="completely-implement-timeout-and-persistence">
+<span id="conn-mgr-impl-guidelines-timeout-persistence"></span><h3><em>完整实现超时和持久连接功能</em><a class="headerlink" href="#completely-implement-timeout-and-persistence" title="Link to this heading"></a></h3>
+<p>所有连接实现都必须完整支持 <a class="reference internal" href="main.html#conn-mgr-control-persistence-timeouts"><span class="std std-ref">超时和持久连接</span></a>，以便用户可以启用或禁用这些功能，而不受底层技术固有行为的影响。换言之，无论底层技术的实际行为如何，你的实现都必须确保最终用户观察到的行为与 <a class="reference internal" href="main.html#conn-mgr-control-persistence-timeouts"><span class="std std-ref">超时与连接持久性</span></a> 一节中的规定完全一致。</p>
+<p>有关实现超时和持久连接功能的技术细节，请参阅 <a class="reference internal" href="#conn-mgr-impl-timeout-persistence"><span class="std std-ref">实现连接超时和持久连接</span></a>。</p>
+</section>
+<section id="conform-to-api-specifications">
+<span id="conn-mgr-impl-guidelines-conformity"></span><h3><em>遵循 API 规范</em><a class="headerlink" href="#conform-to-api-specifications" title="Link to this heading"></a></h3>
+<p>你实现的每个 <a class="reference internal" href="#c.conn_mgr_conn_api" title="conn_mgr_conn_api"><code class="xref c c-struct docutils literal notranslate"><span class="pre">连接实现</span> <span class="pre">API</span> <span class="pre">函数</span></code></a> 的行为都应符合相应连接控制 API 函数的说明。</p>
+<p>例如，你对 <a class="reference internal" href="#c.conn_mgr_conn_api.connect" title="conn_mgr_conn_api.connect"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.connect</span></code></a> 的实现应符合 <a class="reference internal" href="main.html#c.conn_mgr_if_connect" title="conn_mgr_if_connect"><code class="xref c c-func docutils literal notranslate"><span class="pre">conn_mgr_if_connect()</span></code></a> 所描述的行为。</p>
+</section>
+<section id="allow-connectivity-pre-configuration">
+<span id="conn-mgr-impl-guidelines-preconfig"></span><h3><em>允许预先配置连接参数</em><a class="headerlink" href="#allow-connectivity-pre-configuration" title="Link to this heading"></a></h3>
+<p>连接实现应提供相应机制，允许应用程序在调用 <a class="reference internal" href="main.html#c.conn_mgr_if_connect" title="conn_mgr_if_connect"><code class="xref c c-func docutils literal notranslate"><span class="pre">conn_mgr_if_connect()</span></code></a> 之前预先配置所有必要的连接参数（例如网络 SSID 或 PSK，如适用）。应用程序应无需在调用 <a class="reference internal" href="main.html#c.conn_mgr_if_connect" title="conn_mgr_if_connect"><code class="xref c c-func docutils literal notranslate"><span class="pre">conn_mgr_if_connect()</span></code></a> 时或调用后提供这些信息，但连接实现 <a class="reference internal" href="#conn-mgr-impl-guidelines-await-config"><span class="std std-ref">应在未提供这些信息时等待其就绪</span></a>。</p>
+</section>
+<section id="await-valid-connectivity-configuration">
+<span id="conn-mgr-impl-guidelines-await-config"></span><h3><em>等待有效的连接配置</em><a class="headerlink" href="#await-valid-connectivity-configuration" title="Link to this heading"></a></h3>
+<p>如果应用程序预先配置的连接参数无效，或根本未配置连接参数，导致网络关联失败，则应将其视为网络故障。</p>
+<p>换言之，即使尚未配置有效的连接参数，连接实现也不应放弃连接尝试。</p>
+<p>连接实现应异步等待有效的连接参数配置完成，可以无限期等待，也可以等到所配置的 <a class="reference internal" href="main.html#conn-mgr-control-timeouts"><span class="std std-ref">连接超时时间</span></a> 到期。</p>
+</section>
+<section id="implement-iface-state-reporting">
+<span id="conn-mgr-impl-guidelines-iface-state-reporting"></span><h3><em>实现网络接口状态报告</em><a class="headerlink" href="#implement-iface-state-reporting" title="Link to this heading"></a></h3>
+<p>所有连接实现都必须及时更新所绑定的网络接口的状态。</p>
+<p>具体要求如下：</p>
+<ul class="simple">
+<li><p>在 <a class="reference internal" href="#c.conn_mgr_conn_api.init" title="conn_mgr_conn_api.init"><code class="xref c c-member docutils literal notranslate"><span class="pre">绑定初始化</span></code></a> 期间，将网络接口设为休眠状态、载波断开状态，或同时设置这两种状态。</p>
+<ul>
+<li><p>有关网络接口载波状态和休眠状态的详细信息，请参阅 <a class="reference internal" href="../api/net_if.html#net-if-interface-state-management"><span class="std std-ref">网络接口状态管理</span></a>。</p></li>
+</ul>
+</li>
+<li><p>更新休眠状态和载波状态，确保当且仅当关联完成且连接就绪时，网络接口处于非休眠且载波接通的状态。</p></li>
+<li><p>一旦检测到服务中断，立即将网络接口设为休眠状态或载波断开状态。</p>
+<ul>
+<li><p>对于服务经常间歇性中断的网络技术，可以设置较短的超时时间（独立于连接超时时间），待超时后再执行上述操作。</p></li>
+</ul>
+</li>
+<li><p>如果该技术还负责分配 IP 地址，请确保将这些 IP 地址 <a class="reference internal" href="../api/net_if.html#net-if-interface-ip-management"><span class="std std-ref">分配给网络接口</span></a>。</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>网络接口状态不一定需要由连接实现直接更新。</p>
+<p>例如：</p>
+<ul class="simple">
+<li><p>如果网络接口使用 <a class="reference internal" href="../api/dhcpv4.html#dhcpv4-interface"><span class="std std-ref">DHCP</span></a>，则连接实现无需分配 IP 地址。</p></li>
+<li><p>如果底层 <a class="reference internal" href="../api/net_l2.html#net-l2-interface"><span class="std std-ref">L2 实现</span></a> 已负责更新网络接口的休眠状态，则连接实现无需再更新该状态。</p></li>
+</ul>
+</div>
+</section>
+<section id="do-not-use-iface-state-as-implementation-state">
+<span id="conn-mgr-impl-guidelines-iface-state-writeonly"></span><h3><em>不要将网络接口状态用作连接实现的内部状态</em><a class="headerlink" href="#do-not-use-iface-state-as-implementation-state" title="Link to this heading"></a></h3>
+<p>其他线程可能在未获取绑定互斥锁的情况下访问 Zephyr 网络接口。因此，在连接实现的回调函数执行期间，Zephyr 网络接口的状态可能发生不可预测的变化。</p>
+<p>因此，不要根据网络接口状态决定连接实现的行为。</p>
+<p>应及时更新网络接口状态以反映网络可用性，但不要出于任何目的读取网络接口状态。</p>
+<p>如果需要跟踪休眠状态或 IP 地址分配情况，请在 <a class="reference internal" href="#conn-mgr-impl-ctx"><span class="std std-ref">上下文指针</span></a> 指向的上下文中使用独立的状态变量。</p>
+</section>
+<section id="remain-non-interferent">
+<span id="conn-mgr-impl-guidelines-non-interference"></span><h3><em>避免干扰应用程序</em><a class="headerlink" href="#remain-non-interferent" title="Link to this heading"></a></h3>
+<p>连接实现不应阻止应用程序直接调用相关网络技术的专用 API。</p>
+<p>换言之，应用程序应能直接使用底层技术，同时确保连接实现正常工作。</p>
+<p>如果确实需要例外处理，应将例外情况限制在特定的 API 调用中，并在文档中明确说明。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>连接实现必须保持正常工作，但如果应用程序尝试直接控制关联状态，则允许连接实现出现可能不符合预期的行为。</p>
+<p>例如，如果应用程序直接指示底层技术解除关联，则连接实现可以将其视为意外断开连接，并立即尝试重新关联。</p>
+</div>
+</section>
+<section id="remain-non-blocking">
+<span id="conn-mgr-impl-guidelines-non-blocking"></span><h3><em>保持非阻塞</em><a class="headerlink" href="#remain-non-blocking" title="Link to this heading"></a></h3>
+<p>连接实现的所有回调函数都应为非阻塞函数。</p>
+<p>例如，调用 <a class="reference internal" href="#c.conn_mgr_conn_api.connect" title="conn_mgr_conn_api.connect"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.connect</span></code></a> 时，应启动连接过程并立即返回。</p>
+<p>例外的是 <a class="reference internal" href="#c.conn_mgr_conn_api.init" title="conn_mgr_conn_api.init"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.init</span></code></a>，其实现允许阻塞。</p>
+<p>不过，请注意，在此回调中阻塞会延迟系统初始化，因此仍应考虑将耗时任务交给后台线程处理。</p>
+</section>
+<section id="make-api-immediately-ready">
+<span id="conn-mgr-impl-guidelines-immediate-api-readiness"></span><h3><em>确保 API 立即可用</em><a class="headerlink" href="#make-api-immediately-ready" title="Link to this heading"></a></h3>
+<p>连接实现必须在 <a class="reference internal" href="#c.conn_mgr_conn_api.init" title="conn_mgr_conn_api.init"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.init</span></code></a> 返回后立即能够接受 API 调用。</p>
+<p>例如，即使在 <a class="reference internal" href="#c.conn_mgr_conn_api.init" title="conn_mgr_conn_api.init"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.init</span></code></a> 返回后立即调用 <a class="reference internal" href="#c.conn_mgr_conn_api.connect" title="conn_mgr_conn_api.connect"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.connect</span></code></a>，也必须最终触发一次关联尝试。</p>
+<p>如果调用 <a class="reference internal" href="#c.conn_mgr_conn_api.init" title="conn_mgr_conn_api.init"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.init</span></code></a> 时底层技术无法立即准备好接受连接命令，则必须以非阻塞方式将对 <a class="reference internal" href="#c.conn_mgr_conn_api.connect" title="conn_mgr_conn_api.connect"><code class="xref c c-member docutils literal notranslate"><span class="pre">conn_mgr_conn_api.connect</span></code></a> 的调用加入队列，待底层技术就绪后再执行。</p>
+</section>
+<section id="do-not-store-state-information-outside-the-context-pointer">
+<span id="conn-mgr-impl-guidelines-context-pointer"></span><h3><em>不要在上下文指针指向的区域之外存储状态信息</em><a class="headerlink" href="#do-not-store-state-information-outside-the-context-pointer" title="Link to this heading"></a></h3>
+<p>连接管理器为每个绑定提供一个上下文指针。</p>
+<p>连接实现应将所有状态信息存储在此上下文指针指向的区域中。</p>
+<p>唯一的例外是设计为仅绑定到单个网络接口的连接实现。此类实现可以改用静态声明的状态变量。</p>
+<p>另请参阅 <a class="reference internal" href="#conn-mgr-impl-guidelines-no-instancing"><span class="std std-ref">不要为连接实现创建多个实例</span></a>。</p>
+</section>
+<section id="access-ifaces-only-through-binding-structs">
+<span id="conn-mgr-impl-guidelines-iface-access"></span><h3><em>仅通过绑定结构体访问网络接口</em><a class="headerlink" href="#access-ifaces-only-through-binding-structs" title="Link to this heading"></a></h3>
+<p>不要使用静态声明的网络接口，也不要从外部获取网络接口的引用。</p>
+<p>例如，不要假定绑定的网络接口就是默认网络接口，进而使用 <a class="reference internal" href="../api/net_if.html#c.net_if_get_default" title="net_if_get_default"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_if_get_default()</span></code></a>。</p>
+<p>应始终使用相应的 <a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><code class="xref c c-struct docutils literal notranslate"><span class="pre">绑定结构体</span></code></a> 提供的 <a class="reference internal" href="#c.conn_mgr_conn_binding.iface" title="conn_mgr_conn_binding.iface"><code class="xref c c-member docutils literal notranslate"><span class="pre">网络接口指针</span></code></a>。另请参阅 <a class="reference internal" href="#conn-mgr-impl-guidelines-binding-access"><span class="std std-ref">访问绑定前必须先加锁</span></a>。</p>
+</section>
+<section id="make-implementations-optional-at-compile-time">
+<span id="conn-mgr-impl-guidelines-bindings-optional"></span><h3><em>允许在编译时选择是否启用实现</em><a class="headerlink" href="#make-implementations-optional-at-compile-time" title="Link to this heading"></a></h3>
+<p>连接实现应提供一个 Kconfig 选项，用于启用或禁用该实现，同时不影响所绑定网络接口的可用性。</p>
+<p>换言之，应允许通过配置使构建产物包含连接管理器和原本会绑定到该实现的网络接口，但不包含该实现本身及其绑定。</p>
+</section>
+<section id="do-not-instance-implementations">
+<span id="conn-mgr-impl-guidelines-no-instancing"></span><h3><em>不要为连接实现创建多个实例</em><a class="headerlink" href="#do-not-instance-implementations" title="Link to this heading"></a></h3>
+<p>不要为每个待绑定的网络接口单独声明一个连接实现。</p>
+<p>应将同一个全局连接实现绑定到所有网络接口，并使用上下文指针存储各个网络接口的状态信息。</p>
+<p>另请参阅 <a class="reference internal" href="#conn-mgr-impl-guidelines-binding-access"><span class="std std-ref">访问绑定前必须先加锁</span></a> 和 <a class="reference internal" href="#conn-mgr-impl-guidelines-iface-access"><span class="std std-ref">仅通过绑定结构体访问网络接口</span></a>。</p>
+</section>
+<section id="do-not-access-bindings-without-locking-them">
+<span id="conn-mgr-impl-guidelines-binding-access"></span><h3><em>访问绑定前必须先加锁</em><a class="headerlink" href="#do-not-access-bindings-without-locking-them" title="Link to this heading"></a></h3>
+<p>多个线程可能随时访问和修改绑定，因此，如果未先 <a class="reference internal" href="#c.conn_mgr_binding_lock" title="conn_mgr_binding_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">对绑定加锁</span></code></a> 就修改或读取绑定，可能会导致不可预测的行为。</p>
+<p>此规则适用于绑定下的所有层级，包括 <a class="reference internal" href="#conn-mgr-impl-ctx"><span class="std std-ref">上下文容器</span></a> 中的所有内容。</p>
+<p>访问绑定完毕后，务必对其 <a class="reference internal" href="#c.conn_mgr_binding_unlock" title="conn_mgr_binding_unlock"><code class="xref c c-func docutils literal notranslate"><span class="pre">解锁</span></code></a>。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>如果所访问的资源本身是线程安全的，则可以考虑例外处理。</p>
+<p>不过，采用此例外做法时要谨慎。例如，同时访问多个线程安全的资源时，仍可能产生竞态条件。</p>
+<p>因此，无论所访问的资源本身是否线程安全，都建议始终对绑定加锁。</p>
+</div>
+</section>
+<section id="do-not-disable-built-in-features">
+<span id="conn-mgr-impl-guidelines-support-builtins"></span><h3><em>不要禁用内置功能</em><a class="headerlink" href="#do-not-disable-built-in-features" title="Link to this heading"></a></h3>
+<p>不要试图阻止使用内置功能（例如 <a class="reference internal" href="main.html#conn-mgr-control-persistence-timeouts"><span class="std std-ref">超时与连接持久性</span></a> 或 <a class="reference internal" href="main.html#conn-mgr-control-automations"><span class="std std-ref">自动化行为</span></a>）。</p>
+<p>所有连接实现都必须完全支持这些功能。实现不得试图强制某些功能始终处于启用或禁用状态。</p>
+</section>
+<section id="trigger-connectivity-control-events">
+<span id="conn-mgr-impl-guidelines-trigger-events"></span><h3><em>触发连接控制事件</em><a class="headerlink" href="#trigger-connectivity-control-events" title="Link to this heading"></a></h3>
+<p>连接管理器不会自动触发与连接控制相关的 <a class="reference internal" href="../api/net_mgmt.html#net-mgmt-interface"><span class="std std-ref">网络管理</span></a> 事件。</p>
+<p>连接实现必须自行触发这些事件。</p>
+<p>连接 <a class="reference internal" href="main.html#conn-mgr-control-timeouts"><span class="std std-ref">超时</span></a> 时，触发 <code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_EVENT_CONN_CMD_IF_TIMEOUT</span></code>。详情请参阅 <a class="reference internal" href="main.html#conn-mgr-control-events-timeout"><span class="std std-ref">超时</span></a>。</p>
+<p>发生致命（不可恢复的）连接错误时，触发 <a class="reference internal" href="main.html#c.NET_EVENT_CONN_IF_FATAL_ERROR" title="NET_EVENT_CONN_IF_FATAL_ERROR"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_EVENT_CONN_IF_FATAL_ERROR</span></code></a>。详情请参阅 <a class="reference internal" href="main.html#conn-mgr-control-events-fatal-error"><span class="std std-ref">致命错误</span></a>。</p>
+<p>有关如何触发网络管理事件的详细信息，请参阅 <a class="reference internal" href="../api/net_mgmt.html#net-mgmt-interface"><span class="std std-ref">网络管理</span></a>。</p>
+</section>
+</section>
+<section id="implementing-timeouts-and-persistence">
+<span id="conn-mgr-impl-timeout-persistence"></span><h2>实现连接超时和持久连接<a class="headerlink" href="#implementing-timeouts-and-persistence" title="Link to this heading"></a></h2>
+<p>首先，请参阅 <a class="reference internal" href="main.html#conn-mgr-control-persistence-timeouts"><span class="std std-ref">超时与连接持久性</span></a>，了解连接超时和持久连接的预期行为概述。</p>
+<p>无论底层连接技术的行为如何，连接实现都必须完全符合上述描述。</p>
+<p>有时，这意味着需要在连接实现中编写额外的逻辑来模拟某些行为。以下各节将讨论各种常见的边界情况、需要注意的细节及其处理方法。</p>
+<section id="inherently-persistent-technologies">
+<span id="conn-mgr-impl-tp-inherent-persistence"></span><h3><em>原生支持持久连接的技术</em><a class="headerlink" href="#inherently-persistent-technologies" title="Link to this heading"></a></h3>
+<p>如果底层技术在连接中断或连接失败后会自动尝试重新连接或重试连接，则当这些尝试与超时或持久连接设置冲突时，连接实现必须主动取消这些尝试。</p>
+<p>例如：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>如果底层技术在连接中断后会自动尝试重新连接，而该网络接口已禁用持久连接，则连接实现应立即取消此次重连尝试。</p></li>
+<li><p>如果网络接口的底层技术没有内置超时机制，则当连接尝试超时时，连接功能实现必须手动取消连接尝试，以模拟超时行为。</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="technologiess-that-give-up-on-connection-attempts">
+<span id="conn-mgr-impl-tp-inherent-nonpersistence"></span><h3><em>会放弃连接尝试的技术</em><a class="headerlink" href="#technologiess-that-give-up-on-connection-attempts" title="Link to this heading"></a></h3>
+<p>如果底层技术没有连接重试机制、会在用户配置的超时时间到期前放弃连接尝试，或者在连接断开后不会重新连接，则连接功能实现必须手动重新请求连接，以弥补这些行为差异。</p>
+<ul class="simple">
+<li><p>如果底层技术不支持连接持久性，则在启用连接持久性时，必须手动触发重连尝试。</p></li>
+<li><p>如果底层技术不支持超时机制，则在启用超时功能时，必须在超时后手动取消连接尝试。</p></li>
+<li><p>如果底层技术强制设置超时时间，且该时间短于连接管理器的超时时间，则必须在底层技术超时后手动触发新的连接尝试。</p></li>
+</ul>
+</section>
+<section id="technologies-with-association-retry">
+<span id="conn-mgr-impl-tp-assoc-retry"></span><h3><em>支持关联重试的技术</em><a class="headerlink" href="#technologies-with-association-retry" title="Link to this heading"></a></h3>
+<p>许多底层技术通常无法一次就成功关联网络。</p>
+<p>这些底层技术可能需要连续多次尝试关联，每次尝试之间通常会有短暂延迟。</p>
+<p>在这种情况下，连接功能实现应将这一系列连续的关联子尝试视为一次完整的连接尝试。</p>
+<p>例如，某次子尝试失败后，即使禁用了连接持久性，也不应阻止后续子尝试，因为这些子尝试都属于同一次连接尝试。另请参阅 <a class="reference internal" href="#conn-mgr-impl-tp-persistence-during-connect"><span class="std std-ref">连接尝试期间的持久性</span></a>。</p>
+<p>连续多次子尝试失败后，何时判定整个连接尝试失败，由各实现自行决定。</p>
+<p>如果连接尝试已超过此阈值，但配置的超时时间尚未到期，或者未设置超时时间，则应继续进行子尝试。</p>
+</section>
+<section id="persistence-during-connection-attempts">
+<span id="conn-mgr-impl-tp-persistence-during-connect"></span><h3><em>连接尝试期间的持久性</em><a class="headerlink" href="#persistence-during-connection-attempts" title="Link to this heading"></a></h3>
+<p>连接持久性不应影响连接尝试期间的任何实现行为。它仅应决定连接断开后是否自动触发连接尝试。</p>
+<p>是否重试连接应完全由配置的超时时间决定。</p>
+</section>
+</section>
+<section id="implementation-api">
+<span id="conn-mgr-impl-api"></span><h2>实现 API<a class="headerlink" href="#implementation-api" title="Link to this heading"></a></h2>
+<p>包含头文件 <code class="file docutils literal notranslate"><span class="pre">include/zephyr/net/conn_mgr_connectivity_impl.h</span></code> 即可使用这些 API。</p>
+<p>仅供连接功能实现使用。</p>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__conn__mgr__connectivity__impl"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Connection</span> <span class="pre">Manager</span> <span class="pre">Connectivity</span> <span class="pre">Implementation</span> <span class="pre">API</span></span></dt>
+<dd><p>Connection Manager Connectivity Implementation API. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.CONN_MGR_CONN_DEFINE">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga3c2b01efd38ecbb9fbb33ac0fc7c88f3"></span><span class="sig-name descname"><span class="n"><span class="pre">CONN_MGR_CONN_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">conn_id</span></span>, <span class="n"><span class="pre">conn_api</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.CONN_MGR_CONN_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define a conn_mgr connectivity implementation that can be bound to network devices. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>conn_id</strong> – The name of the new connectivity implementation </p></li>
+<li><p><strong>conn_api</strong> – A pointer to a <a class="reference internal" href="#structconn__mgr__conn__api"><span class="std std-ref">conn_mgr_conn_api</span></a> struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.CONN_MGR_CONN_DECLARE_PUBLIC">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga519cfa66e1a1f0b769ce2bf61a61887f"></span><span class="sig-name descname"><span class="n"><span class="pre">CONN_MGR_CONN_DECLARE_PUBLIC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">conn_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.CONN_MGR_CONN_DECLARE_PUBLIC" title="Link to this definition"></a><br /></dt>
+<dd><p>Helper macro to make a conn_mgr connectivity implementation publicly available. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.CONN_MGR_BIND_CONN_INST">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga1ac9fb870cd2d698451d896113b723d1"></span><span class="sig-name descname"><span class="n"><span class="pre">CONN_MGR_BIND_CONN_INST</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">dev_id</span></span>, <span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">conn_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.CONN_MGR_BIND_CONN_INST" title="Link to this definition"></a><br /></dt>
+<dd><p>Associate a connectivity implementation with an existing network device instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev_id</strong> – Network device id. </p></li>
+<li><p><strong>inst</strong> – Network device instance. </p></li>
+<li><p><strong>conn_id</strong> – Name of the connectivity implementation to associate. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.CONN_MGR_BIND_CONN">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga16633bf29ebac6850b8c511b33bd189f"></span><span class="sig-name descname"><span class="n"><span class="pre">CONN_MGR_BIND_CONN</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">dev_id</span></span>, <span class="n"><span class="pre">conn_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.CONN_MGR_BIND_CONN" title="Link to this definition"></a><br /></dt>
+<dd><p>Associate a connectivity implementation with an existing network device. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev_id</strong> – Network device id. </p></li>
+<li><p><strong>conn_id</strong> – Name of the connectivity implementation to associate. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.conn_mgr_if_get_binding">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga5fc0ba9d7bf365352e665d1c9a055889"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_if_get_binding</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../api/net_if.html#c.net_if" title="net_if"><span class="n"><span class="pre">net_if</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iface</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.conn_mgr_if_get_binding" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieves the conn_mgr binding struct for a provided iface if it exists. </p>
+<p>Bindings for connectivity implementations with missing API structs are ignored.</p>
+<p>For use only by connectivity implementations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iface</strong> – - bound network interface to obtain the binding struct for. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>struct conn_mgr_conn_binding* Pointer to the retrieved binding struct if it exists, NULL otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.conn_mgr_binding_lock">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga27be6dec40356facce7da18a31a2c12a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_binding_lock</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">binding</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.conn_mgr_binding_lock" title="Link to this definition"></a><br /></dt>
+<dd><p>Lock the passed-in binding, making it safe to access. </p>
+<p>Call this whenever accessing binding data, unless inside a <a class="reference internal" href="#structconn__mgr__conn__api"><span class="std std-ref">conn_mgr_conn_api</span></a> callback, where it is called automatically by conn_mgr.</p>
+<p>Reentrant.</p>
+<p>For use only by connectivity implementations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>binding</strong> – - Binding to lock </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.conn_mgr_binding_unlock">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga94a4930a6d7c4db4427dfdfad8f3c154"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_binding_unlock</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">binding</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.conn_mgr_binding_unlock" title="Link to this definition"></a><br /></dt>
+<dd><p>Unlocks the passed-in binding. </p>
+<p>Call this after any call to <a class="reference internal" href="#group__conn__mgr__connectivity__impl_1ga27be6dec40356facce7da18a31a2c12a"><span class="std std-ref">conn_mgr_binding_lock</span></a> once done accessing binding data.</p>
+<p>Reentrant.</p>
+<p>For use only by connectivity implementations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>binding</strong> – - Binding to unlock </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.conn_mgr_binding_set_flag">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga4f0f3244f48c5e0204faf8278c2bd94f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_binding_set_flag</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">binding</span></span>, <span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="main.html#c.conn_mgr_if_flag" title="conn_mgr_if_flag"><span class="n"><span class="pre">conn_mgr_if_flag</span></span></a><span class="w"> </span><span class="n"><span class="pre">flag</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.conn_mgr_binding_set_flag" title="Link to this definition"></a><br /></dt>
+<dd><p>Set the value of the specified connectivity flag for the provided binding. </p>
+<p>Can be used from any thread or callback without calling <a class="reference internal" href="#group__conn__mgr__connectivity__impl_1ga27be6dec40356facce7da18a31a2c12a"><span class="std std-ref">conn_mgr_binding_lock</span></a>.</p>
+<p>For use only by connectivity implementations</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>binding</strong> – The binding to check </p></li>
+<li><p><strong>flag</strong> – The flag to check </p></li>
+<li><p><strong>value</strong> – New value for the specified flag </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.conn_mgr_binding_get_flag">
+<span class="target" id="group__conn__mgr__connectivity__impl_1ga128931a6fabce79829af5aebecd59985"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_binding_get_flag</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">binding</span></span>, <span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="main.html#c.conn_mgr_if_flag" title="conn_mgr_if_flag"><span class="n"><span class="pre">conn_mgr_if_flag</span></span></a><span class="w"> </span><span class="n"><span class="pre">flag</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.conn_mgr_binding_get_flag" title="Link to this definition"></a><br /></dt>
+<dd><p>Check the value of the specified connectivity flag for the provided binding. </p>
+<p>Can be used from any thread or callback without calling <a class="reference internal" href="#group__conn__mgr__connectivity__impl_1ga27be6dec40356facce7da18a31a2c12a"><span class="std std-ref">conn_mgr_binding_lock</span></a>.</p>
+<p>For use only by connectivity implementations</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>binding</strong> – The binding to check </p></li>
+<li><p><strong>flag</strong> – The flag to check </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool The value of the specified flag </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_api">
+<span class="target" id="structconn__mgr__conn__api"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_conn_api</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_api" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;conn_mgr_connectivity_impl.h&gt;</em></div>
+<p>Connectivity Manager Connectivity API structure. </p>
+<p>Used to provide generic access to network association parameters and procedures </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_api.connect">
+<span class="target" id="structconn__mgr__conn__api_1a92064a4752f0c9621c5c6a745708a66e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">connect</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">binding</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.conn_mgr_conn_api.connect" title="Link to this definition"></a><br /></dt>
+<dd><p>When called, the connectivity implementation should start attempting to establish connectivity (association with a network) for the bound iface pointed to by if_conn-&gt;iface. </p>
+<p>Must be non-blocking.</p>
+<p>Called by <a class="reference internal" href="main.html#group__conn__mgr__connectivity_1ga575d367c95592fd9f4ead694ff94543f"><span class="std std-ref">conn_mgr_if_connect</span></a>. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_api.disconnect">
+<span class="target" id="structconn__mgr__conn__api_1aee0d0fc9ef3361c8859b69128a087ba5"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">disconnect</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">binding</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.conn_mgr_conn_api.disconnect" title="Link to this definition"></a><br /></dt>
+<dd><p>When called, the connectivity implementation should disconnect (disassociate), or stop any in-progress attempts to associate to a network, the bound iface pointed to by if_conn-&gt;iface. </p>
+<p>Must be non-blocking.</p>
+<p>Called by <a class="reference internal" href="main.html#group__conn__mgr__connectivity_1gada2b5271b3e5dbcab629e1538b3d8eb4"><span class="std std-ref">conn_mgr_if_disconnect</span></a>. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_api.init">
+<span class="target" id="structconn__mgr__conn__api_1ad2bb08d518e2f797002ca5257889a59e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">init</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">binding</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.conn_mgr_conn_api.init" title="Link to this definition"></a><br /></dt>
+<dd><p>Called once for each iface that has been bound to a connectivity implementation using this API. </p>
+<p>Connectivity implementations should use this callback to perform any required per-bound-iface initialization.</p>
+<p>Implementations may choose to gracefully handle invalid buffer lengths with partial writes, rather than raise errors, if deemed appropriate. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_api.set_opt">
+<span class="target" id="structconn__mgr__conn__api_1a5636cced185825bd6c6997b427fd6121"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">set_opt</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">binding</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">optname</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">optval</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">optlen</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.conn_mgr_conn_api.set_opt" title="Link to this definition"></a><br /></dt>
+<dd><p>Implementation callback for conn_mgr_if_set_opt. </p>
+<p>Used to set implementation-specific connectivity settings.</p>
+<p>Calls to conn_mgr_if_set_opt on an iface will result in calls to this callback with the <a class="reference internal" href="#structconn__mgr__conn__binding"><span class="std std-ref">conn_mgr_conn_binding</span></a> struct bound to that iface.</p>
+<p>It is up to the connectivity implementation to interpret optname. Options can be specific to the bound iface (pointed to by if_conn-&gt;iface), or can apply to the whole connectivity implementation.</p>
+<p>See the description of conn_mgr_if_set_opt for more details. set_opt implementations should conform to that description.</p>
+<p>Implementations may choose to gracefully handle invalid buffer lengths with partial reads, rather than raise errors, if deemed appropriate. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_api.get_opt">
+<span class="target" id="structconn__mgr__conn__api_1a15d4bd909af1a2d3348fdec822bca7b7"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">get_opt</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_binding" title="conn_mgr_conn_binding"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">binding</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">optname</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">optval</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">optlen</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.conn_mgr_conn_api.get_opt" title="Link to this definition"></a><br /></dt>
+<dd><p>Implementation callback for conn_mgr_if_get_opt. </p>
+<p>Used to retrieve implementation-specific connectivity settings.</p>
+<p>Calls to conn_mgr_if_get_opt on an iface will result in calls to this callback with the <a class="reference internal" href="#structconn__mgr__conn__binding"><span class="std std-ref">conn_mgr_conn_binding</span></a> struct bound to that iface.</p>
+<p>It is up to the connectivity implementation to interpret optname. Options can be specific to the bound iface (pointed to by if_conn-&gt;iface), or can apply to the whole connectivity implementation.</p>
+<p>See the description of conn_mgr_if_get_opt for more details. get_opt implementations should conform to that description. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_impl">
+<span class="target" id="structconn__mgr__conn__impl"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_conn_impl</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_impl" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;conn_mgr_connectivity_impl.h&gt;</em></div>
+<p>Connectivity Implementation struct. </p>
+<p>Declares a conn_mgr connectivity layer implementation with the provided API </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_impl.api">
+<span class="target" id="structconn__mgr__conn__impl_1a1229707a1b919659647412cb1eecd61b"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_api" title="conn_mgr_conn_api"><span class="n"><span class="pre">conn_mgr_conn_api</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">api</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_impl.api" title="Link to this definition"></a><br /></dt>
+<dd><p>The connectivity API used by the implementation. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_binding">
+<span class="target" id="structconn__mgr__conn__binding"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">conn_mgr_conn_binding</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_binding" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;conn_mgr_connectivity_impl.h&gt;</em></div>
+<p>Connectivity Manager network interface binding structure. </p>
+<p>Binds a conn_mgr connectivity implementation to an iface / network device. Stores per-iface state for the connectivity implementation. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-generic-connectivity-state">Generic connectivity state</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_binding.flags">
+<span class="target" id="structconn__mgr__conn__binding_1a9b842340ebe872f30935b8f7e75d3605"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_binding.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Connectivity flags. </p>
+<p>Public boolean state and configuration values supported by all bindings. See <a class="reference internal" href="main.html#group__conn__mgr__connectivity_1gaf10fb532a3dd07ec8c692a72643d0e3f"><span class="std std-ref">conn_mgr_if_flag</span></a> for options. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_binding.timeout">
+<span class="target" id="structconn__mgr__conn__binding_1a8474461cf7b00132441227aae07511ab"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timeout</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_binding.timeout" title="Link to this definition"></a><br /></dt>
+<dd><p>Timeout (seconds). </p>
+<p>Indicates to the connectivity implementation how long it should attempt to establish connectivity for during a connection attempt before giving up.</p>
+<p>The connectivity implementation should give up on establishing connectivity after this timeout, even if persistence is enabled.</p>
+<p>Set to <a class="reference internal" href="main.html#group__conn__mgr__connectivity_1ga605eee24f4419b5cd6a50a0272979da7"><span class="std std-ref">CONN_MGR_IF_NO_TIMEOUT</span></a> to indicate that no timeout should be used. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_binding.iface">
+<span class="target" id="structconn__mgr__conn__binding_1a59bd71867b19e002c310d85496833e8f"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../api/net_if.html#c.net_if" title="net_if"><span class="n"><span class="pre">net_if</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">iface</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_binding.iface" title="Link to this definition"></a><br /></dt>
+<dd><p>The network interface the connectivity implementation is bound to. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_binding.impl">
+<span class="target" id="structconn__mgr__conn__binding_1a288749353194206b8d8766f8f17aff48"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.conn_mgr_conn_impl" title="conn_mgr_conn_impl"><span class="n"><span class="pre">conn_mgr_conn_impl</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">impl</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_binding.impl" title="Link to this definition"></a><br /></dt>
+<dd><p>The connectivity implementation the network device is bound to. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.conn_mgr_conn_binding.ctx">
+<span class="target" id="structconn__mgr__conn__binding_1ad9102e2cf44b5940b21b1d160fea7611"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">ctx</span></span></span><a class="headerlink" href="#c.conn_mgr_conn_binding.ctx" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to private, per-iface connectivity context. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

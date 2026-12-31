@@ -1,0 +1,698 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>协议栈架构 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/connectivity/bluetooth/bluetooth-arch.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="LE 主机" href="bluetooth-le-host.html" />
+    <link rel="prev" title="在 Linux 上使用 AutoPTS" href="autopts/autopts-linux.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/connectivity/bluetooth/bluetooth-arch.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/connectivity/bluetooth/bluetooth-arch"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">服务</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">连接性</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../networking/index.html">网络</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">Bluetooth</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="features.html">支持的功能</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bluetooth-qual.html">资格认证</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">协议栈架构</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#overview">概述</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#bluetooth-le-layers">Bluetooth LE 协议分层</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#host-controller-interface">主机控制器接口</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#configurations">配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#build-types">构建类型</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#source-tree-layout">源码树布局</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="bluetooth-le-host.html">LE 主机</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/audio/bluetooth-le-audio-arch.html">LE Audio 协议栈</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/audio/bluetooth-le-audio-arch.html#le-audio-resources">LE Audio 资源</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bluetooth-ctlr-arch.html">LE 控制器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bluetooth-dev.html">应用程序开发</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/index.html">API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bluetooth-tools.html">工具</a></li>
+<li class="toctree-l4"><a class="reference internal" href="bluetooth-shell.html">Shell 命令行</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../usb/index.html">USB</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../canbus/index.html">控制器局域网（CAN）总线协议</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../messaging.html">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../observability.html">日志、跟踪与调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../storage/index.html">存储与配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../security.html">安全性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">连接性</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">Bluetooth</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>协议栈架构</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/connectivity/bluetooth/bluetooth-arch.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/connectivity/bluetooth/bluetooth-arch.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/connectivity/bluetooth/bluetooth-arch&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/connectivity/bluetooth/bluetooth-arch%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="stack-architecture">
+<span id="bluetooth-arch"></span><h1>协议栈架构<a class="headerlink" href="#stack-architecture" title="链接到此标题。"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="链接到此标题。"></a></h2>
+<p>本页介绍 Zephyr 的 Bluetooth 协议栈软件架构。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Zephyr 主要支持 Bluetooth Low Energy（LE），即 Bluetooth 规范的低功耗版本。Zephyr 还对 BR/EDR 主机的部分功能提供有限支持。</p>
+</div>
+<section id="bluetooth-le-layers">
+<span id="bluetooth-layers"></span><h3>Bluetooth LE 协议分层<a class="headerlink" href="#bluetooth-le-layers" title="链接到此标题。"></a></h3>
+<p>完整的 Bluetooth Low Energy 协议栈主要由以下 3 层组成：</p>
+<ul class="simple">
+<li><p><strong>主机（Host）</strong>：该层位于应用程序的正下方，由多种非实时网络协议和传输协议组成，使应用程序能够以符合标准且可互操作的方式与对端设备通信。</p></li>
+<li><p><strong>控制器（Controller）</strong>：控制器实现链路层（LE LL）。链路层是一种底层实时协议，与射频硬件配合，提供符合标准且可互操作的空中接口通信。链路层负责调度数据包的接收和发送、保证数据交付，并处理所有链路层控制流程。</p></li>
+<li><p><strong>射频硬件（Radio Hardware）</strong>：射频硬件实现所需的模拟和数字基带功能模块，使链路层固件能够在 2.4 GHz 频段收发数据。</p></li>
+</ul>
+</section>
+<section id="host-controller-interface">
+<span id="bluetooth-hci"></span><h3>主机控制器接口<a class="headerlink" href="#host-controller-interface" title="链接到此标题。"></a></h3>
+<p><a class="reference external" href="https://www.bluetooth.com/specifications/bluetooth-core-specification">Bluetooth Specification</a> 规定了主机与控制器通信时必须遵循的格式，称为主机控制器接口（HCI）协议。HCI 可通过 UART、SPI 或 USB 等多种物理传输接口实现。该协议定义了主机可向控制器发送的命令、预期返回的事件，以及需要通过空中接口传输的用户数据和协议数据的格式。HCI 确保不同的主机和控制器实现能够以标准方式通信，从而可以组合使用不同厂商的主机和控制器。</p>
+</section>
+<section id="configurations">
+<span id="bluetooth-configs"></span><h3>配置<a class="headerlink" href="#configurations" title="链接到此标题。"></a></h3>
+<p>协议的三个独立层和标准化接口使主机与控制器可以在不同平台上实现。常用的配置有以下两种：</p>
+<ul class="simple">
+<li><p><strong>单芯片配置</strong>：在此配置中，单个微控制器实现全部三个协议层和应用程序本身。这也称为片上系统（SoC）实现。在这种情况下，Bluetooth 主机与 Bluetooth 控制器通过函数调用和 RAM 中的队列直接通信。Bluetooth 规范未规定单芯片配置中 HCI 的实现方式，因此两者之间传递 HCI 命令、事件和数据的方式可由具体实现决定。由于所有功能都在单个 IC 上运行，此配置非常适合要求占用空间小、功耗尽可能低的应用程序和设计。</p></li>
+<li><p><strong>双芯片配置</strong>：此配置使用两个独立的 IC，一个运行应用程序和主机，另一个包含控制器和射频硬件。这有时也称为连接芯片配置。使用 Zephyr OS 作为控制器时，此配置可搭配更多种类的主机。由于 HCI 确保不同的主机与控制器实现之间能够互操作，当然也包括 Zephyr 自身的 Bluetooth 主机和控制器，因此 Zephyr 控制器的用户可以自由选择运行在任意平台上的主机。例如，主机可以是运行在任何支持 Linux 的处理器上的 Linux Bluetooth 主机协议栈（BlueZ）。主机处理器当然也可以运行 Zephyr 和 Zephyr OS Bluetooth 主机。反过来，也支持将运行 Zephyr 主机的 IC 与不运行 Zephyr 的外部控制器组合使用。</p></li>
+</ul>
+</section>
+<section id="build-types">
+<span id="bluetooth-build-types"></span><h3>构建类型<a class="headerlink" href="#build-types" title="链接到此标题。"></a></h3>
+<p>作为 RTOS，Zephyr 软件栈具有高度可配置性。特别是 Bluetooth 子系统，可在构建过程中以多种方式进行配置，仅包含所需的功能和协议层，从而减少 RAM 和 ROM 占用并降低功耗。以下简要列出了使用 Zephyr 项目代码库可生成的几种支持 Bluetooth 的构建：</p>
+<ul>
+<li><p><strong>仅控制器构建</strong>：将 Zephyr 构建为 Bluetooth 控制器时，构建内容包括链路层和一个专用应用程序。该应用程序取决于为 HCI 选择的物理传输接口：</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../../samples/bluetooth/hci_uart/README.html#bluetooth_hci_uart" title="通过 UART 向另一台设备或另一个 CPU 提供 Bluetooth 控制器功能。">HCI UART</a></p></li>
+<li><p><a class="reference internal" href="../../../samples/bluetooth/hci_usb/README.html#bluetooth_hci_usb" title="将 Zephyr 开发板用作 USB Bluetooth 适配器（兼容所有操作系统）。">HCI USB</a></p></li>
+<li><p><a class="reference internal" href="../../../samples/bluetooth/hci_spi/README.html#bluetooth_hci_spi" title="通过 SPI 向另一台设备或另一个 CPU 提供 Bluetooth 控制器功能。">HCI SPI</a></p></li>
+</ul>
+<p>该应用程序在 UART、SPI 或 USB 外设与控制器子系统之间起桥接作用，负责监听 HCI 命令、发送应用程序数据，并返回事件和接收到的数据。此类构建设置以下 Kconfig 选项值：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT_HCI"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT_HCI</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT_HCI_RAW"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT_HCI_RAW</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+</ul>
+<p>还需要启用控制器本身，通常只需确保已启用相应的 Devicetree 节点。</p>
+</li>
+<li><p><strong>仅主机构建</strong>：Zephyr OS 主机构建包含应用程序和 Bluetooth 主机，以及用于与外部控制器芯片通信的 HCI 驱动（UART 或 SPI）。此类构建设置以下 Kconfig 选项值：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT_HCI"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT_HCI</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+</ul>
+<p>此外，如果平台还支持本地控制器，则需要将其禁用，通常可通过禁用相应的 Devicetree 节点来实现。同时，还需启用其他 HCI 驱动对应的 Devicetree 节点，并确保 Devicetree 中的 <code class="docutils literal notranslate"><span class="pre">zephyr,bt-hci</span></code> chosen 属性指向该节点。</p>
+<p>除用于仅控制器构建的示例外，<code class="docutils literal notranslate"><span class="pre">samples/bluetooth</span></code> 中的所有示例均可构建为仅主机版本。</p>
+</li>
+<li><p><strong>组合构建</strong>：此类构建包含应用程序、主机和控制器，仅用于单芯片（SoC）配置。此类构建设置以下 Kconfig 选项值：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BT_HCI"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BT_HCI</span></code></a> <code class="docutils literal notranslate"><span class="pre">=y</span></code></p></li>
+</ul>
+<p>还需要启用控制器本身，通常只需确保已启用相应的 Devicetree 节点。</p>
+<p>除用于仅控制器构建的示例外，<code class="docutils literal notranslate"><span class="pre">samples/bluetooth</span></code> 中的所有示例均可构建为组合版本。</p>
+</li>
+</ul>
+<p>下图展示了使用 Zephyr 组合构建时的 SoC（单芯片）配置。在此构建中，Bluetooth 主机和控制器包含在烧录到芯片的同一个固件镜像中：</p>
+<figure class="align-center" id="id1">
+<img alt="单芯片上的 Bluetooth 组合构建" src="../../../_images/ble_cfg_single.svg" />
+<figcaption>
+<p><span class="caption-text">单芯片配置下的组合构建</span><a class="headerlink" href="#id1" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>采用连接芯片配置或双芯片配置时，主机和控制器有多种组合方式，下图展示了其中几种：</p>
+<figure class="align-center" id="id2">
+<img alt="Bluetooth 双芯片配置下的构建" src="../../../_images/ble_cfg_dual.svg" />
+<figcaption>
+<p><span class="caption-text">双芯片配置下的仅主机构建和仅控制器构建</span><a class="headerlink" href="#id2" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>使用 Zephyr 主机时（图左侧），必须采用不同配置构建两个 Zephyr OS 实例，生成两个独立的镜像，并分别烧录到两个芯片中。主机构建镜像包含应用程序、Bluetooth 主机和所选的 HCI 驱动（UART 或 SPI），而控制器构建则运行 <a class="reference internal" href="../../../samples/bluetooth/hci_uart/README.html#bluetooth_hci_uart" title="通过 UART 向另一台设备或另一个 CPU 提供 Bluetooth 控制器功能。">HCI UART</a> 或 <a class="reference internal" href="../../../samples/bluetooth/hci_spi/README.html#bluetooth_hci_spi" title="通过 SPI 向另一台设备或另一个 CPU 提供 Bluetooth 控制器功能。">HCI SPI</a> 应用程序，以提供访问 Bluetooth 控制器的接口。</p>
+<p>如图右侧所示，此配置并不局限于使用 Zephyr OS 主机。可以选用现有的众多 GNU/Linux 发行版之一，通过 UART 或 USB 将其连接到一个或多个 Zephyr OS 控制器构建实例。大多数 GNU/Linux 发行版都包含 Linux 自身的 Bluetooth 主机（BlueZ）。BlueZ 作为主机时支持同时使用多个控制器，适用于需要多个 Bluetooth 射频收发器同时工作并共享同一主机协议栈的应用程序。</p>
+</section>
+</section>
+<section id="source-tree-layout">
+<h2>源码树布局<a class="headerlink" href="#source-tree-layout" title="链接到此标题。"></a></h2>
+<p>协议栈在源码树中的划分如下：</p>
+<dl class="simple">
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/subsys/bluetooth/host">subsys/bluetooth/host</a></dt><dd><p><a class="reference internal" href="bluetooth-le-host.html#bluetooth-le-host"><span class="std std-ref">主机协议栈</span></a>。负责处理 HCI 命令和事件以及跟踪连接。L2CAP、ATT 和 SMP 等核心协议也在此处实现。</p>
+</dd>
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/subsys/bluetooth/controller">subsys/bluetooth/controller</a></dt><dd><p><a class="reference internal" href="bluetooth-ctlr-arch.html#bluetooth-ctlr-arch"><span class="std std-ref">Bluetooth LE 控制器</span></a> 的实现。实现控制器端的 HCI、链路层以及对射频收发器的访问。</p>
+</dd>
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/bluetooth/">include/zephyr/bluetooth/</a></dt><dd><p><a class="reference internal" href="api/index.html#bluetooth-api"><span class="std std-ref">公共 API</span></a> 头文件。应用程序需要包含这些头文件才能使用 Bluetooth 功能。</p>
+</dd>
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/drivers/bluetooth/">drivers/bluetooth/</a></dt><dd><p>HCI 传输驱动。每种 HCI 传输方式都需要各自的驱动。例如，两种常用的 UART 传输协议（3-Wire 和 5-Wire）各有自己的驱动。</p>
+</dd>
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/samples/bluetooth/">samples/bluetooth/</a></dt><dd><p><a class="reference internal" href="../../../samples/bluetooth/bluetooth.html#bluetooth"><span class="xref zephyr zephyr-code-sample-category">Bluetooth 示例代码</span></a>。这是入门 Bluetooth 应用程序开发的良好参考。</p>
+</dd>
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/tests/bluetooth/">tests/bluetooth/</a></dt><dd><p>测试应用程序。这些应用程序用于验证 Bluetooth 协议栈的功能，但未必是获取示例代码的最佳途径（建议参阅 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/samples/bluetooth">samples/bluetooth</a>）。</p>
+</dd>
+<dt><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/doc/services/connectivity/bluetooth/">doc/services/connectivity/bluetooth/</a></dt><dd><p>补充文档，例如 PICS 文档。</p>
+</dd>
+</dl>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

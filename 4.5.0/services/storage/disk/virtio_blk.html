@@ -1,0 +1,696 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VirtIO 块设备 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/storage/disk/virtio_blk.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="闪存环形缓冲区（FCB）" href="../fcb/fcb.html" />
+    <link rel="prev" title="NVMe" href="nvme.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/storage/disk/virtio_blk.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/storage/disk/virtio_blk"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../connectivity/index.html">连接性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../messaging.html">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../observability.html">日志、跟踪与调试</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">存储与配置</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="access.html">磁盘访问</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="access.html#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#initializing-disks">初始化磁盘</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#sd-card-support">SD 卡支持</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#emmc-device-support">eMMC 设备支持</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#emulated-block-device-on-flash-partition-support">在闪存分区上模拟块设备的支持</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="access.html#virtio-block-device-support">VirtIO 块设备支持</a><ul class="current">
+<li class="toctree-l5 current"><a class="current reference internal" href="#">VirtIO 块设备</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#driver-design">驱动设计</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#virtio-block-configuration">VirtIO 块设备配置</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#limitations">限制</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#disk-access-api-configuration-options">磁盘访问 API 配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#api-reference">API 参考</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#disk-driver-configuration-options">磁盘驱动配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="access.html#disk-driver-interface">磁盘驱动接口</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../fcb/fcb.html">闪存环形缓冲区（FCB）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../flash_map/flash_map.html">闪存映射表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nvmem/index.html">非易失性存储器（NVMEM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../nvs/nvs.html">非易失性存储（NVS）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../secure_storage/index.html">安全存储</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../stream/stream_flash.html">流式闪存写入</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../zms/zms.html">Zephyr 内存存储（ZMS）</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../security.html">安全性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">存储与配置</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="access.html">磁盘访问</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>VirtIO 块设备</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/storage/disk/virtio_blk.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/storage/disk/virtio_blk.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/storage/disk/virtio_blk&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/storage/disk/virtio_blk%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="virtio-block">
+<span id="disk-virtio-blk"></span><h1>VirtIO 块设备<a class="headerlink" href="#virtio-block" title="链接到此标题。"></a></h1>
+<p>VirtIO 是一种向客户机提供虚拟设备的标准化接口，通常用于 QEMU 等虚拟机监控器环境。<code class="docutils literal notranslate"><span class="pre">virtio,blk</span></code> 驱动将 VirtIO 块设备呈现为 Zephyr 磁盘，可通过 <a class="reference internal" href="access.html#disk-access-api"><span class="std std-ref">磁盘访问 API</span></a> 访问该磁盘，进而通过 <a class="reference internal" href="../file_system/index.html#file-system-api"><span class="std std-ref">文件系统 API</span></a> 访问它。</p>
+<p>该驱动不依赖于具体的传输方式，无需修改即可运行在 Zephyr 支持的两种 VirtIO 传输方式（PCI 和 MMIO）之上（参见 <a class="reference internal" href="../../../hardware/virtualization/virtio.html#virtio"><span class="std std-ref">VirtIO</span></a>）。每个已启用的 <code class="docutils literal notranslate"><span class="pre">virtio,blk</span></code> Devicetree 节点都会创建一个驱动实例。</p>
+<section id="driver-design">
+<h2>驱动设计<a class="headerlink" href="#driver-design" title="链接到此标题。"></a></h2>
+<p>该驱动位于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/drivers/disk/virtio_blk.c">drivers/disk/virtio_blk.c</a>，基于通用 VirtIO API 实现。<code class="docutils literal notranslate"><span class="pre">virtio,blk</span></code> 节点是 VirtIO 传输设备（<code class="docutils literal notranslate"><span class="pre">DT_INST_PARENT</span></code>）的子节点，因此同一套代码无需修改即可支持 PCI 或 MMIO 设备。</p>
+<section id="single-in-flight-request">
+<h3>单个在途请求<a class="headerlink" href="#single-in-flight-request" title="链接到此标题。"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">disk_access</span></code> 读写 API 采用同步阻塞方式。驱动还通过互斥锁将调用串行化，因此每个设备一次仅处理一个在途请求。驱动将单条描述符链添加到请求 virtqueue，通知设备，然后阻塞在信号量上，等待完成回调在中断上下文中释放该信号量。</p>
+<p>由于不支持请求流水线处理，整个 virtqueue 都用于单个请求的分散/聚集链。用户可配置每个请求的最大数据段数（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS</span></code></a>）。驱动将 <code class="docutils literal notranslate"><span class="pre">MAX_SEGMENTS</span> <span class="pre">+</span> <span class="pre">2</span></code> 向上取整到 2 的幂次方，以此确定 virtqueue 的大小，为请求头和状态字节预留空间。</p>
+</section>
+<section id="block-size">
+<h3>块大小<a class="headerlink" href="#block-size" title="链接到此标题。"></a></h3>
+<p>VirtIO 块设备协议始终以固定的 512 字节扇区为单位对设备寻址，并以该单位报告设备容量。提供给 <code class="docutils literal notranslate"><span class="pre">disk_access</span></code> 的逻辑块大小可能有所不同：</p>
+<ul class="simple">
+<li><p>如果设备支持 <code class="docutils literal notranslate"><span class="pre">VIRTIO_BLK_F_BLK_SIZE</span></code>，驱动会协商启用该特性，并对外提供设备声明的 <code class="docutils literal notranslate"><span class="pre">blk_size</span></code>。</p></li>
+<li><p>否则，驱动回退到 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE</span></code></a>。</p></li>
+</ul>
+<p>驱动在内部将所有地址转换为以 512 字节 VirtIO 扇区为单位的地址。块大小必须是 512 的整数倍，并且在启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MMU"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MMU</span></code></a> 时不得超过 MMU 页大小。驱动会在初始化时拒绝不支持的值。</p>
+</section>
+<section id="zero-copy-transfers">
+<h3>零拷贝传输<a class="headerlink" href="#zero-copy-transfers" title="链接到此标题。"></a></h3>
+<p>调用方的缓冲区直接交给设备使用，无需中转缓冲区。启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MMU"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MMU</span></code></a> 时，缓冲区可能位于内核的 RAM 线性映射范围之外（例如 <code class="docutils literal notranslate"><span class="pre">f_mkfs()</span></code> 向下层传递的线程栈工作区），且物理地址不一定连续。驱动使用 <code class="docutils literal notranslate"><span class="pre">arch_page_phys_get()</span></code> 逐页遍历此类缓冲区，将物理地址连续的区域合并为分散/聚集段。如果传输所需的段数超过允许的上限，驱动会将其拆分为多个设备请求。</p>
+</section>
+<section id="feature-negotiation">
+<h3>特性协商<a class="headerlink" href="#feature-negotiation" title="链接到此标题。"></a></h3>
+<p>除 <code class="docutils literal notranslate"><span class="pre">VIRTIO_BLK_F_BLK_SIZE</span></code> 外，驱动还会协商以下特性：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">VIRTIO_BLK_F_RO</span></code> — 对于只读设备，驱动将其状态报告为 <code class="docutils literal notranslate"><span class="pre">DISK_STATUS_WR_PROTECT</span></code>，并拒绝写请求，返回 <code class="docutils literal notranslate"><span class="pre">-EROFS</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">VIRTIO_BLK_F_FLUSH</span></code> — <code class="docutils literal notranslate"><span class="pre">DISK_IOCTL_CTRL_SYNC</span></code> 向设备发送缓存刷新请求。如果设备未提供 <code class="docutils literal notranslate"><span class="pre">FLUSH</span></code> 特性，则没有需要刷新的回写缓存，因此该 ioctl 不执行任何操作并返回成功。</p></li>
+</ul>
+<p>如果请求完成时的状态字节不是 <code class="docutils literal notranslate"><span class="pre">OK</span></code>，驱动会记录日志，并将状态映射为相应的 errno。不支持的请求映射为 <code class="docutils literal notranslate"><span class="pre">-ENOTSUP</span></code>，I/O 错误映射为 <code class="docutils literal notranslate"><span class="pre">-EIO</span></code>。</p>
+</section>
+</section>
+<section id="virtio-block-configuration">
+<h2>VirtIO 块设备配置<a class="headerlink" href="#virtio-block-configuration" title="链接到此标题。"></a></h2>
+<section id="dts">
+<h3>DTS<a class="headerlink" href="#dts" title="链接到此标题。"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">virtio,blk</span></code> 节点位于其 VirtIO 传输设备父节点下，必须指定供 <code class="docutils literal notranslate"><span class="pre">disk_access</span></code> API 使用的 <code class="docutils literal notranslate"><span class="pre">disk-name</span></code> 属性。使用 PCI 传输时，配置如下：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="cm"> </span><span class="cpf">&lt;zephyr/dt-bindings/pcie/pcie.h&gt;</span>
+
+<span class="nf">/</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nf">pcie0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nf">virtio-blk-pci</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">            </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"virtio,pci"</span><span class="p">;</span>
+<span class="w">            </span><span class="n">vendor-id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x1af4</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">            </span><span class="n">device-id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x1001</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">            </span><span class="n">interrupts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0xb</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">            </span><span class="n">interrupt-parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">intc</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">            </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+
+<span class="w">            </span><span class="nl">virtio_blk</span><span class="p">:</span><span class="w"> </span><span class="nf">virtio-blk</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"virtio,blk"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">disk-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"VIRTIOBLK0"</span><span class="p">;</span>
+<span class="w">                </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="w">            </span><span class="p">};</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>使用 MMIO 传输时，该节点是现有 <code class="docutils literal notranslate"><span class="pre">virtio,mmio</span></code> 总线的子节点：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="nf">virtio_mmio4</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nl">virtio_blk</span><span class="p">:</span><span class="w"> </span><span class="nf">virtio-blk</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"virtio,blk"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">disk-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"VIRTIOBLK0"</span><span class="p">;</span>
+<span class="w">        </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<section id="options">
+<h4>选项<a class="headerlink" href="#options" title="链接到此标题。"></a></h4>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_DISK_DRIVER_VIRTIO_BLK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DISK_DRIVER_VIRTIO_BLK</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DISK_VIRTIO_BLK_MAX_SEGMENTS</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DISK_VIRTIO_BLK_SECTOR_SIZE</span></code></a></p></li>
+</ul>
+</section>
+<section id="qemu-options">
+<h4>QEMU 选项<a class="headerlink" href="#qemu-options" title="链接到此标题。"></a></h4>
+<p>在 QEMU 开发板上启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_DISK_DRIVER_VIRTIO_BLK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DISK_DRIVER_VIRTIO_BLK</span></code></a> 时，仿真层会创建一个 raw 格式的后端镜像，并将其挂接到仿真的 virtio-blk 设备。PCI 传输设备由通用 QEMU 仿真代码挂接。<code class="docutils literal notranslate"><span class="pre">qemu_cortex_a53</span></code> 开发板则将 MMIO 设备 <code class="docutils literal notranslate"><span class="pre">virtio-blk-device</span></code> 挂接到 <code class="docutils literal notranslate"><span class="pre">virtio-mmio-bus.4</span></code>。</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_QEMU_VIRTIO_BLK_LOGICAL_BLOCK_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_QEMU_VIRTIO_BLK_LOGICAL_BLOCK_SIZE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_QEMU_VIRTIO_BLK_DISK_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_QEMU_VIRTIO_BLK_DISK_SIZE</span></code></a></p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="limitations">
+<h2>限制<a class="headerlink" href="#limitations" title="链接到此标题。"></a></h2>
+<ul class="simple">
+<li><p>一次只能有一个在途请求。这符合 <code class="docutils literal notranslate"><span class="pre">disk_access</span></code> 的同步调用约定，因此不会降低该接口调用方的吞吐量，但驱动不支持请求流水线处理。</p></li>
+<li><p>与 Zephyr VirtIO 子系统的其他部分一样，该驱动假定 DMA 具备缓存一致性，不对描述符、环形队列或数据缓冲区执行缓存维护操作。</p></li>
+<li><p>使用 MMU 时，逻辑块大小不得超过 MMU 页大小。</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

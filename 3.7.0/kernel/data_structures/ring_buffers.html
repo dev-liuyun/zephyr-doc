@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>环形缓冲区 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/data_structures/ring_buffers.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="多生产者单消费者无锁队列" href="mpsc_lockfree.html" />
+    <link rel="prev" title="平衡红黑树" href="rbtree.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/data_structures/ring_buffers.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/data_structures/ring_buffers"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">数据结构</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="slist.html">单向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dlist.html">双向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_pbuf.html">多生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_pbuf.html">单生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rbtree.html">平衡红黑树</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">环形缓冲区</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#concepts">概念</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">实现</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_lockfree.html">多生产者单消费者无锁队列</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_lockfree.html">单生产者单消费者无锁队列</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">数据结构</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>环形缓冲区</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/data_structures/ring_buffers.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/data_structures/ring_buffers.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/data_structures/ring_buffers&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/data_structures/ring_buffers%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="ring-buffers">
+<span id="ring-buffers-v2"></span><h1>环形缓冲区<a class="headerlink" href="#ring-buffers" title="Link to this heading"></a></h1>
+<p>环形缓冲区（<em class="dfn">ring buffer</em>）是一种按先进先出顺序存储数据的循环缓冲区。</p>
+<p>当应用程序需要异步“流式”复制数据时，Zephyr 提供了 <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">ring_buf</span></code> 抽象，用于管理数据在共享内存缓冲区中的复制操作，包括将数据复制到缓冲区以及从中复制出来。</p>
+<p>支持以下两种数据模式：</p>
+<ul class="simple">
+<li><p><strong>字节模式</strong>：可将原始字节入队和出队。</p></li>
+<li><p><strong>数据项模式</strong>：可将由多个 32 位字组成且带有元数据的数据项按块移入或移出环形缓冲区，每块最多 1020 字节。每个数据项还关联两个元数据值，即类型标识符和一个 16 位整数值，两者均由应用程序定义。</p></li>
+</ul>
+<p>尽管底层数据结构相同，但不允许在同一个环形缓冲区实例上混用这两种模式。以字节数初始化的环形缓冲区只能使用“bytes” API，以字数初始化的环形缓冲区只能使用“items” API。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#concepts" id="id2">概念</a></p>
+<ul>
+<li><p><a class="reference internal" href="#byte-mode" id="id3">字节模式</a></p></li>
+<li><p><a class="reference internal" href="#data-item-mode" id="id4">数据项模式</a></p></li>
+<li><p><a class="reference internal" href="#concurrency" id="id5">并发访问</a></p></li>
+<li><p><a class="reference internal" href="#internal-operation" id="id6">内部工作原理</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#implementation" id="id7">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#defining-a-ring-buffer" id="id8">定义环形缓冲区</a></p></li>
+<li><p><a class="reference internal" href="#enqueuing-data" id="id9">数据入队</a></p></li>
+<li><p><a class="reference internal" href="#retrieving-data" id="id10">获取数据</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#configuration-options" id="id11">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id12">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="concepts">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">概念</a><a class="headerlink" href="#concepts" title="Link to this heading"></a></h2>
+<p>可以定义任意数量的环形缓冲区（仅受可用 RAM 大小限制）。每个环形缓冲区通过其内存地址引用。</p>
+<p>环形缓冲区具有以下关键属性：</p>
+<ul class="simple">
+<li><p>一个以字节或 32 位字为单位的 <strong>数据缓冲区</strong>。数据缓冲区存放已添加到环形缓冲区但尚未移除的原始字节或 32 位字。</p></li>
+<li><p><strong>数据缓冲区大小</strong>，以字节或 32 位字为单位。该大小决定了环形缓冲区可容纳的最大数据量（包括可能存在的元数据值）。</p></li>
+</ul>
+<p>环形缓冲区必须先初始化才能使用。初始化会将其数据缓冲区置为空。</p>
+<p><code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">ring_buf</span></code> 可放置在用户可访问的内存中的任意位置，使用前必须通过 <a class="reference internal" href="#c.ring_buf_init" title="ring_buf_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_init()</span></code></a> 或 <a class="reference internal" href="#c.ring_buf_item_init" title="ring_buf_item_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_init()</span></code></a> 进行初始化。初始化时必须提供一块由用户控制的内存区域，用作缓冲区本身。请特别注意，传入的缓冲区大小的单位（字节或字）取决于环形缓冲区后续的使用方式。为方便使用，系统提供了可通过一条静态声明完成上述步骤的宏。<a class="reference internal" href="#c.RING_BUF_DECLARE" title="RING_BUF_DECLARE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RING_BUF_DECLARE</span></code></a> 按指定的字节数声明并静态初始化环形缓冲区，<a class="reference internal" href="#c.RING_BUF_ITEM_DECLARE" title="RING_BUF_ITEM_DECLARE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RING_BUF_ITEM_DECLARE</span></code></a> 则按指定的 32 位字数声明并静态初始化缓冲区。<a class="reference internal" href="#c.RING_BUF_ITEM_SIZEOF" title="RING_BUF_ITEM_SIZEOF"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RING_BUF_ITEM_SIZEOF</span></code></a> 计算某个类型或表达式对应的大小，以 32 位字为单位。注意，如果大小不是 32 位的整数倍，则向上取整。</p>
+<p>调用 <a class="reference internal" href="#c.ring_buf_put" title="ring_buf_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put()</span></code></a> 并传入数据指针和字节数，即可将“bytes”模式的数据复制到环形缓冲区。该函数会按顺序复制字节，尽可能填满已分配的缓冲区，并返回实际复制的总字节数（可能少于提供的字节数）。同样，<a class="reference internal" href="#c.ring_buf_get" title="ring_buf_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get()</span></code></a> 会按写入顺序将字节从环形缓冲区复制到用户提供的缓冲区，并返回实际传输的字节数。</p>
+<p>为避免多次复制数据，字节模式提供了“claim” API。<a class="reference internal" href="#c.ring_buf_put_claim" title="ring_buf_put_claim"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put_claim()</span></code></a> 接收用户指定的字节数，返回指向环形缓冲区内部可用于接收这些字节的内存区域的指针，以及该连续内存区域的大小（可能小于请求的大小）。随后，用户可将数据复制到该区域，无需预先将所有字节汇集到同一块内存区域中。传输完成后，可调用 <a class="reference internal" href="#c.ring_buf_put_finish" title="ring_buf_put_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put_finish()</span></code></a> 并传入实际传输的字节数，通知缓冲区传输已完成。此时即可开始新的传输。同样，<a class="reference internal" href="#c.ring_buf_get_claim" title="ring_buf_get_claim"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get_claim()</span></code></a> 返回指向环形缓冲区内部数据的指针，用户可直接读取数据，无需另行复制。<a class="reference internal" href="#c.ring_buf_get_finish" title="ring_buf_get_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get_finish()</span></code></a> 则通知缓冲区已消耗的字节数，并允许开始新的传输。</p>
+<p>“items”模式的工作方式与字节模式类似，但所有传输均以 32 位字为单位，且假定所有内存均按 32 位边界对齐。写入和读取操作分别使用 <a class="reference internal" href="#c.ring_buf_item_put" title="ring_buf_item_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_put()</span></code></a> 和 <a class="reference internal" href="#c.ring_buf_item_get" title="ring_buf_item_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_get()</span></code></a>，其余行为与字节模式的 API 相同。数据项模式不提供“claim” API。一个重要区别是，与 <a class="reference internal" href="#c.ring_buf_put" title="ring_buf_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put()</span></code></a> 不同，<a class="reference internal" href="#c.ring_buf_item_put" title="ring_buf_item_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_put()</span></code></a> 不执行部分传输。如果缓冲区无法容纳提供的全部数据，该函数将返回错误。</p>
+<p>用户可在不修改环形缓冲区的情况下查询其容量。<a class="reference internal" href="#c.ring_buf_space_get" title="ring_buf_space_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_space_get()</span></code></a> 和 <a class="reference internal" href="#c.ring_buf_item_space_get" title="ring_buf_item_space_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_space_get()</span></code></a> 分别返回可用字节数和可用于存放数据项的 32 位字数，也可调用 <a class="reference internal" href="#c.ring_buf_is_empty" title="ring_buf_is_empty"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_is_empty()</span></code></a> 判断缓冲区是否为空。</p>
+<p>最后，可调用 <a class="reference internal" href="#c.ring_buf_reset" title="ring_buf_reset"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_reset()</span></code></a> 立即清空环形缓冲区，丢弃所有已写入字节或数据项的跟踪信息。该操作不会修改缓冲区本身的内存内容。</p>
+<section id="byte-mode">
+<h3><a class="toc-backref" href="#id3" role="doc-backlink">字节模式</a><a class="headerlink" href="#byte-mode" title="Link to this heading"></a></h3>
+<p>使用 <a class="reference internal" href="#c.RING_BUF_DECLARE" title="RING_BUF_DECLARE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RING_BUF_DECLARE()</span></code></a> 声明 <strong>字节模式</strong> 环形缓冲区实例，并通过以下函数访问该实例：<a class="reference internal" href="#c.ring_buf_put_claim" title="ring_buf_put_claim"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put_claim()</span></code></a>、<a class="reference internal" href="#c.ring_buf_put_finish" title="ring_buf_put_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put_finish()</span></code></a>、<a class="reference internal" href="#c.ring_buf_get_claim" title="ring_buf_get_claim"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get_claim()</span></code></a>、<a class="reference internal" href="#c.ring_buf_get_finish" title="ring_buf_get_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get_finish()</span></code></a>、<a class="reference internal" href="#c.ring_buf_put" title="ring_buf_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put()</span></code></a> 和 <a class="reference internal" href="#c.ring_buf_get" title="ring_buf_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get()</span></code></a>。</p>
+<p>可以将数据复制到环形缓冲区（参见 <a class="reference internal" href="#c.ring_buf_put" title="ring_buf_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put()</span></code></a>），也可以由用户直接使用环形缓冲区的内存。后一种方式分为三个阶段：</p>
+<ol class="arabic simple">
+<li><p>当用户请求可写入数据的目标位置时，分配缓冲区空间（<a class="reference internal" href="#c.ring_buf_put_claim" title="ring_buf_put_claim"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put_claim()</span></code></a>）。</p></li>
+<li><p>由用户写入数据（例如通过 DMA 向缓冲区写入数据）。</p></li>
+<li><p>指明已写入所提供缓冲区的数据量（<a class="reference internal" href="#c.ring_buf_put_finish" title="ring_buf_put_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put_finish()</span></code></a>）。写入量可以小于或等于分配量。</p></li>
+</ol>
+<p>可以通过复制（参见 <a class="reference internal" href="#c.ring_buf_get" title="ring_buf_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get()</span></code></a>）从环形缓冲区获取数据，也可以直接按地址访问数据。后一种方式分为三个阶段：</p>
+<ol class="arabic simple">
+<li><p>获取环形缓冲区中已写入的有效数据的源地址（参见 <a class="reference internal" href="#c.ring_buf_get_claim" title="ring_buf_get_claim"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get_claim()</span></code></a>）。</p></li>
+<li><p>处理数据</p></li>
+<li><p>释放已处理数据占用的空间（参见 <a class="reference internal" href="#c.ring_buf_get_finish" title="ring_buf_get_finish"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get_finish()</span></code></a>）。释放量可以小于或等于获取量。</p></li>
+</ol>
+</section>
+<section id="data-item-mode">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">数据项模式</a><a class="headerlink" href="#data-item-mode" title="Link to this heading"></a></h3>
+<p>使用 <a class="reference internal" href="#c.RING_BUF_ITEM_DECLARE" title="RING_BUF_ITEM_DECLARE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RING_BUF_ITEM_DECLARE()</span></code></a> 声明 <strong>数据项模式</strong> 环形缓冲区实例，并通过 <a class="reference internal" href="#c.ring_buf_item_put" title="ring_buf_item_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_put()</span></code></a> 和 <a class="reference internal" href="#c.ring_buf_item_get" title="ring_buf_item_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_get()</span></code></a> 访问该实例。</p>
+<p>环形缓冲区的 <strong>数据项</strong> 是由 32 位字组成的数组，长度为 0 至 1020 字节。数据项 <strong>入队</strong>（<a class="reference internal" href="#c.ring_buf_item_put" title="ring_buf_item_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_put()</span></code></a>）时，其内容及关联的元数据值（额外占用一个 32 位字）会一并复制到数据缓冲区。如果环形缓冲区没有足够的空间容纳新数据项，入队操作将失败。</p>
+<p>数据项 <strong>出队</strong>（<a class="reference internal" href="#c.ring_buf_item_get" title="ring_buf_item_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_get()</span></code></a>）时，会从环形缓冲区中移除最早入队的数据项。出队数据项的内容及其两个元数据值会复制到读取方提供的内存区域。如果环形缓冲区为空，或者读取方提供的数据数组不足以容纳该数据项的数据，出队操作将失败。</p>
+</section>
+<section id="concurrency">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">并发访问</a><a class="headerlink" href="#concurrency" title="Link to this heading"></a></h3>
+<p>环形缓冲区 API 不提供任何并发控制机制。根据使用情况（尤其是并发读写者的数量），应用程序可能需要使用互斥锁保护环形缓冲区，或使用信号量通知消费者有数据可读，也可能需要同时采用这两种机制。</p>
+<p>对于只有一个生产者和一个消费者的简单场景，通常无需并发控制。</p>
+</section>
+<section id="internal-operation">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">内部工作原理</a><a class="headerlink" href="#internal-operation" title="Link to this heading"></a></h3>
+<p>流经环形缓冲区的数据始终写入缓冲区中的下一个字节位置，到达末尾后回绕到第一个元素，从而形成“环形”结构。在内部，<code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">ring_buf</span></code> 包含指向自身缓冲区的指针、缓冲区大小，以及一组“头”和“尾”索引，用于指示下一次读写操作可发生的位置。</p>
+<p>使用常规 put/get API 时，用户无需关心这一边界。但对于“claim”API，这一边界构成了限制，因为它无法返回跨越缓冲区末尾的连续内存区域。这可能导致应用程序出现意外行为，并在靠近缓冲区末尾进行传输时引起性能波动，因为此类传输所需的 claim/finish 调用次数会翻倍。</p>
+</section>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="defining-a-ring-buffer">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">定义环形缓冲区</a><a class="headerlink" href="#defining-a-ring-buffer" title="Link to this heading"></a></h3>
+<p>使用 <a class="reference internal" href="#c.ring_buf" title="ring_buf"><code class="xref c c-struct docutils literal notranslate"><span class="pre">ring_buf</span></code></a> 类型的变量定义环形缓冲区。随后必须调用 <a class="reference internal" href="#c.ring_buf_init" title="ring_buf_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_init()</span></code></a> 或 <a class="reference internal" href="#c.ring_buf_item_init" title="ring_buf_item_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_init()</span></code></a> 对其进行初始化。</p>
+<p>以下代码定义并初始化了一个空的 <strong>数据项模式</strong> 环形缓冲区（它是一个更大的数据结构的一部分）。该环形缓冲区的数据缓冲区可容纳总计 64 个字的数据和元数据。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_RING_BUF_WORDS 64</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">my_struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">ring_buf</span><span class="w"> </span><span class="n">rb</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">buffer</span><span class="p">[</span><span class="n">MY_RING_BUF_WORDS</span><span class="p">];</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">};</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">my_struct</span><span class="w"> </span><span class="n">ms</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="n">init_my_struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">ring_buf_item_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ms</span><span class="p">.</span><span class="n">rb</span><span class="p">,</span><span class="w"> </span><span class="n">MY_RING_BUF_WORDS</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span><span class="p">.</span><span class="n">buffer</span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>也可以在文件作用域内使用两个宏中的任意一个，在编译时定义并初始化环形缓冲区。每个宏都会同时定义环形缓冲区本身及其数据缓冲区。</p>
+<p>以下代码定义了一个 <strong>数据项模式</strong> 环形缓冲区：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_RING_BUF_WORDS 93</span>
+<span class="n">RING_BUF_ITEM_DECLARE</span><span class="p">(</span><span class="n">my_ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">MY_RING_BUF_WORDS</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>以下代码定义了一个用于存放原始字节的环形缓冲区：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define MY_RING_BUF_BYTES 93</span>
+<span class="n">RING_BUF_DECLARE</span><span class="p">(</span><span class="n">my_ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">MY_RING_BUF_BYTES</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="enqueuing-data">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">数据入队</a><a class="headerlink" href="#enqueuing-data" title="Link to this heading"></a></h3>
+<p>调用 <a class="reference internal" href="#c.ring_buf_put" title="ring_buf_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_put()</span></code></a> 可将字节复制到 <strong>字节模式</strong> 环形缓冲区。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">my_data</span><span class="p">[</span><span class="n">MY_RING_BUF_BYTES</span><span class="p">];</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_put</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">my_data</span><span class="p">,</span><span class="w"> </span><span class="n">MY_RING_BUF_BYTES</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">MY_RING_BUF_BYTES</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* not enough room, partial copy. */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>可以直接访问环形缓冲区的内存，向 <strong>字节模式</strong> 环形缓冲区添加数据。例如：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">rx_size</span><span class="p">;</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">err</span><span class="p">;</span>
+
+<span class="cm">/* Allocate buffer within a ring buffer memory. */</span>
+<span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_put_claim</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">MY_RING_BUF_BYTES</span><span class="p">);</span>
+
+<span class="cm">/* Work directly on a ring buffer memory. */</span>
+<span class="n">rx_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">uart_rx</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">);</span>
+
+<span class="cm">/* Indicate amount of valid data. rx_size can be equal or less than size. */</span>
+<span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_put_finish</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">rx_size</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* This shouldn't happen unless rx_size &gt; size */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>调用 <a class="reference internal" href="#c.ring_buf_item_put" title="ring_buf_item_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_put()</span></code></a> 可向环形缓冲区添加数据项。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">MY_DATA_WORDS</span><span class="p">];</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_item_put</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">TYPE_FOO</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">MY_DATA_WORDS</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="n">EMSGSIZE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* not enough room for the data item */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如果数据项仅需要类型或应用程序特定的整数值（即不包含数据数组），则可将大小指定为 0，并将数据指针指定为 <code class="xref c c-macro docutils literal notranslate"><span class="pre">NULL</span></code>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_item_put</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">TYPE_BAR</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="n">EMSGSIZE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* not enough room for the data item */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="retrieving-data">
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">获取数据</a><a class="headerlink" href="#retrieving-data" title="Link to this heading"></a></h3>
+<p>调用 <a class="reference internal" href="#c.ring_buf_get" title="ring_buf_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_get()</span></code></a> 可从 <strong>字节模式</strong> 环形缓冲区中复制出数据字节。例如：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">my_data</span><span class="p">[</span><span class="n">MY_DATA_BYTES</span><span class="p">];</span>
+<span class="kt">size_t</span><span class="w">  </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">my_data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">my_data</span><span class="p">));</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">my_data</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Fewer bytes copied. */</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Requested amount of bytes retrieved. */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>可以直接操作环形缓冲区的内存，从 <strong>字节模式</strong> 环形缓冲区中获取数据。例如：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">proc_size</span><span class="p">;</span>
+<span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">err</span><span class="p">;</span>
+
+<span class="cm">/* Get buffer within a ring buffer memory. */</span>
+<span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_get_claim</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">MY_RING_BUF_BYTES</span><span class="p">);</span>
+
+<span class="cm">/* Work directly on a ring buffer memory. */</span>
+<span class="n">proc_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">);</span>
+
+<span class="cm">/* Indicate amount of data that can be freed. proc_size can be equal or less</span>
+<span class="cm"> * than size.</span>
+<span class="cm"> */</span>
+<span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_get_finish</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="n">proc_size</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* proc_size exceeds amount of valid data in a ring buffer. */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>调用 <a class="reference internal" href="#c.ring_buf_item_get" title="ring_buf_item_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">ring_buf_item_get()</span></code></a> 可从环形缓冲区中移除一个数据项。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">my_data</span><span class="p">[</span><span class="n">MY_DATA_WORDS</span><span class="p">];</span>
+<span class="kt">uint16_t</span><span class="w"> </span><span class="n">my_type</span><span class="p">;</span>
+<span class="kt">uint8_t</span><span class="w">  </span><span class="n">my_value</span><span class="p">;</span>
+<span class="kt">uint8_t</span><span class="w">  </span><span class="n">my_size</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="n">my_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MY_DATA_WORDS</span><span class="p">;</span>
+<span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ring_buf_item_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ring_buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_type</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_value</span><span class="p">,</span><span class="w"> </span><span class="n">my_data</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_size</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="n">EMSGSIZE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printk</span><span class="p">(</span><span class="s">"Buffer is too small, need %d uint32_t</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">my_size</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="n">EAGAIN</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printk</span><span class="p">(</span><span class="s">"Ring buffer is empty</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printk</span><span class="p">(</span><span class="s">"Got item of type %u value &amp;u of size %u dwords</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="n">my_type</span><span class="p">,</span><span class="w"> </span><span class="n">my_value</span><span class="p">,</span><span class="w"> </span><span class="n">my_size</span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RING_BUFFER"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RING_BUFFER</span></code></a>：启用环形缓冲区。</p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<p>以下环形缓冲区 API 由 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/include/zephyr/sys/ring_buffer.h">include/zephyr/sys/ring_buffer.h</a> 提供：</p>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__ring__buffer__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Ring</span> <span class="pre">Buffer</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Simple ring buffer implementation. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RING_BUF_DECLARE">
+<span class="target" id="group__ring__buffer__apis_1ga803e45abf48ee207fc0ab4028726a82b"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUF_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">size8</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RING_BUF_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define and initialize a ring buffer for byte data. </p>
+<p>This macro establishes a ring buffer of an arbitrary size. The basic storage unit is a byte.</p>
+<p>The ring buffer can be accessed outside the module where it is defined using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>extern struct ring_buf &lt;name&gt;; 
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the ring buffer. </p></li>
+<li><p><strong>size8</strong> – Size of ring buffer (in bytes). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RING_BUF_ITEM_DECLARE">
+<span class="target" id="group__ring__buffer__apis_1ga2fc2f4515121ac6bbf6aebf3e029bb5d"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUF_ITEM_DECLARE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">size32</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RING_BUF_ITEM_DECLARE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define and initialize an “item based” ring buffer. </p>
+<p>This macro establishes an “item based” ring buffer. Each data item is an array of 32-bit words (from zero to 1020 bytes in length), coupled with a 16-bit type identifier and an 8-bit integer value.</p>
+<p>The ring buffer can be accessed outside the module where it is defined using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>extern struct ring_buf &lt;name&gt;; 
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the ring buffer. </p></li>
+<li><p><strong>size32</strong> – Size of ring buffer (in 32-bit words). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RING_BUF_ITEM_DECLARE_SIZE">
+<span class="target" id="group__ring__buffer__apis_1ga205e93b5431112da0d191526906c7e01"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUF_ITEM_DECLARE_SIZE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">size32</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RING_BUF_ITEM_DECLARE_SIZE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define and initialize an “item based” ring buffer. </p>
+<p>This exists for backward compatibility reasons. <a class="reference internal" href="#group__ring__buffer__apis_1ga2fc2f4515121ac6bbf6aebf3e029bb5d"><span class="std std-ref">RING_BUF_ITEM_DECLARE</span></a> should be used instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the ring buffer. </p></li>
+<li><p><strong>size32</strong> – Size of ring buffer (in 32-bit words). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RING_BUF_ITEM_DECLARE_POW2">
+<span class="target" id="group__ring__buffer__apis_1gaca98f407b222dff12e2bbfcf3746a9e3"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUF_ITEM_DECLARE_POW2</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">pow</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RING_BUF_ITEM_DECLARE_POW2" title="Link to this definition"></a><br /></dt>
+<dd><p>Define and initialize a power-of-2 sized “item based” ring buffer. </p>
+<p>This macro establishes an “item based” ring buffer by specifying its size using a power of 2. This exists mainly for backward compatibility reasons. <a class="reference internal" href="#group__ring__buffer__apis_1ga2fc2f4515121ac6bbf6aebf3e029bb5d"><span class="std std-ref">RING_BUF_ITEM_DECLARE</span></a> should be used instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the ring buffer. </p></li>
+<li><p><strong>pow</strong> – Ring buffer size exponent. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RING_BUF_ITEM_SIZEOF">
+<span class="target" id="group__ring__buffer__apis_1ga60451a56ed9b742abfa8e75ca320b004"></span><span class="sig-name descname"><span class="n"><span class="pre">RING_BUF_ITEM_SIZEOF</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">expr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RING_BUF_ITEM_SIZEOF" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute the ring buffer size in 32-bit needed to store an element. </p>
+<p>The argument can be a type or an expression. Note: rounds up if the size is not a multiple of 32 bits.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>expr</strong> – Expression or type to compute the size of </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_internal_reset">
+<span class="target" id="group__ring__buffer__apis_1ga1f746bff362119621081694aaa190add"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_internal_reset</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_internal_reset" title="Link to this definition"></a><br /></dt>
+<dd><p>Function to force <a class="reference internal" href="#structring__buf"><span class="std std-ref">ring_buf</span></a> internal states to given value. </p>
+<p>Any value other than 0 makes sense only in validation testing context. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_init">
+<span class="target" id="group__ring__buffer__apis_1gac06bc272bf99843c65bf28d851bffd55"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize a ring buffer for byte data. </p>
+<p>This routine initializes a ring buffer, prior to its first use. It is only used for ring buffers not defined using RING_BUF_DECLARE.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>size</strong> – Ring buffer size (in bytes). </p></li>
+<li><p><strong>data</strong> – Ring buffer data area (uint8_t data[size]). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_item_init">
+<span class="target" id="group__ring__buffer__apis_1ga9d10210160544af25c9a67680aff578d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_item_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_item_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize an “item based” ring buffer. </p>
+<p>This routine initializes a ring buffer, prior to its first use. It is only used for ring buffers not defined using RING_BUF_ITEM_DECLARE.</p>
+<p>Each data item is an array of 32-bit words (from zero to 1020 bytes in length), coupled with a 16-bit type identifier and an 8-bit integer value.</p>
+<p>Each data item is an array of 32-bit words (from zero to 1020 bytes in length), coupled with a 16-bit type identifier and an 8-bit integer value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>size</strong> – Ring buffer size (in 32-bit words) </p></li>
+<li><p><strong>data</strong> – Ring buffer data area (uint32_t data[size]). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_is_empty">
+<span class="target" id="group__ring__buffer__apis_1gabb7006d786b1ddc640b5fd2338d1d01c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_is_empty</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_is_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Determine if a ring buffer is empty. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if the ring buffer is empty, or false if not. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_reset">
+<span class="target" id="group__ring__buffer__apis_1ga9cc0cd445eeeeba7183c3ac0778c7e18"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_reset</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_reset" title="Link to this definition"></a><br /></dt>
+<dd><p>Reset ring buffer state. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_space_get">
+<span class="target" id="group__ring__buffer__apis_1ga0db0b939d2be3d3fb0688f55780379bb"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_space_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_space_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Determine free space in a ring buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ring buffer free space (in bytes). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_item_space_get">
+<span class="target" id="group__ring__buffer__apis_1gab58be76e8d3fc5542fb7b03717b89544"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_item_space_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_item_space_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Determine free space in an “item based” ring buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ring buffer free space (in 32-bit words). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_capacity_get">
+<span class="target" id="group__ring__buffer__apis_1ga9c06a3c6f77584ce8317a236cc2de35c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_capacity_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_capacity_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return ring buffer capacity. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ring buffer capacity (in bytes). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_size_get">
+<span class="target" id="group__ring__buffer__apis_1gade647873dd72c04a54f51b8d9d335107"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_size_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_size_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Determine used space in a ring buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ring buffer space used (in bytes). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_put_claim">
+<span class="target" id="group__ring__buffer__apis_1gae15934b40fd208a63eba98b2382e8ad1"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_put_claim</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_put_claim" title="Link to this definition"></a><br /></dt>
+<dd><p>Allocate buffer for writing data to a ring buffer. </p>
+<p>With this routine, memory copying can be reduced since internal ring buffer can be used directly by the user. Once data is written to allocated area number of bytes written must be confirmed (see <a class="reference internal" href="#group__ring__buffer__apis_1ga465feaf6cf5312e75060ecf65db963ad"><span class="std std-ref">ring_buf_put_finish</span></a>).</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple writers to the ring buffer must prevent concurrent write operations, either by preventing all writers from being preempted or by using a mutex to govern writes to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item access (calls prefixed with ring_buf_item_).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – <strong>[in]</strong> Address of ring buffer. </p></li>
+<li><p><strong>data</strong> – <strong>[out]</strong> Pointer to the address. It is set to a location within ring buffer. </p></li>
+<li><p><strong>size</strong> – <strong>[in]</strong> Requested allocation size (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Size of allocated buffer which can be smaller than requested if there is not enough free space or buffer wraps. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_put_finish">
+<span class="target" id="group__ring__buffer__apis_1ga465feaf6cf5312e75060ecf65db963ad"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_put_finish</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_put_finish" title="Link to this definition"></a><br /></dt>
+<dd><p>Indicate number of bytes written to allocated buffers. </p>
+<p>The number of bytes must be equal to or lower than the sum corresponding to all preceding <a class="reference internal" href="#group__ring__buffer__apis_1gae15934b40fd208a63eba98b2382e8ad1"><span class="std std-ref">ring_buf_put_claim</span></a> invocations (or even 0). Surplus bytes will be returned to the available free buffer space.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple writers to the ring buffer must prevent concurrent write operations, either by preventing all writers from being preempted or by using a mutex to govern writes to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item access (calls prefixed with ring_buf_item_).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>size</strong> – Number of valid bytes in the allocated buffers.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Successful operation. </p></li>
+<li><p><strong>-EINVAL</strong> – Provided <em>size</em> exceeds free space in the ring buffer. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_put">
+<span class="target" id="group__ring__buffer__apis_1ga6c7e76e3ca798e994f738d114cb9a7e3"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_put</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_put" title="Link to this definition"></a><br /></dt>
+<dd><p>Write (copy) data to a ring buffer. </p>
+<p>This routine writes data to a ring buffer <em>buf</em>.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple writers to the ring buffer must prevent concurrent write operations, either by preventing all writers from being preempted or by using a mutex to govern writes to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item access (calls prefixed with ring_buf_item_).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>data</strong> – Address of data. </p></li>
+<li><p><strong>size</strong> – Data size (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Number</strong> – of bytes written. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_get_claim">
+<span class="target" id="group__ring__buffer__apis_1ga7ab4fea7b19b1ffa58a7d3a581396b1c"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_get_claim</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_get_claim" title="Link to this definition"></a><br /></dt>
+<dd><p>Get address of a valid data in a ring buffer. </p>
+<p>With this routine, memory copying can be reduced since internal ring buffer can be used directly by the user. Once data is processed it must be freed using <a class="reference internal" href="#group__ring__buffer__apis_1ga36177459f4e352b52a6f2046a33c3aa1"><span class="std std-ref">ring_buf_get_finish</span></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple reads of the ring buffer must prevent concurrent read operations, either by preventing all readers from being preempted or by using a mutex to govern reads to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item access (calls prefixed with ring_buf_item_).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – <strong>[in]</strong> Address of ring buffer. </p></li>
+<li><p><strong>data</strong> – <strong>[out]</strong> Pointer to the address. It is set to a location within ring buffer. </p></li>
+<li><p><strong>size</strong> – <strong>[in]</strong> Requested size (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of valid bytes in the provided buffer which can be smaller than requested if there is not enough free space or buffer wraps. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_get_finish">
+<span class="target" id="group__ring__buffer__apis_1ga36177459f4e352b52a6f2046a33c3aa1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_get_finish</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_get_finish" title="Link to this definition"></a><br /></dt>
+<dd><p>Indicate number of bytes read from claimed buffer. </p>
+<p>The number of bytes must be equal or lower than the sum corresponding to all preceding <a class="reference internal" href="#group__ring__buffer__apis_1ga7ab4fea7b19b1ffa58a7d3a581396b1c"><span class="std std-ref">ring_buf_get_claim</span></a> invocations (or even 0). Surplus bytes will remain available in the buffer.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple reads of the ring buffer must prevent concurrent read operations, either by preventing all readers from being preempted or by using a mutex to govern reads to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item mode (calls prefixed with ring_buf_item_).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>size</strong> – Number of bytes that can be freed.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Successful operation. </p></li>
+<li><p><strong>-EINVAL</strong> – Provided <em>size</em> exceeds valid bytes in the ring buffer. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_get">
+<span class="target" id="group__ring__buffer__apis_1ga209bef22c47f3938a36d7eb6c3b3dbc7"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Read data from a ring buffer. </p>
+<p>This routine reads data from a ring buffer <em>buf</em>.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple reads of the ring buffer must prevent concurrent read operations, either by preventing all readers from being preempted or by using a mutex to govern reads to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item mode (calls prefixed with ring_buf_item_).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>data</strong> – Address of the output buffer. Can be NULL to discard data. </p></li>
+<li><p><strong>size</strong> – Data size (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Number</strong> – of bytes written to the output buffer. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_peek">
+<span class="target" id="group__ring__buffer__apis_1ga8ba75a313b2ad7d55e390fa3f1fcadc1"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_peek</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_peek" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek at data from a ring buffer. </p>
+<p>This routine reads data from a ring buffer <em>buf</em> without removal.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple reads of the ring buffer must prevent concurrent read operations, either by preventing all readers from being preempted or by using a mutex to govern reads to the ring buffer.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Ring buffer instance should not mix byte access and item mode (calls prefixed with ring_buf_item_).</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Multiple calls to peek will result in the same data being ‘peeked’ multiple times. To remove data, use either <a class="reference internal" href="#group__ring__buffer__apis_1ga209bef22c47f3938a36d7eb6c3b3dbc7"><span class="std std-ref">ring_buf_get</span></a> or <a class="reference internal" href="#group__ring__buffer__apis_1ga7ab4fea7b19b1ffa58a7d3a581396b1c"><span class="std std-ref">ring_buf_get_claim</span></a> followed by <a class="reference internal" href="#group__ring__buffer__apis_1ga36177459f4e352b52a6f2046a33c3aa1"><span class="std std-ref">ring_buf_get_finish</span></a> with a non-zero <code class="docutils literal notranslate"><span class="pre">size</span></code>.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>data</strong> – Address of the output buffer. Cannot be NULL. </p></li>
+<li><p><strong>size</strong> – Data size (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Number</strong> – of bytes written to the output buffer. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_item_put">
+<span class="target" id="group__ring__buffer__apis_1ga6cb71d7c1a36b6e142b251f08ed40599"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_item_put</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">type</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">size32</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_item_put" title="Link to this definition"></a><br /></dt>
+<dd><p>Write a data item to a ring buffer. </p>
+<p>This routine writes a data item to ring buffer <em>buf</em>. The data item is an array of 32-bit words (from zero to 1020 bytes in length), coupled with a 16-bit type identifier and an 8-bit integer value.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple writers to the ring buffer must prevent concurrent write operations, either by preventing all writers from being preempted or by using a mutex to govern writes to the ring buffer.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>type</strong> – Data item’s type identifier (application specific). </p></li>
+<li><p><strong>value</strong> – Data item’s integer value (application specific). </p></li>
+<li><p><strong>data</strong> – Address of data item. </p></li>
+<li><p><strong>size32</strong> – Data item size (number of 32-bit words).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Data item was written. </p></li>
+<li><p><strong>-EMSGSIZE</strong> – Ring buffer has insufficient free space. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ring_buf_item_get">
+<span class="target" id="group__ring__buffer__apis_1gae0c62af11cab8a661638e50b312b58f8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf_item_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ring_buf" title="ring_buf"><span class="n"><span class="pre">ring_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">type</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">value</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">size32</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ring_buf_item_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Read a data item from a ring buffer. </p>
+<p>This routine reads a data item from ring buffer <em>buf</em>. The data item is an array of 32-bit words (up to 1020 bytes in length), coupled with a 16-bit type identifier and an 8-bit integer value.</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Use cases involving multiple reads of the ring buffer must prevent concurrent read operations, either by preventing all readers from being preempted or by using a mutex to govern reads to the ring buffer.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Address of ring buffer. </p></li>
+<li><p><strong>type</strong> – Area to store the data item’s type identifier. </p></li>
+<li><p><strong>value</strong> – Area to store the data item’s integer value. </p></li>
+<li><p><strong>data</strong> – Area to store the data item. Can be NULL to discard data. </p></li>
+<li><p><strong>size32</strong> – Size of the data item storage area (number of 32-bit chunks).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – Data item was fetched; <em>size32</em> now contains the number of 32-bit words read into data area <em>data</em>. </p></li>
+<li><p><strong>-EAGAIN</strong> – Ring buffer is empty. </p></li>
+<li><p><strong>-EMSGSIZE</strong> – Data area <em>data</em> is too small; <em>size32</em> now contains the number of 32-bit words needed. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.ring_buf">
+<span class="target" id="structring__buf"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ring_buf</span></span></span><a class="headerlink" href="#c.ring_buf" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;ring_buffer.h&gt;</em></div>
+<p>A structure to represent a ring buffer. </p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

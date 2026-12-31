@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时 I/O（RTIO） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/rtio/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="Zephyr 总线（zbus）" href="../zbus/index.html" />
+    <link rel="prev" title="引导加载程序（Bootloader）信息" href="../retention/blinfo.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/rtio/index.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/rtio/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">实时 I/O（RTIO）</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#problem">问题</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#inspiration-introducing-io-uring">设计灵感与 io_uring 简介</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#submission-queue">提交队列</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#completion-queue">完成队列</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#executor">执行器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#io-device">I/O 设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#cancellation">取消操作</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#memory-pools">内存池</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#when-to-use">适用场景</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#api-reference">API 参考</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_IODEV_I2C_STOP"><code class="docutils literal notranslate"><span class="pre">RTIO_IODEV_I2C_STOP</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_IODEV_I2C_RESTART"><code class="docutils literal notranslate"><span class="pre">RTIO_IODEV_I2C_RESTART</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_IODEV_I2C_10_BITS"><code class="docutils literal notranslate"><span class="pre">RTIO_IODEV_I2C_10_BITS</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_NOP"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_NOP</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_RX"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_RX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_TX"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_TX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_TINY_TX"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_TINY_TX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_CALLBACK"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_CALLBACK</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_TXRX"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_TXRX</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_I2C_RECOVER"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_I2C_RECOVER</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_OP_I2C_CONFIGURE"><code class="docutils literal notranslate"><span class="pre">RTIO_OP_I2C_CONFIGURE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_IODEV_DEFINE"><code class="docutils literal notranslate"><span class="pre">RTIO_IODEV_DEFINE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_BMEM"><code class="docutils literal notranslate"><span class="pre">RTIO_BMEM</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_DMEM"><code class="docutils literal notranslate"><span class="pre">RTIO_DMEM</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_DEFINE"><code class="docutils literal notranslate"><span class="pre">RTIO_DEFINE</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.RTIO_DEFINE_WITH_MEMPOOL"><code class="docutils literal notranslate"><span class="pre">RTIO_DEFINE_WITH_MEMPOOL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_callback_t"><code class="docutils literal notranslate"><span class="pre">rtio_callback_t</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_mempool_block_size"><code class="docutils literal notranslate"><span class="pre">rtio_mempool_block_size()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_nop"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_nop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_read"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_read()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_read_with_pool"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_read_with_pool()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_read_multishot"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_read_multishot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_write"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_write()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_tiny_write"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_tiny_write()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_callback"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_callback()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_prep_transceive"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_prep_transceive()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_pool_alloc"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_pool_alloc()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_pool_free"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_pool_free()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_pool_alloc"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_pool_alloc()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_pool_free"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_pool_free()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_block_pool_alloc"><code class="docutils literal notranslate"><span class="pre">rtio_block_pool_alloc()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_block_pool_free"><code class="docutils literal notranslate"><span class="pre">rtio_block_pool_free()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_acquirable"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_acquirable()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_txn_next"><code class="docutils literal notranslate"><span class="pre">rtio_txn_next()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_chain_next"><code class="docutils literal notranslate"><span class="pre">rtio_chain_next()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_iodev_sqe_next"><code class="docutils literal notranslate"><span class="pre">rtio_iodev_sqe_next()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_acquire"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_acquire()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_drop_all"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_drop_all()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_acquire"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_acquire()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_produce"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_produce()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_consume"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_consume()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_consume_block"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_consume_block()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_release"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_release()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_compute_flags"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_compute_flags()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_get_mempool_buffer"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_get_mempool_buffer()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_executor_submit"><code class="docutils literal notranslate"><span class="pre">rtio_executor_submit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_executor_ok"><code class="docutils literal notranslate"><span class="pre">rtio_executor_ok()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_executor_err"><code class="docutils literal notranslate"><span class="pre">rtio_executor_err()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_iodev_sqe_ok"><code class="docutils literal notranslate"><span class="pre">rtio_iodev_sqe_ok()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_iodev_sqe_err"><code class="docutils literal notranslate"><span class="pre">rtio_iodev_sqe_err()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_submit"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_submit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_rx_buf"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_rx_buf()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_release_buffer"><code class="docutils literal notranslate"><span class="pre">rtio_release_buffer()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_access_grant"><code class="docutils literal notranslate"><span class="pre">rtio_access_grant()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_cancel"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_cancel()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_copy_in_get_handles"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_copy_in_get_handles()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_copy_in"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_copy_in()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_copy_out"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_copy_out()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_submit"><code class="docutils literal notranslate"><span class="pre">rtio_submit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_partition"><code class="docutils literal notranslate"><span class="pre">rtio_partition</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe"><code class="docutils literal notranslate"><span class="pre">rtio_sqe</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe"><code class="docutils literal notranslate"><span class="pre">rtio_cqe</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_sqe_pool"><code class="docutils literal notranslate"><span class="pre">rtio_sqe_pool</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_cqe_pool"><code class="docutils literal notranslate"><span class="pre">rtio_cqe_pool</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio"><code class="docutils literal notranslate"><span class="pre">rtio</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_iodev_sqe"><code class="docutils literal notranslate"><span class="pre">rtio_iodev_sqe</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_iodev_api"><code class="docutils literal notranslate"><span class="pre">rtio_iodev_api</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.rtio_iodev"><code class="docutils literal notranslate"><span class="pre">rtio_iodev</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>实时 I/O（RTIO）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/rtio/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/rtio/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/rtio/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/rtio/index%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="real-time-i-o-rtio">
+<span id="rtio"></span><h1>实时 I/O（RTIO）<a class="headerlink" href="#real-time-i-o-rtio" title="Link to this heading"></a></h1>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#problem" id="id2">问题</a></p></li>
+<li><p><a class="reference internal" href="#inspiration-introducing-io-uring" id="id3">设计灵感与 io_uring 简介</a></p></li>
+<li><p><a class="reference internal" href="#submission-queue" id="id4">提交队列</a></p></li>
+<li><p><a class="reference internal" href="#completion-queue" id="id5">完成队列</a></p></li>
+<li><p><a class="reference internal" href="#executor" id="id6">执行器</a></p></li>
+<li><p><a class="reference internal" href="#io-device" id="id7">I/O 设备</a></p></li>
+<li><p><a class="reference internal" href="#cancellation" id="id8">取消操作</a></p></li>
+<li><p><a class="reference internal" href="#memory-pools" id="id9">内存池</a></p></li>
+<li><p><a class="reference internal" href="#when-to-use" id="id10">适用场景</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id11">API 参考</a></p></li>
+</ul>
+</nav>
+<a class="reference internal image-reference" href="../../_images/rings.png"><img alt="提交与完成环形队列" src="../../_images/rings.png" style="width: 800px;" /></a>
+<p>RTIO 提供了一个框架，用于通过事件驱动的 I/O 执行异步操作链。本节介绍 RTIO API、队列、执行器、iodev 以及外设的常见使用模式。</p>
+<p>RTIO 的操作方式和 API 设计大量借鉴了 Linux 的 io_uring，因为该 API 与硬件传输队列及 DMA 传输列表等传输描述方式非常契合。</p>
+<section id="problem">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">问题</a><a class="headerlink" href="#problem" title="Link to this heading"></a></h2>
+<p>目前，在 Zephyr 中，应用程序要执行复杂的 DMA 或中断驱动操作，就必须直接了解硬件及其工作原理。DMA API 无法感知其他 Zephyr 设备及其相互关系。</p>
+<p>这意味着，要实现复杂的音频、视频或传感器数据流传输，就必须直接掌握硬件细节，或使用无法完全隐藏 DMA 控制器实现细节的抽象层。这两种方式都不理想。</p>
+<p>要支持异步操作，尤其是 DMA 操作，需要描述要执行的任务，而非通过 C 代码和回调直接执行操作。要支持带优先级的通道、传输序列等 DMA 功能，仅靠简单的描述列表还不够。</p>
+<p>调用是否阻塞不应取决于 I/O 是否采用 DMA 和/或中断驱动方式。</p>
+</section>
+<section id="inspiration-introducing-io-uring">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">设计灵感与 io_uring 简介</a><a class="headerlink" href="#inspiration-introducing-io-uring" title="Link to this heading"></a></h2>
+<p>最好避免重复造轮子（这里指环形缓冲区），而 Linux 内核提供的 io_uring API 正是一个成功的范例。io_uring 使用两个无锁环形缓冲区作为内核与用户空间应用程序共享的队列。一个队列用于存放提交条目，这些条目可以串联成链并批量提交，从而创建可并发执行的有序请求序列。另一个队列用于存放完成队列事件。实际上，只需一次系统调用 io_uring_submit 即可执行多项操作。如果指定了需要等待完成的操作数量，该调用可能会阻塞调用者。</p>
+<p>该模型非常适合 DMA 和中断驱动的传输。以异步方式执行一系列操作的请求与硬件的典型工作方式直接对应。硬件通常采用中断驱动的状态机，可能涉及总线控制器和 DMA 控制器等多个外设 IP 核。</p>
+</section>
+<section id="submission-queue">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">提交队列</a><a class="headerlink" href="#submission-queue" title="Link to this heading"></a></h2>
+<p>提交队列（sq）描述了各个并发操作链中要执行的操作。</p>
+<p>以典型的 SPI 传输为例，假设要先写入寄存器地址，再从该地址读取数据。操作序列可能如下……</p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p>使能片选</p></li>
+<li><p>使能时钟</p></li>
+<li><p>将寄存器地址写入 SPI 发送寄存器</p></li>
+<li><p>将 SPI 接收寄存器中的数据读入缓冲区</p></li>
+<li><p>禁用时钟</p></li>
+<li><p>禁用片选</p></li>
+</ol>
+</div></blockquote>
+<p>如果操作链中的任一操作失败，则放弃后续操作。其中一些操作可以封装在设备抽象层中，由该抽象层在执行读写操作时隐式设置时钟和片选。请求的事务特性也需要以某种方式体现。在上述操作中，读取的数据量可能足够大，适合使用 DMA。为此，需要了解如何配置该设备所用的特定 DMA 控制器。</p>
+<p>在 RTIO 中，上述操作序列表示为一条由提交队列条目（sqe）组成的链。通过在 sqe 中设置一个标志位来实现链式关联，表示下一个 sqe 必须等待当前 sqe 完成。</p>
+<p>由于特定 SPI 控制器与总线上特定设备之间的各项操作共用片选和时钟控制逻辑，因此 RTIO 将这些逻辑封装在称为 iodev 的对象中。</p>
+<p>针对同一 iodev 的多个操作会按给定顺序尽快执行。如果两条操作链在不同阶段使用同一设备，其中一条链可能必须等待另一条链完成。</p>
+</section>
+<section id="completion-queue">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">完成队列</a><a class="headerlink" href="#completion-queue" title="Link to this heading"></a></h2>
+<p>为了获知 sqe 何时完成，RTIO 提供了用于存放完成队列事件（cqe）的完成队列（cq）。每当一个 sqe 完成时，就会向 cq 中推入一个 cqe。cqe 的顺序可能与 sqe 的顺序不同。不过，将 sqe 串联成链可保证执行顺序和故障的级联传播。</p>
+<p>虽然也可以采用其他方案，但完成队列是 io_uring 和其他类似操作系统 API 中经过充分实践的设计。</p>
+</section>
+<section id="executor">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">执行器</a><a class="headerlink" href="#executor" title="Link to this heading"></a></h2>
+<p>RTIO 执行器是一个低开销的并发 I/O 任务调度器，确保特定请求标志产生预期的行为。它接收提交条目列表并按顺序处理其中的条目。通过设置不同的标志，可以改变提交条目的处理方式，例如将提交条目组成有序执行的链、将多个提交条目组合为一个事务，或创建多次触发（持续产生结果）的请求。</p>
+</section>
+<section id="io-device">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">I/O 设备</a><a class="headerlink" href="#io-device" title="Link to this heading"></a></h2>
+<p>实现 iodev（I/O 设备）API 的对象负责将提交队列条目（sqe）转换为完成队列事件（cqe）。该 API 通过 iodev 提交接口调用接收请求。I/O 设备负责处理其内部队列中的提交条目，并将其转换为完成事件。实际上，每个 I/O 设备都可以视为一个独立的、由事件驱动的类 Actor 对象，能够接收源源不断的 I/O 类请求。具体如何完成这些工作由 iodev 的实现者决定。例如，可以将整个操作队列转换为一组 DMA 传输描述符，从而让硬件承担几乎所有实际工作。</p>
+</section>
+<section id="cancellation">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">取消操作</a><a class="headerlink" href="#cancellation" title="Link to this heading"></a></h2>
+<p>可以尝试取消已入队的操作，但无法保证取消成功。如果 SQE 尚未开始执行，调用 <a class="reference internal" href="#c.rtio_sqe_cancel" title="rtio_sqe_cancel"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtio_sqe_cancel()</span></code></a> 很可能会移除该 SQE，使其不再执行。不过，如果 SQE 已开始执行，取消请求将被忽略。</p>
+</section>
+<section id="memory-pools">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">内存池</a><a class="headerlink" href="#memory-pools" title="Link to this heading"></a></h2>
+<p>在某些情况下，发起读取请求时可能无法预知将产生多少数据。另一种情况是，读取方可能需要处理来自多个 I/O 设备的数据，而数据产生的频率难以预测。在这些情况下，为尚未完成的读取请求预留内存可能造成浪费。使用内存池时，由 iodev 从读取请求所属 RTIO 上下文关联的内存池中分配用于接收数据的内存。可以使用 <a class="reference internal" href="#c.RTIO_DEFINE_WITH_MEMPOOL" title="RTIO_DEFINE_WITH_MEMPOOL"><code class="xref c c-macro docutils literal notranslate"><span class="pre">RTIO_DEFINE_WITH_MEMPOOL</span></code></a> 创建这样的 RTIO 上下文。该宏可创建一个带有专用“内存块”池的 RTIO 上下文，供 iodev 使用。以下代码片段展示了如何设置带内存池的 RTIO 上下文。该内存池包含 128 个块，每块大小为 16 字节，数据按 4 字节对齐。</p>
+<div class="highlight-C notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/rtio/rtio.h&gt;</span>
+
+<span class="cp">#define SQ_SIZE       4</span>
+<span class="cp">#define CQ_SIZE       4</span>
+<span class="cp">#define MEM_BLK_COUNT 128</span>
+<span class="cp">#define MEM_BLK_SIZE  16</span>
+<span class="cp">#define MEM_BLK_ALIGN 4</span>
+
+<span class="n">RTIO_DEFINE_WITH_MEMPOOL</span><span class="p">(</span><span class="n">rtio_context</span><span class="p">,</span>
+<span class="w">    </span><span class="n">SQ_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">CQ_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">MEM_BLK_COUNT</span><span class="p">,</span><span class="w"> </span><span class="n">MEM_BLK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">MEM_BLK_ALIGN</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>需要读取数据时，调用者只需将 <a class="reference internal" href="#c.rtio_sqe_prep_read" title="rtio_sqe_prep_read"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtio_sqe_prep_read()</span></code></a>（接受缓冲区指针和长度作为参数）替换为 <a class="reference internal" href="#c.rtio_sqe_prep_read_with_pool" title="rtio_sqe_prep_read_with_pool"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtio_sqe_prep_read_with_pool()</span></code></a>。只需对 iodev 稍作修改，即可同时支持预先分配的数据缓冲区和内存池。准备好读取数据时，iodev 应调用 <a class="reference internal" href="#c.rtio_sqe_rx_buf" title="rtio_sqe_rx_buf"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtio_sqe_rx_buf()</span></code></a> 获取缓冲区和字节数，而非直接从 <a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><code class="xref c c-struct docutils literal notranslate"><span class="pre">rtio_iodev_sqe</span></code></a> 获取缓冲区，具体如下：</p>
+<div class="highlight-C notranslate"><div class="highlight"><pre><span></span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">buf_len</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rtio_sqe_rx_buff</span><span class="p">(</span><span class="n">iodev_sqe</span><span class="p">,</span><span class="w"> </span><span class="n">MIN_BUF_LEN</span><span class="p">,</span><span class="w"> </span><span class="n">DESIRED_BUF_LEN</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">buf_len</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">LOG_ERR</span><span class="p">(</span><span class="s">"Failed to get buffer of at least %u bytes"</span><span class="p">,</span><span class="w"> </span><span class="n">MIN_BUF_LEN</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>最后，使用方可以通过 <a class="reference internal" href="#c.rtio_cqe_get_mempool_buffer" title="rtio_cqe_get_mempool_buffer"><code class="xref c c-func docutils literal notranslate"><span class="pre">rtio_cqe_get_mempool_buffer()</span></code></a> 访问已分配的缓冲区。</p>
+<div class="highlight-C notranslate"><div class="highlight"><pre><span></span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span><span class="p">;</span>
+<span class="kt">uint32_t</span><span class="w"> </span><span class="n">buf_len</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rtio_cqe_get_mempool_buffer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rtio_context</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">cqe</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">buf_len</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">LOG_ERR</span><span class="p">(</span><span class="s">"Failed to get mempool buffer"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">rc</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="cm">/* Release the cqe events (note that the buffer is not released yet */</span>
+<span class="n">rtio_cqe_release_all</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rtio_context</span><span class="p">);</span>
+
+<span class="cm">/* Do something with the memory */</span>
+
+<span class="cm">/* Release the mempool buffer */</span>
+<span class="n">rtio_release_buffer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">rtio_context</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="when-to-use">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">适用场景</a><a class="headerlink" href="#when-to-use" title="Link to this heading"></a></h2>
+<p>RTIO 适用于需要并发或批量处理 I/O 的场景。</p>
+<p>从驱动和硬件的角度来看，该 API 支持批量处理 I/O 请求，并有可能以最优方式处理这些请求。例如，针对同一 SPI 外设的多个请求可以全部转换为硬件命令队列或 DMA 传输描述符，从而让硬件承担更多工作。</p>
+<p>每个 RTIO 上下文和 iodev 都会产生少量开销。可以将其与为每个并发 I/O 操作分配一个线程，或为每个外设单独配置自定义队列和线程的开销进行比较。RTIO 的开销远低于这两种方案。</p>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__rtio"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">RTIO</span></span></dt>
+<dd><p>RTIO. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>3.2 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>0.1.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_IODEV_I2C_STOP">
+<span class="target" id="group__rtio_1gaf923e862d2c6a3fbce5eb96781cf86d8"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_IODEV_I2C_STOP</span></span></span><a class="headerlink" href="#c.RTIO_IODEV_I2C_STOP" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to the I2C_MSG_STOP flag. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_IODEV_I2C_RESTART">
+<span class="target" id="group__rtio_1gadba1c5eddeecc431000bd92054f55c3a"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_IODEV_I2C_RESTART</span></span></span><a class="headerlink" href="#c.RTIO_IODEV_I2C_RESTART" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to the I2C_MSG_RESTART flag. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_IODEV_I2C_10_BITS">
+<span class="target" id="group__rtio_1gaa0c3b047c7205d12775d8d38907119b9"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_IODEV_I2C_10_BITS</span></span></span><a class="headerlink" href="#c.RTIO_IODEV_I2C_10_BITS" title="Link to this definition"></a><br /></dt>
+<dd><p>Equivalent to the I2C_MSG_ADDR_10_BITS. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_NOP">
+<span class="target" id="group__rtio_1gad5f073978f641413989d1c6b405d6c36"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_NOP</span></span></span><a class="headerlink" href="#c.RTIO_OP_NOP" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation that does nothing and will complete immediately. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_RX">
+<span class="target" id="group__rtio_1gafeb05c351207cd1638fa78f6607e1a4a"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_RX</span></span></span><a class="headerlink" href="#c.RTIO_OP_RX" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation that receives (reads). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_TX">
+<span class="target" id="group__rtio_1ga8dcaef0cda159e16520a95543ff62827"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_TX</span></span></span><a class="headerlink" href="#c.RTIO_OP_TX" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation that transmits (writes). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_TINY_TX">
+<span class="target" id="group__rtio_1ga6f95c0a5fbcc020a0d1102d3b08934bd"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_TINY_TX</span></span></span><a class="headerlink" href="#c.RTIO_OP_TINY_TX" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation that transmits tiny writes by copying the data to write. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_CALLBACK">
+<span class="target" id="group__rtio_1ga18e0ff7d44e4c33900106aefad0a8508"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_CALLBACK</span></span></span><a class="headerlink" href="#c.RTIO_OP_CALLBACK" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation that calls a given function (callback). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_TXRX">
+<span class="target" id="group__rtio_1ga9f0e70f5a28be65a8ed67c0257a72692"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_TXRX</span></span></span><a class="headerlink" href="#c.RTIO_OP_TXRX" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation that transceives (reads and writes simultaneously). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_I2C_RECOVER">
+<span class="target" id="group__rtio_1ga3b4f9b1ee1612290323161ecc16e0859"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_I2C_RECOVER</span></span></span><a class="headerlink" href="#c.RTIO_OP_I2C_RECOVER" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation to recover I2C buses. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_OP_I2C_CONFIGURE">
+<span class="target" id="group__rtio_1gad987be3acfe406b11419c7e8cd068cf5"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_OP_I2C_CONFIGURE</span></span></span><a class="headerlink" href="#c.RTIO_OP_I2C_CONFIGURE" title="Link to this definition"></a><br /></dt>
+<dd><p>An operation to configure I2C buses. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_IODEV_DEFINE">
+<span class="target" id="group__rtio_1gaae51e2a679d37bc1cfba79961688c406"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_IODEV_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">iodev_api</span></span>, <span class="n"><span class="pre">iodev_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RTIO_IODEV_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize an RTIO IODev. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the iodev </p></li>
+<li><p><strong>iodev_api</strong> – Pointer to struct <a class="reference internal" href="#structrtio__iodev__api"><span class="std std-ref">rtio_iodev_api</span></a></p></li>
+<li><p><strong>iodev_data</strong> – Data pointer </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_BMEM">
+<span class="target" id="group__rtio_1ga2437af5061e078950d4a55211d9a902f"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_BMEM</span></span></span><a class="headerlink" href="#c.RTIO_BMEM" title="Link to this definition"></a><br /></dt>
+<dd><p>Allocate to bss if available. </p>
+<p>If CONFIG_USERSPACE is selected, allocate to the rtio_partition bss. Maps to: K_APP_BMEM(rtio_partition) static</p>
+<p>If CONFIG_USERSPACE is disabled, allocate as plain static: static </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_DMEM">
+<span class="target" id="group__rtio_1ga3b569c01b71e126cff852df50e98fd69"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_DMEM</span></span></span><a class="headerlink" href="#c.RTIO_DMEM" title="Link to this definition"></a><br /></dt>
+<dd><p>Allocate as initialized memory if available. </p>
+<p>If CONFIG_USERSPACE is selected, allocate to the rtio_partition init. Maps to: K_APP_DMEM(rtio_partition) static</p>
+<p>If CONFIG_USERSPACE is disabled, allocate as plain static: static </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_DEFINE">
+<span class="target" id="group__rtio_1ga338df088eabf3b8f7fefb4ac517b21d4"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">sq_sz</span></span>, <span class="n"><span class="pre">cq_sz</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RTIO_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize an RTIO context. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the RTIO </p></li>
+<li><p><strong>sq_sz</strong> – Size of the submission queue entry pool </p></li>
+<li><p><strong>cq_sz</strong> – Size of the completion queue entry pool </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.RTIO_DEFINE_WITH_MEMPOOL">
+<span class="target" id="group__rtio_1gae4c2a9384a9ae4ed16dff914b1184ca8"></span><span class="sig-name descname"><span class="n"><span class="pre">RTIO_DEFINE_WITH_MEMPOOL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">sq_sz</span></span>, <span class="n"><span class="pre">cq_sz</span></span>, <span class="n"><span class="pre">num_blks</span></span>, <span class="n"><span class="pre">blk_size</span></span>, <span class="n"><span class="pre">balign</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.RTIO_DEFINE_WITH_MEMPOOL" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize an RTIO context. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the RTIO </p></li>
+<li><p><strong>sq_sz</strong> – Size of the submission queue, must be power of 2 </p></li>
+<li><p><strong>cq_sz</strong> – Size of the completion queue, must be power of 2 </p></li>
+<li><p><strong>num_blks</strong> – Number of blocks in the memory pool </p></li>
+<li><p><strong>blk_size</strong> – The number of bytes in each block </p></li>
+<li><p><strong>balign</strong> – The block alignment </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.rtio_callback_t">
+<span class="target" id="group__rtio_1gad1dbd690e6cf88d7c788436dd04d1a00"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_callback_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.rtio_callback_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback signature for RTIO_OP_CALLBACK. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param r<span class="colon">:</span></dt>
+<dd class="field-odd"><p>RTIO context being used with the callback </p>
+</dd>
+<dt class="field-even">Param sqe<span class="colon">:</span></dt>
+<dd class="field-even"><p>Submission for the callback op </p>
+</dd>
+<dt class="field-odd">Param arg0<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Argument option as part of the sqe </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_mempool_block_size">
+<span class="target" id="group__rtio_1ga4213be028b0a1264daaa0d30c4c2d089"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_mempool_block_size</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_mempool_block_size" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the mempool block size of the RTIO context. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – <strong>[in]</strong> The RTIO context </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The size of each block in the context’s mempool </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>0 if the context doesn’t have a mempool </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_nop">
+<span class="target" id="group__rtio_1ga599ee43fdf35e1cf895cbbe9272e4c50"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_nop</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_nop" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a nop (no op) submission. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_read">
+<span class="target" id="group__rtio_1ga89c7cc2494e3dda50737f78f1a1376cf"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="n"><span class="pre">int8_t</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a read op submission. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_read_with_pool">
+<span class="target" id="group__rtio_1ga15c1f623658d27d300d1a31a6f3d6b9d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_read_with_pool</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="n"><span class="pre">int8_t</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_read_with_pool" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a read op submission with context’s mempool. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__rtio_1ga89c7cc2494e3dda50737f78f1a1376cf"><span class="std std-ref">rtio_sqe_prep_read()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_read_multishot">
+<span class="target" id="group__rtio_1ga9803aa829f8c0eeee746ea7d872c20cc"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_read_multishot</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="n"><span class="pre">int8_t</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_read_multishot" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_write">
+<span class="target" id="group__rtio_1gab01192577dadf7ab83d3f8029c86a149"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="n"><span class="pre">int8_t</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a write op submission. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_tiny_write">
+<span class="target" id="group__rtio_1ga31be14ece09e061a8d42ca8f2395286a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_tiny_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="n"><span class="pre">int8_t</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tiny_write_data</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">tiny_write_len</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_tiny_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a tiny write op submission. </p>
+<p>Unlike the normal write operation where the source buffer must outlive the call the tiny write data in this case is copied to the sqe. It must be tiny to fit within the specified size of a <a class="reference internal" href="#structrtio__sqe"><span class="std std-ref">rtio_sqe</span></a>.</p>
+<p>This is useful in many scenarios with RTL logic where a write of the register to subsequently read must be done. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_callback">
+<span class="target" id="group__rtio_1ga9d0dd7d0e2e3d281092f2350d6e1713e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_callback</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <a class="reference internal" href="#c.rtio_callback_t" title="rtio_callback_t"><span class="n"><span class="pre">rtio_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg0</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_callback" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a callback op submission. </p>
+<p>A somewhat special operation in that it may only be done in kernel mode.</p>
+<p>Used where general purpose logic is required in a queue of io operations to do transforms or logic. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_prep_transceive">
+<span class="target" id="group__rtio_1ga0129e02abc85526199311846e1830869"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_prep_transceive</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="n"><span class="pre">int8_t</span></span><span class="w"> </span><span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_buf</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">buf_len</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_prep_transceive" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepare a transceive op submission. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_pool_alloc">
+<span class="target" id="group__rtio_1gae5fb03fc8f3a4a774f476ff552999bfc"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_pool_alloc</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe_pool" title="rtio_sqe_pool"><span class="n"><span class="pre">rtio_sqe_pool</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pool</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_pool_alloc" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_pool_free">
+<span class="target" id="group__rtio_1gac776aea3692cfd77aa5bf675a9e9ed02"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_pool_free</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe_pool" title="rtio_sqe_pool"><span class="n"><span class="pre">rtio_sqe_pool</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pool</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_pool_free" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_pool_alloc">
+<span class="target" id="group__rtio_1ga8497170f55af1d11d717e919f61806f5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_pool_alloc</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe_pool" title="rtio_cqe_pool"><span class="n"><span class="pre">rtio_cqe_pool</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pool</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_pool_alloc" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_pool_free">
+<span class="target" id="group__rtio_1ga23c0c5d4b551858eabe057ecb8a28d12"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_pool_free</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe_pool" title="rtio_cqe_pool"><span class="n"><span class="pre">rtio_cqe_pool</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">pool</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_pool_free" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_block_pool_alloc">
+<span class="target" id="group__rtio_1ga7f14b99fc1dd0697309e7f71a270f5fb"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_block_pool_alloc</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">min_sz</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">max_sz</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf_len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_block_pool_alloc" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_block_pool_free">
+<span class="target" id="group__rtio_1gafca7732926a9a7c080e3cb16e5f16108"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_block_pool_free</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">buf_len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_block_pool_free" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_acquirable">
+<span class="target" id="group__rtio_1ga1f4fb7bccbaae08a94387e4b11275a78"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_acquirable</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_acquirable" title="Link to this definition"></a><br /></dt>
+<dd><p>Count of acquirable submission queue events. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Count of acquirable submission queue events </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_txn_next">
+<span class="target" id="group__rtio_1gaef904eb6a8810d8c3ea537c4d6edbee5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_txn_next</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_txn_next" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the next sqe in the transaction. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – Submission queue entry</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>NULL</strong> – if current sqe is last in transaction </p></li>
+<li><p><strong>struct</strong> – <a class="reference internal" href="#structrtio__sqe"><span class="std std-ref">rtio_sqe</span></a> * if available </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_chain_next">
+<span class="target" id="group__rtio_1gada1e3abf92a46e376138435debc8baf4"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_chain_next</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_chain_next" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the next sqe in the chain. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – Submission queue entry</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>NULL</strong> – if current sqe is last in chain </p></li>
+<li><p><strong>struct</strong> – <a class="reference internal" href="#structrtio__sqe"><span class="std std-ref">rtio_sqe</span></a> * if available </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_iodev_sqe_next">
+<span class="target" id="group__rtio_1gae690e3dc0fc40dda57257b2eed432719"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_iodev_sqe_next</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_iodev_sqe_next" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the next sqe in the chain or transaction. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – Submission queue entry</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>NULL</strong> – if current sqe is last in chain </p></li>
+<li><p><strong>struct</strong> – <a class="reference internal" href="#structrtio__iodev__sqe"><span class="std std-ref">rtio_iodev_sqe</span></a> * if available </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_acquire">
+<span class="target" id="group__rtio_1ga8b47c954d15a334621def53acceb6799"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_acquire</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_acquire" title="Link to this definition"></a><br /></dt>
+<dd><p>Acquire a single submission queue event if available. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>sqe</strong> – A valid submission queue event acquired from the submission queue </p></li>
+<li><p><strong>NULL</strong> – No subsmission queue event available </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_drop_all">
+<span class="target" id="group__rtio_1ga9486fb7b50e8d2409a50da235203536b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_drop_all</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_drop_all" title="Link to this definition"></a><br /></dt>
+<dd><p>Drop all previously acquired sqe. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_acquire">
+<span class="target" id="group__rtio_1gad848646651fdf3649b882e5268f72a3c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_acquire</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_acquire" title="Link to this definition"></a><br /></dt>
+<dd><p>Acquire a complete queue event if available. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_produce">
+<span class="target" id="group__rtio_1ga6f55202adeca60aed0343a7a0dcab071"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_produce</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_produce" title="Link to this definition"></a><br /></dt>
+<dd><p>Produce a complete queue event if available. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_consume">
+<span class="target" id="group__rtio_1gae562cf241911804cdb9f4e3a73b53df4"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_consume</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_consume" title="Link to this definition"></a><br /></dt>
+<dd><p>Consume a single completion queue event if available. </p>
+<p>If a completion queue event is returned rtio_cq_release(r) must be called at some point to release the cqe spot for the cqe producer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>cqe</strong> – A valid completion queue event consumed from the completion queue </p></li>
+<li><p><strong>NULL</strong> – No completion queue event available </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_consume_block">
+<span class="target" id="group__rtio_1gaf617d05d9b59ce1f1d0697617ef6f249"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_consume_block</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_consume_block" title="Link to this definition"></a><br /></dt>
+<dd><p>Wait for and consume a single completion queue event. </p>
+<p>If a completion queue event is returned rtio_cq_release(r) must be called at some point to release the cqe spot for the cqe producer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>cqe</strong> – A valid completion queue event consumed from the completion queue </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_release">
+<span class="target" id="group__rtio_1gaa0799a5f8ad98425d385a07c5d27d9cb"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_release</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_release" title="Link to this definition"></a><br /></dt>
+<dd><p>Release consumed completion queue event. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>cqe</strong> – Completion queue entry </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_compute_flags">
+<span class="target" id="group__rtio_1ga75661c8c6c94a0ac6254cec674b478c8"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_compute_flags</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_compute_flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute the CQE flags from the <a class="reference internal" href="#structrtio__iodev__sqe"><span class="std std-ref">rtio_iodev_sqe</span></a> entry. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – The SQE entry in question. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The value that should be set for the CQE’s flags field. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_get_mempool_buffer">
+<span class="target" id="group__rtio_1gaedbf9386a36ed99baa290ef6c318ded1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_get_mempool_buffer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cqe</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buff</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buff_len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_get_mempool_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieve the mempool buffer that was allocated for the CQE. </p>
+<p>If the RTIO context contains a memory pool, and the SQE was created by calling rtio_sqe_read_with_pool(), this function can be used to retrieve the memory associated with the read. Once processing is done, it should be released by calling <a class="reference internal" href="#group__rtio_1ga6530bf56ccbab046a362a6448f941609"><span class="std std-ref">rtio_release_buffer()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – <strong>[in]</strong> RTIO context </p></li>
+<li><p><strong>cqe</strong> – <strong>[in]</strong> The CQE handling the event. </p></li>
+<li><p><strong>buff</strong> – <strong>[out]</strong> Pointer to the mempool buffer </p></li>
+<li><p><strong>buff_len</strong> – <strong>[out]</strong> Length of the allocated buffer </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-EINVAL if the buffer wasn’t allocated for this cqe </p>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>-ENOTSUP if memory blocks are disabled </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_executor_submit">
+<span class="target" id="group__rtio_1gaf191153e83de72ddefb998daad02fa16"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_executor_submit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_executor_submit" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_executor_ok">
+<span class="target" id="group__rtio_1ga7e2ebd9abaf585207bc5b99c5d815c6a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_executor_ok</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_executor_ok" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_executor_err">
+<span class="target" id="group__rtio_1ga15f4a1a4dfb869ef9e4216dc1c1cdc8a"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_executor_err</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_executor_err" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_iodev_sqe_ok">
+<span class="target" id="group__rtio_1gacb1d2ffa2b07418d8a8aa319bd4336ab"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_iodev_sqe_ok</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_iodev_sqe_ok" title="Link to this definition"></a><br /></dt>
+<dd><p>Inform the executor of a submission completion with success. </p>
+<p>This may start the next asynchronous request if one is available.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – IODev Submission that has succeeded </p></li>
+<li><p><strong>result</strong> – Result of the request </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_iodev_sqe_err">
+<span class="target" id="group__rtio_1gaada07aa6acefa548743b525225fa482f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_iodev_sqe_err</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_iodev_sqe_err" title="Link to this definition"></a><br /></dt>
+<dd><p>Inform the executor of a submissions completion with error. </p>
+<p>This SHALL fail the remaining submissions in the chain.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – Submission that has failed </p></li>
+<li><p><strong>result</strong> – Result of the request </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_submit">
+<span class="target" id="group__rtio_1ga4abc221d5a90ab882000a72caa0ebd0f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_submit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_submit" title="Link to this definition"></a><br /></dt>
+<dd><p>Submit a completion queue event with a given result and userdata. </p>
+<p>Called by the executor to produce a completion queue event, no inherent locking is performed and this is not safe to do from multiple callers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>result</strong> – Integer result code (could be -errno) </p></li>
+<li><p><strong>userdata</strong> – Userdata to pass along to completion </p></li>
+<li><p><strong>flags</strong> – Flags to use for the CEQ see RTIO_CQE_FLAG_* </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_rx_buf">
+<span class="target" id="group__rtio_1gaab6843e2038d00a8354f57d7e2ffcf7e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_rx_buf</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">min_buf_len</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">max_buf_len</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf_len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_rx_buf" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the buffer associate with the RX submission. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – <strong>[in]</strong> The submission to probe </p></li>
+<li><p><strong>min_buf_len</strong> – <strong>[in]</strong> The minimum number of bytes needed for the operation </p></li>
+<li><p><strong>max_buf_len</strong> – <strong>[in]</strong> The maximum number of bytes needed for the operation </p></li>
+<li><p><strong>buf</strong> – <strong>[out]</strong> Where to store the pointer to the buffer </p></li>
+<li><p><strong>buf_len</strong> – <strong>[out]</strong> Where to store the size of the buffer</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if <code class="docutils literal notranslate"><span class="pre">buf</span></code> and <code class="docutils literal notranslate"><span class="pre">buf_len</span></code> were successfully filled </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>-ENOMEM Not enough memory for <code class="docutils literal notranslate"><span class="pre">min_buf_len</span></code></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_release_buffer">
+<span class="target" id="group__rtio_1ga6530bf56ccbab046a362a6448f941609"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_release_buffer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buff</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">buff_len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_release_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Release memory that was allocated by the RTIO’s memory pool. </p>
+<p>If the RTIO context was created by a call to <a class="reference internal" href="#group__rtio_1gae4c2a9384a9ae4ed16dff914b1184ca8"><span class="std std-ref">RTIO_DEFINE_WITH_MEMPOOL()</span></a>, then the cqe data might contain a buffer that’s owned by the RTIO context. In those cases (if the read request was configured via rtio_sqe_read_with_pool()) the buffer must be returned back to the pool.</p>
+<p>Call this function when processing is complete. This function will validate that the memory actually belongs to the RTIO context and will ignore invalid arguments.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>buff</strong> – Pointer to the buffer to be released. </p></li>
+<li><p><strong>buff_len</strong> – Number of bytes to free (will be rounded up to nearest memory block). </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_access_grant">
+<span class="target" id="group__rtio_1ga9da42c98546930575525f0f92710f9e4"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_access_grant</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/services/threads/index.html#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">t</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_access_grant" title="Link to this definition"></a><br /></dt>
+<dd><p>Grant access to an RTIO context to a user thread. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_cancel">
+<span class="target" id="group__rtio_1gac01252e55d2848b38c0ed77b71d600a7"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_cancel</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_cancel" title="Link to this definition"></a><br /></dt>
+<dd><p>Attempt to cancel an SQE. </p>
+<p>If possible (not currently executing), cancel an SQE and generate a failure with -ECANCELED result.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sqe</strong> – <strong>[in]</strong> The SQE to cancel </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 if the SQE was flagged for cancellation </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>&lt;0 on error </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_copy_in_get_handles">
+<span class="target" id="group__rtio_1ga830863e6c8d9b96f4c473a038cab8f8c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_copy_in_get_handles</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqes</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">handle</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">sqe_count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_copy_in_get_handles" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy an array of SQEs into the queue and get resulting handles back. </p>
+<p>Copies one or more SQEs into the RTIO context and optionally returns their generated SQE handles. Handles can be used to cancel events via the <a class="reference internal" href="#group__rtio_1gac01252e55d2848b38c0ed77b71d600a7"><span class="std std-ref">rtio_sqe_cancel()</span></a> call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – <strong>[in]</strong> RTIO context </p></li>
+<li><p><strong>sqes</strong> – <strong>[in]</strong> Pointer to an array of SQEs </p></li>
+<li><p><strong>handle</strong> – <strong>[out]</strong> Optional pointer to <a class="reference internal" href="#structrtio__sqe"><span class="std std-ref">rtio_sqe</span></a> pointer to store the handle of the first generated SQE. Use NULL to ignore. </p></li>
+<li><p><strong>sqe_count</strong> – <strong>[in]</strong> Count of sqes in array</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – success </p></li>
+<li><p><strong>-ENOMEM</strong> – not enough room in the queue </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_sqe_copy_in">
+<span class="target" id="group__rtio_1ga65e351af0a16dcf504a51ef4eb9316c7"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_copy_in</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sqes</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">sqe_count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_sqe_copy_in" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy an array of SQEs into the queue. </p>
+<p>Useful if a batch of submissions is stored in ROM or RTIO is used from user mode where a copy must be made.</p>
+<p>Partial copying is not done as chained SQEs need to be submitted as a whole set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>sqes</strong> – Pointer to an array of SQEs </p></li>
+<li><p><strong>sqe_count</strong> – Count of sqes in array</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – success </p></li>
+<li><p><strong>-ENOMEM</strong> – not enough room in the queue </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_cqe_copy_out">
+<span class="target" id="group__rtio_1ga98b2bbef95aea342a9b86a9775dd5c3b"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_copy_out</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_cqe" title="rtio_cqe"><span class="n"><span class="pre">rtio_cqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cqes</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">cqe_count</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_cqe_copy_out" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy an array of CQEs from the queue. </p>
+<p>Copies from the RTIO context and its queue completion queue events, waiting for the given time period to gather the number of completions requested.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>cqes</strong> – Pointer to an array of SQEs </p></li>
+<li><p><strong>cqe_count</strong> – Count of sqes in array </p></li>
+<li><p><strong>timeout</strong> – Timeout to wait for each completion event. Total wait time is potentially timeout*cqe_count at maximum.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>copy_count</strong> – Count of copied CQEs (0 to cqe_count) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.rtio_submit">
+<span class="target" id="group__rtio_1gafee27c64a4a4989c4eb774addde8eb2e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_submit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">wait_count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.rtio_submit" title="Link to this definition"></a><br /></dt>
+<dd><p>Submit I/O requests to the underlying executor. </p>
+<p>Submits the queue of submission queue events to the executor. The executor will do the work of managing tasks representing each submission chain, freeing submission queue events when done, and producing completion queue events as submissions are completed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – RTIO context </p></li>
+<li><p><strong>wait_count</strong> – Number of submissions to wait for completion of.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>0</strong> – On success </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-variables">Variables</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_partition">
+<span class="target" id="group__rtio_1ga86a38086dd85150ab6e479d73db1c6d1"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/usermode/memory_domain.html#c.k_mem_partition" title="k_mem_partition"><span class="n"><span class="pre">k_mem_partition</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_partition</span></span></span><a class="headerlink" href="#c.rtio_partition" title="Link to this definition"></a><br /></dt>
+<dd><p>The memory partition associated with all RTIO context information. </p>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_sqe">
+<span class="target" id="structrtio__sqe"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe</span></span></span><a class="headerlink" href="#c.rtio_sqe" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+<p>A submission queue event. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.op">
+<span class="target" id="structrtio__sqe_1a1d8d3e3426e47a2c7f54d98f51acd953"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">op</span></span></span><a class="headerlink" href="#c.rtio_sqe.op" title="Link to this definition"></a><br /></dt>
+<dd><p>Op code. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.prio">
+<span class="target" id="structrtio__sqe_1a528eb9b721be7b8a8898ab16a7e2d9a7"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">prio</span></span></span><a class="headerlink" href="#c.rtio_sqe.prio" title="Link to this definition"></a><br /></dt>
+<dd><p>Op priority. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.flags">
+<span class="target" id="structrtio__sqe_1aad2ff8524df0e24b812e77e2393bf5b0"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.rtio_sqe.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Op Flags. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.iodev_flags">
+<span class="target" id="structrtio__sqe_1af979ffa7bd3efaa6cbcb1344404cb985"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">iodev_flags</span></span></span><a class="headerlink" href="#c.rtio_sqe.iodev_flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Op iodev flags. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.iodev">
+<span class="target" id="structrtio__sqe_1a6c784702f011592c84feacd57915bbfc"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">iodev</span></span></span><a class="headerlink" href="#c.rtio_sqe.iodev" title="Link to this definition"></a><br /></dt>
+<dd><p>Device to operation on. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.userdata">
+<span class="target" id="structrtio__sqe_1a0ed519ee0b5867ff73bdaf37f983c971"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">userdata</span></span></span><a class="headerlink" href="#c.rtio_sqe.userdata" title="Link to this definition"></a><br /></dt>
+<dd><p>User provided data which is returned upon operation completion. </p>
+<p>Could be a pointer or integer.</p>
+<p>If unique identification of completions is desired this should be unique as well. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.buf_len">
+<span class="target" id="structrtio__sqe_1a67376f40a13960b152a23da250275722"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">buf_len</span></span></span><a class="headerlink" href="#c.rtio_sqe.buf_len" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of buffer. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.buf">
+<span class="target" id="structrtio__sqe_1a55e98f27b26393fee8e179b7bdb6a52e"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">buf</span></span></span><a class="headerlink" href="#c.rtio_sqe.buf" title="Link to this definition"></a><br /></dt>
+<dd><p>Buffer to use. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.tiny_buf_len">
+<span class="target" id="structrtio__sqe_1ab25f9d5c2e4d833d548148843a859096"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tiny_buf_len</span></span></span><a class="headerlink" href="#c.rtio_sqe.tiny_buf_len" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of tiny buffer. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.tiny_buf">
+<span class="target" id="structrtio__sqe_1aceaa9999b86fd271321988e257aeecc8"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tiny_buf</span></span></span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">7</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#c.rtio_sqe.tiny_buf" title="Link to this definition"></a><br /></dt>
+<dd><p>Tiny buffer. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.arg0">
+<span class="target" id="structrtio__sqe_1a438d2156a61aef9ca840af9c01d5dfa4"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">arg0</span></span></span><a class="headerlink" href="#c.rtio_sqe.arg0" title="Link to this definition"></a><br /></dt>
+<dd><p>Last argument given to callback. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_sqe.i2c_config">
+<span class="target" id="structrtio__sqe_1a07bf344b1b1063b8bea80cf5ba1c1cc5"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">i2c_config</span></span></span><a class="headerlink" href="#c.rtio_sqe.i2c_config" title="Link to this definition"></a><br /></dt>
+<dd><p>OP_I2C_CONFIGURE. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_cqe">
+<span class="target" id="structrtio__cqe"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe</span></span></span><a class="headerlink" href="#c.rtio_cqe" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+<p>A completion queue event. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_cqe.result">
+<span class="target" id="structrtio__cqe_1acbe2e6607a752b676d9336b9ca6ce435"></span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">result</span></span></span><a class="headerlink" href="#c.rtio_cqe.result" title="Link to this definition"></a><br /></dt>
+<dd><p>Result from operation. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_cqe.userdata">
+<span class="target" id="structrtio__cqe_1a15128387ccbea55812ef229eab7241e7"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">userdata</span></span></span><a class="headerlink" href="#c.rtio_cqe.userdata" title="Link to this definition"></a><br /></dt>
+<dd><p>Associated userdata with operation. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_cqe.flags">
+<span class="target" id="structrtio__cqe_1a8a7632ef1cfd31529d782bd761908d93"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.rtio_cqe.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Flags associated with the operation. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_sqe_pool">
+<span class="target" id="structrtio__sqe__pool"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_sqe_pool</span></span></span><a class="headerlink" href="#c.rtio_sqe_pool" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_cqe_pool">
+<span class="target" id="structrtio__cqe__pool"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_cqe_pool</span></span></span><a class="headerlink" href="#c.rtio_cqe_pool" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio">
+<span class="target" id="structrtio"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio</span></span></span><a class="headerlink" href="#c.rtio" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+<p>An RTIO context containing what can be viewed as a pair of queues. </p>
+<p>A queue for submissions (available and in queue to be produced) as well as a queue of completions (available and ready to be consumed).</p>
+<p>The rtio executor along with any objects implementing the <a class="reference internal" href="#structrtio__iodev"><span class="std std-ref">rtio_iodev</span></a> interface are the consumers of submissions and producers of completions.</p>
+<p>No work is started until <a class="reference internal" href="#group__rtio_1gafee27c64a4a4989c4eb774addde8eb2e"><span class="std std-ref">rtio_submit()</span></a> is called. </p>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_iodev_sqe">
+<span class="target" id="structrtio__iodev__sqe"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></span><a class="headerlink" href="#c.rtio_iodev_sqe" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+<p>Compute the mempool block index for a given pointer. </p>
+<p>
+IO device submission queue entry</p>
+<p>May be cast safely to and from a <a class="reference internal" href="#structrtio__sqe"><span class="std std-ref">rtio_sqe</span></a> as they occupy the same memory provided by the pool </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param r<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> RTIO context </p>
+</dd>
+<dt class="field-even">Param ptr<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Memory pointer in the mempool </p>
+</dd>
+<dt class="field-odd">Return<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Index of the mempool block associated with the pointer. Or UINT16_MAX if invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_iodev_api">
+<span class="target" id="structrtio__iodev__api"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_iodev_api</span></span></span><a class="headerlink" href="#c.rtio_iodev_api" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+<p>API that an RTIO IO device should implement. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.rtio_iodev_api.submit">
+<span class="target" id="structrtio__iodev__api_1a6cd795906753535571ec1ecc0e0c430c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">submit</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.rtio_iodev_api.submit" title="Link to this definition"></a><br /></dt>
+<dd><p>Submit to the iodev an entry to work on. </p>
+<p>This call should be short in duration and most likely either enqueue or kick off an entry with the hardware.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param iodev_sqe<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Submission queue entry </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.rtio_iodev">
+<span class="target" id="structrtio__iodev"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rtio_iodev</span></span></span><a class="headerlink" href="#c.rtio_iodev" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;rtio.h&gt;</em></div>
+<p>An IO device with a function table for submitting requests. </p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

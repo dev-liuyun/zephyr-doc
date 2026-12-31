@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多位 SPI 总线 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/mspi.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="多通道处理器间邮箱（MBOX）" href="mbox.html" />
+    <link rel="prev" title="MIPI 显示串行接口（DSI）" href="mipi_dsi.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/mspi.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/mspi"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="w1.html">1-Wire 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gpio.html">通用输入/输出（GPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c.html">集成电路间（I2C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">多位 SPI 总线</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#mspi-controller-api">MSPI 控制器 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm.html">脉宽调制（PWM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rtc.html">实时时钟（RTC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spi.html">串行外设接口 (SPI) 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>多位 SPI 总线</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/mspi.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/mspi.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/mspi&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/mspi%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="multi-bit-spi-bus">
+<span id="mspi-api"></span><h1>多位 SPI 总线<a class="headerlink" href="#multi-bit-spi-bus" title="Link to this heading"></a></h1>
+<p>MSPI（多位 SPI）提供了一套通用 API，以适配高级 SPI 外设和设备。这些外设和设备通常需要命令、地址和数据阶段，并在这些阶段使用多条信号线。该 API 支持 <a class="reference internal" href="../../glossary.html#term-XIP"><span class="xref std std-term">XIP</span></a> 和数据扰码等高级功能，同时兼容通用 SPI。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#mspi-controller-api" id="id3">MSPI 控制器 API</a></p>
+<ul>
+<li><p><a class="reference internal" href="#transceive" id="id4">收发</a></p></li>
+<li><p><a class="reference internal" href="#device-tree" id="id5">Devicetree</a></p></li>
+<li><p><a class="reference internal" href="#multi-peripheral" id="id6">多外设支持</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#configuration-options" id="id7">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id8">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="mspi-controller-api">
+<span id="id2"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">MSPI 控制器 API</a><a class="headerlink" href="#mspi-controller-api" title="Link to this heading"></a></h2>
+<p>当系统具有多位 SPI 控制器（如 Ambiq MSPI、QSPI、OSPI、Flexspi 等）时，可以使用 Zephyr 的 MSPI 控制器 API。该 API 支持单线至十六线 SDR/DDR I/O、可变延迟以及 <a class="reference internal" href="../../glossary.html#term-XIP"><span class="xref std std-term">XIP</span></a> 和数据扰码等高级功能。适用设备包括但不限于高速、高密度的闪存和 PSRAM 设备、显示器及传感器。</p>
+<p>MSPI 接口包括针对特定 SoC 平台并实现 MSPI API 的控制器驱动，以及使用这些 API 的设备驱动。控制器驱动与设备驱动之间采用多对多的关系，便于在不同平台之间切换。</p>
+<p>在设备驱动的初始化函数中初始化 MSPI 控制器和 MSPI 总线的通用步骤如下：</p>
+<ol class="arabic simple">
+<li><p>初始化 MSPI 控制器驱动实例的数据结构。可以使用 <a class="reference internal" href="../../kernel/drivers/index.html#c.DEVICE_DT_INST_DEFINE" title="DEVICE_DT_INST_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">DEVICE_DT_INST_DEFINE</span></code></a> 等常用的设备定义宏，并将初始化函数、配置和数据作为参数传递给宏。</p></li>
+<li><p>初始化硬件，包括但不限于以下步骤：</p>
+<ul class="simple">
+<li><p>根据硬件自身的能力检查 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_cfg</span></code>，以防止误用。</p></li>
+<li><p>设置默认引脚复用配置。</p></li>
+<li><p>配置控制器时钟。</p></li>
+<li><p>为硬件上电。</p></li>
+<li><p>使用 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_cfg</span></code> 以及可能需要的其他平台特定设置来配置硬件。</p></li>
+<li><p>通常，<code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_cfg</span></code> 由 Devicetree 中的数据填充，包含启动时使用的静态参数。如有需要，也可以在运行时使用 <code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_config()</span></code> 以新参数重新初始化硬件。</p></li>
+<li><p>如有持有的锁，则将其释放。</p></li>
+</ul>
+</li>
+<li><p>初始化设备驱动。与往常一样，可以使用 <a class="reference internal" href="../../kernel/drivers/index.html#c.DEVICE_DT_INST_DEFINE" title="DEVICE_DT_INST_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">DEVICE_DT_INST_DEFINE</span></code></a>。在设备驱动的初始化函数中，必须执行以下步骤。</p>
+<ol class="arabic simple">
+<li><p>使用从设备数据手册中获取的设备特定硬件设置调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_dev_config()</span></code>。</p>
+<ul class="simple">
+<li><p>应使用 Devicetree 中的数据填充 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_dev_cfg</span></code>，可使用辅助宏 <code class="xref c c-macro docutils literal notranslate"><span class="pre">MSPI_DEVICE_CONFIG_DT</span></code> 完成此操作。</p></li>
+<li><p>随后，控制器驱动应验证 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_dev_cfg</span></code> 的各个成员，以防止误用。</p></li>
+<li><p>控制器驱动应实现互斥锁，以防止意外访问。</p></li>
+<li><p>控制器驱动还可以根据 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_dev_id</span></code> 在不同设备之间切换。</p></li>
+</ul>
+</li>
+<li><p>如果硬件支持，可调用 API 进行其他设置</p>
+<ul class="simple">
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_xip_config()</span></code> 用于配置 <a class="reference internal" href="../../glossary.html#term-XIP"><span class="xref std std-term">XIP</span></a> 功能</p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_scramble_config()</span></code> 用于配置加扰功能</p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_timing_config()</span></code> 用于配置平台特定的时序。</p></li>
+</ul>
+</li>
+<li><p>如有需要，使用 <code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_register_callback()</span></code> 注册回调函数。</p></li>
+<li><p>释放控制器的互斥锁。</p></li>
+</ol>
+</li>
+</ol>
+<section id="transceive">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">收发</a><a class="headerlink" href="#transceive" title="Link to this heading"></a></h3>
+<p>收发请求的类型为 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_xfer</span></code>。通过 <code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_dev_config()</span></code> 确定并配置工作模式后，可使用该结构体动态更改传输相关设置。</p>
+<p>该 API 还支持通过 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_xfer_packet</span></code> 批量传输起始地址和大小各不相同的数据。不过，是否支持分散 I/O 和回调管理取决于控制器的实现。如果已使用 <code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_register_callback()</span></code> 注册回调，控制器可在每次异步或同步传输完成后，根据 <a class="reference internal" href="#c.mspi_bus_event_cb_mask" title="mspi_bus_event_cb_mask"><code class="xref c c-enum docutils literal notranslate"><span class="pre">mspi_bus_event_cb_mask</span></code></a> 确定要触发的用户回调。即使已注册回调，也可以通过 <a class="reference internal" href="#c.mspi_bus_event_cb_mask.MSPI_BUS_NO_CB" title="MSPI_BUS_NO_CB"><code class="xref c c-enum docutils literal notranslate"><span class="pre">MSPI_BUS_NO_CB</span></code></a> 指定不触发任何回调。如果控制器支持硬件命令队列，且驱动实现支持分散 I/O 和回调管理，用户就能充分发挥硬件性能。</p>
+</section>
+<section id="device-tree">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">Devicetree</a><a class="headerlink" href="#device-tree" title="Link to this heading"></a></h3>
+<p>以下是在 Devicetree 中定义 MSPI 控制器的示例。MSPI 控制器的 Binding 应将 mspi-controller.yaml 作为基础 Binding 之一引入。</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nl">mspi0</span><span class="p">:</span><span class="w"> </span><span class="nf">mspi</span><span class="o">@</span><span class="mi">400</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">         </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="w">         </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,mspi-emul-controller"</span><span class="p">;</span>
+
+<span class="w">         </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x400</span><span class="w"> </span><span class="mh">0x4</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">         </span><span class="kr">#address-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x1</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">         </span><span class="kr">#size-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="w">         </span><span class="n">clock-frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x17d7840</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">         </span><span class="n">op-mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MSPI_CONTROLLER"</span><span class="p">;</span>
+<span class="w">         </span><span class="n">duplex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MSPI_HALF_DUPLEX"</span><span class="p">;</span>
+<span class="w">         </span><span class="n">ce-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mh">0x5</span><span class="w"> </span><span class="mh">0x1</span><span class="w"> </span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mh">0x12</span><span class="w"> </span><span class="mh">0x1</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">         </span><span class="n">dqs-support</span><span class="p">;</span>
+
+<span class="w">         </span><span class="n">pinctrl-0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">&amp;</span><span class="na">pinmux</span><span class="o">-</span><span class="na">mspi0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">         </span><span class="n">pinctrl-names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"default"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>以下是在 Devicetree 中定义 MSPI 设备的示例。MSPI 设备的 Binding 应将 mspi-device.yaml 作为基础 Binding 之一引入。</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="nf">mspi0</span><span class="cm"> </span><span class="p">{</span>
+
+<span class="w">         </span><span class="nl">mspi_dev0</span><span class="p">:</span><span class="w"> </span><span class="nf">mspi_dev0</span><span class="o">@</span><span class="mi">0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                  </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="w">                  </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,mspi-emul-device"</span><span class="p">;</span>
+
+<span class="w">                  </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x10000</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="w">                  </span><span class="n">mspi-max-frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x2dc6c00</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">mspi-io-mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MSPI_IO_MODE_QUAD"</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">mspi-data-rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MSPI_DATA_RATE_SINGLE"</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">mspi-hardware-ce-num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">read-instruction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0xb</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">write-instruction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x2</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">instruction-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"INSTR_1_BYTE"</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">address-length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ADDR_4_BYTE"</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">rx-dummy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x8</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">tx-dummy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">xip-config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                  </span><span class="n">ce-break-config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">         </span><span class="p">};</span>
+
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>用户应在 DTS 中指定目标工作参数，例如 <code class="docutils literal notranslate"><span class="pre">mspi-max-frequency</span></code>、<code class="docutils literal notranslate"><span class="pre">mspi-io-mode</span></code> 和 <code class="docutils literal notranslate"><span class="pre">mspi-data-rate</span></code>，即使这些参数可能在运行时发生变化。这些参数应反映设备正常工作时的典型配置。</p>
+</section>
+<section id="multi-peripheral">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">多外设支持</a><a class="headerlink" href="#multi-peripheral" title="Link to this heading"></a></h3>
+<p><code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_dev_id</span></code> 由 Devicetree 中的设备索引和 CE GPIO 组成，使该 API 能够在同一控制器实例上支持多个设备。是否支持设备切换取决于控制器驱动的具体实现。设备切换可由软件或硬件完成。如果由软件控制切换，则应在调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">mspi_dev_config()</span></code> 时执行。</p>
+<p>设备驱动应通过保存和更新 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_dev_cfg</span></code> 以及其他相关的 MSPI 结构体或私有数据结构，记录设备当前的工作状态，以支持由软件控制的设备切换。尤其需要注意的是，每次调用 API 时都必须使用包含设备标识信息的 <code class="xref c c-struct docutils literal notranslate"><span class="pre">mspi_dev_id</span></code>。</p>
+</section>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_ASYNC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_ASYNC</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_PERIPHERAL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_PERIPHERAL</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_XIP"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_XIP</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_SCRAMBLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_SCRAMBLE</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_TIMING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_TIMING</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_INIT_PRIORITY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_INIT_PRIORITY</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_COMPLETION_TIMEOUT_TOLERANCE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_COMPLETION_TIMEOUT_TOLERANCE</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/drivers/mspi/mspi_async/README.html#mspi-async" title="使用 MSPI API 与 MSPI 存储设备进行异步交互。">MSPI asynchronous transfer</a></dt><dd><p>使用 MSPI API 与 MSPI 存储设备进行异步交互。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mspi__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">MSPI</span> <span class="pre">Driver</span> <span class="pre">APIs</span></span></dt>
+<dd><p>MSPI Driver APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_config">
+<span class="target" id="group__mspi__interface_1ga2ff9209634fb241e2f7323e749df612e"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_config</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dt_spec</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_config" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI driver API definition and system call entry points. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_dev_config">
+<span class="target" id="group__mspi__interface_1ga7e3bae501067b045e9ed8d0efbe6e61d"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_dev_config</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_id</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.mspi_dev_cfg_mask" title="mspi_dev_cfg_mask"><span class="n"><span class="pre">mspi_dev_cfg_mask</span></span></a><span class="w"> </span><span class="n"><span class="pre">param_mask</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_cfg</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_dev_config" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_get_channel_status">
+<span class="target" id="group__mspi__interface_1gadd66b118b76a4ee7ef252afc6b830bfa"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_get_channel_status</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">ch</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_get_channel_status" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_transceive">
+<span class="target" id="group__mspi__interface_1ga17b551f4d9f980fde8eabcaae3318617"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_transceive</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_id</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_xfer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">req</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_transceive" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_register_callback">
+<span class="target" id="group__mspi__interface_1gad6d65ef0d523f22592ff17c04698f663"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_register_callback</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_id</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.mspi_bus_event" title="mspi_bus_event"><span class="n"><span class="pre">mspi_bus_event</span></span></a><span class="w"> </span><span class="n"><span class="pre">evt_type</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_callback_handler_t</span></span><span class="w"> </span><span class="n"><span class="pre">cb</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_callback_context</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_register_callback" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_xip_config">
+<span class="target" id="group__mspi__interface_1ga823ad87bec1c73ee110f3ae8107d03e7"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_xip_config</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_id</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_xip_cfg</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">xip_cfg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_xip_config" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_scramble_config">
+<span class="target" id="group__mspi__interface_1ga092c8bb0879977a8cc8eea5d1662c34b"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_scramble_config</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_id</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_scramble_cfg</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">scramble_cfg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_scramble_config" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mspi_api_timing_config">
+<span class="target" id="group__mspi__interface_1ga407713e07f23756564814402342c9c97"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mspi_api_timing_config</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">controller</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">mspi_dev_id</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev_id</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">param_mask</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timing_cfg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_api_timing_config" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_op_mode">
+<span class="target" id="group__mspi__interface_1ga3f211cd81e05cb9ee073a2722f6b22d8"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_op_mode</span></span></span><a class="headerlink" href="#c.mspi_op_mode" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI operational mode. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_op_mode.MSPI_OP_MODE_CONTROLLER">
+<span class="target" id="group__mspi__interface_1gga3f211cd81e05cb9ee073a2722f6b22d8a6a862f1d9931725be7789bd982d2937a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_OP_MODE_CONTROLLER</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_op_mode.MSPI_OP_MODE_CONTROLLER" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_op_mode.MSPI_OP_MODE_PERIPHERAL">
+<span class="target" id="group__mspi__interface_1gga3f211cd81e05cb9ee073a2722f6b22d8a11af11e286399c7e2f1fbcadca44ea83"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_OP_MODE_PERIPHERAL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_op_mode.MSPI_OP_MODE_PERIPHERAL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_duplex">
+<span class="target" id="group__mspi__interface_1ga20e348d7a9f1f9b32078a3bf6c4e82b9"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_duplex</span></span></span><a class="headerlink" href="#c.mspi_duplex" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI duplex mode. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_duplex.MSPI_HALF_DUPLEX">
+<span class="target" id="group__mspi__interface_1gga20e348d7a9f1f9b32078a3bf6c4e82b9ac05ddc8ca44f1c70d3c3748e21fe80d3"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_HALF_DUPLEX</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_duplex.MSPI_HALF_DUPLEX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_duplex.MSPI_FULL_DUPLEX">
+<span class="target" id="group__mspi__interface_1gga20e348d7a9f1f9b32078a3bf6c4e82b9a13a3f16c4273ca6f28671663d0ecf33c"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_FULL_DUPLEX</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_duplex.MSPI_FULL_DUPLEX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_io_mode">
+<span class="target" id="group__mspi__interface_1ga904dfc1c800fb9832f7c6200f767f9a5"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_io_mode</span></span></span><a class="headerlink" href="#c.mspi_io_mode" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI I/O mode capabilities Postfix like 1_4_4 stands for the number of lines used for command, address and data phases. </p>
+<p>Mode with no postfix has the same number of lines for all phases. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_SINGLE">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a63cf9def8dea959ebfb0f5f19c9235bd"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_SINGLE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_SINGLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_DUAL">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a9826a30dc94c734cdad9f91148cb8673"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_DUAL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_DUAL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_DUAL_1_1_2">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a8225b99a3943f35b1c713af462a2d5da"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_DUAL_1_1_2</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_DUAL_1_1_2" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_DUAL_1_2_2">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5aaee80ab69881b09ec6b85dbaaa9e8663"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_DUAL_1_2_2</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">3</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_DUAL_1_2_2" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_QUAD">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5af65a413ec9c72d6c7acf5154a618870a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_QUAD</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">4</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_QUAD" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_QUAD_1_1_4">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5abe9925279cee8433d2b11cc3614c5a5a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_QUAD_1_1_4</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">5</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_QUAD_1_1_4" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_QUAD_1_4_4">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a1b3112af8589ef5e2493fc6545c4945a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_QUAD_1_4_4</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">6</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_QUAD_1_4_4" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_OCTAL">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5ac79eb0c07038226a74411ca211d9b725"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_OCTAL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">7</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_OCTAL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_OCTAL_1_1_8">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5ac70792100fe11a07c020c9825c1cdfbf"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_OCTAL_1_1_8</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">8</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_OCTAL_1_1_8" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_OCTAL_1_8_8">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a1d6b2be620bf17c4daecad66ba011573"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_OCTAL_1_8_8</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">9</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_OCTAL_1_8_8" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_HEX">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a1882d6c9772a1fa1e9e255fe3883d86b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_HEX</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">10</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_HEX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_HEX_8_8_16">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5ade6a4a01f3281e5331b3e16f1222eb02"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_HEX_8_8_16</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">11</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_HEX_8_8_16" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_HEX_8_16_16">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a49283124787af5787d64c71bf38e3caa"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_HEX_8_16_16</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">12</span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_HEX_8_16_16" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_io_mode.MSPI_IO_MODE_MAX">
+<span class="target" id="group__mspi__interface_1gga904dfc1c800fb9832f7c6200f767f9a5a9f726ce3043c03703d48bcdc45edcbdb"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_IO_MODE_MAX</span></span></span><a class="headerlink" href="#c.mspi_io_mode.MSPI_IO_MODE_MAX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_data_rate">
+<span class="target" id="group__mspi__interface_1gaa2131d9846bbfd74488a6ae1c2003e68"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_data_rate</span></span></span><a class="headerlink" href="#c.mspi_data_rate" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI data rate capabilities SINGLE stands for single data rate for all phases. </p>
+<p>DUAL stands for dual data rate for all phases. S_S_D stands for single data rate for command and address phases but dual data rate for data phase. S_D_D stands for single data rate for command phase but dual data rate for address and data phases. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_data_rate.MSPI_DATA_RATE_SINGLE">
+<span class="target" id="group__mspi__interface_1ggaa2131d9846bbfd74488a6ae1c2003e68a0e0a4b9bfda5f88df8a2fae13281e5e0"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DATA_RATE_SINGLE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_data_rate.MSPI_DATA_RATE_SINGLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_data_rate.MSPI_DATA_RATE_S_S_D">
+<span class="target" id="group__mspi__interface_1ggaa2131d9846bbfd74488a6ae1c2003e68a388bbd530a438507dbfa9208ec1ebf39"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DATA_RATE_S_S_D</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_data_rate.MSPI_DATA_RATE_S_S_D" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_data_rate.MSPI_DATA_RATE_S_D_D">
+<span class="target" id="group__mspi__interface_1ggaa2131d9846bbfd74488a6ae1c2003e68a8cea9da4829a0769e3be8b8a32b79984"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DATA_RATE_S_D_D</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><a class="headerlink" href="#c.mspi_data_rate.MSPI_DATA_RATE_S_D_D" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_data_rate.MSPI_DATA_RATE_DUAL">
+<span class="target" id="group__mspi__interface_1ggaa2131d9846bbfd74488a6ae1c2003e68a96f82a24b684a7debe0ac32070fa53bc"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DATA_RATE_DUAL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">3</span></span><a class="headerlink" href="#c.mspi_data_rate.MSPI_DATA_RATE_DUAL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_data_rate.MSPI_DATA_RATE_MAX">
+<span class="target" id="group__mspi__interface_1ggaa2131d9846bbfd74488a6ae1c2003e68a51f3574f42456a11cc3fcd17c1195dd9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DATA_RATE_MAX</span></span></span><a class="headerlink" href="#c.mspi_data_rate.MSPI_DATA_RATE_MAX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_cpp_mode">
+<span class="target" id="group__mspi__interface_1ga704e4d3759d3261b4468e9d9900e578c"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_cpp_mode</span></span></span><a class="headerlink" href="#c.mspi_cpp_mode" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI Polarity &amp; Phase Modes. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_cpp_mode.MSPI_CPP_MODE_0">
+<span class="target" id="group__mspi__interface_1gga704e4d3759d3261b4468e9d9900e578cac1c3516819a027f50941e435f54fba90"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_CPP_MODE_0</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_cpp_mode.MSPI_CPP_MODE_0" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_cpp_mode.MSPI_CPP_MODE_1">
+<span class="target" id="group__mspi__interface_1gga704e4d3759d3261b4468e9d9900e578ca8c93d56778ea1cbf901db1a4b9fee870"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_CPP_MODE_1</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_cpp_mode.MSPI_CPP_MODE_1" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_cpp_mode.MSPI_CPP_MODE_2">
+<span class="target" id="group__mspi__interface_1gga704e4d3759d3261b4468e9d9900e578cabbde8c1ad9a5a8a9a3ca4ce33e2c0705"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_CPP_MODE_2</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><a class="headerlink" href="#c.mspi_cpp_mode.MSPI_CPP_MODE_2" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_cpp_mode.MSPI_CPP_MODE_3">
+<span class="target" id="group__mspi__interface_1gga704e4d3759d3261b4468e9d9900e578ca415e431b25ac4a12f35b139ccb77ba48"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_CPP_MODE_3</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">3</span></span><a class="headerlink" href="#c.mspi_cpp_mode.MSPI_CPP_MODE_3" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_endian">
+<span class="target" id="group__mspi__interface_1ga3625cde1379e66cb66a8cb3803ab2e44"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_endian</span></span></span><a class="headerlink" href="#c.mspi_endian" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI Endian. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_endian.MSPI_XFER_LITTLE_ENDIAN">
+<span class="target" id="group__mspi__interface_1gga3625cde1379e66cb66a8cb3803ab2e44acdde9f8c7517e287e2066c394593d345"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_XFER_LITTLE_ENDIAN</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_endian.MSPI_XFER_LITTLE_ENDIAN" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_endian.MSPI_XFER_BIG_ENDIAN">
+<span class="target" id="group__mspi__interface_1gga3625cde1379e66cb66a8cb3803ab2e44a08e9349361779ce246bb7da6a1f3012d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_XFER_BIG_ENDIAN</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_endian.MSPI_XFER_BIG_ENDIAN" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_ce_polarity">
+<span class="target" id="group__mspi__interface_1ga283275f86fe186f4b5e30110ae0d506b"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_ce_polarity</span></span></span><a class="headerlink" href="#c.mspi_ce_polarity" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI chip enable polarity. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_ce_polarity.MSPI_CE_ACTIVE_LOW">
+<span class="target" id="group__mspi__interface_1gga283275f86fe186f4b5e30110ae0d506bab36e66d82b05449ed6ce5b6ebc8e2bae"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_CE_ACTIVE_LOW</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_ce_polarity.MSPI_CE_ACTIVE_LOW" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_ce_polarity.MSPI_CE_ACTIVE_HIGH">
+<span class="target" id="group__mspi__interface_1gga283275f86fe186f4b5e30110ae0d506ba375e0b870800e0982b3715417e109a22"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_CE_ACTIVE_HIGH</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_ce_polarity.MSPI_CE_ACTIVE_HIGH" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_bus_event">
+<span class="target" id="group__mspi__interface_1ga4cd05950729893e08ef0d4a12e2242d5"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_bus_event</span></span></span><a class="headerlink" href="#c.mspi_bus_event" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI bus event. </p>
+<p>This is a preliminary list of events. I encourage the community to fill it up. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event.MSPI_BUS_RESET">
+<span class="target" id="group__mspi__interface_1gga4cd05950729893e08ef0d4a12e2242d5afb1c2030d871cbbaa4341df7989a5a64"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_RESET</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_bus_event.MSPI_BUS_RESET" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event.MSPI_BUS_ERROR">
+<span class="target" id="group__mspi__interface_1gga4cd05950729893e08ef0d4a12e2242d5aeeaf87802ecc90ada4c39f65fc0e8af0"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_ERROR</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_bus_event.MSPI_BUS_ERROR" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event.MSPI_BUS_XFER_COMPLETE">
+<span class="target" id="group__mspi__interface_1gga4cd05950729893e08ef0d4a12e2242d5ad47099019f15f97d83bc6435e5e76a61"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_XFER_COMPLETE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><a class="headerlink" href="#c.mspi_bus_event.MSPI_BUS_XFER_COMPLETE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event.MSPI_BUS_EVENT_MAX">
+<span class="target" id="group__mspi__interface_1gga4cd05950729893e08ef0d4a12e2242d5a325aa40170de5621e89aa2def557f85a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_EVENT_MAX</span></span></span><a class="headerlink" href="#c.mspi_bus_event.MSPI_BUS_EVENT_MAX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_bus_event_cb_mask">
+<span class="target" id="group__mspi__interface_1gab33e9840b0937c944f4e1a2525534cb1"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_bus_event_cb_mask</span></span></span><a class="headerlink" href="#c.mspi_bus_event_cb_mask" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI bus event callback mask This is a preliminary list same as <a class="reference internal" href="#group__mspi__interface_1ga4cd05950729893e08ef0d4a12e2242d5"><span class="std std-ref">mspi_bus_event</span></a>. </p>
+<p>I encourage the community to fill it up. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event_cb_mask.MSPI_BUS_NO_CB">
+<span class="target" id="group__mspi__interface_1ggab33e9840b0937c944f4e1a2525534cb1aac3e8481082214c0d995ce3c3b452277"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_NO_CB</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_bus_event_cb_mask.MSPI_BUS_NO_CB" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event_cb_mask.MSPI_BUS_RESET_CB">
+<span class="target" id="group__mspi__interface_1ggab33e9840b0937c944f4e1a2525534cb1a63fb981aab764d752c1166fc112094a1"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_RESET_CB</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_bus_event_cb_mask.MSPI_BUS_RESET_CB" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event_cb_mask.MSPI_BUS_ERROR_CB">
+<span class="target" id="group__mspi__interface_1ggab33e9840b0937c944f4e1a2525534cb1a5cff8419a9236cc835a62b124debe498"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_ERROR_CB</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_bus_event_cb_mask.MSPI_BUS_ERROR_CB" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_bus_event_cb_mask.MSPI_BUS_XFER_COMPLETE_CB">
+<span class="target" id="group__mspi__interface_1ggab33e9840b0937c944f4e1a2525534cb1aa315ad9c5ba56979914b21208920aad7"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_BUS_XFER_COMPLETE_CB</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_bus_event_cb_mask.MSPI_BUS_XFER_COMPLETE_CB" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_xfer_mode">
+<span class="target" id="group__mspi__interface_1ga116259bbb1d12a10c2ba9e6051f2f000"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_xfer_mode</span></span></span><a class="headerlink" href="#c.mspi_xfer_mode" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI transfer modes. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_xfer_mode.MSPI_PIO">
+<span class="target" id="group__mspi__interface_1gga116259bbb1d12a10c2ba9e6051f2f000abea5c6920a3e81fe332c2a76e4d838a1"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_PIO</span></span></span><a class="headerlink" href="#c.mspi_xfer_mode.MSPI_PIO" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_xfer_mode.MSPI_DMA">
+<span class="target" id="group__mspi__interface_1gga116259bbb1d12a10c2ba9e6051f2f000a5a7235fe9c633206906d76d329f623a8"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DMA</span></span></span><a class="headerlink" href="#c.mspi_xfer_mode.MSPI_DMA" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_xfer_direction">
+<span class="target" id="group__mspi__interface_1ga498f10591acf5dc7ec88e0aa98e537d6"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_xfer_direction</span></span></span><a class="headerlink" href="#c.mspi_xfer_direction" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI transfer directions. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_xfer_direction.MSPI_RX">
+<span class="target" id="group__mspi__interface_1gga498f10591acf5dc7ec88e0aa98e537d6a044160eb569add203f06d963f57d3541"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_RX</span></span></span><a class="headerlink" href="#c.mspi_xfer_direction.MSPI_RX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_xfer_direction.MSPI_TX">
+<span class="target" id="group__mspi__interface_1gga498f10591acf5dc7ec88e0aa98e537d6a213d4457305ab45d31b9c06ec85d2b8a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_TX</span></span></span><a class="headerlink" href="#c.mspi_xfer_direction.MSPI_TX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask">
+<span class="target" id="group__mspi__interface_1ga71c447d059acf7a8055c380243f3a647"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_dev_cfg_mask</span></span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI controller device specific configuration mask. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_NONE">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647acc1d59bd6682933d364f060f31f26878"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_NONE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_NONE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CE_NUM">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a4a476e51f0d3613aab1bc9c1b335bab2"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_CE_NUM</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CE_NUM" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_FREQUENCY">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a135b081210bd5aabf5b610fe90212809"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_FREQUENCY</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_FREQUENCY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_IO_MODE">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a4aba5c75b43e1a87c66e940069b5b27f"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_IO_MODE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_IO_MODE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_DATA_RATE">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a0e954604ea419f6a4fdea59e620bdcd9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_DATA_RATE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_DATA_RATE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CPP">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a0d7032e045c80ca266e98f8c6684af65"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_CPP</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">4</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CPP" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_ENDIAN">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647aba8ef6308b3e06a2ace1cc0f225d66ca"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_ENDIAN</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">5</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_ENDIAN" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CE_POL">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a51f46405fe8923a8b0c39bc2aad1ba0b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_CE_POL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">6</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CE_POL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_DQS">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a56ceb1ba2a93a626623a13f148282537"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_DQS</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">7</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_DQS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_RX_DUMMY">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a13385127a309507ff01559122e03623a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_RX_DUMMY</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">8</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_RX_DUMMY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_TX_DUMMY">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a60b857bd38b0cced89462771edccd9f5"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_TX_DUMMY</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">9</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_TX_DUMMY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_READ_CMD">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647ae7c13ba10174e6f3f90161af69890872"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_READ_CMD</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">10</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_READ_CMD" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_WRITE_CMD">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a99f486fd1f01684ac232d503af1abf2b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_WRITE_CMD</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">11</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_WRITE_CMD" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CMD_LEN">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a1a2e21a3cbf0ee42977cc8a43efd3fac"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_CMD_LEN</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">12</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_CMD_LEN" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_ADDR_LEN">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647aa2ba135123fe9c89ce50fd86dfea759b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_ADDR_LEN</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">13</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_ADDR_LEN" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_MEM_BOUND">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647ad07911eacaa2bde26a497c391e5c9946"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_MEM_BOUND</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">14</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_MEM_BOUND" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_BREAK_TIME">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647acdea4576df8e6d7d48cc289305237120"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_BREAK_TIME</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT" title="BIT"><span class="n"><span class="pre">BIT</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">15</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_BREAK_TIME" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_ALL">
+<span class="target" id="group__mspi__interface_1gga71c447d059acf7a8055c380243f3a647a67ae821a16a6280aca165ebf67bd2489"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_DEVICE_CONFIG_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/util/index.html#c.BIT_MASK" title="BIT_MASK"><span class="n"><span class="pre">BIT_MASK</span></span></a><span class="p"><span class="pre">(</span></span><span class="m"><span class="pre">16</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mspi_dev_cfg_mask.MSPI_DEVICE_CONFIG_ALL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mspi_xip_permit">
+<span class="target" id="group__mspi__interface_1ga006a1e32778a02299b3500886bb194fa"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_xip_permit</span></span></span><a class="headerlink" href="#c.mspi_xip_permit" title="Link to this definition"></a><br /></dt>
+<dd><p>MSPI XIP access permissions. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_xip_permit.MSPI_XIP_READ_WRITE">
+<span class="target" id="group__mspi__interface_1gga006a1e32778a02299b3500886bb194faa431525f8be52537b0a831f522726c7b9"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_XIP_READ_WRITE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mspi_xip_permit.MSPI_XIP_READ_WRITE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mspi_xip_permit.MSPI_XIP_READ_ONLY">
+<span class="target" id="group__mspi__interface_1gga006a1e32778a02299b3500886bb194faae9b2d08d8ae1722c3014a706fc801731"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MSPI_XIP_READ_ONLY</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><a class="headerlink" href="#c.mspi_xip_permit.MSPI_XIP_READ_ONLY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.mspi_driver_api">
+<span class="target" id="structmspi__driver__api"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mspi_driver_api</span></span></span><a class="headerlink" href="#c.mspi_driver_api" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;mspi.h&gt;</em></div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

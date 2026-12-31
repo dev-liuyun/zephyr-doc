@@ -1,0 +1,794 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>使用 ARM CoreSight STM 实现多域日志记录 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/logging/cs_stm.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="跟踪" href="../tracing/index.html" />
+    <link rel="prev" title="日志" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/logging/cs_stm.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/logging/cs_stm"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../connectivity/index.html">连接性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../messaging.html">进程间通信</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../observability.html">日志、跟踪与调试</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">日志</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="index.html#global-kconfig-options">全局 Kconfig 选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#usage">用法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#rate-limited-logging">限速日志</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#logging-panic">日志紧急模式</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#printk">Printk</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#architecture">架构</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#recommendations-and-limitations">建议与限制</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#benchmark">基准测试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#stack-usage">栈使用量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#logging-using-arm-coresight-stm">使用 ARM CoreSight STM 记录日志</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="index.html#api-reference">API 参考</a><ul class="current">
+<li class="toctree-l5 current"><a class="current reference internal" href="#">使用 ARM CoreSight STM 实现多域日志记录</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#stm-extended-stimulus-port-stmesp">STM 扩展激励端口（STMESP）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#arm-coresight-embedded-trace-router-etr">ARM CoreSight 嵌入式跟踪路由器（ETR）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#stmesp-logging-frontend">STMESP 日志前端</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#logging-using-stm">使用 STM 记录日志</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../profiling/index.html">性能分析</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../instrumentation/index.html">插桩</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../cpu_load/index.html">CPU 负载</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储与配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../security.html">安全性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../observability.html">日志、跟踪与调试</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">日志</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>使用 ARM CoreSight STM 实现多域日志记录</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/logging/cs_stm.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/logging/cs_stm.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/logging/cs_stm&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/logging/cs_stm%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="multi-domain-logging-using-arm-coresight-stm">
+<span id="logging-cs-stm"></span><h1>使用 ARM CoreSight STM 实现多域日志记录<a class="headerlink" href="#multi-domain-logging-using-arm-coresight-stm" title="链接到此标题。"></a></h1>
+<p>Arm CoreSight SoC-400 是一个功能全面的组件库，用于在系统中实现调试和跟踪功能。STM（系统跟踪宏单元，System Trace Macrocell）是集成在 CoreSight 系统中的跟踪源，主要用于对软件中的插桩进行高带宽跟踪。这些插桩由对 STMESP（STM 扩展激励端口，STM Extended Stimulus Port）外设寄存器的内存映射写操作组成。多个内核可以共享并直接访问 STM，无需感知彼此的存在。每个内核都有 65536 个可独立访问的激励端口（相同的寄存器组），因此不同上下文在记录数据时无需加锁。</p>
+<section id="stm-extended-stimulus-port-stmesp">
+<h2>STM 扩展激励端口（STMESP）<a class="headerlink" href="#stm-extended-stimulus-port-stmesp" title="链接到此标题。"></a></h2>
+<p>每个本地域（即每个内核）都可以访问自己的一组 STMESP 外设。每组外设均包含用于写入数据和写入标志的寄存器。写入数据时，可分别选择是否附加时间戳和是否添加标记。每次写入 STMESP 寄存器时，用户数据都会按 MIPI 系统跟踪协议第 2 版（STPv2）进行编码。硬件会根据需要在数据流中插入 Major 和 Channel 操作码，实现对不同 STMESP 寄存器组和不同内核所产生数据的多路复用。STM 会自动添加时间戳（所有内核共用同一时间源）和同步操作码。</p>
+<p>STM 生成的数据流可以输出到多种接收端。例如，可以直接发送到 TPIU（跟踪端口接口单元），也可以保存到称为 ETR（嵌入式跟踪路由器）的 RAM 环形缓冲区中。TPIU 是一个 5 引脚接口（4 个数据引脚和 1 个时钟引脚），需要使用外部工具（如 J-Trace PRO）采集数据。使用 ETR 时，系统中的一个内核负责处理这些数据，例如通过 UART 将数据转储到主机。</p>
+</section>
+<section id="arm-coresight-embedded-trace-router-etr">
+<h2>ARM CoreSight 嵌入式跟踪路由器（ETR）<a class="headerlink" href="#arm-coresight-embedded-trace-router-etr" title="链接到此标题。"></a></h2>
+<p>ETR 是一个用于保存跟踪数据的 RAM 环形缓冲区。由于其中可能包含来自多个源的数据，因此需要使用额外的封装协议进行多路复用。为此，系统采用 <code class="docutils literal notranslate"><span class="pre">Coresight</span> <span class="pre">Trace</span> <span class="pre">Formatter</span></code>。数据被编码为 16 字节的帧，每帧最多可容纳 15 字节的数据。RAM 环形缓冲区的大小上限为 4 KB，因此存在数据溢出的风险。发生溢出时会丢失数据，但由于 STPv2 数据流中包含同步操作码，因此可以恢复同步。</p>
+<p>设备端负责处理来自 ETR 的数据。可以将数据原样转发到主机（例如通过 UART），由主机端工具解码，也可以在芯片上解码数据，并以人类可读的格式输出。</p>
+<p>Nordic Semiconductor 的 NRF54H20 实现通过自有的封装模块跟踪缓冲区监视器（TBM）获取缓冲区占用情况，无需使用 ETR 外设获取该信息。</p>
+</section>
+<section id="stmesp-logging-frontend">
+<h2>STMESP 日志前端<a class="headerlink" href="#stmesp-logging-frontend" title="链接到此标题。"></a></h2>
+<p>该前端实现了 <a class="reference internal" href="index.html#log-frontend"><span class="std std-ref">自定义前端</span></a> API。自定义前端假定所有必要操作均在调用日志宏的上下文中执行，并假定时间戳由前端提供。前端利用多组 STMESP 寄存器，避免在不同上下文中加锁。前端使用原子递增的通道计数器选取一组独占的 STMESP 寄存器，并将整条消息写入该组寄存器。前端仅使用有限数量的寄存器组，将大部分通道留作其他用途。</p>
+<section id="early-logging">
+<h3>早期日志记录<a class="headerlink" href="#early-logging" title="链接到此标题。"></a></h3>
+<p>在 STM 和 ETR/TPIU 配置完成之前，无法使用 STMESP。为支持早期日志记录，在基础设施就绪前，数据会写入专用的 RAM 缓冲区。收到 STM 基础设施就绪通知（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__log__frontend__stmesp.html#gafdfa76ad219bd073b54825ae50cf13d3"><code class="xref c c-func docutils literal notranslate"><span class="pre">log_frontend_stmesp_etr_ready()</span></code></a>）后，RAM 缓冲区中的内容会写入 STMESP。早期日志记录仅适用于拥有并负责配置 CoreSight 基础设施的内核（例如 NRF54H20 的安全内核）。</p>
+</section>
+<section id="trace-points">
+<h3>跟踪点<a class="headerlink" href="#trace-points" title="链接到此标题。"></a></h3>
+<p>尽管日志记录速度很快，但在某些场景下仍可能不够快。为此，系统增加了专用的 <code class="docutils literal notranslate"><span class="pre">trace</span> <span class="pre">point</span></code> API。该 API 只需对一个 STMESP 寄存器执行一次写操作，因此速度极快。该 API 包含两个函数：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__log__frontend__stmesp.html#gab2b829f38108c54490090dcd97719cec"><code class="xref c c-func docutils literal notranslate"><span class="pre">log_frontend_stmesp_tp()</span></code></a> - 接受一个参数，即索引。索引范围为 0 到 65280。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__log__frontend__stmesp.html#ga68b8bdb65457ffa2c0ab7c97b8414600"><code class="xref c c-func docutils literal notranslate"><span class="pre">log_frontend_stmesp_tp_d32()</span></code></a> - 接受两个参数，即索引和用户数据。索引范围为 0 到 65280。用户数据为一个 32 位字。</p></li>
+</ul>
+<p>在 NRF54H20 上，记录单个跟踪点的耗时不到 100 ns，速度约为记录最快日志消息的 7 倍。</p>
+</section>
+</section>
+<section id="logging-using-stm">
+<h2>使用 STM 记录日志<a class="headerlink" href="#logging-using-stm" title="链接到此标题。"></a></h2>
+<p>STM 日志有两种工作模式：</p>
+<ul class="simple">
+<li><p>基于字典的模式 - 使用基于字典的日志机制的辅助模式。在此模式下，日志字符串仅在解码时使用，而解码由主机工具完成，因此可以从二进制文件中移除这些字符串。此模式占用的内存更少，速度更快（为独立模式的 2 到 3 倍）。由于写入的数据量更少，ETR 缓冲区发生数据溢出的可能性也更低。</p></li>
+<li><p>独立模式 - 在芯片上解码数据并打印人类可读的字符串。此模式需要更多的设备资源和处理能力。</p></li>
+</ul>
+<p>下图展示了如何使用 ARM CoreSight STM 实现多域日志。</p>
+<figure class="align-default">
+<img alt="../../_images/coresight_architecture.png" src="../../_images/coresight_architecture.png" />
+</figure>
+<p>每个处理器核（本地域）都使用日志前端将日志数据写入 STMESP 寄存器。</p>
+<p>如果使用 TPIU 作为输出，则无需其他软件组件。STM 生成 STPv2 数据流并通过 TPIU 发送。</p>
+<p>如果使用 ETR RAM 缓冲区，则由拥有该缓冲区的处理器核（<code class="docutils literal notranslate"><span class="pre">proxy</span></code>）负责处理数据。如果使用基于字典的日志，代理核只需通过 UART 原样发送数据。如果使用独立日志模式，代理核将使用 <a class="reference internal" href="../debugging/cs_trace_defmt.html#cs-trace-defmt"><span class="std std-ref">ARM CoreSight 跟踪数据解格式化器</span></a> 和 <a class="reference internal" href="../debugging/mipi_stp_decoder.html#mipi-stp-decoder"><span class="std std-ref">MIPI STP 解码器</span></a> 解码数据并对消息进行解复用，然后使用日志子系统的 <a class="reference internal" href="index.html#log-output"><span class="std std-ref">消息格式化</span></a> 将消息格式化为人类可读的字符串。</p>
+<section id="dictionary-based-logging">
+<h3>基于字典的日志<a class="headerlink" href="#dictionary-based-logging" title="链接到此标题。"></a></h3>
+<p>辅助式多核日志采用基于字典的日志机制，将不含冗余字符串的消息发送到 STM。该机制基于 Zephyr 日志 API 提供的 <a class="reference internal" href="index.html#logging-guide-dictionary"><span class="std std-ref">基于字典的日志</span></a> 功能。日志消息中仅记录格式字符串的存储地址（消息 ID），无需包含格式字符串本身，从而减小了日志子系统的体积。如果数据写入 ETR 缓冲区，代理核负责转储这些数据。主机 PC 上的解码工具使用构建过程中生成的 JSON 数据库，将这些地址还原为人类可读的文本。</p>
+<p>使用此方法记录日志具有以下优点：</p>
+<ul class="simple">
+<li><p>减小二进制文件的体积，因为二进制文件本身不存储日志消息中使用的字符串。所需的日志基础设施也很少。本地域仅需日志前端，甚至无需字符串格式化函数。</p></li>
+<li><p>减少需要发送到应用核并由其处理的数据量，因为字符串格式化工作已转移到主机端。</p></li>
+<li><p>日志记录速度快。在 NRF54H20 上，记录一条简单消息（最多包含两个参数）的耗时不到 1 μs。</p></li>
+</ul>
+<p>代理核使用 Nordic 专用外设（TBM）获取 ETR 缓冲区的占用情况，并通过 UART 发送数据。Nordic 专用的 ETR 缓冲区驱动位于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/drivers/debug/debug_nrf_etr.c">drivers/debug/debug_nrf_etr.c</a>。</p>
+<section id="configuration">
+<h4>配置<a class="headerlink" href="#configuration" title="链接到此标题。"></a></h4>
+<p>对于 Nordic SoC，应使用专用配置片段（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/snippets/nordic/nordic-log-stm-dict/README.html#nordic-log-stm-dict"><span class="xref std std-ref">nordic-log-stm-dict</span></a>）启用日志功能。构建每个处理器核的固件时都应使用该配置片段。只要有任一处理器核需要使用此功能，应用核也必须启用该功能，因为应用核充当代理核（负责处理 ETR 缓冲区数据）。所有处理器核必须使用相同的日志配置。</p>
+</section>
+<section id="reading-the-logs">
+<h4>读取日志<a class="headerlink" href="#reading-the-logs" title="链接到此标题。"></a></h4>
+<p>要读取基于字典的 STM 日志输出，请执行以下步骤：</p>
+<ol class="arabic">
+<li><p>配置日志捕获。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">nrfutil</span> <span class="pre">trace</span> <span class="pre">stm</span></code> 命令开始从设备捕获日志，并指定每个域 ID 对应的数据库配置、串口、波特率和输出文件名:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>nrfutil trace stm --database-config 34:build/zephyr/log_dictionary.json,35:build_rad/zephyr/log_dictionary.json --input-serialport /dev/ttyACM1 --baudrate 115200 --output-ascii out.txt
+</pre></div>
+</div>
+</li>
+<li><p>捕获并解码日志。</p>
+<p>nrfutil 将从指定的 UART 端口捕获日志数据，并使用提供的字典数据库将日志解码为人类可读的格式。解码后的日志将保存到指定的输出文件（上例中的 <code class="file docutils literal notranslate"><span class="pre">out.txt</span></code> 文件）。</p>
+</li>
+<li><p>打开输出文件，查看解码后的日志消息。</p>
+<p>该文件将以人类可读的格式包含时间戳和日志消息。</p>
+</li>
+</ol>
+<p>如果捕获日志时未能找到同步标记，请重新执行捕获过程。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>重新执行捕获过程时，可能会出现解码异常或时间戳错误。</p>
+</div>
+<p>每行日志的日志级别与模块名称之间都有一个与域或处理器核相关的前缀，用于标识生成该日志条目的处理器核。各处理器核对应的前缀如下：</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">nRF54H20 日志前缀</span><a class="headerlink" href="#id3" title="链接到此表格。"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>处理器核</p></th>
+<th class="head"><p>前缀</p></th>
+<th class="head"><p>ID</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>安全域</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sec</span></code></p></td>
+<td><p>0x21</p></td>
+</tr>
+<tr class="row-odd"><td><p>应用核</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">app</span></code></p></td>
+<td><p>0x22</p></td>
+</tr>
+<tr class="row-even"><td><p>无线电核</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad</span></code></p></td>
+<td><p>0x23</p></td>
+</tr>
+<tr class="row-odd"><td><p>系统控制器（SysCtrl）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sys</span></code></p></td>
+<td><p>0x2c</p></td>
+</tr>
+<tr class="row-even"><td><p>快速轻量级处理器（FLPR）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flpr</span></code></p></td>
+<td><p>0x2d</p></td>
+</tr>
+<tr class="row-odd"><td><p>外设处理器（PPR）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ppr</span></code></p></td>
+<td><p>0x2e</p></td>
+</tr>
+<tr class="row-even"><td></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mod</span></code></p></td>
+<td><p>0x24</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="stand-alone-logging">
+<h3>独立日志模式<a class="headerlink" href="#stand-alone-logging" title="链接到此标题。"></a></h3>
+<p>前端向 STMESP 寄存器写入数据。消息格式与 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/subsys/logging/frontends/log_frontend_stmesp_demux.c">subsys/logging/frontends/log_frontend_stmesp_demux.c</a> 中的片上解码器相匹配。</p>
+<p><code class="docutils literal notranslate"><span class="pre">Proxy</span></code> 使用 Nordic 专用外设（TBM）获取 ETR 缓冲区的占用情况，读取并解码数据，然后通过 UART 发送人类可读的数据。Nordic 专用的 ETR 缓冲区驱动位于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/drivers/debug/debug_nrf_etr.c">drivers/debug/debug_nrf_etr.c</a>。该驱动使用 <a class="reference internal" href="../debugging/cs_trace_defmt.html#cs-trace-defmt"><span class="std std-ref">ARM CoreSight 跟踪数据解格式化器</span></a>、<a class="reference internal" href="../debugging/mipi_stp_decoder.html#mipi-stp-decoder"><span class="std std-ref">MIPI STP 解码器</span></a> 和上述解复用器解码消息。</p>
+<p>日志消息包含日志宏使用的只读格式字符串，因此无法从二进制文件中移除这些字符串。此模式占用更多只读存储空间，且由于消息较长、处理耗时，吞吐量较低。此模式的日志记录速度约为基于字典的模式的 1/3 至 1/2。</p>
+<section id="id1">
+<h4>配置<a class="headerlink" href="#id1" title="链接到此标题。"></a></h4>
+<p>对于 Nordic SoC，应使用专用配置片段（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/snippets/nordic/nordic-log-stm/README.html#nordic-log-stm"><span class="xref std std-ref">nordic-log-stm</span></a>）启用日志功能。构建每个内核的固件时都应使用该配置片段。如果任一内核需要使用此功能，应用程序内核也必须启用该功能，因为它负责充当代理（处理 ETR 缓冲区）。所有内核必须使用相同的日志配置。</p>
+</section>
+<section id="id2">
+<h4>读取日志<a class="headerlink" href="#id2" title="链接到此标题。"></a></h4>
+<p>日志通过控制台 UART 输出。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>要在应用程序中使用 UART，必须在 Devicetree 中描述相应的 UART 节点。有关详细信息，请参阅 <a class="reference internal" href="../../build/dts/intro.html#devicetree-intro"><span class="std std-ref">Devicetree 简介</span></a>。</p>
+</div>
+<p>以下是日志输出示例:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[00:00:00.154,790] &lt;inf&gt; app/spsc_pbuf: alloc in 0x2f0df800
+[00:00:00.163,319] &lt;inf&gt; app/spsc_pbuf: alloc 0x2f0df800 wr_idx:20
+[00:00:00.181,112] &lt;inf&gt; app/spsc_pbuf: commit in 0x2f0df800
+[00:00:00.189,090] &lt;inf&gt; app/spsc_pbuf: commit 0x2f0df800, len:20 wr_idx: 44
+[00:00:00.202,577] &lt;inf&gt; rad/icmsg: mbox_callback
+[00:00:00.214,750] &lt;inf&gt; rad/spsc_pbuf: claim 0x2f0df800 rd_idx:20
+[00:00:00.235,823] &lt;inf&gt; rad/spsc_pbuf: free 0x2f0df800 len:20 rd_idx: 44
+[00:00:00.244,507] &lt;inf&gt; rad/spsc_pbuf: read done 0x2f0df800 len:20
+[00:00:00.272,444] &lt;inf&gt; rad/host: ep recv 0x330021f0, len:20
+[00:00:00.283,939] &lt;inf&gt; rad/host: rx:00 exp:00
+[00:00:00.292,200] &lt;inf&gt; rad/icmsg: read 0
+[00:00:05.077,026] &lt;inf&gt; rad/spsc_pbuf: alloc in 0x2f0df000
+[00:00:05.077,068] &lt;inf&gt; rad/spsc_pbuf: alloc 0x2f0df000 wr_idx:44
+[00:00:05.077,098] &lt;inf&gt; rad/spsc_pbuf: commit in 0x2f0df000
+[00:00:05.077,134] &lt;inf&gt; rad/spsc_pbuf: commit 0x2f0df000, len:20 wr_idx
+</pre></div>
+</div>
+<p>每行日志的日志级别与模块名称之间都有一个与域或处理器核相关的前缀，用于标识生成该日志条目的处理器核。各处理器核对应的前缀如下：</p>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">nRF54H20 日志前缀</span><a class="headerlink" href="#id4" title="链接到此表格。"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>处理器核</p></th>
+<th class="head"><p>前缀</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>安全域</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sec</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>应用核</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">app</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>无线电核</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>系统控制器（SysCtrl）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sys</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>快速轻量级处理器（FLPR）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">flpr</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>外设处理器（PPR）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ppr</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="additional-considerations">
+<h3>其他注意事项<a class="headerlink" href="#additional-considerations" title="链接到此标题。"></a></h3>
+<p>使用 STM 日志功能时，请注意以下事项：</p>
+<ul class="simple">
+<li><p>使用经过优化的日志宏（最多接受两个字长大小的数值参数，例如 <code class="docutils literal notranslate"><span class="pre">LOG_INF(&quot;%d</span> <span class="pre">%c&quot;,</span> <span class="pre">(int)x,</span> <span class="pre">(char)y)</span></code>），以减小日志大小并提高日志记录速度。</p></li>
+<li><p>对于内存受限的应用程序（例如在 PPR 内核上运行的应用程序），请在项目配置中将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_PRINTK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PRINTK</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_BOOT_BANNER"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_BOOT_BANNER</span></code></a> 两个 Kconfig 选项均设为 <code class="docutils literal notranslate"><span class="pre">n</span></code>，以禁用 <code class="docutils literal notranslate"><span class="pre">printk()</span></code> 函数。</p></li>
+<li><p>使用多个域（例如无线电内核和应用程序内核）时，请确保每个数据库都以正确的域 ID 为前缀。</p></li>
+<li><p>由于存储 STM 日志的 RAM 缓冲区容量有限，部分日志消息可能会丢失。</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>串行外设接口 (SPI) 总线 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/spi.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="系统管理总线（SMBus）" href="smbus.html" />
+    <link rel="prev" title="读取与解码" href="sensor/read_and_decode.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/spi.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/spi"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="w1.html">1-Wire 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gpio.html">通用输入/输出（GPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c.html">集成电路间（I2C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mspi.html">多位 SPI 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm.html">脉宽调制（PWM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rtc.html">实时时钟（RTC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">串行外设接口 (SPI) 总线</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>串行外设接口 (SPI) 总线</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/spi.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/spi.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/spi&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/spi%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="serial-peripheral-interface-spi-bus">
+<span id="spi-api"></span><h1>串行外设接口 (SPI) 总线<a class="headerlink" href="#serial-peripheral-interface-spi-bus" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/drivers/espi/README.html#espi" title="使用 eSPI 连接从设备并交换虚拟线数据包。">Enhanced Serial Peripheral Interface (eSPI)</a></dt><dd><p>使用 eSPI 连接从设备并交换虚拟线数据包。</p>
+</dd>
+<dt><a class="reference internal" href="../../samples/drivers/spi_bitbang/README.html#spi-bitbang" title="使用软件模拟 SPI 驱动与从设备通信。">SPI bitbang</a></dt><dd><p>使用软件模拟 SPI 驱动与从设备通信。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__spi__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">SPI</span> <span class="pre">Interface</span></span></dt>
+<dd><p>SPI Interface. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>1.0 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>1.0.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-operational-mode">SPI operational mode</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_OP_MODE_MASTER">
+<span class="target" id="group__spi__interface_1ga5b9d40fa0f455b1e63f8040b3316b0da"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_OP_MODE_MASTER</span></span></span><a class="headerlink" href="#c.SPI_OP_MODE_MASTER" title="Link to this definition"></a><br /></dt>
+<dd><p>Master mode. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_OP_MODE_SLAVE">
+<span class="target" id="group__spi__interface_1ga1c3310d3711cb99cdb78fa9d1c970779"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_OP_MODE_SLAVE</span></span></span><a class="headerlink" href="#c.SPI_OP_MODE_SLAVE" title="Link to this definition"></a><br /></dt>
+<dd><p>Slave mode. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_OP_MODE_GET">
+<span class="target" id="group__spi__interface_1ga6dd4395e027407a7b3b92cff2abcc8b3"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_OP_MODE_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">_operation_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_OP_MODE_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get SPI operational mode. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-polarity-&amp;-phase-modes">SPI Polarity &amp; Phase Modes</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_MODE_CPOL">
+<span class="target" id="group__spi__interface_1ga5a2be1003873beaa0ade10e7218d67d5"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_MODE_CPOL</span></span></span><a class="headerlink" href="#c.SPI_MODE_CPOL" title="Link to this definition"></a><br /></dt>
+<dd><p>Clock Polarity: if set, clock idle state will be 1 and active state will be 0. </p>
+<p>If untouched, the inverse will be true which is the default. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_MODE_CPHA">
+<span class="target" id="group__spi__interface_1ga35e98b37e3ec4889a90100abe884590f"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_MODE_CPHA</span></span></span><a class="headerlink" href="#c.SPI_MODE_CPHA" title="Link to this definition"></a><br /></dt>
+<dd><p>Clock Phase: this dictates when is the data captured, and depends clock’s polarity. </p>
+<p>When SPI_MODE_CPOL is set and this bit as well, capture will occur on low to high transition and high to low if this bit is not set (default). This is fully reversed if CPOL is not set. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_MODE_LOOP">
+<span class="target" id="group__spi__interface_1ga8619b297de563eca6852af34c79daa62"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_MODE_LOOP</span></span></span><a class="headerlink" href="#c.SPI_MODE_LOOP" title="Link to this definition"></a><br /></dt>
+<dd><p>Whatever data is transmitted is looped-back to the receiving buffer of the controller. </p>
+<p>This is fully controller dependent as some may not support this, and can be used for testing purposes only. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_MODE_GET">
+<span class="target" id="group__spi__interface_1gaa3582b96ff42dba0b0ad815c727d5e42"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_MODE_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">_mode_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_MODE_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get SPI polarity and phase mode bits. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-transfer-modes-(host-controller-dependent)">SPI Transfer modes (host controller dependent)</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_TRANSFER_MSB">
+<span class="target" id="group__spi__interface_1ga7761f42c6241cf396fc02d0de8617e46"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_TRANSFER_MSB</span></span></span><a class="headerlink" href="#c.SPI_TRANSFER_MSB" title="Link to this definition"></a><br /></dt>
+<dd><p>Most significant bit first. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_TRANSFER_LSB">
+<span class="target" id="group__spi__interface_1ga93504a76a265bedbe781c107beebc9dc"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_TRANSFER_LSB</span></span></span><a class="headerlink" href="#c.SPI_TRANSFER_LSB" title="Link to this definition"></a><br /></dt>
+<dd><p>Least significant bit first. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-word-size">SPI word size</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_WORD_SIZE_GET">
+<span class="target" id="group__spi__interface_1ga7386c70bd669142bb7558526175765cc"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_WORD_SIZE_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">_operation_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_WORD_SIZE_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get SPI word size. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_WORD_SET">
+<span class="target" id="group__spi__interface_1gaaea60640bb9223bbaf94338d07d9d07c"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_WORD_SET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">_word_size_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_WORD_SET" title="Link to this definition"></a><br /></dt>
+<dd><p>Set SPI word size. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-specific-spi-devices-control-bits">Specific SPI devices control bits</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_HOLD_ON_CS">
+<span class="target" id="group__spi__interface_1gae917312adef283b4bf67cdb53566e4bb"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_HOLD_ON_CS</span></span></span><a class="headerlink" href="#c.SPI_HOLD_ON_CS" title="Link to this definition"></a><br /></dt>
+<dd><p>Requests - if possible - to keep CS asserted after the transaction. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_LOCK_ON">
+<span class="target" id="group__spi__interface_1gafe8dc164d6fc0a0f93f2ff9d5381af14"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_LOCK_ON</span></span></span><a class="headerlink" href="#c.SPI_LOCK_ON" title="Link to this definition"></a><br /></dt>
+<dd><p>Keep the device locked after the transaction for the current config. </p>
+<p>Use this with extreme caution (see <a class="reference internal" href="#group__spi__interface_1ga0c4f4f0a93bb83a4f58d551a7491164e"><span class="std std-ref">spi_release()</span></a> below) as it will prevent other callers to access the SPI device until <a class="reference internal" href="#group__spi__interface_1ga0c4f4f0a93bb83a4f58d551a7491164e"><span class="std std-ref">spi_release()</span></a> is properly called. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CS_ACTIVE_HIGH">
+<span class="target" id="group__spi__interface_1ga44076fa14703997f7e3aefb2bfccd801"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CS_ACTIVE_HIGH</span></span></span><a class="headerlink" href="#c.SPI_CS_ACTIVE_HIGH" title="Link to this definition"></a><br /></dt>
+<dd><p>Active high logic on CS. </p>
+<p>Usually, and by default, CS logic is active low. However, some devices may require the reverse logic: active high. This bit will request the controller to use that logic. Note that not all controllers are able to handle that natively. In this case deferring the CS control to a gpio line through struct <a class="reference internal" href="#structspi__cs__control"><span class="std std-ref">spi_cs_control</span></a> would be the solution. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-miso-lines">SPI MISO lines</p>
+<p>Some controllers support dual, quad or octal MISO lines connected to slaves.</p>
+<p>Default is single, which is the case most of the time. Without <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_EXTENDED_MODES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_EXTENDED_MODES</span></code></a></span>  being enabled, single is the only supported one. </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_LINES_SINGLE">
+<span class="target" id="group__spi__interface_1ga7a183f157e8cb8b437857a0babbd923b"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_LINES_SINGLE</span></span></span><a class="headerlink" href="#c.SPI_LINES_SINGLE" title="Link to this definition"></a><br /></dt>
+<dd><p>Single line. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_LINES_DUAL">
+<span class="target" id="group__spi__interface_1ga120ab60329d664d5d6e828f90251a98a"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_LINES_DUAL</span></span></span><a class="headerlink" href="#c.SPI_LINES_DUAL" title="Link to this definition"></a><br /></dt>
+<dd><p>Dual lines. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_LINES_QUAD">
+<span class="target" id="group__spi__interface_1ga30866b948e995224de854e10a428bda5"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_LINES_QUAD</span></span></span><a class="headerlink" href="#c.SPI_LINES_QUAD" title="Link to this definition"></a><br /></dt>
+<dd><p>Quad lines. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_LINES_OCTAL">
+<span class="target" id="group__spi__interface_1ga512d76085e600886654b8541aab31cf7"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_LINES_OCTAL</span></span></span><a class="headerlink" href="#c.SPI_LINES_OCTAL" title="Link to this definition"></a><br /></dt>
+<dd><p>Octal lines. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_LINES_MASK">
+<span class="target" id="group__spi__interface_1gadc79f986c4b30fe5b263841cd8bb5676"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_LINES_MASK</span></span></span><a class="headerlink" href="#c.SPI_LINES_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask for MISO lines in <a class="reference internal" href="#group__spi__interface_1ga398a8ae1c4799e77fb6c067b6d47294a"><span class="std std-ref">spi_operation_t</span></a>. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-duplex-mode">SPI duplex mode</p>
+<p>Some controllers support half duplex transfer, which results in 3-wire usage.</p>
+<p>By default, full duplex will prevail. </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_FULL_DUPLEX">
+<span class="target" id="group__spi__interface_1ga5585d5e81dec606b605f31b6745c35d3"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_FULL_DUPLEX</span></span></span><a class="headerlink" href="#c.SPI_FULL_DUPLEX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_HALF_DUPLEX">
+<span class="target" id="group__spi__interface_1ga602a7804b7434d7ebc1ebe6cb9b47a2f"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_HALF_DUPLEX</span></span></span><a class="headerlink" href="#c.SPI_HALF_DUPLEX" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-spi-frame-format">SPI Frame Format</p>
+<p>2 frame formats are exposed: Motorola and TI.</p>
+<p>The main difference is the behavior of the CS line. In Motorola it stays active the whole transfer. In TI, it’s active only one serial clock period prior to actually make the transfer, it is thus inactive during the transfer, which ends when the clocks ends as well. By default, as it is the most commonly used, the Motorola frame format will prevail. </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_FRAME_FORMAT_MOTOROLA">
+<span class="target" id="group__spi__interface_1ga6a1b4ba33900165b6e09706903a6e6ee"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_FRAME_FORMAT_MOTOROLA</span></span></span><a class="headerlink" href="#c.SPI_FRAME_FORMAT_MOTOROLA" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_FRAME_FORMAT_TI">
+<span class="target" id="group__spi__interface_1ga22801357a9682371e3d8a10e522de388"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_FRAME_FORMAT_TI</span></span></span><a class="headerlink" href="#c.SPI_FRAME_FORMAT_TI" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CS_GPIOS_DT_SPEC_GET">
+<span class="target" id="group__spi__interface_1ga48aa19f45413d56b03596d10b72c732e"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CS_GPIOS_DT_SPEC_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">spi_dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_CS_GPIOS_DT_SPEC_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="gpio.html#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> for a SPI device’s chip select pin. </p>
+<p>Example devicetree fragment:</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nl">gpio1</span><span class="p">:</span><span class="w"> </span><span class="nf">gpio</span><span class="o">@</span><span class="mi">abcd0001</span><span class="cm"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+
+<span class="nl">gpio2</span><span class="p">:</span><span class="w"> </span><span class="nf">gpio</span><span class="o">@</span><span class="mi">abcd0002</span><span class="cm"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+
+<span class="nf">spi</span><span class="o">@</span><span class="mi">abcd0003</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"vnd,spi"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">cs-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio1</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                   </span><span class="o">&lt;&amp;</span><span class="na">gpio2</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="w">        </span><span class="nl">a</span><span class="p">:</span><span class="w"> </span><span class="nf">spi-dev-a</span><span class="o">@</span><span class="mi">0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="nl">b</span><span class="p">:</span><span class="w"> </span><span class="nf">spi-dev-b</span><span class="o">@</span><span class="mi">1</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">SPI_CS_GPIOS_DT_SPEC_GET</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w"> </span>\
+<span class="c1">// { DEVICE_DT_GET(DT_NODELABEL(gpio1)), 10, GPIO_ACTIVE_LOW }</span>
+<span class="n">SPI_CS_GPIOS_DT_SPEC_GET</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">b</span><span class="p">))</span><span class="w"> </span>\
+<span class="c1">// { DEVICE_DT_GET(DT_NODELABEL(gpio2)), 20, GPIO_ACTIVE_LOW }</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spi_dev</strong> – a SPI device node identifier </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="gpio.html#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> struct corresponding with spi_dev’s chip select </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CS_GPIOS_DT_SPEC_INST_GET">
+<span class="target" id="group__spi__interface_1ga88fefbfadb8184806123e1f935a4ff7c"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CS_GPIOS_DT_SPEC_INST_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_CS_GPIOS_DT_SPEC_INST_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="gpio.html#structgpio__dt__spec"><span class="std std-ref"><span class="pre">gpio_dt_spec</span></span></a></code> for a SPI device’s chip select pin. </p>
+<p>This is equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__spi__interface_1ga48aa19f45413d56b03596d10b72c732e"><span class="std std-ref"><span class="pre">SPI_CS_GPIOS_DT_SPEC_GET(DT_DRV_INST(inst))</span></span></a></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Devicetree instance number </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="gpio.html#structgpio__dt__spec"><span class="std std-ref">gpio_dt_spec</span></a> struct corresponding with spi_dev’s chip select </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CS_CONTROL_INIT">
+<span class="target" id="group__spi__interface_1ga4a2bce02956d8121da7b6099f6c097b9"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CS_CONTROL_INIT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_CS_CONTROL_INIT" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize and get a pointer to a <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__cs__control"><span class="std std-ref"><span class="pre">spi_cs_control</span></span></a></code> from a devicetree node identifier. </p>
+<p>This helper is useful for initializing a device on a SPI bus. It initializes a struct <a class="reference internal" href="#structspi__cs__control"><span class="std std-ref">spi_cs_control</span></a> and returns a pointer to it. Here, <code class="docutils literal notranslate"><span class="pre">node_id</span></code> is a node identifier for a SPI device, not a SPI controller.</p>
+<p>Example devicetree fragment:</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">spi</span><span class="o">@</span><span class="mi">abcd0001</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">cs-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="nl">spidev</span><span class="p">:</span><span class="w"> </span><span class="nf">spi-device</span><span class="o">@</span><span class="mi">0</span><span class="cm"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>Example usage:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">spi_cs_control</span><span class="w"> </span><span class="n">ctrl</span><span class="w"> </span><span class="o">=</span>
+<span class="n">SPI_CS_CONTROL_INIT</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">spidev</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>This example is equivalent to:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">spi_cs_control</span><span class="w"> </span><span class="n">ctrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">gpio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SPI_CS_GPIOS_DT_SPEC_GET</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">spidev</span><span class="p">)),</span>
+<span class="w">        </span><span class="p">.</span><span class="n">delay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier for a device on a SPI bus </p></li>
+<li><p><strong>delay_</strong> – The <code class="docutils literal notranslate"><span class="pre">delay</span></code> field to set in the <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__cs__control"><span class="std std-ref"><span class="pre">spi_cs_control</span></span></a></code></p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a pointer to the <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__cs__control"><span class="std std-ref"><span class="pre">spi_cs_control</span></span></a></code> structure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CS_CONTROL_INIT_INST">
+<span class="target" id="group__spi__interface_1ga239bda66980ed0a349b7177100f7752c"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CS_CONTROL_INIT_INST</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_CS_CONTROL_INIT_INST" title="Link to this definition"></a><br /></dt>
+<dd><p>Get a pointer to a <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__cs__control"><span class="std std-ref"><span class="pre">spi_cs_control</span></span></a></code> from a devicetree node. </p>
+<p>This is equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__spi__interface_1ga4a2bce02956d8121da7b6099f6c097b9"><span class="std std-ref"><span class="pre">SPI_CS_CONTROL_INIT(DT_DRV_INST(inst),</span> <span class="pre">delay)</span></span></a></code>.</p>
+<p>Therefore, <code class="docutils literal notranslate"><span class="pre">DT_DRV_COMPAT</span></code> must already be defined before using this macro.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Devicetree node instance number </p></li>
+<li><p><strong>delay_</strong> – The <code class="docutils literal notranslate"><span class="pre">delay</span></code> field to set in the <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__cs__control"><span class="std std-ref"><span class="pre">spi_cs_control</span></span></a></code></p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a pointer to the <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__cs__control"><span class="std std-ref"><span class="pre">spi_cs_control</span></span></a></code> structure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CONFIG_DT">
+<span class="target" id="group__spi__interface_1ga822af066ee0829aee405c034bb967463"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CONFIG_DT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">operation_</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_CONFIG_DT" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> from devicetree. </p>
+<p>This helper macro expands to a static initializer for a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="#structspi__config"><span class="std std-ref"><span class="pre">spi_config</span></span></a></code> by reading the relevant <code class="docutils literal notranslate"><span class="pre">frequency</span></code>, <code class="docutils literal notranslate"><span class="pre">slave</span></code>, and <code class="docutils literal notranslate"><span class="pre">cs</span></code> data from the devicetree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier for the SPI device whose struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> to create an initializer for </p></li>
+<li><p><strong>operation_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">operation</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a></p></li>
+<li><p><strong>delay_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">delay</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a>’s <a class="reference internal" href="#structspi__cs__control"><span class="std std-ref">spi_cs_control</span></a>, if there is one </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_CONFIG_DT_INST">
+<span class="target" id="group__spi__interface_1gadc1e7de7925603adfedbac35fdabc78a"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_CONFIG_DT_INST</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">operation_</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_CONFIG_DT_INST" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> from devicetree instance. </p>
+<p>This is equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__spi__interface_1ga822af066ee0829aee405c034bb967463"><span class="std std-ref"><span class="pre">SPI_CONFIG_DT(DT_DRV_INST(inst),</span> <span class="pre">operation_,</span> <span class="pre">delay_)</span></span></a></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Devicetree instance number </p></li>
+<li><p><strong>operation_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">operation</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a></p></li>
+<li><p><strong>delay_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">delay</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a>’s <a class="reference internal" href="#structspi__cs__control"><span class="std std-ref">spi_cs_control</span></a>, if there is one </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_DT_SPEC_GET">
+<span class="target" id="group__spi__interface_1gaec6a8fde1c3ec6349a601a2d5f7af785"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_DT_SPEC_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">operation_</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_DT_SPEC_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref">spi_dt_spec</span></a> from devicetree. </p>
+<p>This helper macro expands to a static initializer for a <code class="docutils literal notranslate"><span class="pre">struct</span> <a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref"><span class="pre">spi_dt_spec</span></span></a></code> by reading the relevant bus, frequency, slave, and cs data from the devicetree.</p>
+<p>Important: multiple fields are automatically constructed by this macro which must be checked before use. <a class="reference internal" href="#group__spi__interface_1ga37b4e5079ed18b70b0c5a260f4c36403"><span class="std std-ref">spi_is_ready_dt</span></a> performs the required <a class="reference internal" href="../../kernel/drivers/index.html#group__device__model_1gaa4944bd850e90cbd52b0489f9b12edfb"><span class="std std-ref">device_is_ready</span></a> checks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – Devicetree node identifier for the SPI device whose struct <a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref">spi_dt_spec</span></a> to create an initializer for </p></li>
+<li><p><strong>operation_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">operation</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a></p></li>
+<li><p><strong>delay_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">delay</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a>’s <a class="reference internal" href="#structspi__cs__control"><span class="std std-ref">spi_cs_control</span></a>, if there is one </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_DT_SPEC_INST_GET">
+<span class="target" id="group__spi__interface_1ga91c595b7567af23b447c755d898608f3"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_DT_SPEC_INST_GET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">operation_</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_DT_SPEC_INST_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Structure initializer for <a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref">spi_dt_spec</span></a> from devicetree instance. </p>
+<p>This is equivalent to <code class="docutils literal notranslate"><a class="reference internal" href="#group__spi__interface_1gaec6a8fde1c3ec6349a601a2d5f7af785"><span class="std std-ref"><span class="pre">SPI_DT_SPEC_GET(DT_DRV_INST(inst),</span> <span class="pre">operation_,</span> <span class="pre">delay_)</span></span></a></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Devicetree instance number </p></li>
+<li><p><strong>operation_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">operation</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a></p></li>
+<li><p><strong>delay_</strong> – the desired <code class="docutils literal notranslate"><span class="pre">delay</span></code> field in the struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a>’s <a class="reference internal" href="#structspi__cs__control"><span class="std std-ref">spi_cs_control</span></a>, if there is one </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_DEVICE_DT_DEFINE">
+<span class="target" id="group__spi__interface_1ga27af5f053c5fd4e9eef0900406fbf854"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_DEVICE_DT_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">init_fn</span></span>, <span class="n"><span class="pre">pm</span></span>, <span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">config</span></span>, <span class="n"><span class="pre">level</span></span>, <span class="n"><span class="pre">prio</span></span>, <span class="n"><span class="pre">api</span></span>, <span class="p"><span class="pre">...</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_DEVICE_DT_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_STATS_RX_BYTES_INC">
+<span class="target" id="group__spi__interface_1ga83fa04d1e9f281cd566ee32cf807325e"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_STATS_RX_BYTES_INC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">dev_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_STATS_RX_BYTES_INC" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_STATS_TX_BYTES_INC">
+<span class="target" id="group__spi__interface_1gadd3b82af2396b91930ece09fa79fc4e2"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_STATS_TX_BYTES_INC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">dev_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_STATS_TX_BYTES_INC" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_STATS_TRANSFER_ERROR_INC">
+<span class="target" id="group__spi__interface_1ga6f69e68a79afbbe016aecc515f14de3a"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_STATS_TRANSFER_ERROR_INC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">dev_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_STATS_TRANSFER_ERROR_INC" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.spi_transceive_stats">
+<span class="target" id="group__spi__interface_1gad7d1058f600d6aef4fc4e2bdff5d55f3"></span><span class="sig-name descname"><span class="n"><span class="pre">spi_transceive_stats</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">error</span></span>, <span class="n"><span class="pre">tx_bufs</span></span>, <span class="n"><span class="pre">rx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_transceive_stats" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_DT_IODEV_DEFINE">
+<span class="target" id="group__spi__interface_1ga1e9f5fe389d53c280639f23ea134e18c"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_DT_IODEV_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">operation_</span></span>, <span class="n"><span class="pre">delay_</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SPI_DT_IODEV_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Define an iodev for a given dt node on the bus. </p>
+<p>These do not need to be shared globally but doing so will save a small amount of memory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Symbolic name to use for defining the iodev </p></li>
+<li><p><strong>node_id</strong> – Devicetree node identifier </p></li>
+<li><p><strong>operation_</strong> – SPI operational mode </p></li>
+<li><p><strong>delay_</strong> – Chip select delay in microseconds </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.spi_operation_t">
+<span class="target" id="group__spi__interface_1ga398a8ae1c4799e77fb6c067b6d47294a"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_operation_t</span></span></span><a class="headerlink" href="#c.spi_operation_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Opaque type to hold the SPI operation flags. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.spi_api_io">
+<span class="target" id="group__spi__interface_1ga3fc669f866b03cfdad98754de69cda13"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">spi_api_io</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.spi_api_io" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback API for I/O See <a class="reference internal" href="#group__spi__interface_1gad51054c1ba259db5a64619788506a6f5"><span class="std std-ref">spi_transceive()</span></a> for argument descriptions. </p>
+<p>Callback API for asynchronous I/O See <a class="reference internal" href="#group__spi__interface_1ga41b8a541257c0d45575fdc4593417edc"><span class="std std-ref">spi_transceive_signal()</span></a> for argument descriptions. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.spi_callback_t">
+<span class="target" id="group__spi__interface_1ga1db2a410f482d0f26c49f96352aa606d"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">spi_callback_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.spi_callback_t" title="Link to this definition"></a><br /></dt>
+<dd><p>SPI callback for asynchronous transfer requests. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>SPI device which is notifying of transfer completion or error </p>
+</dd>
+<dt class="field-even">Param result<span class="colon">:</span></dt>
+<dd class="field-even"><p>Result code of the transfer request. 0 is success, -errno for failure. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Transfer requester supplied data which is passed along to the callback. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.spi_api_io_async">
+<span class="target" id="group__spi__interface_1ga03be7f33032ac479153616bbe26848e7"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">spi_api_io_async</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_callback_t" title="spi_callback_t"><span class="n"><span class="pre">spi_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">cb</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.spi_api_io_async" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.spi_api_release">
+<span class="target" id="group__spi__interface_1gac651ff7cd3dde7abe2525e20ef2e9e7d"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">spi_api_release</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.spi_api_release" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback API for unlocking SPI device. </p>
+<p>See <a class="reference internal" href="#group__spi__interface_1ga0c4f4f0a93bb83a4f58d551a7491164e"><span class="std std-ref">spi_release()</span></a> for argument descriptions </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_cs_is_gpio">
+<span class="target" id="group__spi__interface_1gae1156a4ee1b5909c321811045566d888"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_cs_is_gpio</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_cs_is_gpio" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if SPI CS is controlled using a GPIO. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> – SPI configuration. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true If CS is controlled using a GPIO. </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>false If CS is controlled by hardware or any other means. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_cs_is_gpio_dt">
+<span class="target" id="group__spi__interface_1gaa13f0da1f28cffa0da4677987db0c9c5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_cs_is_gpio_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_dt_spec" title="spi_dt_spec"><span class="n"><span class="pre">spi_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_cs_is_gpio_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if SPI CS in <a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref">spi_dt_spec</span></a> is controlled using a GPIO. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – SPI specification from devicetree. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true If CS is controlled using a GPIO. </p>
+</dd>
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>false If CS is controlled by hardware or any other means. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_is_ready_dt">
+<span class="target" id="group__spi__interface_1ga37b4e5079ed18b70b0c5a260f4c36403"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_is_ready_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_dt_spec" title="spi_dt_spec"><span class="n"><span class="pre">spi_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_is_ready_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate that SPI bus (and CS gpio if defined) is ready. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – SPI specification from devicetree</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>true</strong> – if the SPI bus is ready for use. </p></li>
+<li><p><strong>false</strong> – if the SPI bus (or the CS gpio defined) is not ready for use. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_transceive">
+<span class="target" id="group__spi__interface_1gad51054c1ba259db5a64619788506a6f5"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_transceive</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_transceive" title="Link to this definition"></a><br /></dt>
+<dd><p>Read/write the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is synchronous.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from, or NULL if none. </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to, or NULL if none.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>frames</strong> – Positive number of frames received in slave mode. </p></li>
+<li><p><strong>0</strong> – If successful in master mode. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_transceive_dt">
+<span class="target" id="group__spi__interface_1ga52c017066736414b31ff709ddc67c4ff"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_transceive_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_dt_spec" title="spi_dt_spec"><span class="n"><span class="pre">spi_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_transceive_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Read/write data from an SPI bus specified in <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref"><span class="pre">spi_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>spi_transceive(spec-&gt;bus, &amp;spec-&gt;config, tx_bufs, rx_bufs);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – SPI specification from devicetree </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from, or NULL if none. </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to, or NULL if none.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__spi__interface_1gad51054c1ba259db5a64619788506a6f5"><span class="std std-ref">spi_transceive()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_read">
+<span class="target" id="group__spi__interface_1ga41f771785a4fa9ca0954125d1e97959e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is synchronous.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is a helper function calling spi_transceive.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>frames</strong> – Positive number of frames received in slave mode. </p></li>
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_read_dt">
+<span class="target" id="group__spi__interface_1ga7a1d7ebd37d2861b169c265cb90015bf"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_read_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_dt_spec" title="spi_dt_spec"><span class="n"><span class="pre">spi_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_read_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Read data from a SPI bus specified in <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref"><span class="pre">spi_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>spi_read(spec-&gt;bus, &amp;spec-&gt;config, rx_bufs);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – SPI specification from devicetree </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__spi__interface_1ga41f771785a4fa9ca0954125d1e97959e"><span class="std std-ref">spi_read()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_write">
+<span class="target" id="group__spi__interface_1ga7e7c4460670ec1c0433ba19accd97796"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Write the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is synchronous.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is a helper function calling spi_transceive.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_write_dt">
+<span class="target" id="group__spi__interface_1ga292d6d1fe82f3f1ce0d9a2aa5437201b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_write_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_dt_spec" title="spi_dt_spec"><span class="n"><span class="pre">spi_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_write_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Write data to a SPI bus specified in <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref"><span class="pre">spi_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>spi_write(spec-&gt;bus, &amp;spec-&gt;config, tx_bufs);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – SPI specification from devicetree </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__spi__interface_1ga7e7c4460670ec1c0433ba19accd97796"><span class="std std-ref">spi_write()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_transceive_cb">
+<span class="target" id="group__spi__interface_1ga6114e63ca23b82f9be0ac70e372b878b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_transceive_cb</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span>, <a class="reference internal" href="#c.spi_callback_t" title="spi_callback_t"><span class="n"><span class="pre">spi_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">userdata</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_transceive_cb" title="Link to this definition"></a><br /></dt>
+<dd><p>Read/write the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is asynchronous.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is available only if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_ASYNC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_ASYNC</span></code></a></span>  is selected.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from, or NULL if none. </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to, or NULL if none. </p></li>
+<li><p><strong>callback</strong> – Function pointer to completion callback. (Note: if NULL this function will not notify the end of the transaction, and whether it went successfully or not). </p></li>
+<li><p><strong>userdata</strong> – Userdata passed to callback</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>frames</strong> – Positive number of frames received in slave mode. </p></li>
+<li><p><strong>0</strong> – If successful in master mode. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_transceive_signal">
+<span class="target" id="group__spi__interface_1ga41b8a541257c0d45575fdc4593417edc"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_transceive_signal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/services/polling.html#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_transceive_signal" title="Link to this definition"></a><br /></dt>
+<dd><p>Read/write the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is asynchronous.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is available only if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_ASYNC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_ASYNC</span></code></a></span>  and <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_POLL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_POLL</span></code></a></span>  are selected.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from, or NULL if none. </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to, or NULL if none. </p></li>
+<li><p><strong>sig</strong> – A pointer to a valid and ready to be signaled struct <a class="reference internal" href="../../kernel/services/polling.html#structk__poll__signal"><span class="std std-ref">k_poll_signal</span></a>. (Note: if NULL this function will not notify the end of the transaction, and whether it went successfully or not).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>frames</strong> – Positive number of frames received in slave mode. </p></li>
+<li><p><strong>0</strong> – If successful in master mode. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_read_signal">
+<span class="target" id="group__spi__interface_1ga9a1ceadb217368232af5b688c12169c5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_read_signal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/services/polling.html#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_read_signal" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is asynchronous.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is a helper function calling spi_transceive_signal.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is available only if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_ASYNC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_ASYNC</span></code></a></span>  and <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_POLL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_POLL</span></code></a></span>  are selected.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>rx_bufs</strong> – Buffer array where data to be read will be written to. </p></li>
+<li><p><strong>sig</strong> – A pointer to a valid and ready to be signaled struct <a class="reference internal" href="../../kernel/services/polling.html#structk__poll__signal"><span class="std std-ref">k_poll_signal</span></a>. (Note: if NULL this function will not notify the end of the transaction, and whether it went successfully or not).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>frames</strong> – Positive number of frames received in slave mode. </p></li>
+<li><p><strong>0</strong> – If successful </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_write_signal">
+<span class="target" id="group__spi__interface_1gadcb19d43461ef88e31f6b382cc87fd0b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_write_signal</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/services/polling.html#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_write_signal" title="Link to this definition"></a><br /></dt>
+<dd><p>Write the specified amount of data from the SPI driver. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is asynchronous.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is a helper function calling spi_transceive_signal.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>This function is available only if <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_ASYNC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_ASYNC</span></code></a></span>  and <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_POLL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_POLL</span></code></a></span>  are selected.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance. Pointer-comparison may be used to detect changes from previous operations. </p></li>
+<li><p><strong>tx_bufs</strong> – Buffer array where data to be sent originates from. </p></li>
+<li><p><strong>sig</strong> – A pointer to a valid and ready to be signaled struct <a class="reference internal" href="../../kernel/services/polling.html#structk__poll__signal"><span class="std std-ref">k_poll_signal</span></a>. (Note: if NULL this function will not notify the end of the transaction, and whether it went successfully or not).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_iodev_submit">
+<span class="target" id="group__spi__interface_1ga8b23855bdc7dab7d02b8f7daa7db651b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_iodev_submit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev_sqe" title="rtio_iodev_sqe"><span class="n"><span class="pre">rtio_iodev_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_iodev_submit" title="Link to this definition"></a><br /></dt>
+<dd><p>Submit a SPI device with a request. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>iodev_sqe</strong> – Prepared submissions queue entry connected to an iodev defined by SPI_IODEV_DEFINE. Must live as long as the request is in flight. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_is_ready_iodev">
+<span class="target" id="group__spi__interface_1gafea78af1fe1fa49fdc5459ab3a2d5f73"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_is_ready_iodev</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spi_iodev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_is_ready_iodev" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate that SPI bus (and CS gpio if defined) is ready. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spi_iodev</strong> – SPI iodev defined with SPI_DT_IODEV_DEFINE</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>true</strong> – if the SPI bus is ready for use. </p></li>
+<li><p><strong>false</strong> – if the SPI bus (or the CS gpio defined) is not ready for use. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_rtio_copy">
+<span class="target" id="group__spi__interface_1ga812818433d437829fe6ab4fcff0ed38b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_rtio_copy</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio" title="rtio"><span class="n"><span class="pre">rtio</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">r</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev" title="rtio_iodev"><span class="n"><span class="pre">rtio_iodev</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">iodev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_bufs</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf_set" title="spi_buf_set"><span class="n"><span class="pre">spi_buf_set</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_bufs</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_sqe" title="rtio_sqe"><span class="n"><span class="pre">rtio_sqe</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">last_sqe</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_rtio_copy" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy the tx_bufs and rx_bufs into a set of RTIO requests. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>r</strong> – <strong>[in]</strong> rtio context </p></li>
+<li><p><strong>iodev</strong> – <strong>[in]</strong> iodev to transceive with </p></li>
+<li><p><strong>tx_bufs</strong> – <strong>[in]</strong> transmit buffer set </p></li>
+<li><p><strong>rx_bufs</strong> – <strong>[in]</strong> receive buffer set </p></li>
+<li><p><strong>last_sqe</strong> – <strong>[out]</strong> last sqe submitted, NULL if not enough memory</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>Number</strong> – of submission queue entries </p></li>
+<li><p><strong>-ENOMEM</strong> – out of memory </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_release">
+<span class="target" id="group__spi__interface_1ga0c4f4f0a93bb83a4f58d551a7491164e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_release</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_release" title="Link to this definition"></a><br /></dt>
+<dd><p>Release the SPI device locked on and/or the CS by the current config. </p>
+<p>Note: This synchronous function is used to release either the lock on the SPI device and/or the CS line that was kept if, and if only, given config parameter was the last one to be used (in any of the above functions) and if it has the SPI_LOCK_ON bit set and/or the SPI_HOLD_ON_CS bit set into its operation bits field. This can be used if the caller needs to keep its hand on the SPI device for consecutive transactions and/or if it needs the device to stay selected. Usually both bits will be used along each other, so the the device is locked and stays on until another operation is necessary or until it gets released with the present function.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance </p></li>
+<li><p><strong>config</strong> – Pointer to a valid <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a> structure instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative errno code on failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.spi_release_dt">
+<span class="target" id="group__spi__interface_1ga829b59767c51b20b546eee8a9cc84b69"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_release_dt</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_dt_spec" title="spi_dt_spec"><span class="n"><span class="pre">spi_dt_spec</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">spec</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.spi_release_dt" title="Link to this definition"></a><br /></dt>
+<dd><p>Release the SPI device specified in <code class="docutils literal notranslate"><a class="reference internal" href="#structspi__dt__spec"><span class="std std-ref"><span class="pre">spi_dt_spec</span></span></a></code>. </p>
+<p>This is equivalent to: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>spi_release(spec-&gt;bus, &amp;spec-&gt;config);
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>spec</strong> – SPI specification from devicetree</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a value from <a class="reference internal" href="#group__spi__interface_1ga0c4f4f0a93bb83a4f58d551a7491164e"><span class="std std-ref">spi_release()</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-variables">Variables</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_iodev_api">
+<span class="target" id="group__spi__interface_1gacd22d734b1b2729e09862065d44b8ce9"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../services/rtio/index.html#c.rtio_iodev_api" title="rtio_iodev_api"><span class="n"><span class="pre">rtio_iodev_api</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_iodev_api</span></span></span><a class="headerlink" href="#c.spi_iodev_api" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spi_cs_control">
+<span class="target" id="structspi__cs__control"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_cs_control</span></span></span><a class="headerlink" href="#c.spi_cs_control" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spi.h&gt;</em></div>
+<p>SPI Chip Select control structure. </p>
+<p>This can be used to control a CS line via a GPIO line, instead of using the controller inner CS logic. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_cs_control.gpio">
+<span class="target" id="structspi__cs__control_1a8ad907e168666c2ddca77e89f9b9f47f"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="gpio.html#c.gpio_dt_spec" title="gpio_dt_spec"><span class="n"><span class="pre">gpio_dt_spec</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">gpio</span></span></span><a class="headerlink" href="#c.spi_cs_control.gpio" title="Link to this definition"></a><br /></dt>
+<dd><p>GPIO devicetree specification of CS GPIO. </p>
+<p>The device pointer can be set to NULL to fully inhibit CS control if necessary. The GPIO flags GPIO_ACTIVE_LOW/GPIO_ACTIVE_HIGH should be equivalent to SPI_CS_ACTIVE_HIGH/SPI_CS_ACTIVE_LOW options in struct <a class="reference internal" href="#structspi__config"><span class="std std-ref">spi_config</span></a>. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_cs_control.delay">
+<span class="target" id="structspi__cs__control_1a04569d78ac7d6022ffee0c28f5d3b629"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">delay</span></span></span><a class="headerlink" href="#c.spi_cs_control.delay" title="Link to this definition"></a><br /></dt>
+<dd><p>Delay in microseconds to wait before starting the transmission and before releasing the CS line. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spi_config">
+<span class="target" id="structspi__config"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_config</span></span></span><a class="headerlink" href="#c.spi_config" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spi.h&gt;</em></div>
+<p>SPI controller configuration structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_config.frequency">
+<span class="target" id="structspi__config_1aa1ec6933fe66f91653c5be488e4c9b2a"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">frequency</span></span></span><a class="headerlink" href="#c.spi_config.frequency" title="Link to this definition"></a><br /></dt>
+<dd><p>Bus frequency in Hertz. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_config.operation">
+<span class="target" id="structspi__config_1a71a02ea548e187e6511abf10fdfa4829"></span><a class="reference internal" href="#c.spi_operation_t" title="spi_operation_t"><span class="n"><span class="pre">spi_operation_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">operation</span></span></span><a class="headerlink" href="#c.spi_config.operation" title="Link to this definition"></a><br /></dt>
+<dd><p>Operation flags. </p>
+<p>It is a bit field with the following parts:</p>
+<p><ul class="simple">
+<li><p>0: Master or slave.</p></li>
+<li><p>1..3: Polarity, phase and loop mode.</p></li>
+<li><p>4: LSB or MSB first.</p></li>
+<li><p>5..10: Size of a data frame in bits.</p></li>
+<li><p>11: Full/half duplex.</p></li>
+<li><p>12: Hold on the CS line if possible.</p></li>
+<li><p>13: Keep resource locked for the caller.</p></li>
+<li><p>14: Active high CS logic.</p></li>
+<li><p>15: Motorola or TI frame format (optional).</p></li>
+</ul>
+</p>
+<p>If <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_EXTENDED_MODES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_EXTENDED_MODES</span></code></a></span>  is enabled:</p>
+<p><ul class="simple">
+<li><p>16..17: MISO lines (Single/Dual/Quad/Octal).</p></li>
+<li><p>18..31: Reserved for future use. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_config.slave">
+<span class="target" id="structspi__config_1a020ca853537483b9641c37be70ab6ca0"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">slave</span></span></span><a class="headerlink" href="#c.spi_config.slave" title="Link to this definition"></a><br /></dt>
+<dd><p>Slave number from 0 to host controller slave limit. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_config.cs">
+<span class="target" id="structspi__config_1a537dbfe323fafedaa219de1be2097dde"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_cs_control" title="spi_cs_control"><span class="n"><span class="pre">spi_cs_control</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cs</span></span></span><a class="headerlink" href="#c.spi_config.cs" title="Link to this definition"></a><br /></dt>
+<dd><p>GPIO chip-select line (optional, must be initialized to zero if not used). </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spi_dt_spec">
+<span class="target" id="structspi__dt__spec"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_dt_spec</span></span></span><a class="headerlink" href="#c.spi_dt_spec" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spi.h&gt;</em></div>
+<p>Complete SPI DT information. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_dt_spec.bus">
+<span class="target" id="structspi__dt__spec_1a37519633ae787ffaa1026e6867d7007a"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">bus</span></span></span><a class="headerlink" href="#c.spi_dt_spec.bus" title="Link to this definition"></a><br /></dt>
+<dd><p>SPI bus. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_dt_spec.config">
+<span class="target" id="structspi__dt__spec_1a88372c17ede2e9dfb0c09c49abebf87e"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_config" title="spi_config"><span class="n"><span class="pre">spi_config</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">config</span></span></span><a class="headerlink" href="#c.spi_dt_spec.config" title="Link to this definition"></a><br /></dt>
+<dd><p>Slave specific configuration. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spi_buf">
+<span class="target" id="structspi__buf"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_buf</span></span></span><a class="headerlink" href="#c.spi_buf" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spi.h&gt;</em></div>
+<p>SPI buffer structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_buf.buf">
+<span class="target" id="structspi__buf_1aeaf52d3ff5af10545b2d6904ed452cba"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">buf</span></span></span><a class="headerlink" href="#c.spi_buf.buf" title="Link to this definition"></a><br /></dt>
+<dd><p>Valid pointer to a data buffer, or NULL otherwise. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_buf.len">
+<span class="target" id="structspi__buf_1a9755deadff0dd01a886f22e41099b8ba"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">len</span></span></span><a class="headerlink" href="#c.spi_buf.len" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of the buffer <em>buf</em>. </p>
+<p>If <em>buf</em> is NULL, length which as to be sent as dummy bytes (as TX buffer) or the length of bytes that should be skipped (as RX buffer). </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spi_buf_set">
+<span class="target" id="structspi__buf__set"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_buf_set</span></span></span><a class="headerlink" href="#c.spi_buf_set" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spi.h&gt;</em></div>
+<p>SPI buffer array structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_buf_set.buffers">
+<span class="target" id="structspi__buf__set_1a2b88917ca29487b2d0b5b63d2083db67"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.spi_buf" title="spi_buf"><span class="n"><span class="pre">spi_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">buffers</span></span></span><a class="headerlink" href="#c.spi_buf_set.buffers" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to an array of <a class="reference internal" href="#structspi__buf"><span class="std std-ref">spi_buf</span></a>, or NULL. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.spi_buf_set.count">
+<span class="target" id="structspi__buf__set_1abc7c37cffebb7873aaba2e524c9a23dc"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">count</span></span></span><a class="headerlink" href="#c.spi_buf_set.count" title="Link to this definition"></a><br /></dt>
+<dd><p>Length of the array pointed by <em>buffers</em>. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.spi_driver_api">
+<span class="target" id="structspi__driver__api"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">spi_driver_api</span></span></span><a class="headerlink" href="#c.spi_driver_api" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;spi.h&gt;</em></div>
+<p>SPI driver API This is the mandatory API any SPI driver needs to expose. </p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

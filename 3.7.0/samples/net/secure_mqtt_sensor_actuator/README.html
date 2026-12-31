@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="实现基于 MQTT 的物联网传感器/执行器设备" name="description" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure MQTT Sensor/Actuator &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/samples/net/secure_mqtt_sensor_actuator/README.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Large HTTP download" href="../sockets/big_http_download/README.html" />
+    <link rel="prev" title="PTP" href="../ptp/README.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/samples/net/secure_mqtt_sensor_actuator/README.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/samples/net/secure_mqtt_sensor_actuator/README"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">示例与演示</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../sample_definition_and_criteria.html">示例的定义与要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../classic.html">经典示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../basic/basic.html">基础示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../userspace/index.html">用户空间示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysbuild/sysbuild.html">Sysbuild 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../subsys/subsys.html">各类子系统示例</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../net.html">网络示例</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../capture/README.html">Network packet capture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../cellular_modem/README.html">Cellular modem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../cloud/aws_iot_mqtt/README.html">AWS IoT Core MQTT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../cloud/mqtt_azure/README.html">Microsoft Azure IoT Hub MQTT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../cloud/tagoio_http_post/README.html">TagoIO HTTP Post</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dhcpv4_client/README.html">DHCPv4 client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dns_resolve/README.html">DNS resolve</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dsa/README.html">DSA (Distributed Switch Architecture)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../gptp/README.html">gPTP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ipv4_autoconf/README.html">IPv4 autoconf client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lldp/README.html">Link Layer Discovery Protocol (LLDP)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lwm2m_client/README.html">LwM2M client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mdns_responder/README.html">mDNS responder</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mqtt_publisher/README.html">MQTT publisher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mqtt_sn_publisher/README.html">MQTT-SN publisher</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../openthread/coprocessor/README.html">OpenThread co-processor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../promiscuous_mode/README.html">Promiscuous mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../ptp/README.html">PTP</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Secure MQTT Sensor/Actuator</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#requirements">要求</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#build-and-running">构建和运行</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/big_http_download/README.html">Large HTTP download</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/can/README.html">SocketCAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/coap_client/README.html">CoAP client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/coap_server/README.html">CoAP service</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/dumb_http_server/README.html">Dumb HTTP server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/dumb_http_server_mt/README.html">Dumb HTTP server (multi-threaded)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/echo/README.html">Echo server (simple)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/echo_async/README.html">Asynchronous echo server using poll()</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/echo_async_select/README.html">Asynchronous echo server using select()</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/echo_client/README.html">Echo client (advanced)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/echo_server/README.html">Echo server (advanced)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/echo_service/README.html">Echo server (service)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/http_client/README.html">HTTP Client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/http_get/README.html">HTTP GET using plain sockets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/http_server/README.html">HTTP Server</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/net_mgmt/README.html">Network management socket</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/packet/README.html">Packet socket</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/sntp_client/README.html">SNTP client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/socketpair/README.html">Socketpair</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/tcp/README.html">TCP sample for TTCN-3 based sanity check</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/txtime/README.html">UDP sender using SO_TXTIME</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sockets/websocket_client/README.html">WebSocket Client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../stats/README.html">Network statistics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../syslog_net/README.html">Remote syslog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../telnet/README.html">Telnet console</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tftp_client/README.html">TFTP client</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../virtual/README.html">Virtual network interface</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../vlan/README.html">Virtual LAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../wifi/README.html">Wi-Fi shell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../wpan_serial/README.html">802.15.4 “serial-radio”</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../wpanusb/README.html">802.15.4 USB</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../zperf/README.html">zperf: Network Traffic Generator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../bluetooth/bluetooth.html">Bluetooth 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sensor/sensor.html">传感器示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../arch/index.html">架构相关示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../boards/boards.html">开发板专用示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/drivers.html">驱动示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../application_development/application_development.html">应用程序开发示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shields/shields.html">Shield 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cpp/cpp.html">C++ 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../posix/posix.html">POSIX API 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kernel/index.html">内核与调度器示例集</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tfm_integration/tfm_integration.html">TF-M 集成示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modules/index.html">外部模块示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../compression/compression.html">压缩示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../fuel_gauge/fuel_gauge.html">电池电量计示例</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">示例与演示</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../net.html">网络示例</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>Secure MQTT Sensor/Actuator</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/samples/net/secure_mqtt_sensor_actuator/README.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/samples/net/secure_mqtt_sensor_actuator/README.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20samples/net/secure_mqtt_sensor_actuator/README&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60samples/net/secure_mqtt_sensor_actuator/README%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="secure-mqtt-sensor-actuator">
+<h1>Secure MQTT Sensor/Actuator<a class="headerlink" href="#secure-mqtt-sensor-actuator" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>本示例演示如何实现物联网传感器/执行器设备。应用程序使用 MQTT 协议将传感器数据安全地发送到远程 MQTT 代理服务器，同时响应通过 MQTT 接收的命令。</p>
+<p>功能：</p>
+<ul class="simple">
+<li><p>使用 DHCPv4 租约建立网络连接</p></li>
+<li><p>使用 TLS 1.2 与 MQTT 代理服务器建立安全的 MQTT 连接</p></li>
+<li><p>按用户定义的时间间隔，以 JSON 格式向 MQTT 代理服务器发布温度传感器数据</p></li>
+<li><p>在 MQTT 代理服务器上订阅用户定义的一个或多个主题</p></li>
+<li><p>响应通过网络接收的命令（LED 控制）</p></li>
+<li><p>处理 MQTT 连接、重新连接和保活</p></li>
+<li><p>网络状态指示灯（LED）</p></li>
+</ul>
+</section>
+<section id="requirements">
+<h2>要求<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>支持网络连接的开发板（已在 adi_eval_adin1110ebz 上测试）</p></li>
+<li><p><a class="reference external" href="https://mosquitto.org/download/">Eclipse Mosquitto</a> MQTT 代理服务器</p></li>
+<li><p>DHCP 服务器</p></li>
+<li><p>开发板与 Mosquitto 代理服务器之间的网络连接</p></li>
+</ul>
+</section>
+<section id="build-and-running">
+<h2>构建和运行<a class="headerlink" href="#build-and-running" title="Link to this heading"></a></h2>
+<p>此应用程序依赖开发板与 MQTT 代理服务器之间的网络连接。可以使用本地部署的代理服务器（例如部署在主机 PC 上），也可以使用公共 MQTT 代理服务器 &lt;<a class="reference external" href="https://test.mosquitto.org/">https://test.mosquitto.org/</a>&gt;。为便于快速试用和测试，本示例提供了一种配置，可使用静态 IP 地址连接到本地 MQTT 代理服务器，无需启用安全机制。</p>
+<section id="hardware-setup">
+<h3>硬件设置<a class="headerlink" href="#hardware-setup" title="Link to this heading"></a></h3>
+<p>如果使用以太网，请将开发板连接到 MQTT 代理服务器。若 Mosquitto 代理服务器部署在本地，可将开发板连接到主机 PC；若要连接公共 Mosquitto 代理服务器，则可将开发板连接到互联网路由器。如有需要，请将温度传感器连接到开发板。</p>
+</section>
+<section id="software-setup">
+<h3>软件设置<a class="headerlink" href="#software-setup" title="Link to this heading"></a></h3>
+<p>应在 Devicetree 中为温度传感器设置别名 <code class="docutils literal notranslate"><span class="pre">ambient-temp0</span></code>。如果开发板没有板载温度传感器，可以外接一个温度传感器，并使用开发板 Overlay 文件添加该传感器及其别名：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">/</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nf">aliases</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">ambient-temp0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">adt7420</span><span class="p">;</span>
+<span class="w">                </span><span class="p">};</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>也可以使用其他类型的传感器。只需在 Devicetree 中添加相应的传感器，并修改 <code class="file docutils literal notranslate"><span class="pre">in</span> <span class="pre">device.c</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">SENSOR_CHAN</span></code>，使其与所需的传感器类型匹配。</p>
+<p>应用程序有以下几种配置方式：</p>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><code class="file docutils literal notranslate"><span class="pre">prj.conf</span></code></p></td>
+<td><p>默认配置：安全 MQTT 连接，动态 IP 地址（DHCP）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="file docutils literal notranslate"><span class="pre">overlay-static.conf</span></code></p></td>
+<td><p>安全 MQTT 连接，静态 IP 地址</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="file docutils literal notranslate"><span class="pre">overlay-static-insecure.conf</span></code></p></td>
+<td><p>非安全 MQTT 连接，静态 IP 地址</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>默认配置：</strong></p>
+<p>使用默认配置时，应用程序将通过 DHCP 获取 IP 地址，并尝试使用 TLS 1.2 与 MQTT 代理服务器建立安全连接。</p>
+<ul class="simple">
+<li><p>开发板要连接的 MQTT 代理服务器由 <code class="docutils literal notranslate"><span class="pre">CONFIG_NET_SAMPLE_MQTT_BROKER_HOSTNAME</span></code> 指定，默认值为 test.mosquitto.org。</p></li>
+<li><p>要使用 TLS 建立安全连接，必须在应用程序中包含代理服务器的 CA 证书。</p></li>
+<li><p>从 <a class="reference external" href="https://test.mosquitto.org">https://test.mosquitto.org</a> 下载 DER 或 PEM 格式的 CA 证书</p></li>
+<li><p>在 <code class="file docutils literal notranslate"><span class="pre">tls_config/cert.h</span></code> 中，将 <code class="docutils literal notranslate"><span class="pre">ca_certificate[]</span></code> 设置为该证书的内容。</p></li>
+<li><p>将开发板连接到互联网路由器后，开发板应能通过 DHCP 自动获取 IPv4 地址。</p></li>
+<li><p>随后，应用程序将尝试连接到公共 Mosquitto 代理服务器并开始发布数据。</p></li>
+<li><p>也可以与本地部署的 MQTT 代理服务器建立安全连接，这需要预先配置证书。应按上述方法在构建时包含 CA 证书。应将 <code class="docutils literal notranslate"><span class="pre">CONFIG_NET_SAMPLE_MQTT_BROKER_HOSTNAME</span></code> 设置为本地代理服务器的主机名或 IP 地址。根据所用的 CA 证书，可能需要启用额外的 MbedTLS 配置选项。可以通过 Kconfig 或自定义 MbedTLS 配置文件进行设置（参见 modules/mbedtls/Kconfig）。有关在本地为 Mosquitto 配置 TLS 支持的更多信息，请参见 <a class="reference external" href="https://mosquitto.org/man/mosquitto-tls-7.html">https://mosquitto.org/man/mosquitto-tls-7.html</a> 。</p></li>
+<li><p>可以在主机 PC 上安装 DHCP 服务器，为开发板分配 IP 地址，例如 Linux 上的 dnsmasq 或 Windows 上的 DHCP Server for Windows。</p></li>
+<li><p>使用默认配置构建示例：</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>adi_eval_adin1110ebz<span class="w"> </span>samples/net/secure_mqtt_sensor_actuator
+</pre></div>
+</div>
+<p><strong>静态 IP 配置：</strong></p>
+<p>使用 <code class="file docutils literal notranslate"><span class="pre">overlay-static.conf</span></code> Kconfig Overlay 禁用 DHCP 并采用静态 IP 地址配置。应根据本地网络配置设置设备、网关和 DNS 服务器的 IP 地址。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>adi_eval_adin1110ebz<span class="w"> </span>samples/net/secure_mqtt_sensor_actuator<span class="w"> </span>--<span class="w"> </span>-DCONF_FILE<span class="o">=</span><span class="s2">"prj.conf overlay-static.conf"</span>
+</pre></div>
+</div>
+<p><strong>静态 IP/非安全 MQTT 配置：</strong></p>
+<p>使用 <code class="file docutils literal notranslate"><span class="pre">overlay-static-insecure.conf</span></code> Kconfig Overlay 禁用 TLS 和 DHCP。此配置要求连接到本地部署的 Mosquitto MQTT 代理服务器。</p>
+<ul class="simple">
+<li><p>在 <code class="file docutils literal notranslate"><span class="pre">overlay-static-insecure.conf</span></code> 中设置开发板和 Mosquitto 代理服务器的 IP 地址（后者即主机 PC 的以太网端口 IP 地址）。这两个地址应位于同一子网中，例如 192.0.2.1 和 192.0.2.2。</p></li>
+<li><p>在主机 PC 上安装 Mosquitto。</p></li>
+<li><p>创建名为 <code class="docutils literal notranslate"><span class="pre">unsecure.conf</span></code> 的文件，内容如下：</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">listener 1883 0.0.0.0</span>
+<span class="go">allow_anonymous true</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>使用配置文件启动 Mosquitto 代理服务器：</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>mosquitto<span class="w"> </span>-v<span class="w"> </span>-c<span class="w"> </span>unsecure.conf
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>使用快速测试配置构建示例：</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>adi_eval_adin1110ebz<span class="w"> </span>samples/net/secure_mqtt_sensor_actuator<span class="w"> </span>--<span class="w"> </span>-DCONF_FILE<span class="o">=</span><span class="s2">"prj.conf overlay-static-insecure.conf"</span>
+</pre></div>
+</div>
+</section>
+<section id="using-the-sample">
+<h3>使用示例<a class="headerlink" href="#using-the-sample" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>开发板与 Mosquitto 代理服务器建立 MQTT 连接后，网络 LED 将亮起，开发板将开始以 JSON 格式定期发布传感器读数，发布间隔由 <code class="docutils literal notranslate"><span class="pre">CONFIG_NET_SAMPLE_MQTT_PUBLISH_INTERVAL</span></code> 决定。</p></li>
+<li><p>使用 Mosquitto 订阅开发板发送的传感器数据：</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mosquitto_sub<span class="w"> </span>-d<span class="w"> </span>-h<span class="w"> </span>&lt;test.mosquitto.org/local<span class="w"> </span>broker<span class="w"> </span>IP&gt;<span class="w"> </span>-t<span class="w"> </span>zephyr_sample/sensor
+</pre></div>
+</div>
+<ul>
+<li><p>应用程序将订阅由 <code class="docutils literal notranslate"><span class="pre">CONFIG_NET_SAMPLE_MQTT_SUB_TOPIC_CMD</span></code> 指定的主题。如果开发板在该主题上收到支持的命令字符串，就会执行相应的命令处理函数。支持的命令如下（定义在<code class="file docutils literal notranslate"><span class="pre">device.c</span></code>中）：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">led_on</span></code>，点亮开发板上的 LED</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">led_off</span></code>，熄灭开发板上的 LED</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>使用 Mosquitto 将这些命令发布到 MQTT 代理服务器：</p></li>
+</ul>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>mosquitto_pub<span class="w"> </span>-d<span class="w"> </span>-h<span class="w"> </span>&lt;test.mosquitto.org/local<span class="w"> </span>broker<span class="w"> </span>IP&gt;<span class="w"> </span>--cafile<span class="w"> </span>&lt;path/to/ca.crt&gt;<span class="w"> </span>-t<span class="w"> </span>zephyr_sample/command<span class="w"> </span>-m<span class="w"> </span><span class="s2">"led_on"</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>可以通过 Kconfig 配置 MQTT 发布和订阅使用的服务质量（QoS）级别。</p></li>
+</ul>
+</section>
+<section id="sample-output">
+<h3>示例输出<a class="headerlink" href="#sample-output" title="Link to this heading"></a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">*** Booting Zephyr OS build v3.6.0-2212-g2c9c4f3733e9 ***</span>
+<span class="go">[00:00:00.181,000] &lt;inf&gt; app_device: Device adt7420@48 is ready</span>
+<span class="go">[00:00:00.181,000] &lt;inf&gt; app_device: Device leds is ready</span>
+<span class="go">[00:00:00.181,000] &lt;inf&gt; app_main: MAC Address: 00:E0:FE:FE:DA:C8</span>
+<span class="go">[00:00:00.181,000] &lt;inf&gt; app_main: Bringing up network..</span>
+<span class="go">[00:00:00.801,000] &lt;inf&gt; net_dhcpv4: Received: 192.168.1.17</span>
+<span class="go">[00:00:00.801,000] &lt;inf&gt; app_main: Network connectivity up!</span>
+<span class="go">[00:00:00.818,000] &lt;inf&gt; app_mqtt: Connecting to MQTT broker @ 91.121.93.94</span>
+<span class="go">[00:00:01.154,000] &lt;inf&gt; net_mqtt: Connect completed</span>
+<span class="go">[00:00:01.197,000] &lt;inf&gt; app_mqtt: Connected to MQTT broker!</span>
+<span class="go">[00:00:01.197,000] &lt;inf&gt; app_mqtt: Hostname: test.mosquitto.org</span>
+<span class="go">[00:00:01.198,000] &lt;inf&gt; app_mqtt: Client ID: adi_eval_adin1110ebz_9a</span>
+<span class="go">[00:00:01.198,000] &lt;inf&gt; app_mqtt: Port: 8883</span>
+<span class="go">[00:00:01.198,000] &lt;inf&gt; app_mqtt: TLS: Enabled</span>
+<span class="go">[00:00:01.198,000] &lt;inf&gt; app_mqtt: Subscribing to 1 topic(s)</span>
+<span class="go">[00:00:01.238,000] &lt;inf&gt; app_mqtt: SUBACK packet ID: 5841</span>
+<span class="go">[00:00:04.200,000] &lt;inf&gt; app_mqtt: Published to topic 'zephyr_sample/sensor', QoS 1</span>
+<span class="go">[00:00:04.319,000] &lt;inf&gt; app_mqtt: PUBACK packet ID: 1</span>
+<span class="go">[00:00:07.202,000] &lt;inf&gt; app_mqtt: Published to topic 'zephyr_sample/sensor', QoS 1</span>
+<span class="go">[00:00:07.323,000] &lt;inf&gt; app_mqtt: PUBACK packet ID: 2</span>
+<span class="go">[00:00:10.204,000] &lt;inf&gt; app_mqtt: Published to topic 'zephyr_sample/sensor', QoS 1</span>
+<span class="go">[00:00:10.322,000] &lt;inf&gt; app_mqtt: PUBACK packet ID: 3</span>
+<span class="go">[00:00:12.769,000] &lt;inf&gt; app_mqtt: MQTT payload received!</span>
+<span class="go">[00:00:12.769,000] &lt;inf&gt; app_mqtt: topic: 'zephyr_sample/command', payload: led_on</span>
+<span class="go">[00:00:12.770,000] &lt;inf&gt; app_device: Executing device command: led_on</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<script type="application/ld+json">
+                {"@context": "http://schema.org", "@type": "SoftwareSourceCode", "name": "Secure MQTT Sensor/Actuator", "description": "\u5b9e\u73b0\u57fa\u4e8e MQTT \u7684\u7269\u8054\u7f51\u4f20\u611f\u5668/\u6267\u884c\u5668\u8bbe\u5907", "codeSampleType": "full", "codeRepository": "https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0//samples/net/secure_mqtt_sensor_actuator/README.rst"}
+                </script>
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

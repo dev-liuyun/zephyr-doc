@@ -1,0 +1,1247 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一致性测试的组成与工作方式 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/connectivity/networking/conformance/architecture.html" />
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12.1.0/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+      <script defer="defer" src="../../../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../../search.html" />
+    <link rel="next" title="网络 API" href="../api/index.html" />
+    <link rel="prev" title="运行一致性测试套件" href="usage.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/connectivity/networking/conformance/architecture.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/connectivity/networking/conformance/architecture"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">服务</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">连接性</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html">网络</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../overview.html">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../net-stack-architecture.html">网络协议栈架构</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../net_config_guide.html">网络配置指南</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../networking_with_host.html">与主机系统联网</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../network_monitoring.html">监控网络流量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../network_tracing.html">网络跟踪</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="index.html">使用 TTCN-3 进行协议一致性测试</a><ul class="current">
+<li class="toctree-l5"><a class="reference internal" href="usage.html">运行一致性测试套件</a></li>
+<li class="toctree-l5 current"><a class="current reference internal" href="#">一致性测试的组成与工作方式</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#the-pieces">组成部分</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#the-zephyr-side">Zephyr 端</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#the-harness">测试框架</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#the-host-side">主机端</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#the-test-network">测试网络</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#adding-a-suite">添加测试套件</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="index.html#how-it-fits-together">各部分如何协同工作</a></li>
+<li class="toctree-l5"><a class="reference internal" href="index.html#the-suites">测试套件</a></li>
+<li class="toctree-l5"><a class="reference internal" href="index.html#known-gaps">已知的测试覆盖缺口</a></li>
+<li class="toctree-l5"><a class="reference internal" href="index.html#continuous-integration">持续集成</a></li>
+<li class="toctree-l5"><a class="reference internal" href="index.html#other-ttcn-3-suites">其他 TTCN-3 测试套件</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="../api/index.html">网络 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../conn_mgr/index.html">连接管理器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../dsa.html">分布式交换机架构（DSA）</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../bluetooth/index.html">Bluetooth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usb/index.html">USB</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../canbus/index.html">控制器局域网（CAN）总线协议</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../modbus/index.html">Modbus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../modem/index.html">调制解调器模块</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../messaging.html">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../observability.html">日志、跟踪与调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../storage/index.html">存储与配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../memory_management.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../security.html">安全性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">连接性</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">网络</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">使用 TTCN-3 进行协议一致性测试</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>一致性测试的组成与工作方式</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/connectivity/networking/conformance/architecture.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/connectivity/networking/conformance/architecture.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/connectivity/networking/conformance/architecture&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/connectivity/networking/conformance/architecture%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="how-the-conformance-tests-are-put-together">
+<span id="ttcn3-architecture"></span><h1>一致性测试的组成与工作方式<a class="headerlink" href="#how-the-conformance-tests-are-put-together" title="链接到此标题。"></a></h1>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#the-pieces" id="id6">组成部分</a></p></li>
+<li><p><a class="reference internal" href="#the-zephyr-side" id="id7">Zephyr 端</a></p>
+<ul>
+<li><p><a class="reference internal" href="#the-system-under-test" id="id8">被测系统</a></p></li>
+<li><p><a class="reference internal" href="#twister-integration" id="id9">与 Twister 集成</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#the-harness" id="id10">测试框架</a></p>
+<ul>
+<li><p><a class="reference internal" href="#holding-the-interface" id="id11">独占网络接口</a></p></li>
+<li><p><a class="reference internal" href="#suite-traits" id="id12">测试套件特性</a></p></li>
+<li><p><a class="reference internal" href="#building-and-running-the-suite" id="id13">构建和运行测试套件</a></p></li>
+<li><p><a class="reference internal" href="#turning-a-verdict-into-a-result" id="id14">将判定转换为测试结果</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#the-host-side" id="id15">主机端</a></p>
+<ul>
+<li><p><a class="reference internal" href="#layout" id="id16">目录结构</a></p></li>
+<li><p><a class="reference internal" href="#how-a-suite-is-built" id="id17">测试套件的构建方式</a></p></li>
+<li><p><a class="reference internal" href="#the-shared-ttcn-3-layer" id="id18">共享 TTCN-3 层</a></p></li>
+<li><p><a class="reference internal" href="#the-ethernet-test-port" id="id19">以太网测试端口</a></p></li>
+<li><p><a class="reference internal" href="#third-party-modules" id="id20">第三方模块</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#the-test-network" id="id21">测试网络</a></p></li>
+<li><p><a class="reference internal" href="#adding-a-suite" id="id22">添加测试套件</a></p>
+<ul>
+<li><p><a class="reference internal" href="#choosing-the-shape" id="id23">选择套件形式</a></p></li>
+<li><p><a class="reference internal" href="#id2" id="id24">主机端</a></p></li>
+<li><p><a class="reference internal" href="#id3" id="id25">Zephyr 端</a></p></li>
+<li><p><a class="reference internal" href="#recording-what-does-not-match" id="id26">记录与标准不符的行为</a></p></li>
+<li><p><a class="reference internal" href="#trying-it-out" id="id27">试运行</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<p>一致性测试由分布在两个仓库中的四个部分组成，双方仅通过网络通信。这四个部分分别是 Zephyr 应用程序、基于 Twister 和 pytest 的测试框架、封装 Eclipse Titan 的 Shell 脚本以及 TTCN-3 测试套件本身。</p>
+<section id="the-pieces">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">组成部分</a><a class="headerlink" href="#the-pieces" title="链接到此标题。"></a></h2>
+<figure class="align-default" id="id4">
+<div class="graphviz"><object data="../../../../_images/graphviz-7dd4cffc2ec0b33d12d87e0b48b6416a6197b7a8.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">Diagram showing Twister and the pytest harness driving both a Zephyr
+application and a Titan built TTCN-3 suite, which meet only at a tap
+interface.</p></object></div>
+<figcaption>
+<p><span class="caption-text">各组件的构建关系及两端的对接位置</span><a class="headerlink" href="#id4" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<dl class="simple">
+<dt>Twister</dt><dd><p>构建并启动被测系统，然后运行 pytest 测试框架对其进行测试。Twister 还指定测试标识符、平台限制以及整个流程的 900 秒时限。</p>
+</dd>
+<dt>pytest 测试框架</dt><dd><p>所有测试共用 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/tests/net/conformance/ttcn3_runner.py">tests/net/conformance/ttcn3_runner.py</a>。该脚本判断测试套件是否具备运行条件，获取接口锁，构建并运行测试套件，最后读取测试判定结果。</p>
+</dd>
+<dt>被测系统</dt><dd><p>启用了待测协议的普通 Zephyr 应用程序，其中未编入任何测试相关代码。</p>
+</dd>
+<dt>build.sh 和 Eclipse Titan</dt><dd><p>负责主机端构建。Titan 将 TTCN-3 编译为 C++ 并生成 makefile。<code class="file docutils literal notranslate"><span class="pre">build.sh</span></code> 负责组织源文件，以便 Titan 完成这些工作。</p>
+</dd>
+<dt>TTCN-3 测试套件可执行文件</dt><dd><p>执行实际测试，从被测系统外部驱动协议交互。</p>
+</dd>
+<dt>TAP 接口</dt><dd><p>这是双方唯一共享的资源。双方之间没有控制通道或共享内存，Zephyr 镜像中也没有测试钩子。</p>
+</dd>
+</dl>
+</section>
+<section id="the-zephyr-side">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Zephyr 端</a><a class="headerlink" href="#the-zephyr-side" title="链接到此标题。"></a></h2>
+<section id="the-system-under-test">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">被测系统</a><a class="headerlink" href="#the-system-under-test" title="链接到此标题。"></a></h3>
+<p>每个应用程序都刻意保持常规设计，只需启用待测协议，持续产生测试套件需要观测的流量，并打印一行易于识别的就绪消息。这行消息是应用程序与测试框架之间唯一的约定。测试框架据此确认网络协议栈已就绪，然后测试套件才开始发送报文。</p>
+<p>测试套件目录包含以下内容：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tests/net/conformance/&lt;suite&gt;/
+    CMakeLists.txt
+    prj.conf
+    README.rst
+    tests.yaml
+    src/main.c
+    pytest/pytest.ini
+    pytest/conftest.py
+    pytest/test_&lt;suite&gt;_conformance.py
+</pre></div>
+</div>
+</section>
+<section id="twister-integration">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">与 Twister 集成</a><a class="headerlink" href="#twister-integration" title="链接到此标题。"></a></h3>
+<p>所有 <code class="file docutils literal notranslate"><span class="pre">tests.yaml</span></code> 文件都包含以下相同的配置块：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">common</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">harness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest</span>
+<span class="w">  </span><span class="nt">slow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">900</span>
+<span class="w">  </span><span class="nt">platform_allow</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">native_sim</span>
+<span class="w">  </span><span class="nt">integration_platforms</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">native_sim</span>
+</pre></div>
+</div>
+<p>设置 <code class="docutils literal notranslate"><span class="pre">harness:</span> <span class="pre">pytest</span></code> 后，Twister 将测试执行交给测试框架，不再从控制台输出中读取 ztest 摘要。由于完整运行一轮测试需要数十分钟，设置 <code class="docutils literal notranslate"><span class="pre">slow:</span> <span class="pre">true</span></code> 可使 Twister 在常规运行时跳过这些测试套件。900 秒的超时时限必须涵盖测试套件的构建和运行时间。唯一支持的平台是 <code class="docutils literal notranslate"><span class="pre">native_sim</span></code>，因为被测系统需要通过 TAP 驱动接入实际网络链路。</p>
+<p>测试本身只有三行代码，依次请求获取锁、等待就绪消息、运行测试套件。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_mdns_conformance</span><span class="p">(</span><span class="n">network_lock</span><span class="p">,</span> <span class="n">dut</span><span class="p">,</span> <span class="n">suite_binary</span><span class="p">):</span>
+    <span class="n">dut</span><span class="o">.</span><span class="n">readlines_until</span><span class="p">(</span><span class="n">regex</span><span class="o">=</span><span class="s1">'mDNS responder ready'</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span>
+    <span class="n">run_suite</span><span class="p">(</span><span class="n">suite_binary</span><span class="p">,</span> <span class="n">SUITE</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>将 <code class="docutils literal notranslate"><span class="pre">network_lock</span></code> 参数放在首位是有意为之，原因见下文。各测试目录中的 <code class="file docutils literal notranslate"><span class="pre">conftest.py</span></code> 内容相同，仅负责将共享测试运行器所在的目录添加到 <code class="docutils literal notranslate"><span class="pre">sys.path</span></code> 并重新导出锁夹具。</p>
+</section>
+</section>
+<section id="the-harness">
+<span id="ttcn3-runner"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">测试框架</a><a class="headerlink" href="#the-harness" title="链接到此标题。"></a></h2>
+<figure class="align-default" id="id5">
+<pre  class="mermaid">
+        sequenceDiagram
+    participant T as Twister
+    participant H as 测试框架&lt;br/&gt;(ttcn3_runner.py)
+    participant Z as 被测系统
+    participant B as build.sh + Titan
+    participant S as TTCN-3 测试套件
+
+    T-&gt;&gt;H: 启动测试 (时间预算为 900 s)
+    H-&gt;&gt;H: 对接口调用 flock(LOCK_EX)
+    Note over H,Z: 在启动 DUT 测试夹具之前获取锁，&lt;br/&gt;确保其他测试运行期间不会启动任何组件
+    H-&gt;&gt;Z: 启动
+    Z--&gt;&gt;H: 就绪消息行 (30 s)
+    H-&gt;&gt;B: 构建测试套件 (1800 s)
+    B--&gt;&gt;H: 可执行文件
+    H-&gt;&gt;S: 针对运行中的应用程序执行测试 (600 s)
+    S--&gt;&gt;H: 判定结果统计、总体判定结果
+    H-&gt;&gt;H: 释放锁
+    H--&gt;&gt;T: 通过或失败
+    </pre><figcaption>
+<p><span class="caption-text">单次一致性测试流程：从获取锁到得出判定结果</span><a class="headerlink" href="#id5" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>以下内容均在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/tests/net/conformance/ttcn3_runner.py">tests/net/conformance/ttcn3_runner.py</a> 中实现。</p>
+<section id="holding-the-interface">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">独占网络接口</a><a class="headerlink" href="#holding-the-interface" title="链接到此标题。"></a></h3>
+<p>Twister 为每个测试启动独立的 pytest 进程，因此必须实现跨进程的测试互斥。测试框架在会话作用域的夹具中使用 <code class="docutils literal notranslate"><span class="pre">flock</span></code> 对锁文件加排他锁。</p>
+<p>获取锁的顺序与锁本身同样重要。测试会在请求 <code class="docutils literal notranslate"><span class="pre">dut</span></code> 夹具 <em>之前</em> 请求锁夹具，因此只要其他一致性测试仍占用该接口，被测系统就不会启动。如果两个应用程序同时以 <code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code> 为地址作出响应，两个测试套件都会混淆响应来源。</p>
+<p>锁文件名包含有效用户 ID。需要特权的测试套件以 root 身份运行，而 root 无法打开其他用户在设置了粘滞位的临时目录中留下的锁文件。由于每次运行中的所有测试要么都使用特权，要么都不使用特权，因此为每个用户分别设置一把锁，仍能确保所有可能发生冲突的测试互斥。这也是不能同时启动特权测试和非特权测试的原因。</p>
+</section>
+<section id="suite-traits">
+<h3><a class="toc-backref" href="#id12" role="doc-backlink">测试套件特性</a><a class="headerlink" href="#suite-traits" title="链接到此标题。"></a></h3>
+<p>从 <code class="file docutils literal notranslate"><span class="pre">suites/&lt;name&gt;/build.conf</span></code> 中读取测试套件的以下三项信息：</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">MODE=parallel</span></code></dt><dd><p>测试用例会创建并行测试组件，因此测试套件必须通过 Titan 的主控制器运行，不能作为单个可执行文件运行，且必须安装 <code class="docutils literal notranslate"><span class="pre">expect</span></code>。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">PRIVILEGED=yes</span></code></dt><dd><p>测试套件需要绑定特权端口或打开数据包套接字，因此必须以 root 身份运行。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">L2=yes</span></code></dt><dd><p>测试套件工作在 IP 层以下，因此需要使用 <code class="docutils literal notranslate"><span class="pre">zethL2</span></code> 而非 <code class="docutils literal notranslate"><span class="pre">zeth</span></code>。</p>
+</dd>
+</dl>
+<p>由于 <code class="file docutils literal notranslate"><span class="pre">build.sh</span></code> 也会将同一文件作为 Shell 脚本片段加载执行，因此该文件采用 Shell 赋值语句编写。测试框架仅在其中匹配子字符串。</p>
+</section>
+<section id="building-and-running-the-suite">
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">构建和运行测试套件</a><a class="headerlink" href="#building-and-running-the-suite" title="链接到此标题。"></a></h3>
+<p>执行 <code class="file docutils literal notranslate"><span class="pre">build.sh</span> <span class="pre">&lt;suite&gt;</span></code> 进行构建，时限为 1800 秒，生成 <code class="file docutils literal notranslate"><span class="pre">suites/&lt;suite&gt;/build/&lt;suite&gt;</span></code>。</p>
+<p>运行时必须兼容 Titan 的两种安装方式。发行版软件包将库文件安装到 <code class="file docutils literal notranslate"><em><span class="pre">TTCN3_DIR</span></em><span class="pre">/lib/titan</span></code>，从源码构建时则安装到 <code class="file docutils literal notranslate"><em><span class="pre">TTCN3_DIR</span></em><span class="pre">/lib</span></code>。测试框架选择实际存在的目录，将其添加到 <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> 的开头，并将 <code class="file docutils literal notranslate"><em><span class="pre">TTCN3_DIR</span></em><span class="pre">/bin</span></code> 添加到 <code class="docutils literal notranslate"><span class="pre">PATH</span></code> 的开头。并行测试套件使用 <code class="docutils literal notranslate"><span class="pre">ttcn3_start</span></code> 启动，其他测试套件直接启动。</p>
+<p>测试套件在新会话中启动，以便在超时时将其及其启动的所有进程一并终止。如果主控制器仍在运行，就会占用下一项测试所需的接口。</p>
+</section>
+<section id="turning-a-verdict-into-a-result">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">将判定转换为测试结果</a><a class="headerlink" href="#turning-a-verdict-into-a-result" title="链接到此标题。"></a></h3>
+<p>使用两个正则表达式匹配 Titan 在运行结束时输出的文本行，并通过断言检查三项条件：已输出判定、至少运行了一个测试用例，且总体判定为 <code class="docutils literal notranslate"><span class="pre">pass</span></code>。如果测试套件没有产生任何输出，或因所有用例均被过滤而未运行任何用例，则判为失败，避免误判为通过。各判定的含义参见 <a class="reference internal" href="usage.html#ttcn3-verdicts"><span class="std std-ref">解读测试结果</span></a>。</p>
+</section>
+</section>
+<section id="the-host-side">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">主机端</a><a class="headerlink" href="#the-host-side" title="链接到此标题。"></a></h2>
+<p>下述所有内容均位于 <code class="docutils literal notranslate"><span class="pre">net-tools</span></code> 仓库的 <code class="file docutils literal notranslate"><span class="pre">ttcn3</span></code> 目录下。</p>
+<section id="layout">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">目录结构</a><a class="headerlink" href="#layout" title="链接到此标题。"></a></h3>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ttcn3/
+    common/            shared TTCN-3 modules and the ethernet test port
+    modules/           third party modules, cloned, not in git
+    modules.txt        which modules, at which commit
+    fetch-modules.sh   clone or check out the pinned commits
+    build.sh           build one suite
+    suites/&lt;name&gt;/     the suite, its sources.txt and its .cfg
+</pre></div>
+</div>
+</section>
+<section id="how-a-suite-is-built">
+<h3><a class="toc-backref" href="#id17" role="doc-backlink">测试套件的构建方式</a><a class="headerlink" href="#how-a-suite-is-built" title="链接到此标题。"></a></h3>
+<p><code class="file docutils literal notranslate"><span class="pre">build.sh</span></code> 清空测试套件的构建目录，然后以扁平结构重新创建该目录，将所有所需源文件的符号链接集中放在同一目录中。</p>
+<p>采用扁平结构是为了规避构建问题。Titan 生成的 makefile 使用 <code class="docutils literal notranslate"><span class="pre">sed</span></code> 创建依赖规则，并以目标文件名的主干部分作为匹配模式。一旦通过包含斜杠的路径引用源文件，该规则就会失效。因此，必须能够仅通过文件名访问每个源文件。</p>
+<p>创建符号链接的顺序依次为测试套件自身的源文件、<code class="file docutils literal notranslate"><span class="pre">common</span></code> 中的源文件、<code class="file docutils literal notranslate"><span class="pre">common/sources.txt</span></code> 中列出的模块源文件，以及测试套件自身的 <code class="file docutils literal notranslate"><span class="pre">sources.txt</span></code> 中列出的模块源文件。随后，<code class="docutils literal notranslate"><span class="pre">ttcn3_makefilegen</span></code> 生成 makefile，单模式测试套件使用 <code class="docutils literal notranslate"><span class="pre">-s</span></code> 选项，并行测试套件则不使用该选项。最后由 <code class="docutils literal notranslate"><span class="pre">make</span></code> 执行构建。</p>
+</section>
+<section id="the-shared-ttcn-3-layer">
+<h3><a class="toc-backref" href="#id18" role="doc-backlink">共享 TTCN-3 层</a><a class="headerlink" href="#the-shared-ttcn-3-layer" title="链接到此标题。"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Zephyr_SUT</span></code> 存放所有测试套件共享的模块参数。测试套件均从此处获取地址和超时时间，避免将这些参数硬编码到自身代码中。这样，只需编辑一个配置文件，即可切换到其他链路上运行测试。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
+<th class="head"><p>默认值</p></th>
+<th class="head"><p>含义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_sut_ipv4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">192.0.2.1</span></code></p></td>
+<td><p>Zephyr 的应答地址</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_sut_ipv6</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2001:db8::1</span></code></p></td>
+<td><p>Zephyr 的 IPv6 应答地址</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_tester_ipv4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">192.0.2.2</span></code></p></td>
+<td><p>测试套件的应答地址</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_tester_ipv6</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2001:db8::2</span></code></p></td>
+<td><p>测试套件的 IPv6 应答地址</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_tester_interface</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">zeth</span></code></p></td>
+<td><p>链路本地组播所需</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_sut_hostname</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">zephyr</span></code></p></td>
+<td><p>应答方拥有的名称</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_response_timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5.0</span></code></p></td>
+<td><p>等待应答的最长时间</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsp_silence_timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code></p></td>
+<td><p>静默监测时长</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">Zephyr_Transport</span></code> 提供 <code class="docutils literal notranslate"><span class="pre">Zephyr_Tester</span></code> 组件，该组件包含一个 <code class="docutils literal notranslate"><span class="pre">IPL4asp</span></code> 端口，并提供用于监听、打开连接、发送、在保护定时器控制下接收以及断言未收到任何数据的辅助函数。基于套接字的测试套件通过扩展该组件来使用套接字，无需自行打开套接字。</p>
+<p><code class="docutils literal notranslate"><span class="pre">ARP_Types</span></code> 由手工编写，放在 <code class="file docutils literal notranslate"><span class="pre">common</span></code> 中而非 <code class="docutils literal notranslate"><span class="pre">arp</span></code> 测试套件中。这是因为当链路上没有其他实体响应地址解析请求时，任何工作在 IP 层以下的测试套件都必须自行响应此类请求。Titan 项目未发布 ARP 模块。</p>
+</section>
+<section id="the-ethernet-test-port">
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">以太网测试端口</a><a class="headerlink" href="#the-ethernet-test-port" title="链接到此标题。"></a></h3>
+<p>Titan 提供了原始链路层测试端口 <code class="docutils literal notranslate"><span class="pre">LANL2asp</span></code>，但此处未使用该端口。该端口使用 libpcap 捕获数据包，打开句柄时将读取超时时间设为零，在 Linux 上这意味着“等待捕获块填满”。测试链路上的流量很少，因此测试程序始终收不到这些帧，也没有可更改此行为的参数。</p>
+<p><code class="file docutils literal notranslate"><span class="pre">common/Ethernet_PT.cc</span></code> 改为从数据包套接字读取数据，该套接字会在每一帧到达时立即将其上交。它接受三个测试端口参数：<code class="docutils literal notranslate"><span class="pre">interface</span></code> 为必填项，<code class="docutils literal notranslate"><span class="pre">source_address</span></code> 默认为接口自身的地址，<code class="docutils literal notranslate"><span class="pre">ethertype</span></code> 设置后仅上交指定类型的帧。</p>
+</section>
+<section id="third-party-modules">
+<h3><a class="toc-backref" href="#id20" role="doc-backlink">第三方模块</a><a class="headerlink" href="#third-party-modules" title="链接到此标题。"></a></h3>
+<p>测试套件使用 Titan 项目发布的协议模块和测试端口进行构建，无需自行定义消息格式。共使用 11 个仓库，每个仓库均在 <code class="file docutils literal notranslate"><span class="pre">modules.txt</span></code> 中固定到特定提交，由 <code class="file docutils literal notranslate"><span class="pre">fetch-modules.sh</span></code> 按需克隆。这些仓库的源码未直接纳入本项目，克隆目录也由 Git 忽略，从而保证今天通过测试的套件日后仍可构建。要更新固定的提交，只需修改一行并重新运行即可。</p>
+<p>上游模块采用 EPL-2.0 许可证，此处编写的所有代码均采用 Apache-2.0 许可证。两者均获 OSI 批准，符合 Zephyr 对不会编入 Zephyr 镜像的工具的许可要求，详见 <a class="reference internal" href="../../../../contribute/external.html#external-contributions"><span class="std std-ref">贡献外部组件</span></a>。</p>
+</section>
+</section>
+<section id="the-test-network">
+<span id="ttcn3-test-network"></span><h2><a class="toc-backref" href="#id21" role="doc-backlink">测试网络</a><a class="headerlink" href="#the-test-network" title="链接到此标题。"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zeth</span></code> 是一个两端均配置了地址的普通 TAP 接口，使用它的测试套件相当于链路上的另一台主机。<code class="docutils literal notranslate"><span class="pre">zethL2</span></code> 未配置任何地址，主机也配置为不在该接口上应答，因此只有 Zephyr 会响应地址解析请求。有关这两个接口的创建方法，参见 <a class="reference internal" href="usage.html#ttcn3-interfaces"><span class="std std-ref">设置网络接口</span></a>。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>接口名 <code class="docutils literal notranslate"><span class="pre">zethL2</span></code> 在以下三处指定，必须保持一致，但没有任何机制检查其一致性：</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/tests/net/conformance/ttcn3_runner.py">tests/net/conformance/ttcn3_runner.py</a> 中的 <code class="docutils literal notranslate"><span class="pre">L2_INTERFACE</span></code>，用于指定运行测试前必须存在的接口</p></li>
+<li><p>每个使用 <code class="docutils literal notranslate"><span class="pre">zethL2</span></code> 的测试的 <code class="file docutils literal notranslate"><span class="pre">boards/native_sim.overlay</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">host-interface</span></code>，用于指定被测系统接入的主机接口</p></li>
+<li><p>每个使用 <code class="docutils literal notranslate"><span class="pre">zethL2</span></code> 的测试套件配置文件中的 <code class="docutils literal notranslate"><span class="pre">system.pt.interface</span></code>，用于指定测试套件监听的接口</p></li>
+</ul>
+<p>如果名称不一致，测试套件将因收不到任何帧而超时，系统不会直接报错。</p>
+</div>
+</section>
+<section id="adding-a-suite">
+<span id="ttcn3-adding-a-suite"></span><h2><a class="toc-backref" href="#id22" role="doc-backlink">添加测试套件</a><a class="headerlink" href="#adding-a-suite" title="链接到此标题。"></a></h2>
+<p>测试套件由两部分组成，分别位于两个仓库中。开始编写之前，需要先确定套件的形式。</p>
+<section id="choosing-the-shape">
+<h3><a class="toc-backref" href="#id23" role="doc-backlink">选择套件形式</a><a class="headerlink" href="#choosing-the-shape" title="链接到此标题。"></a></h3>
+<p><strong>套接字还是原始帧。</strong> 如果通过 UDP 或 TCP 即可完成测试，套件就继承 <code class="docutils literal notranslate"><span class="pre">Zephyr_Tester</span></code>，使用 <code class="docutils literal notranslate"><span class="pre">IPL4asp</span></code> 端口，在 <code class="docutils literal notranslate"><span class="pre">zeth</span></code> 上运行，无需特权。如果套件必须直接查看或发送帧，则使用 <code class="docutils literal notranslate"><span class="pre">Ethernet_Port</span></code>，在 <code class="docutils literal notranslate"><span class="pre">zethL2</span></code> 上以 root 身份运行，并且必须自行响应地址解析请求，因为该链路上没有其他组件会响应这些请求。优先使用套接字，原始帧方式需要额外的网络接口，还会提示输入密码。</p>
+<p><strong>单模式还是并行模式。</strong> 除非测试用例会创建并行测试组件，否则使用单模式。并行模式需要 Titan 的主控制器，还依赖 <code class="docutils literal notranslate"><span class="pre">expect</span></code>，手动运行套件也更麻烦。</p>
+</section>
+<section id="id2">
+<h3><a class="toc-backref" href="#id24" role="doc-backlink">主机端</a><a class="headerlink" href="#id2" title="链接到此标题。"></a></h3>
+<p>创建 <code class="file docutils literal notranslate"><span class="pre">suites/&lt;name&gt;</span></code> 目录，其中包含 TTCN-3 源文件、列出套件所需模块源文件的 <code class="file docutils literal notranslate"><span class="pre">sources.txt</span></code> 以及指定模块参数和待执行测试用例列表的 <code class="file docutils literal notranslate"><span class="pre">&lt;name&gt;.cfg</span></code>。如果套件仅运行第三方模块中的测试用例，则无需编写自己的源文件，可参考 <code class="docutils literal notranslate"><span class="pre">coap</span></code> 示例。</p>
+<p>从 <code class="docutils literal notranslate"><span class="pre">Zephyr_SUT</span></code> 获取地址和超时值。将新增的上游模块添加到 <code class="file docutils literal notranslate"><span class="pre">modules.txt</span></code> 中，并锁定到特定提交。如果套件采用并行模式、需要特权或在 IP 层以下工作，请添加 <code class="file docutils literal notranslate"><span class="pre">build.conf</span></code>。</p>
+</section>
+<section id="id3">
+<h3><a class="toc-backref" href="#id25" role="doc-backlink">Zephyr 端</a><a class="headerlink" href="#id3" title="链接到此标题。"></a></h3>
+<p>按照上文所示的目录结构，在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/tests/net/conformance">tests/net/conformance</a> 下创建应用程序。在 <code class="file docutils literal notranslate"><span class="pre">src/main.c</span></code> 中启用协议，生成套件需要观测的网络流量，并打印一行易于识别的就绪消息。在 <code class="file docutils literal notranslate"><span class="pre">tests.yaml</span></code> 中复制公共配置块，并将测试命名为 <code class="docutils literal notranslate"><span class="pre">net.conformance.&lt;name&gt;</span></code>。</p>
+<p>三个 pytest 文件中，<code class="file docutils literal notranslate"><span class="pre">pytest.ini</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">conftest.py</span></code> 原样复制，<code class="file docutils literal notranslate"><span class="pre">test_&lt;name&gt;_conformance.py</span></code> 只需修改套件名称和等待的就绪消息。</p>
+</section>
+<section id="recording-what-does-not-match">
+<h3><a class="toc-backref" href="#id26" role="doc-backlink">记录与标准不符的行为</a><a class="headerlink" href="#recording-what-does-not-match" title="链接到此标题。"></a></h3>
+<p>如果套件断言的行为与标准不符，请在断言处注明，记录这一差异，避免在不知情的情况下将其固化。所有套件均未覆盖的内容应列入 <a class="reference internal" href="index.html#ttcn3-known-gaps"><span class="std std-ref">已知的测试覆盖缺口</span></a>。添加新套件时，也应在 <a class="reference internal" href="index.html#ttcn3-suites"><span class="std std-ref">测试套件</span></a> 的表格中添加一行。</p>
+</section>
+<section id="trying-it-out">
+<h3><a class="toc-backref" href="#id27" role="doc-backlink">试运行</a><a class="headerlink" href="#trying-it-out" title="链接到此标题。"></a></h3>
+<p>先按照 <a class="reference internal" href="usage.html#ttcn3-running-by-hand"><span class="std std-ref">手动运行测试套件</span></a> 中的说明手动运行两部分，待套件通过测试后再使用 Twister 运行。首次构建通常较慢。请注意，缺少前置条件时，测试会被跳过，不会标记为失败。如果套件看似瞬间通过，很可能根本没有运行。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

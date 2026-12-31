@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单向链表 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/data_structures/slist.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="双向链表" href="dlist.html" />
+    <link rel="prev" title="数据结构" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/data_structures/slist.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/data_structures/slist"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">数据结构</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">单向链表</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#single-linked-list-internals">单向链表的内部实现</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#flagged-list">带标志位的链表</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#single-linked-list-api-reference">单向链表 API 参考</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#flagged-list-api-reference">带标志位的链表 API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="dlist.html">双向链表</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_pbuf.html">多生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_pbuf.html">单生产者单消费者数据包缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rbtree.html">平衡红黑树</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ring_buffers.html">环形缓冲区</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mpsc_lockfree.html">多生产者单消费者无锁队列</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spsc_lockfree.html">单生产者单消费者无锁队列</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">数据结构</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>单向链表</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/data_structures/slist.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/data_structures/slist.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/data_structures/slist&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/data_structures/slist%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="single-linked-list">
+<span id="slist-api"></span><h1>单向链表<a class="headerlink" href="#single-linked-list" title="Link to this heading"></a></h1>
+<p>Zephyr 提供了 <a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_slist_t</span></code></a> 类型，用于存储简单的单向链表数据（即每个链表元素仅存储指向下一个元素的指针，不存储指向上一个元素的指针）。该类型支持在常数时间内访问链表的首元素（头节点）和末元素（尾节点）、在头节点之前和尾节点之后插入元素，以及移除头节点。移除后续节点需要访问其前驱节点的指针，因此只能通过搜索链表在线性时间内完成。</p>
+<p>用户可以在任何可访问的内存中实例化 <a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_slist_t</span></code></a> 结构体。使用前，应调用 <a class="reference internal" href="#c.sys_slist_init" title="sys_slist_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_init()</span></code></a> 或使用 SYS_SLIST_STATIC_INIT 进行静态初始化。该结构体的内部字段对用户不透明，用户代码不应访问这些字段。</p>
+<p>可以使用 <a class="reference internal" href="#c.sys_slist_peek_head" title="sys_slist_peek_head"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_peek_head()</span></code></a> 和 <a class="reference internal" href="#c.sys_slist_peek_tail" title="sys_slist_peek_tail"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_peek_tail()</span></code></a> 分别获取链表的头节点和尾节点。如果链表为空，这两个函数将返回 NULL，否则返回指向 <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_snode_t</span></code></a> 结构体的指针。</p>
+<p><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_snode_t</span></code></a> 结构体表示要插入的数据。该结构体一般由用户分配和管理，通常嵌入要添加到链表中的结构体内。可以使用 <a class="reference internal" href="#c.SYS_SLIST_CONTAINER" title="SYS_SLIST_CONTAINER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">SYS_SLIST_CONTAINER</span></code></a> 从链表节点获取指向容器结构体的指针，调用时需传入容器结构体的名称和节点的字段名。<a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_snode_t</span></code></a> 结构体内部仅包含一个 next 指针，可通过 <a class="reference internal" href="#c.sys_slist_peek_next" title="sys_slist_peek_next"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_peek_next()</span></code></a> 访问。</p>
+<p>可以使用 <a class="reference internal" href="#c.sys_slist_prepend" title="sys_slist_prepend"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_prepend()</span></code></a> 和 <a class="reference internal" href="#c.sys_slist_append" title="sys_slist_append"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_append()</span></code></a> 分别在链表头部和尾部添加单个节点。也可以使用 <a class="reference internal" href="#c.sys_slist_insert" title="sys_slist_insert"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_insert()</span></code></a> 在链表内部添加节点，该函数会在现有节点之后插入新节点。类似地，向 <a class="reference internal" href="#c.sys_slist_remove" title="sys_slist_remove"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_remove()</span></code></a> 提供指向前驱节点的指针即可移除指定节点。这些操作均可在常数时间内完成。</p>
+<p>对于较复杂的链表修改操作，Zephyr 提供了一些便捷函数。<a class="reference internal" href="#c.sys_slist_merge_slist" title="sys_slist_merge_slist"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_merge_slist()</span></code></a> 可将整个链表追加到现有链表末尾。<a class="reference internal" href="#c.sys_slist_append_list" title="sys_slist_append_list"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_append_list()</span></code></a> 可在常数时间内将现有链表中指定范围的一段节点追加到另一链表末尾。<a class="reference internal" href="#c.sys_slist_find_and_remove" title="sys_slist_find_and_remove"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_find_and_remove()</span></code></a> 会在线性时间内搜索链表中的指定节点，如果找到则将其移除。</p>
+<p>最后，slist 实现提供了一组“for each”宏，方便用户遍历链表，无需手动逐个访问 next 指针。为 <a class="reference internal" href="#c.SYS_SLIST_FOR_EACH_NODE" title="SYS_SLIST_FOR_EACH_NODE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">SYS_SLIST_FOR_EACH_NODE</span></code></a> 提供一个用于存储节点指针的局部变量，即可枚举链表中的所有节点。<a class="reference internal" href="#c.SYS_SLIST_FOR_EACH_NODE_SAFE" title="SYS_SLIST_FOR_EACH_NODE_SAFE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">SYS_SLIST_FOR_EACH_NODE_SAFE</span></code></a> 的行为类似，但实现更复杂，需要额外的临时变量，并允许用户在遍历过程中删除当前节点。这两个宏各有一个“容器”变体（<a class="reference internal" href="#c.SYS_SLIST_FOR_EACH_CONTAINER" title="SYS_SLIST_FOR_EACH_CONTAINER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">SYS_SLIST_FOR_EACH_CONTAINER</span></code></a> 和 <a class="reference internal" href="#c.SYS_SLIST_FOR_EACH_CONTAINER_SAFE" title="SYS_SLIST_FOR_EACH_CONTAINER_SAFE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">SYS_SLIST_FOR_EACH_CONTAINER_SAFE</span></code></a>），它们在内部执行必要的偏移量计算，并为局部变量赋值。该变量的类型与用户的容器结构体指针类型一致，而非节点结构体指针类型。<a class="reference internal" href="#c.SYS_SLIST_ITERATE_FROM_NODE" title="SYS_SLIST_ITERATE_FROM_NODE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">SYS_SLIST_ITERATE_FROM_NODE</span></code></a> 则允许仅枚举指定节点及其所有后继节点，无需检查链表中位于该节点之前的部分。</p>
+<section id="single-linked-list-internals">
+<h2>单向链表的内部实现<a class="headerlink" href="#single-linked-list-internals" title="Link to this heading"></a></h2>
+<p>slist 代码采用简洁、常规的设计。<a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_slist_t</span></code></a> 结构体内部仅包含两个指针字段，即“head”和“tail”。<a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_snode_t</span></code></a> 则仅存储一个“next”指针。</p>
+<figure class="align-center" id="id1">
+<img alt="slist 示例" src="../../_images/slist.png" />
+<figcaption>
+<p><span class="caption-text">包含三个元素的单向链表。</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<img alt="空 slist 示例" src="../../_images/slist-empty.png" />
+<figcaption>
+<p><span class="caption-text">空单向链表</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>不过，链表代码的具体实现采用了内部的 “Z_GENLIST” 模板 API，可从任意结构体中提取这些字段，并生成一组可任意命名的函数。这样就能使用相同的基本原语实现更复杂的单链表变体。genlist 的实现者只需自定义基本操作的实现，包括每个结构体的 “init” 步骤，以及相应结构体中 head、tail 和 next 指针各自的 “get” 和 “set” 原语。这些内联函数作为参数传递给 genlist 宏，供宏展开时使用。</p>
+<p>目前，Zephyr 中只有一种这样的变体，即 sflist。</p>
+</section>
+<section id="flagged-list">
+<h2>带标志位的链表<a class="headerlink" href="#flagged-list" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_sflist_t</span></code></a> 使用上述 genlist 模板 API 实现。除符号命名（使用“sflist”代替“slist”）和下文介绍的附加 API 外，其行为与 slist API 完全相同。</p>
+<p>该变体允许为每个链表节点关联两个用户自定义的标志位。可以使用 <a class="reference internal" href="#c.sys_sfnode_flags_get" title="sys_sfnode_flags_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_sfnode_flags_get()</span></code></a> 和 <a class="reference internal" href="#c.sys_sfnode_flags_set" title="sys_sfnode_flags_set"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_sfnode_flags_set()</span></code></a> 读取和修改这些标志位。在内部，标志位与 next 指针的最低两位共用存储空间，因此与较简单的 slist 实现相比，不会增加 SRAM 存储开销。</p>
+</section>
+<section id="single-linked-list-api-reference">
+<h2>单向链表 API 参考<a class="headerlink" href="#single-linked-list-api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__single-linked-list__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Single-linked</span> <span class="pre">list</span></span></dt>
+<dd><p>Single-linked list implementation. </p>
+<p>Single-linked list implementation using inline macros/functions. This API is not thread safe, and thus if a list is used across threads, calls to functions must be protected with synchronization primitives. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_FOR_EACH_NODE">
+<span class="target" id="group__single-linked-list__apis_1gaf32ac0f222186e497d3f6180b6c26352"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_FOR_EACH_NODE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__sn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_FOR_EACH_NODE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to iterate on a list Note: the loop is unsafe and thus __sn should not be removed. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SLIST_FOR_EACH_NODE(l, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<p>This and other SYS_SLIST_*() macros are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to iterate on </p></li>
+<li><p><strong>__sn</strong> – A <a class="reference internal" href="#group__single-linked-list__apis_1ga69bf43aad81e3ee2d55250c59b857493"><span class="std std-ref">sys_snode_t</span></a> pointer to peek each node of the list </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_ITERATE_FROM_NODE">
+<span class="target" id="group__single-linked-list__apis_1ga1740075b07ec67635c1934dcbe1b5cee"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_ITERATE_FROM_NODE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__sn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_ITERATE_FROM_NODE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to iterate on a list, from a node in the list Note: the loop is unsafe and thus __sn should not be removed. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SLIST_ITERATE_FROM_NODE(l, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<p>Like <a class="reference internal" href="#group__single-linked-list__apis_1gaf32ac0f222186e497d3f6180b6c26352"><span class="std std-ref">SYS_SLIST_FOR_EACH_NODE()</span></a>, but __dn already contains a node in the list where to start searching for the next entry from. If NULL, it starts from the head.</p>
+<p>This and other SYS_SLIST_*() macros are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to iterate on </p></li>
+<li><p><strong>__sn</strong> – A <a class="reference internal" href="#group__single-linked-list__apis_1ga69bf43aad81e3ee2d55250c59b857493"><span class="std std-ref">sys_snode_t</span></a> pointer to peek each node of the list it contains the starting node, or NULL to start from the head </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_FOR_EACH_NODE_SAFE">
+<span class="target" id="group__single-linked-list__apis_1gad6f1014e26d6cf9925d00b4f53076116"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_FOR_EACH_NODE_SAFE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__sn</span></span>, <span class="n"><span class="pre">__sns</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_FOR_EACH_NODE_SAFE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to safely iterate on a list Note: __sn can be removed, it will not break the loop. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SLIST_FOR_EACH_NODE_SAFE(l, n, s) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<p>This and other SYS_SLIST_*() macros are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to iterate on </p></li>
+<li><p><strong>__sn</strong> – A <a class="reference internal" href="#group__single-linked-list__apis_1ga69bf43aad81e3ee2d55250c59b857493"><span class="std std-ref">sys_snode_t</span></a> pointer to peek each node of the list </p></li>
+<li><p><strong>__sns</strong> – A <a class="reference internal" href="#group__single-linked-list__apis_1ga69bf43aad81e3ee2d55250c59b857493"><span class="std std-ref">sys_snode_t</span></a> pointer for the loop to run safely </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_CONTAINER">
+<span class="target" id="group__single-linked-list__apis_1ga07e4257835751e18a6c06bfa5f9c25e8"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__ln</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to resolve the container of a list node Note: it is safe to use with NULL pointer nodes. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__ln</strong> – A pointer on a sys_node_t to get its container </p></li>
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of sys_node_t within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_PEEK_HEAD_CONTAINER">
+<span class="target" id="group__single-linked-list__apis_1ga8fdb1e6baa7ba061dc1bd35f73a2fff1"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_PEEK_HEAD_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_PEEK_HEAD_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to peek container of the list head. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to peek </p></li>
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of sys_node_t within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_PEEK_TAIL_CONTAINER">
+<span class="target" id="group__single-linked-list__apis_1ga709c87e180d48c782c1583d7fb7629b3"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_PEEK_TAIL_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_PEEK_TAIL_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to peek container of the list tail. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to peek </p></li>
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of sys_node_t within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_PEEK_NEXT_CONTAINER">
+<span class="target" id="group__single-linked-list__apis_1ga5d1c9ee21f75da485ba12aa56471e699"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_PEEK_NEXT_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_PEEK_NEXT_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to peek the next container. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of sys_node_t within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_FOR_EACH_CONTAINER">
+<span class="target" id="group__single-linked-list__apis_1gacd97d2f1044c0560d96c9f9a6f26d2f6"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_FOR_EACH_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_FOR_EACH_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to iterate on a list under a container Note: the loop is unsafe and thus __cn should not be detached. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SLIST_FOR_EACH_CONTAINER(l, c, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to iterate on </p></li>
+<li><p><strong>__cn</strong> – A pointer to peek each entry of the list </p></li>
+<li><p><strong>__n</strong> – The field name of sys_node_t within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_FOR_EACH_CONTAINER_SAFE">
+<span class="target" id="group__single-linked-list__apis_1gacf3aaf32a6a3389229b548588c6d655e"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_FOR_EACH_CONTAINER_SAFE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__cns</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_FOR_EACH_CONTAINER_SAFE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to safely iterate on a list under a container Note: __cn can be detached, it will not break the loop. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SLIST_FOR_EACH_NODE_SAFE(l, c, cn, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"><span class="std std-ref">sys_slist_t</span></a> to iterate on </p></li>
+<li><p><strong>__cn</strong> – A pointer to peek each entry of the list </p></li>
+<li><p><strong>__cns</strong> – A pointer for the loop to run safely </p></li>
+<li><p><strong>__n</strong> – The field name of sys_node_t within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SLIST_STATIC_INIT">
+<span class="target" id="group__single-linked-list__apis_1ga7f4710125f45643b7acdaa58dbfff225"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SLIST_STATIC_INIT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">ptr_to_list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SLIST_STATIC_INIT" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically initialize a single-linked list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ptr_to_list</strong> – A pointer on the list to initialize </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.sys_snode_t">
+<span class="target" id="group__single-linked-list__apis_1ga69bf43aad81e3ee2d55250c59b857493"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_snode</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_snode_t</span></span></span><a class="headerlink" href="#c.sys_snode_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Single-linked list node structure. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.sys_slist_t">
+<span class="target" id="group__single-linked-list__apis_1ga44658c336b634c03938a251cdc8134f8"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_slist</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_t</span></span></span><a class="headerlink" href="#c.sys_slist_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Single-linked list structure. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_init">
+<span class="target" id="group__single-linked-list__apis_1ga913aea7661b4ab3b4b50a8efc0d70428"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_init</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize a list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to initialize </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_peek_head">
+<span class="target" id="group__single-linked-list__apis_1ga1af7fbf228545d591ef8961fa5f6a8f1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_peek_head</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_peek_head" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the first node from the list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A point on the list to peek the first node from</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer on the first node of the list (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_peek_tail">
+<span class="target" id="group__single-linked-list__apis_1ga49975721fa11c48000669d2c4ec0877f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_peek_tail</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_peek_tail" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the last node from the list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A point on the list to peek the last node from</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer on the last node of the list (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_is_empty">
+<span class="target" id="group__single-linked-list__apis_1ga7d729bbb7bba57c5784ad0d2c341670a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_is_empty</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_is_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Test if the given list is empty. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to test</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a boolean, true if it’s empty, false otherwise </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_peek_next_no_check">
+<span class="target" id="group__single-linked-list__apis_1ga58d001a256f28278f0e7c0b96b9cc492"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_peek_next_no_check</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_peek_next_no_check" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the next node from current node, node is not NULL. </p>
+<p>Faster then <a class="reference internal" href="#group__single-linked-list__apis_1ga729cbf8cafdbc34261db9274195ac5df"><span class="std std-ref">sys_slist_peek_next()</span></a> if node is known not to be NULL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer on the node where to peek the next node</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a pointer on the next node (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_peek_next">
+<span class="target" id="group__single-linked-list__apis_1ga729cbf8cafdbc34261db9274195ac5df"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_peek_next</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_peek_next" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the next node from current node. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer on the node where to peek the next node</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a pointer on the next node (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_prepend">
+<span class="target" id="group__single-linked-list__apis_1gac962e3ec8440e4adb2ba6682dbf186ff"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_prepend</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_prepend" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepend a node to the given list. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>node</strong> – A pointer on the node to prepend </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_append">
+<span class="target" id="group__single-linked-list__apis_1ga829fd7b6f1944dc38e10685e861e62b5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_append</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_append" title="Link to this definition"></a><br /></dt>
+<dd><p>Append a node to the given list. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>node</strong> – A pointer on the node to append </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_append_list">
+<span class="target" id="group__single-linked-list__apis_1gaaf7393c6bbf6d5cbd303173d95269481"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_append_list</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">head</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tail</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_append_list" title="Link to this definition"></a><br /></dt>
+<dd><p>Append a list to the given list. </p>
+<p>Append a singly-linked, NULL-terminated list consisting of nodes containing the pointer to the next node as the first element of a node, to <em>list</em>. This and other sys_slist_*() functions are not thread safe.</p>
+<p>FIXME: Why are the element parameters void *?</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>head</strong> – A pointer to the first element of the list to append </p></li>
+<li><p><strong>tail</strong> – A pointer to the last element of the list to append </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_merge_slist">
+<span class="target" id="group__single-linked-list__apis_1ga0c00bbb3dc6903f386fdb1e37fdd3b66"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_merge_slist</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list_to_append</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_merge_slist" title="Link to this definition"></a><br /></dt>
+<dd><p>merge two slists, appending the second one to the first </p>
+<p>When the operation is completed, the appending list is empty. This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>list_to_append</strong> – A pointer to the list to append. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_insert">
+<span class="target" id="group__single-linked-list__apis_1gadcbef5c013861fdfd325bae357c37b85"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_insert</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">prev</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_insert" title="Link to this definition"></a><br /></dt>
+<dd><p>Insert a node to the given list. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>prev</strong> – A pointer on the previous node </p></li>
+<li><p><strong>node</strong> – A pointer on the node to insert </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_get_not_empty">
+<span class="target" id="group__single-linked-list__apis_1ga036a65b86f101a7867a83cdd1617ba33"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_get_not_empty</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_get_not_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Fetch and remove the first node of the given list. </p>
+<p>List must be known to be non-empty. This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer to the first node of the list </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_get">
+<span class="target" id="group__single-linked-list__apis_1ga497d7e9069c08e25a03ebc212ef8bbb3"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_get</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Fetch and remove the first node of the given list. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer to the first node of the list (or NULL if empty) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_remove">
+<span class="target" id="group__single-linked-list__apis_1gaee6957483d4fbe3b824f7a495d56030f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_remove</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">prev_node</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_remove" title="Link to this definition"></a><br /></dt>
+<dd><p>Remove a node. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>prev_node</strong> – A pointer on the previous node (can be NULL, which means the node is the list’s head) </p></li>
+<li><p><strong>node</strong> – A pointer on the node to remove </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_find_and_remove">
+<span class="target" id="group__single-linked-list__apis_1ga296560229ffdfd0054c9c7b0602825a6"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_find_and_remove</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_find_and_remove" title="Link to this definition"></a><br /></dt>
+<dd><p>Find and remove a node from a list. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>node</strong> – A pointer on the node to remove from the list</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if node was removed </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_find">
+<span class="target" id="group__single-linked-list__apis_1gaca24163d9f029c1b78e4637349d2ef92"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_find</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span>, <a class="reference internal" href="#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">prev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_find" title="Link to this definition"></a><br /></dt>
+<dd><p>Find if a node is already linked in a singly linked list. </p>
+<p>This and other sys_slist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer to the list to check </p></li>
+<li><p><strong>node</strong> – A pointer to the node to search in the list </p></li>
+<li><p><strong>prev</strong> – <strong>[out]</strong> A pointer to the previous node</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if node was found in the list, false otherwise </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_slist_len">
+<span class="target" id="group__single-linked-list__apis_1ga02a4d013fa37aca2943effe3afa0567b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_slist_len</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_slist_t" title="sys_slist_t"><span class="n"><span class="pre">sys_slist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_slist_len" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute the size of the given list in O(n) time. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>an integer equal to the size of the list, or 0 if empty </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="flagged-list-api-reference">
+<h2>带标志位的链表 API 参考<a class="headerlink" href="#flagged-list-api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__flagged-single-linked-list__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Flagged</span> <span class="pre">Single-linked</span> <span class="pre">list</span></span></dt>
+<dd><p>Flagged single-linked list implementation. </p>
+<p>Similar to <a class="reference internal" href="#group__single-linked-list__apis"><span class="std std-ref">Single-linked list</span></a> with the added ability to define user “flags” bits for each node. They can be accessed and modified using the <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga0e258c1faa3cbaee48c29e8f2c11132b"><span class="std std-ref">sys_sfnode_flags_get()</span></a> and <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga85d82a3a5927f79a5f5655cb3405ce95"><span class="std std-ref">sys_sfnode_flags_set()</span></a> APIs.</p>
+<p>Flagged single-linked list implementation using inline macros/functions. This API is not thread safe, and thus if a list is used across threads, calls to functions must be protected with synchronization primitives. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_FOR_EACH_NODE">
+<span class="target" id="group__flagged-single-linked-list__apis_1gaa3e9a3eeef7ecca012b0926fb2758c01"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_FOR_EACH_NODE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__sn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_FOR_EACH_NODE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to iterate on a list Note: the loop is unsafe and thus __sn should not be removed. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SFLIST_FOR_EACH_NODE(l, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<p>This and other SYS_SFLIST_*() macros are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to iterate on </p></li>
+<li><p><strong>__sn</strong> – A <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> pointer to peek each node of the list </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_ITERATE_FROM_NODE">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga0470a27a54ed20eec35baa6cacd6a5ff"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_ITERATE_FROM_NODE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__sn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_ITERATE_FROM_NODE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to iterate on a list, from a node in the list Note: the loop is unsafe and thus __sn should not be removed. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SFLIST_ITERATE_FROM_NODE(l, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<p>Like <a class="reference internal" href="#group__flagged-single-linked-list__apis_1gaa3e9a3eeef7ecca012b0926fb2758c01"><span class="std std-ref">SYS_SFLIST_FOR_EACH_NODE()</span></a>, but __dn already contains a node in the list where to start searching for the next entry from. If NULL, it starts from the head.</p>
+<p>This and other SYS_SFLIST_*() macros are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to iterate on </p></li>
+<li><p><strong>__sn</strong> – A <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> pointer to peek each node of the list it contains the starting node, or NULL to start from the head </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_FOR_EACH_NODE_SAFE">
+<span class="target" id="group__flagged-single-linked-list__apis_1gabe867ebba43f1f0ebd2441147a9e3d3d"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_FOR_EACH_NODE_SAFE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__sn</span></span>, <span class="n"><span class="pre">__sns</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_FOR_EACH_NODE_SAFE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to safely iterate on a list Note: __sn can be removed, it will not break the loop. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SFLIST_FOR_EACH_NODE_SAFE(l, n, s) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<p>This and other SYS_SFLIST_*() macros are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to iterate on </p></li>
+<li><p><strong>__sn</strong> – A <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> pointer to peek each node of the list </p></li>
+<li><p><strong>__sns</strong> – A <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> pointer for the loop to run safely </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_CONTAINER">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga68dae6db03b52bc27777a2b8c274a852"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__ln</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to resolve the container of a list node Note: it is safe to use with NULL pointer nodes. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__ln</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> to get its container </p></li>
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_PEEK_HEAD_CONTAINER">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga2c339b75ed80f3a94b0419ac73f18682"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_PEEK_HEAD_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_PEEK_HEAD_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to peek container of the list head. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to peek </p></li>
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_PEEK_TAIL_CONTAINER">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga73760da17d0daefe655bbd750a3ce3e8"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_PEEK_TAIL_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_PEEK_TAIL_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to peek container of the list tail. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to peek </p></li>
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_PEEK_NEXT_CONTAINER">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga0ba4b870acea3a10a1be066fb1d769c8"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_PEEK_NEXT_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_PEEK_NEXT_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to peek the next container. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__cn</strong> – Container struct type pointer </p></li>
+<li><p><strong>__n</strong> – The field name of <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_FOR_EACH_CONTAINER">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga1db228cdfd8004738fc6c4d2430be0cc"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_FOR_EACH_CONTAINER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_FOR_EACH_CONTAINER" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to iterate on a list under a container Note: the loop is unsafe and thus __cn should not be detached. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SFLIST_FOR_EACH_CONTAINER(l, c, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to iterate on </p></li>
+<li><p><strong>__cn</strong> – A pointer to peek each entry of the list </p></li>
+<li><p><strong>__n</strong> – The field name of <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_FOR_EACH_CONTAINER_SAFE">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga6b33a7b2be024c0e243f5bbccf900e81"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_FOR_EACH_CONTAINER_SAFE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">__sl</span></span>, <span class="n"><span class="pre">__cn</span></span>, <span class="n"><span class="pre">__cns</span></span>, <span class="n"><span class="pre">__n</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_FOR_EACH_CONTAINER_SAFE" title="Link to this definition"></a><br /></dt>
+<dd><p>Provide the primitive to safely iterate on a list under a container Note: __cn can be detached, it will not break the loop. </p>
+<p>User <em>MUST</em> add the loop statement curly braces enclosing its own code: <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>SYS_SFLIST_FOR_EACH_NODE_SAFE(l, c, cn, n) {
+    &lt;user code&gt;
+}
+</pre></div>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>__sl</strong> – A pointer on a <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"><span class="std std-ref">sys_sflist_t</span></a> to iterate on </p></li>
+<li><p><strong>__cn</strong> – A pointer to peek each entry of the list </p></li>
+<li><p><strong>__cns</strong> – A pointer for the loop to run safely </p></li>
+<li><p><strong>__n</strong> – The field name of <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"><span class="std std-ref">sys_sfnode_t</span></a> within the container struct </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_STATIC_INIT">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga892d5c9ce2d89b04f0ce15a88eefed71"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_STATIC_INIT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">ptr_to_list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_SFLIST_STATIC_INIT" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically initialize a flagged single-linked list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ptr_to_list</strong> – A pointer on the list to initialize </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_SFLIST_FLAGS_MASK">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga46e57329036b76ab03267d2e9258d5c2"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_SFLIST_FLAGS_MASK</span></span></span><a class="headerlink" href="#c.SYS_SFLIST_FLAGS_MASK" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.sys_sfnode_t">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga02dabbe35036cbc11fbbefa99a129cc7"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_sfnode</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sfnode_t</span></span></span><a class="headerlink" href="#c.sys_sfnode_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Flagged single-linked list node structure. </p>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.sys_sflist_t">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga9e7f835170787303732c805dc7375f66"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">_sflist</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_t</span></span></span><a class="headerlink" href="#c.sys_sflist_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Flagged single-linked list structure. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_init">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga9597045ad20485fd88a0fec83fe1ffe1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_init</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize a list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to initialize </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sfnode_flags_get">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga0e258c1faa3cbaee48c29e8f2c11132b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sfnode_flags_get</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sfnode_flags_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Fetch flags value for a particular sfnode. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer to the node to fetch flags from </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The value of flags, which will be between 0 and 3 on 32-bit architectures, or between 0 and 7 on 64-bit architectures </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_peek_head">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga6c993728bebb604f966cdc944939642e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_peek_head</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_peek_head" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the first node from the list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A point on the list to peek the first node from</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer on the first node of the list (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_peek_tail">
+<span class="target" id="group__flagged-single-linked-list__apis_1gabf278ac7912180fc50a25c0ebddc093c"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_peek_tail</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_peek_tail" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the last node from the list. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A point on the list to peek the last node from</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer on the last node of the list (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sfnode_init">
+<span class="target" id="group__flagged-single-linked-list__apis_1gae56469b67ad7a92363d04ac726e326ea"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sfnode_init</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sfnode_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize an sflist node. </p>
+<p>Set an initial flags value for this slist node, which can be a value between 0 and 3 on 32-bit architectures, or between 0 and 7 on 64-bit architectures. These flags will persist even if the node is moved around within a list, removed, or transplanted to a different slist.</p>
+<p>This is ever so slightly faster than <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga85d82a3a5927f79a5f5655cb3405ce95"><span class="std std-ref">sys_sfnode_flags_set()</span></a> and should only be used on a node that hasn’t been added to any list.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer to the node to set the flags on </p></li>
+<li><p><strong>flags</strong> – The flags value to set </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sfnode_flags_set">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga85d82a3a5927f79a5f5655cb3405ce95"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sfnode_flags_set</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sfnode_flags_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Set flags value for an sflist node. </p>
+<p>Set a flags value for this slist node, which can be a value between 0 and 3 on 32-bit architectures, or between 0 and 7 on 64-bit architectures. These flags will persist even if the node is moved around within a list, removed, or transplanted to a different slist.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer to the node to set the flags on </p></li>
+<li><p><strong>flags</strong> – The flags value to set </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_is_empty">
+<span class="target" id="group__flagged-single-linked-list__apis_1gac506235a9df89a7a52631e9990ceaad5"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_is_empty</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_is_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Test if the given list is empty. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to test</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a boolean, true if it’s empty, false otherwise </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_peek_next_no_check">
+<span class="target" id="group__flagged-single-linked-list__apis_1gaa67d15dd4fb28dbbc64f4b0e8e21455e"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_peek_next_no_check</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_peek_next_no_check" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the next node from current node, node is not NULL. </p>
+<p>Faster then <a class="reference internal" href="#group__flagged-single-linked-list__apis_1ga514b41f1af89f3f08e216cfede7d5605"><span class="std std-ref">sys_sflist_peek_next()</span></a> if node is known not to be NULL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer on the node where to peek the next node</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a pointer on the next node (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_peek_next">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga514b41f1af89f3f08e216cfede7d5605"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_peek_next</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_peek_next" title="Link to this definition"></a><br /></dt>
+<dd><p>Peek the next node from current node. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – A pointer on the node where to peek the next node</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>a pointer on the next node (or NULL if none) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_prepend">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga824ff283c821b6f392ebd81516b65712"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_prepend</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_prepend" title="Link to this definition"></a><br /></dt>
+<dd><p>Prepend a node to the given list. </p>
+<p>This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>node</strong> – A pointer on the node to prepend </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_append">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga77733972e39b7db9fc3dcc998261fb2d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_append</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_append" title="Link to this definition"></a><br /></dt>
+<dd><p>Append a node to the given list. </p>
+<p>This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>node</strong> – A pointer on the node to append </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_append_list">
+<span class="target" id="group__flagged-single-linked-list__apis_1gaaf9512d6c4432f34347771c9887e678a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_append_list</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">head</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tail</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_append_list" title="Link to this definition"></a><br /></dt>
+<dd><p>Append a list to the given list. </p>
+<p>Append a singly-linked, NULL-terminated list consisting of nodes containing the pointer to the next node as the first element of a node, to <em>list</em>. This and other sys_sflist_*() functions are not thread safe.</p>
+<p>FIXME: Why are the element parameters void *?</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>head</strong> – A pointer to the first element of the list to append </p></li>
+<li><p><strong>tail</strong> – A pointer to the last element of the list to append </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_merge_sflist">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga6c68678fceb6127a34760fb04ddef8b0"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_merge_sflist</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list_to_append</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_merge_sflist" title="Link to this definition"></a><br /></dt>
+<dd><p>merge two sflists, appending the second one to the first </p>
+<p>When the operation is completed, the appending list is empty. This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>list_to_append</strong> – A pointer to the list to append. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_insert">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga8983c5704eb149b0941f1fb19f79b8c1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_insert</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">prev</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_insert" title="Link to this definition"></a><br /></dt>
+<dd><p>Insert a node to the given list. </p>
+<p>This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>prev</strong> – A pointer on the previous node </p></li>
+<li><p><strong>node</strong> – A pointer on the node to insert </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_get_not_empty">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga065a7968e8082b65f9344a6331b424fc"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_get_not_empty</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_get_not_empty" title="Link to this definition"></a><br /></dt>
+<dd><p>Fetch and remove the first node of the given list. </p>
+<p>List must be known to be non-empty. This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer to the first node of the list </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_get">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga124d4dbb8d6d554071cb5eac2585b4ac"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_get</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Fetch and remove the first node of the given list. </p>
+<p>This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>A pointer to the first node of the list (or NULL if empty) </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_remove">
+<span class="target" id="group__flagged-single-linked-list__apis_1ga66c716ef7495fcb04ea60aac340dc5ed"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_remove</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">prev_node</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_remove" title="Link to this definition"></a><br /></dt>
+<dd><p>Remove a node. </p>
+<p>This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>prev_node</strong> – A pointer on the previous node (can be NULL, which means the node is the list’s head) </p></li>
+<li><p><strong>node</strong> – A pointer on the node to remove </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_find_and_remove">
+<span class="target" id="group__flagged-single-linked-list__apis_1gad66348fe7677cca76a547e09c8354322"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_find_and_remove</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span>, <a class="reference internal" href="#c.sys_sfnode_t" title="sys_sfnode_t"><span class="n"><span class="pre">sys_sfnode_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_find_and_remove" title="Link to this definition"></a><br /></dt>
+<dd><p>Find and remove a node from a list. </p>
+<p>This and other sys_sflist_*() functions are not thread safe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list to affect </p></li>
+<li><p><strong>node</strong> – A pointer on the node to remove from the list</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>true if node was removed </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_sflist_len">
+<span class="target" id="group__flagged-single-linked-list__apis_1gaa2d7de9f2366bf638c409b34c26aa871"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_sflist_len</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.sys_sflist_t" title="sys_sflist_t"><span class="n"><span class="pre">sys_sflist_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">list</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_sflist_len" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute the size of the given list in O(n) time. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list</strong> – A pointer on the list</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>an integer equal to the size of the list, or 0 if empty </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

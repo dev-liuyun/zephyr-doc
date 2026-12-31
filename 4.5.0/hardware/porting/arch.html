@@ -1,0 +1,1240 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>架构移植指南 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/hardware/porting/arch.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="SoC 移植指南" href="soc_porting.html" />
+    <link rel="prev" title="移植" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/hardware/porting/arch.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/hardware/porting/arch"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../firmware/index.html">固件</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../peripherals/index.html">外设</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">移植</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">架构移植指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#early-boot-sequence">早期引导流程</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#early-boot-sequence-hooks">早期引导流程钩子</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#interrupt-and-exception-handling">中断和异常处理</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#thread-context-switching">线程上下文切换</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#thread-creation-and-termination">线程的创建与终止</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#thread-local-storage">线程局部存储</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#device-drivers">设备驱动</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#interrupt-controllers">中断控制器</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#system-clock">系统时钟</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#console-over-serial-line">串口控制台</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#utility-libraries">实用程序库</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cpu-idling-power-management">CPU 空闲与电源管理</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#fault-management">故障管理</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#toolchain-and-linking">工具链与链接</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#memory-management-and-memory-mapping">内存管理与内存映射</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#stack-objects">栈对象</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#no-memory-protection">无内存保护</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#hw-based-stack-overflow-detection">基于硬件的栈溢出检测</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#cpu-based-stack-overflow-detection">基于 CPU 的栈溢出检测</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#guard-based-stack-overflow-detection">基于保护区的栈溢出检测</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#user-mode-enabled">启用用户模式</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#non-power-of-two-memory-region-requirements">内存区域大小无需为 2 的幂</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#power-of-two-memory-region-requirements">内存区域大小必须为 2 的幂</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#user-mode-threads">用户模式线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#gdb-stub">GDB 调试桩</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#timing">计时</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#threads">线程</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#power-management">电源管理</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#symmetric-multi-processing">对称多处理</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#interrupts">中断</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#userspace">用户空间</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#memory-management">内存管理</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#miscellaneous-architecture-apis">其他架构相关 API</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#gdb-stub-apis">GDB Stub API</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="soc_porting.html">SoC 移植指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="board_porting.html">开发板移植指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="shields.html">Shield</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">移植</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>架构移植指南</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/hardware/porting/arch.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/hardware/porting/arch.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20hardware/porting/arch&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/porting/arch%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="architecture-porting-guide">
+<span id="id1"></span><h1>架构移植指南<a class="headerlink" href="#architecture-porting-guide" title="链接到此标题。"></a></h1>
+<p>要使 Zephyr 能够在当前尚不支持的 <abbr title="instruction set architecture">ISA</abbr> 或 <abbr title="Application Binary Interface">ABI</abbr> 上运行，需要进行架构移植。</p>
+<p>以下是 Zephyr 支持的部分 ISA 和 ABI 示例：</p>
+<ul class="simple">
+<li><p>采用 System V ABI 的 x86_32 ISA</p></li>
+<li><p>采用 Thumb2 指令集和 ARM 嵌入式 ABI（aeabi）的 ARMv7-M ISA</p></li>
+<li><p>ARCv2 ISA</p></li>
+</ul>
+<p>有关 Kconfig 配置的信息，请参见 <a class="reference internal" href="../../build/kconfig/setting.html#setting-configuration-values"><span class="std std-ref">设置 Kconfig 配置值</span></a>。架构采用的 Kconfig 配置方案与开发板类似。</p>
+<p>架构移植工作可分为以下几个部分，其中大部分为必选项，少数为可选项：</p>
+<ul class="simple">
+<li><p><strong>早期引导流程</strong>：CPU 退出复位状态时，各架构必须执行的步骤各不相同（必选）。</p></li>
+<li><p><strong>中断和异常处理</strong>：各架构以特定方式处理异步事件和非请求事件（必选）。</p></li>
+<li><p><strong>线程上下文切换</strong>：Zephyr 的上下文切换依赖于 ABI，且各 ISA 需要保存的寄存器集合各不相同（必选）。</p></li>
+<li><p><strong>线程创建和终止</strong>：线程的初始栈帧取决于 ABI 和架构，强制终止线程的方式也可能如此（必选）。</p></li>
+<li><p><strong>设备驱动</strong>：系统时钟定时器和中断控制器通常与架构密切相关（部分必选，部分可选）。</p></li>
+<li><p><strong>实用程序库</strong>：出于性能考虑，一些通用内核 API 依赖于特定架构的实现（必选）。</p></li>
+<li><p><strong>CPU 空闲与电源管理</strong>：大多数架构都提供使 CPU 进入休眠状态的指令（部分可选，但通常强烈建议实现）。</p></li>
+<li><p><strong>故障管理</strong>：用于实现特定架构的调试辅助功能，并处理线程中的致命错误（部分可选）。</p></li>
+<li><p><strong>链接器脚本和工具链</strong>：构建系统和镜像链接过程通常都需要考虑特定架构的细节（必选）。</p></li>
+<li><p><strong>内存管理和内存映射</strong>：涉及支持内存管理和内存映射所需的架构特定细节。</p></li>
+<li><p><strong>栈对象</strong>：涉及特定架构中与栈对象相关的内存保护硬件细节。</p></li>
+<li><p><strong>用户模式线程</strong>：用于支持在用户模式下运行的线程。</p></li>
+<li><p><strong>GDB 存根</strong>：用于支持 GDB 存根，以实现远程调试。</p></li>
+</ul>
+<section id="early-boot-sequence">
+<h2>早期引导流程<a class="headerlink" href="#early-boot-sequence" title="链接到此标题。"></a></h2>
+<p>早期引导流程的目标是使系统从复位后的状态过渡到能够运行 C 代码的状态，进而执行通用的内核初始化流程。通常只需执行很少几个步骤，但某些架构需要完成更多工作。</p>
+<p>所有架构的通用步骤如下：</p>
+<ul class="simple">
+<li><p>设置初始栈。</p></li>
+<li><p>如果运行的是 <abbr title="eXecute-In-Place">XIP</abbr> 内核，则将已初始化的数据从 ROM 复制到 RAM。</p></li>
+<li><p>如果不使用 ELF 加载器，则将 BSS 段清零。</p></li>
+<li><p>跳转到 <code class="code docutils literal notranslate"><span class="pre">z_cstart()</span></code> 执行内核早期初始化。</p>
+<ul>
+<li><p><code class="code docutils literal notranslate"><span class="pre">z_cstart()</span></code> 负责执行上下文切换，从启动时运行的虚拟上下文切换到主线程。</p></li>
+</ul>
+</li>
+</ul>
+<p>以下是特定架构必须执行的一些步骤示例：</p>
+<ul class="simple">
+<li><p>在 x86_32 上，如果在实模式下获得控制权，则切换到 32 位保护模式。</p></li>
+<li><p>在 x86_32 上设置段寄存器，以应对引导加载程序（Bootloader）使其处于未知或异常状态的情况。</p></li>
+<li><p>在 Cortex-M3/4 上初始化开发板特有的看门狗。</p></li>
+<li><p>在 Cortex-M 上，将栈指针从 MSP 切换到 PSP。</p></li>
+<li><p>在 Cortex-M 上，采用其他方式替代对 z_swap() 的调用，以避免竞态条件。</p></li>
+<li><p>在 ARCv2 上配置 FIRQ 和常规 IRQ 的处理机制。</p></li>
+</ul>
+<section id="early-boot-sequence-hooks">
+<h3>早期引导流程钩子<a class="headerlink" href="#early-boot-sequence-hooks" title="链接到此标题。"></a></h3>
+<p>Zephyr 提供了多个钩子（详见 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/platform/hooks.h">include/zephyr/platform/hooks.h</a>），允许在引导过程中的特定时刻执行 SoC 或开发板特有的代码。</p>
+<p>内核通过与架构无关的代码调用大多数钩子。不过，某些钩子必须在早期引导流程中调用。由于该流程由特定架构的代码实现，因此也必须在这些代码中调用相应的钩子。下面简要介绍早期引导流程，以及特定架构的代码应在何时调用各个钩子：</p>
+<ol class="arabic">
+<li><p>系统从特定架构的入口点开始执行，该入口点的名称与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_KERNEL_ENTRY"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_ENTRY</span></code></a> 的值一致。</p></li>
+<li><p>立即重新初始化架构特有的状态（如果启用了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_INIT_ARCH_HW_AT_BOOT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_INIT_ARCH_HW_AT_BOOT</span></code></a>）。</p></li>
+<li><p>调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad8a7ba989faae8d2f35ddbad9f5b4233"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_early_reset_hook()</span></code></a>。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>调用此钩子前无需设置有效的栈。不过，该钩子可以在返回前覆写栈指针。特定架构的代码不得假定调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad8a7ba989faae8d2f35ddbad9f5b4233"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_early_reset_hook()</span></code></a> 前后栈指针寄存器的值保持不变。</p>
+<p>具有多个栈指针的架构通常有一个可直接访问的 <em>“主”</em> 栈指针，以及一个或多个 <em>“辅助”</em> 栈指针寄存器。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad8a7ba989faae8d2f35ddbad9f5b4233"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_early_reset_hook()</span></code></a> 的实现可以覆写 <em>“主”</em> 栈指针，但 <strong>不得</strong> 读取或修改任何 <em>“辅助”</em> 栈指针的值。（这样，特定架构的代码就可以在调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad8a7ba989faae8d2f35ddbad9f5b4233"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_early_reset_hook()</span></code></a> 之前按需设置任意 <em>“辅助”</em> 栈指针。）</p>
+<p>例如，ARM Cortex-A 架构定义了多种执行模式，每种模式都有自己的栈指针寄存器 <code class="samp docutils literal notranslate"><span class="pre">sp_</span><em><span class="pre">mode</span></em></code>。当处理器在 <code class="samp docutils literal notranslate"><em><span class="pre">X</span></em></code> 模式下执行时，涉及通用寄存器 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 的操作实际作用于 <code class="samp docutils literal notranslate"><span class="pre">sp_</span><em><span class="pre">X</span></em></code>。在此架构上，假设调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad8a7ba989faae8d2f35ddbad9f5b4233"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_early_reset_hook()</span></code></a> 时处理器正在 <code class="samp docutils literal notranslate"><em><span class="pre">M</span></em></code> 模式下执行，则该钩子可以覆写 <code class="samp docutils literal notranslate"><span class="pre">sp_</span><em><span class="pre">M</span></em></code>（可通过 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 访问），但 <strong>不得</strong> 读取或覆写任何其他 <code class="samp docutils literal notranslate"><span class="pre">sp_</span><em><span class="pre">mode</span></em></code>（其中 <code class="samp docutils literal notranslate"><em><span class="pre">mode</span></em> <span class="pre">!=</span> <em><span class="pre">M</span></em></code>）。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad8a7ba989faae8d2f35ddbad9f5b4233"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_early_reset_hook()</span></code></a> 的实现可以不将控制权交还给特定架构的代码，此时该钩子将“接管”系统。此类钩子不受上述规则的约束，可以读取或覆写任意栈指针。不过，采用此类实现时，早期引导流程的其余步骤将不会执行。</p>
+</div>
+</li>
+<li><p>为早期引导流程的后续步骤设置初始栈。</p></li>
+<li><p>执行特定架构的“<em>从挂起到 RAM 状态恢复</em>”逻辑。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>有关详细信息，请参阅 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_PM_S2RAM"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM_S2RAM</span></code></a> 和特定架构的实现。请注意，如果此逻辑判定系统正在从挂起到 RAM 状态恢复，则不会执行早期启动序列中的其余步骤。</p>
+</div>
+</li>
+<li><p>调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#ad6e8df1eefd1add03ad8379802bd989e"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_reset_hook()</span></code></a>。</p></li>
+<li><p><em>此处执行特定于架构的操作（使用汇编语言）……</em></p></li>
+<li><p>调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_prep_c()</span></code>。此函数特定于架构，使用 C 语言实现。</p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">z_prep_c()</span></code> 立即调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/hooks_8h.html#adc333ec5f401d3d8311a496736bd1aa4"><code class="xref c c-func docutils literal notranslate"><span class="pre">soc_prep_hook()</span></code></a>。</p></li>
+<li><p><em>此处执行特定于架构的操作（使用 C 语言）……</em></p></li>
+<li><p>调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_cstart()</span></code>。开始执行与架构无关的代码。</p></li>
+</ol>
+</section>
+</section>
+<section id="interrupt-and-exception-handling">
+<h2>中断和异常处理<a class="headerlink" href="#interrupt-and-exception-handling" title="链接到此标题。"></a></h2>
+<p>各架构对中断和异常处理的定义各不相同。</p>
+<p>当设备需要通知处理器代其执行某些工作时，就会触发中断。当线程执行的操作无法由软件自身的顺序执行流程处理时，就会触发异常。中断和异常都会将控制权移交给处理程序。对于中断，处理程序称为 <abbr title="Interrupt Service Routine">ISR</abbr>。处理程序负责完成异常或中断所需的工作。对于中断，具体工作取决于设备。对于异常，具体工作取决于异常类型，但通常由内核核心提供处理程序。</p>
+<p>除了处理程序自身执行的工作外，内核还需要执行一些额外工作。例如：</p>
+<ul class="simple">
+<li><p>将控制权移交给处理程序之前：</p>
+<ul>
+<li><p>保存当前的执行上下文。</p></li>
+<li><p>必要时退出节能模式，包括唤醒设备。</p></li>
+<li><p>如果退出无时钟节拍空闲模式，则更新内核运行时间。</p></li>
+</ul>
+</li>
+<li><p>从处理程序收回控制权之后：</p>
+<ul>
+<li><p>决定是否执行上下文切换。</p></li>
+<li><p>执行上下文切换时，恢复即将切入的上下文。</p></li>
+</ul>
+</li>
+</ul>
+<p>这些工作在各架构上的基本原理相同，但实现细节截然不同：</p>
+<ul class="simple">
+<li><p>需要保存和恢复的寄存器。</p></li>
+<li><p>执行这些工作所需的处理器指令。</p></li>
+<li><p>异常的编号方式。</p></li>
+<li><p>等等。</p></li>
+</ul>
+<p>因此，这些工作需要特定于架构的实现，称为中断/异常桩程序。</p>
+<p>另一个问题是，内核将 ISR 的函数签名定义为：</p>
+<div class="highlight-C notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">isr</span><span class="p">)(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">parameter</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>各架构没有统一的方式来处理传递给 ISR 的参数，也没有原生机制来处理这些参数。因此，通常采用以下两种方法来处理参数。</p>
+<ul class="simple">
+<li><p>在桩程序中使用架构定义的某种机制强制设置参数值。这种方法常见于基于 x86 的架构。</p></li>
+<li><p>使用单独的表存储和跟踪传递给 ISR 的参数，这要求架构在运行时确定当前正在处理哪个中断。实际中断向量表的所有表项都指向同一个中断分派程序，该程序再从单独的表中获取设备的 ISR 和参数。ARC 和 ARM 架构通常通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_GEN_ISR_TABLES"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GEN_ISR_TABLES</span></code></a> 的实现采用这种方法。有关桩程序的示例，请参阅 x86 的 <code class="code docutils literal notranslate"><span class="pre">_interrupt_enter()</span></code>、ARM 的 <code class="code docutils literal notranslate"><span class="pre">_isr_wrapper()</span></code> 或 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/arch/arc/core/isr_wrapper.S">arch/arc/core/isr_wrapper.S</a> 中对 ARC 实现的完整说明。</p></li>
+</ul>
+<p>各架构还必须实现以下中断控制原语：</p>
+<ul class="simple">
+<li><p>锁定和解锁中断：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga19fdde73c3b02fcca6cf1d1e67631228"><code class="xref c c-macro docutils literal notranslate"><span class="pre">irq_lock()</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga646045943b3b2a130738bcc48867bf57"><code class="xref c c-macro docutils literal notranslate"><span class="pre">irq_unlock()</span></code></a>。</p></li>
+<li><p>注册中断：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga131739d1faf501a15590053817aba984"><code class="xref c c-macro docutils literal notranslate"><span class="pre">IRQ_CONNECT()</span></code></a>。</p></li>
+<li><p>设置中断优先级（如果支持）：<code class="xref c c-func docutils literal notranslate"><span class="pre">irq_priority_set()</span></code>。</p></li>
+<li><p>启用和禁用中断：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga7ea700ee31e4ff036c997a554dbedfeb"><code class="xref c c-macro docutils literal notranslate"><span class="pre">irq_enable()</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga82c3a15d812f58e0f6525f358d031e6d"><code class="xref c c-macro docutils literal notranslate"><span class="pre">irq_disable()</span></code></a>。</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga131739d1faf501a15590053817aba984"><code class="xref c c-macro docutils literal notranslate"><span class="pre">IRQ_CONNECT</span></code></a> 是一个宏，利用汇编器和/或链接器脚本的技巧在构建时连接中断，从而缩短启动时间并减小代码段大小。</p>
+</div>
+<p>向量表应为每个可能发生的中断和异常提供相应的处理程序。处理程序可以简单到只有一个自旋循环。不过，我们强烈建议处理程序至少输出一些调试信息。当发生除零或非法内存访问等故障异常，或出现意外中断（<em class="dfn">spurious interrupt</em>）时，这些信息有助于排查问题。有关示例，请参阅 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/arch/arm/core/cortex_m/fault.c">arch/arm/core/cortex_m/fault.c</a> 中的 ARM 实现。</p>
+</section>
+<section id="thread-context-switching">
+<h2>线程上下文切换<a class="headerlink" href="#thread-context-switching" title="链接到此标题。"></a></h2>
+<p>支持多线程是引入内核的基本目的。Zephyr 支持两种类型的线程：可抢占线程和协作式线程。内核负责根据调度规则确定下一个要调度的线程，而上下文切换的具体方法则由架构移植层实现。</p>
+<p>Zephyr 提供两个互斥的上下文切换接口。首选接口为 <code class="code docutils literal notranslate"><span class="pre">arch_switch</span></code>，启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USE_SWITCH"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USE_SWITCH</span></code></a> 时选用该接口。另一个接口为 <code class="code docutils literal notranslate"><span class="pre">arch_swap</span></code>，禁用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USE_SWITCH"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USE_SWITCH</span></code></a> 时选用该接口。移植到新架构时，只需实现其中一个接口，但 SMP 平台必须实现 <code class="code docutils literal notranslate"><span class="pre">arch_switch</span></code>。</p>
+<p>以下几种情况都可能发生上下文切换：</p>
+<ul class="simple">
+<li><p>线程执行阻塞操作时，例如获取当前不可用的信号量。</p></li>
+<li><p>可抢占线程释放某个对象，使阻塞在该对象上的更高优先级线程解除阻塞时。</p></li>
+<li><p>当前运行的线程可被抢占，且中断使优先级高于当前线程的线程解除阻塞时。</p></li>
+<li><p>线程执行完毕时。</p></li>
+<li><p>线程引发致命异常而被从运行线程中移除时。例如，访问无效内存，</p></li>
+</ul>
+<p>因此，上下文切换机制必须能够处理上述所有情况。</p>
+<p>上下文切换分为两种类型：<em class="dfn">cooperative</em>（协作式）和 <em class="dfn">preemptive</em>（抢占式）。</p>
+<ul class="simple">
+<li><p>当线程主动将控制权交给另一个线程时，就会发生 <em>协作式</em> 上下文切换。以下两种情况会触发这种切换：</p>
+<ul>
+<li><p>线程显式让出 CPU。</p></li>
+<li><p>线程尝试获取当前不可用的对象，并愿意等待该对象变为可用。</p></li>
+</ul>
+</li>
+<li><p>如果当前运行的线程可被抢占，且 ISR 或线程触发了某项操作，使调度器调度优先级高于当前线程的线程，就会发生 <em>抢占式</em> 上下文切换。例如，释放高优先级线程正在等待的对象。</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>协作式线程运行时，其控制权绝不会被强制剥夺。</p>
+</div>
+<p>协作式上下文切换始终由线程调用内核内部例程 <code class="code docutils literal notranslate"><span class="pre">z_swap</span></code>（或其变体之一）来完成。该例程会根据情况调用 <code class="code docutils literal notranslate"><span class="pre">arch_switch</span></code> 或 <code class="code docutils literal notranslate"><span class="pre">arch_swap</span></code>。调用这些例程时，不再检查是否需要进行上下文切换，此时必须执行切换。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>在 32 位 x86 上，<code class="code docutils literal notranslate"><span class="pre">arch_swap</span></code> 具有足够的通用性，架构本身也足够灵活，因此可以在退出中断时调用该例程来触发上下文切换。这种做法并不普遍，ARM Cortex-M 和 ARCv2 的移植实现均未采用这种做法。</p>
+</div>
+<p>由于 <code class="code docutils literal notranslate"><span class="pre">z_swap</span></code> 执行协作式上下文切换，ABI 规定由调用者保存的寄存器值已保存在栈上，无需再将其保存到 k_thread 结构中。</p>
+<p>上下文切换也可以通过抢占方式完成。这种切换发生在退出 ISR 时，由内核的中断退出桩代码执行：</p>
+<ul class="simple">
+<li><p>在 x86 上，由 <code class="code docutils literal notranslate"><span class="pre">_interrupt_enter</span></code> 在调用中断处理程序后执行。</p></li>
+<li><p>在 ARM 上，由 <code class="code docutils literal notranslate"><span class="pre">z_arm_exc_exit</span></code> 和 <code class="code docutils literal notranslate"><span class="pre">z_arm_int_exit</span></code> 执行。</p></li>
+<li><p>在 ARCv2 上，由 <code class="code docutils literal notranslate"><span class="pre">_firq_exit</span></code> 和 <code class="code docutils literal notranslate"><span class="pre">_rirq_exit</span></code> 执行。</p></li>
+</ul>
+<p>判断是否执行上下文切换的逻辑很简单，仅在退出非嵌套中断时执行：</p>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USE_SWITCH"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USE_SWITCH</span></code></a> 时……</p>
+<ul class="simple">
+<li><p>中断退出代码应调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_get_next_switch_handle()</span></code>，并返回到该函数所返回的切换句柄标识的线程上下文。</p></li>
+</ul>
+<p>未启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USE_SWITCH"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USE_SWITCH</span></code></a> 时……</p>
+<ul class="simple">
+<li><p>中断退出代码应从就绪队列中获取缓存的线程，并执行以下判断：</p>
+<ul>
+<li><p>如果缓存的线程与当前线程不同，则执行上下文切换。</p></li>
+<li><p>否则，不执行上下文切换。</p></li>
+</ul>
+</li>
+</ul>
+<p>这段逻辑虽然简单，却至关重要。如果实现有误，内核将无法按预期运行，并会出现各种异常崩溃，主要原因是栈损坏。</p>
+</section>
+<section id="thread-creation-and-termination">
+<h2>线程的创建与终止<a class="headerlink" href="#thread-creation-and-termination" title="链接到此标题。"></a></h2>
+<p>要启动新线程，必须构造一个栈帧，使上下文切换代码能够以与恢复先前被切出线程时相同的方式将该栈帧弹出。此操作应在特定于架构的内部例程 <code class="code docutils literal notranslate"><span class="pre">_new_thread</span></code> 中实现。</p>
+<p>也不应直接调用线程入口函数，即不应将其地址设为新线程的 <abbr title="program counter">PC</abbr>（程序计数器）值。必须通过 <code class="code docutils literal notranslate"><span class="pre">_thread_entry</span></code> 封装线程入口函数。这意味着应将栈帧中的 PC 设为 <code class="code docutils literal notranslate"><span class="pre">_thread_entry</span></code> 的地址，并将线程入口函数作为第一个参数传递给 <code class="code docutils literal notranslate"><span class="pre">_thread_entry</span></code>。具体做法取决于 ABI。</p>
+<p>是否需要针对特定架构实现线程终止功能，取决于该架构。已有通用实现，但可能不适用于某些架构。</p>
+<p>实践中发现，需要针对特定架构实现线程终止功能的一个原因是，线程正常退出和发生异常时，中止线程的方式可能有所不同。ARM Cortex-M 就是如此。如果线程触发了致命异常，必须使 CPU 退出处理程序模式。如果线程正常退出入口函数，则无需这样做。</p>
+<p>这意味着需要针对特定架构实现 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#ga1f44bb0307bea7a97227764ecd7bf963"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_abort()</span></code></a>，并根据该架构的需要设置 Kconfig 选项 <code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_HAS_THREAD_ABORT</span></code>（例如，参见 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/arch/arm/core/cortex_m/Kconfig">arch/arm/core/cortex_m/Kconfig</a>）。</p>
+</section>
+<section id="thread-local-storage">
+<h2>线程局部存储<a class="headerlink" href="#thread-local-storage" title="链接到此标题。"></a></h2>
+<p>要在新架构上启用线程局部存储，请执行以下步骤：</p>
+<ol class="arabic simple">
+<li><p>实现 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-tls.html#ga7f159caca46063b04cf03a54b39255fc"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_tls_stack_setup()</span></code></a>，以便在栈中设置 TLS 存储区。有关存储区的布局要求，请参阅工具链文档。可以使用以下辅助函数：</p>
+<ul class="simple">
+<li><p>函数 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_tls_data_size()</span></code> 返回线程局部变量所需的存储空间大小（不包括工具链和架构所需的额外数据）。</p></li>
+<li><p>函数 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_tls_copy()</span></code> 为线程局部变量准备 TLS 存储区。该函数仅复制变量本身，不处理架构或工具链特有的数据。</p></li>
+</ul>
+</li>
+<li><p>在上下文切换时，读取新线程的 <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">k_thread</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">tls</span></code> 字段，并将其值写入适当的寄存器（或其他变量），以便访问 TLS 存储区。有关应使用哪些寄存器，请参阅工具链和架构文档。</p></li>
+<li><p>在新架构相关的 Kconfig 配置中添加 <code class="docutils literal notranslate"><span class="pre">select</span> <span class="pre">ARCH_HAS_THREAD_LOCAL_STORAGE</span></code>。</p></li>
+<li><p>运行 <code class="docutils literal notranslate"><span class="pre">tests/kernel/threads/tls</span></code> 测试，确保新代码正常工作。</p></li>
+</ol>
+</section>
+<section id="device-drivers">
+<h2>设备驱动<a class="headerlink" href="#device-drivers" title="链接到此标题。"></a></h2>
+<p>内核运行所需的硬件设备很少。理论上，由于内核可以在没有系统时钟的情况下运行，因此唯一必需的设备是中断控制器。实际上，要运行基本功能检查测试套件中的大部分乃至全部测试，还需要系统时钟。由于这两种设备通常与架构密切相关，因此都属于架构移植的一部分。</p>
+<section id="interrupt-controllers">
+<h3>中断控制器<a class="headerlink" href="#interrupt-controllers" title="链接到此标题。"></a></h3>
+<p>不同架构的中断控制器和中断相关概念可能存在显著差异。</p>
+<p>例如，x86 引入了 <abbr title="Interrupt Descriptor Table">IDT</abbr>（中断描述符表）的概念，并支持多种中断控制器。中断在 IDT 中的位置决定其优先级。</p>
+<p>而 ARM Cortex-M 的架构定义中包含 <abbr title="Nested Vectored Interrupt Controller">NVIC</abbr>（嵌套向量中断控制器）。除了 NVIC 向量表之外，无需单独设置类似 IDT 的表。IRQ 在表中的位置与其优先级无关，每个表项的优先级均可单独编程设置。</p>
+<p>ARCv2 的架构定义中也包含中断单元，该单元与 NVIC 有些类似。不过，ARC 的异常编号与中断编号一一对应（即异常 1 对应 IRQ1，设备 IRQ 从 16 开始编号），而 ARM 的 IRQ0 对应异常 16（有些特别的是，异常 1 可视为 IRQ-15）。</p>
+<p>由于存在这些差异，不同架构之间几乎无法共享中断控制器相关的实现。</p>
+</section>
+<section id="system-clock">
+<h3>系统时钟<a class="headerlink" href="#system-clock" title="链接到此标题。"></a></h3>
+<p>x86 的架构定义中包含 APIC 定时器和 HPET。ARM Cortex-M 提供 SYSTICK 异常。ARCv2 则提供 timer0/1 设备。</p>
+<p>内核超时在系统时钟定时器驱动的中断处理程序上下文中处理。</p>
+</section>
+<section id="console-over-serial-line">
+<h3>串口控制台<a class="headerlink" href="#console-over-serial-line" title="链接到此标题。"></a></h3>
+<p>还有一种设备对调试非常有用，因此在架构移植时几乎不可或缺。它是一个简单的轮询式串口驱动，仅支持输出，用于发送控制台（<code class="code docutils literal notranslate"><span class="pre">printk</span></code>、<code class="code docutils literal notranslate"><span class="pre">printf</span></code>）的输出。</p>
+<p>该驱动并非必需，也可以使用 RAM 控制台（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_RAM_CONSOLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RAM_CONSOLE</span></code></a>）将所有输出发送到调试器可读取的环形缓冲区。</p>
+</section>
+</section>
+<section id="utility-libraries">
+<h2>实用程序库<a class="headerlink" href="#utility-libraries" title="链接到此标题。"></a></h2>
+<p>内核依赖若干函数，在现代处理器上，只需极少的指令或采用无锁方式即可实现这些函数。因此，架构移植工作应包括这些函数的实现。</p>
+<ul class="simple">
+<li><p>原子操作。</p>
+<ul>
+<li><p>如果目标架构提供相应的指令，则使用 Kconfig 选项 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ATOMIC_OPERATIONS_ARCH"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ATOMIC_OPERATIONS_ARCH</span></code></a> 配置其实现。</p></li>
+<li><p>如果目标架构没有相应的指令，则可使用通用实现，在非原子操作前后分别调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga19fdde73c3b02fcca6cf1d1e67631228"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_lock()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__isr__apis.html#ga646045943b3b2a130738bcc48867bf57"><code class="xref c c-func docutils literal notranslate"><span class="pre">irq_unlock()</span></code></a>。可通过 Kconfig 选项 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ATOMIC_OPERATIONS_C"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ATOMIC_OPERATIONS_C</span></code></a> 配置此实现。</p></li>
+</ul>
+</li>
+<li><p>查找最低置位和最高置位。</p>
+<ul>
+<li><p>如果目标架构没有相应的指令，始终可以使用通用 C 函数实现这些功能。</p></li>
+</ul>
+</li>
+</ul>
+<p>可以使用编译器内建函数实现这些功能，但应确保它们使用了必要的编译器屏障。</p>
+</section>
+<section id="cpu-idling-power-management">
+<h2>CPU 空闲与电源管理<a class="headerlink" href="#cpu-idling-power-management" title="链接到此标题。"></a></h2>
+<p>内核通过两个函数支持 CPU 电源管理，分别是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-pm.html#ga6ce051203e6cc091d0fb42a15f662a48"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_cpu_idle()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-pm.html#ga4d0297717c23a3cc5df434549e26924d"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_cpu_atomic_idle()</span></code></a>。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-pm.html#ga6ce051203e6cc091d0fb42a15f662a48"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_cpu_idle()</span></code></a> 的实现可以很简单，只需在中断未锁定的情况下执行该架构的节能指令，例如 x86 的 <code class="code docutils literal notranslate"><span class="pre">hlt</span></code>、ARM 的 <code class="code docutils literal notranslate"><span class="pre">wfi</span></code> 或 <code class="code docutils literal notranslate"><span class="pre">wfe</span></code>、ARC 的 <code class="code docutils literal notranslate"><span class="pre">sleep</span></code>。如果进入休眠前是否发生中断无关紧要，就可以在该上下文中循环调用此函数。此函数主要适用于以下两种场景：</p>
+<ul class="simple">
+<li><p>在单线程系统的唯一线程中，且该线程在初始化后不再执行实际工作，即在应用程序的剩余运行期间一直处于空循环中。</p></li>
+<li><p>在空闲线程中。</p></li>
+</ul>
+<p>而 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-pm.html#ga4d0297717c23a3cc5df434549e26924d"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_cpu_atomic_idle()</span></code></a> 必须能够以原子方式重新启用中断并执行节能指令。因此，同样在单线程系统中，可以在执行实际工作的应用程序代码中使用此函数。</p>
+<p>通常应由空闲线程负责让 CPU 进入空闲状态，但在某些非常特殊的场景下，应用程序也可以使用这些 API。</p>
+<p>每种架构都必须提供这两个函数。不过，如有需要，其实现可以简化为以下步骤：</p>
+<ol class="arabic simple">
+<li><p>解除中断锁定</p></li>
+<li><p>NOP</p></li>
+</ol>
+<p>不过，强烈建议提供完整的实现。</p>
+</section>
+<section id="fault-management">
+<h2>故障管理<a class="headerlink" href="#fault-management" title="链接到此标题。"></a></h2>
+<p>发生未处理的 CPU 异常时，架构代码必须调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_fatal_error()</span></code>。该函数输出与架构无关的信息，并调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">k_sys_fatal_error()</span></code> 来决定后续处理策略。可以重写后者以实现应用程序特定的策略，例如锁定中断并永久自旋（默认实现），甚至关闭系统电源（如果支持）。</p>
+</section>
+<section id="toolchain-and-linking">
+<h2>工具链与链接<a class="headerlink" href="#toolchain-and-linking" title="链接到此标题。"></a></h2>
+<p>必须在构建系统中添加对工具链的支持。</p>
+<p>需要在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/toolchain/gcc.h">include/zephyr/toolchain/gcc.h</a> 中添加一些架构特定的定义。可参考该文件中已有的受支持架构的定义。</p>
+<p>每种架构还需要自己的链接器脚本，即使其中大多数段都可以从其他架构的链接器脚本中沿用。某些段可能是新架构特有的，例如 ARM 的 SCB 段和 x86 的 IDT 段。</p>
+</section>
+<section id="memory-management-and-memory-mapping">
+<h2>内存管理与内存映射<a class="headerlink" href="#memory-management-and-memory-mapping" title="链接到此标题。"></a></h2>
+<p>如果目标平台启用了分页机制，并要求驱动对其 I/O 区域进行内存映射，则需要启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MMU"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MMU</span></code></a> 并实现以下 API：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-mmu.html#gab716b971ebbc382e397b6a464d534e69"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_map()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-mmu.html#gad78289a6d8810c30c7fa3052bcac9c23"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_unmap()</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-mmu.html#gaa31a233dab4ad575a9a969de10965200"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_page_phys_get()</span></code></a></p></li>
+</ul>
+</section>
+<section id="stack-objects">
+<h2>栈对象<a class="headerlink" href="#stack-objects" title="链接到此标题。"></a></h2>
+<p>是否具备内存保护硬件会影响栈对象的创建方式。所有架构移植都必须指定栈指针的对齐要求，该要求由 CPU 和 ABI 的要求共同决定。对齐要求通过架构头文件中的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gaf0f8ad93611d93cd0626914837e761d3"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_STACK_PTR_ALIGN</span></code></a> 定义，通常为 4、8 或 16 字节等较小的值。</p>
+<p>线程栈分为两种类型：</p>
+<ul class="simple">
+<li><p>使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__stack__api.html#ga9e05e3cb5aa5b72d6f19e2f327313271"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_KERNEL_STACK_DEFINE()</span></code></a> 及相关 API 定义的“内核”栈，可供在特权模式下运行的内核线程使用，也可用作处理中断或异常的栈。这类栈的对齐要求宽松得多，预留的数据空间也更少，且不为特权提升栈预留内存。</p></li>
+<li><p>“线程”栈通常占用更多内存，但可供在用户模式下运行的线程使用，也适用于内核栈的所有使用场景。</p></li>
+</ul>
+<p>如果未启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a>，“线程”栈和“内核”栈等效。</p>
+<p>可以在架构层定义额外的宏，用于指定栈对象基地址的对齐要求、栈对象内不用于线程栈缓冲区的预留数据空间，以及为支持用户模式线程而向上取整栈大小的方式。未定义这些宏时，采用以下默认设置：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#ga75b8e6cce01f5a34e9f3d649e561c3af"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_KERNEL_STACK_RESERVED</span></code></a>：默认不预留空间</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gace8831316d471ccfb06eeddb6d69d817"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_RESERVED</span></code></a>：默认不预留空间</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#ga6ba93b4006be7c5f912d148beee55851"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_KERNEL_STACK_OBJ_ALIGN</span></code></a>：默认按 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gaf0f8ad93611d93cd0626914837e761d3"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_STACK_PTR_ALIGN</span></code></a> 对齐</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gab6c1d96f5e018ed166ee401dc84b7ab7"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_OBJ_ALIGN</span></code></a>：默认按 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gaf0f8ad93611d93cd0626914837e761d3"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_STACK_PTR_ALIGN</span></code></a> 对齐</p></li>
+<li><p><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_SIZE_ALIGN</span></code>：默认向上取整到 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gaf0f8ad93611d93cd0626914837e761d3"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_STACK_PTR_ALIGN</span></code></a> 的整数倍</p></li>
+</ul>
+<p>所有栈创建宏都基于这些宏定义。</p>
+<p>所有栈对象都具有以下布局，具体配置可能使某些区域的大小为零。栈对象始终由两个主要部分组成，起始处是预留内存，随后是栈缓冲区本身。某些区域的边界只能在运行时根据关联的线程对象确定，其他区域的边界则完全可以在构建时计算得出。</p>
+<p>某些架构可能需要在运行时从栈缓冲区中划出预留内存，以免在构建时无条件预留内存，或用于补充已有的预留区域（ARM FPU 就属于后一种情况）。这类划分始终记录在 <code class="docutils literal notranslate"><span class="pre">thread.stack_info.start</span></code> 中。用户模式线程始终可以完全访问由 <code class="docutils literal notranslate"><span class="pre">thread.stack_info.start</span></code> 和 <code class="docutils literal notranslate"><span class="pre">thread.stack_info.size</span></code> 指定的区域。<code class="docutils literal notranslate"><span class="pre">thread.stack_info.delta</span></code> 表示一个偏移量，可用于从栈对象的末端计算初始栈指针，其中已考虑 TLS 存储空间和 ASLR 随机偏移量。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>+---------------------+ &lt;- thread.stack_obj
+| Reserved Memory     | } K_(THREAD|KERNEL)_STACK_RESERVED
++---------------------+
+| Carved-out memory   |
+|.....................| &lt;- thread.stack_info.start
+| Unused stack buffer |
+|                     |
+|.....................| &lt;- thread's current stack pointer
+| Used stack buffer   |
+|                     |
+|.....................| &lt;- Initial stack pointer. Computable
+| ASLR Random offset  |      with thread.stack_info.delta
++---------------------| &lt;- thread.userspace_local_data
+| Thread-local data   |
++---------------------+ &lt;- thread.stack_info.start + thread.stack_info.size
+</pre></div>
+</div>
+<p>目前，Zephyr 不支持向高地址增长的栈。</p>
+<section id="no-memory-protection">
+<h3>无内存保护<a class="headerlink" href="#no-memory-protection" title="链接到此标题。"></a></h3>
+<p>如果未使用内存保护，采用默认设置即可。</p>
+</section>
+<section id="hw-based-stack-overflow-detection">
+<h3>基于硬件的栈溢出检测<a class="headerlink" href="#hw-based-stack-overflow-detection" title="链接到此标题。"></a></h3>
+<p>启用此选项后，当处于特权模式的线程发生栈溢出时，系统会利用硬件特性触发致命错误。这有助于调试，但由于以下两个原因，发生栈溢出后无法可靠地判断系统状态：</p>
+<ul class="simple">
+<li><p>发生溢出时，内核可能正在执行临界区内的代码，导致重要的全局数据结构损坏。</p></li>
+<li><p>对于使用内存保护区实现栈保护的系统，栈可能越过保护区，在硬件检测到溢出之前就破坏了相邻的数据结构。</p></li>
+</ul>
+<p>要启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_STACK_PROTECTION"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_STACK_PROTECTION</span></code></a> 功能，系统必须提供某种基于硬件的栈溢出保护机制，并启用 <code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_HAS_STACK_PROTECTION</span></code> 选项。</p>
+<p>支持两种基于硬件的栈溢出检测方式：使用 CPU 的专用功能，或在紧邻栈缓冲区的前方设置特殊的只读保护区。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_STACK_PROTECTION"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_STACK_PROTECTION</span></code></a> 仅检测特权线程的栈溢出。检测用户线程的栈溢出无需启用此选项，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_USERSPACE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_USERSPACE</span></code></a> 与该选项相互独立。</p>
+<p>此功能仅检测特权模式下的栈溢出，包括处理系统调用时发生的栈溢出。它无法保证内核未遭破坏。特权模式下的任何栈溢出都应视为致命错误，此时无法对整个系统的完整性作出任何保证。</p>
+<p>从内核的角度来看，用户模式下的栈溢出是可恢复的，无需特殊配置。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HW_STACK_PROTECTION"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HW_STACK_PROTECTION</span></code></a> 仅用于检测 CPU 处于特权模式时发生的栈溢出。</p>
+<section id="cpu-based-stack-overflow-detection">
+<h4>基于 CPU 的栈溢出检测<a class="headerlink" href="#cpu-based-stack-overflow-detection" title="链接到此标题。"></a></h4>
+<p>如果通过特殊的 CPU 寄存器（如 ARM 的 SPLIM）检测特权模式下的栈溢出，采用默认设置即可。</p>
+</section>
+<section id="guard-based-stack-overflow-detection">
+<h4>基于保护区的栈溢出检测<a class="headerlink" href="#guard-based-stack-overflow-detection" title="链接到此标题。"></a></h4>
+<p>通过在紧邻栈缓冲区的前方设置特殊的内存保护区来检测特权模式下的栈溢出。写入该区域会触发异常。保护区使用预留内存。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#ga75b8e6cce01f5a34e9f3d649e561c3af"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_KERNEL_STACK_RESERVED</span></code></a> 应定义为内存保护区的最小大小。在大多数 ARM CPU 上，该值为 32 字节。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#ga6ba93b4006be7c5f912d148beee55851"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_KERNEL_STACK_OBJ_ALIGN</span></code></a> 也应设置为该区域所需的对齐值。</p>
+<p>基于 MMU 的系统不应为保护区预留 RAM，只需在将每个栈映射到地址空间时，在其下方留出一个未映射的虚拟页。栈对象仍需按页对齐，且大小必须为页大小的整数倍。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>+-----------------------------+ &lt;- thread.stack_obj
+| Guard reserved memory       | } K_KERNEL_STACK_RESERVED
++-----------------------------+
+| Guard carve-out             |
+|.............................| &lt;- thread.stack_info.start
+| Stack buffer                |
+.                             .
+</pre></div>
+</div>
+<p>从内核栈中划出保护区的做法并不常见，应尽量避免。通常只有以下两种情况需要这样做：</p>
+<ul class="simple">
+<li><p>同一个栈可能改供用户线程使用，此时无需保护区，因此不应无条件预留保护区。当权限提升栈位于栈对象之外时，就属于这种情况。</p></li>
+<li><p>所需的保护区大小随上下文而变化。例如，某些 ARM CPU 在处理异常时采用浮点寄存器延迟入栈机制，可能在不写入任何数据的情况下将栈指针大幅递减，从而完全越过最小尺寸的保护区，破坏相邻内存。为避免无条件预留较大的保护区，仅在线程使用浮点运算时才从栈中划出额外的内存。</p></li>
+</ul>
+</section>
+</section>
+<section id="user-mode-enabled">
+<h3>启用用户模式<a class="headerlink" href="#user-mode-enabled" title="链接到此标题。"></a></h3>
+<p>启用用户模式后，需要满足两项新要求：</p>
+<ul class="simple">
+<li><p>必须分配一个独立且大小固定的特权模式栈，其大小由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_PRIVILEGED_STACK_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PRIVILEGED_STACK_SIZE</span></code></a> 指定，用户线程无法访问该栈。内核处理系统调用时使用此栈。如果实现了栈保护机制，则必须能够在该栈前方设置栈保护区，必要时还须支持从栈中划出保护区。</p></li>
+<li><p>内存保护硬件必须能够配置一个恰好覆盖线程栈缓冲区的区域，该缓冲区的范围记录在 <code class="docutils literal notranslate"><span class="pre">thread.stack_info</span></code> 中。这意味着 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gab76d60bd06e5c5a0f995c6b11bf97fd8"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_SIZE_ADJUST()</span></code></a> 需要将请求的栈大小向上取整，以便单个内存保护区能够覆盖整个栈缓冲区，同时还需根据内存保护硬件的粒度定义 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gab6c1d96f5e018ed166ee401dc84b7ab7"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_OBJ_ALIGN()</span></code></a>。</p></li>
+</ul>
+<p>如果内存保护硬件要求所有内存区域的大小均为 2 的幂，且按各自的大小对齐，情况就会更加复杂。这一要求在较早的 MPU 上很常见，可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_MPU_REQUIRES_POWER_OF_TWO_ALIGNMENT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MPU_REQUIRES_POWER_OF_TWO_ALIGNMENT</span></code></a> 标识。</p>
+<p><code class="docutils literal notranslate"><span class="pre">thread.stack_info</span></code> 始终记录栈对象中用户可访问的部分。必须确保使用其中记录的范围配置允许用户访问的内存保护区始终是正确的。</p>
+<section id="non-power-of-two-memory-region-requirements">
+<h4>内存区域大小无需为 2 的幂<a class="headerlink" href="#non-power-of-two-memory-region-requirements" title="链接到此标题。"></a></h4>
+<p>在不要求内存区域大小为 2 的幂的系统上，可使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/thread__stack_8h.html#a025b257739ad52fe7106585b51468e49"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_STACK_RESERVED</span></code></a> 定义的线程栈预留内存区来存放特权模式栈。布局示例如下：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>+------------------------------+ &lt;- thread.stack_obj
+| Other platform data          |
++------------------------------+
+| Guard region (if enabled)    |
++------------------------------+
+| Guard carve-out (if needed)  |
+|..............................|
+| Privilege elevation stack    |
++------------------------------| &lt;- thread.stack_obj +
+| Stack buffer                 |      K_THREAD_STACK_RESERVED =
+.                              .      thread.stack_info.start
+</pre></div>
+</div>
+<p>创建线程时，保护区及按需从栈中额外划出的部分将配置为只读区域。</p>
+<ul class="simple">
+<li><p>如果线程是特权线程，权限提升区就只是额外的栈内存。栈溢出最终会触及保护区。</p></li>
+<li><p>如果线程在用户模式下运行，系统会配置一个内存保护区，允许用户线程访问栈缓冲区，但不允许访问其前后的任何内存。用户模式下的栈溢出会触及用户线程无权访问的权限提升栈。处理系统调用时发生的栈溢出则会触及保护区。</p></li>
+</ul>
+<p>在使用 MMU 的系统上，不应设置物理保护区。特权模式栈映射到内核内存，栈缓冲区映射到用户内存，两者下方均留有未映射的虚拟保护页，用于检测运行时栈溢出。</p>
+<p>其他平台数据可以存放在保护区前方，但如果这些数据可以存放在 <code class="docutils literal notranslate"><span class="pre">thread.arch</span></code> 中，则强烈建议避免这种做法。</p>
+<p>需要将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gace8831316d471ccfb06eeddb6d69d817"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_RESERVED</span></code></a> 定义为包含平台数据、权限提升栈和保护区的预留区域的大小。该大小必须设置得当，以便在紧邻预留区域的后方设置一个 MPU 区域，允许在用户模式下访问栈缓冲区。</p>
+</section>
+<section id="power-of-two-memory-region-requirements">
+<h4>内存区域大小必须为 2 的幂<a class="headerlink" href="#power-of-two-memory-region-requirements" title="链接到此标题。"></a></h4>
+<p>线程栈对象的大小和对齐值必须为同一个 2 的幂，且不得预留任何内存，以便在内存中紧凑排列。因此，线程栈中的所有保护区都必须完全从栈内划出，权限提升栈则必须另行分配。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gab76d60bd06e5c5a0f995c6b11bf97fd8"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_SIZE_ADJUST()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html#gab6c1d96f5e018ed166ee401dc84b7ab7"><code class="xref c c-macro docutils literal notranslate"><span class="pre">ARCH_THREAD_STACK_OBJ_ALIGN()</span></code></a> 均应定义为 <code class="xref c c-macro docutils literal notranslate"><span class="pre">Z_POW2_CEIL()</span></code>。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/thread__stack_8h.html#a025b257739ad52fe7106585b51468e49"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_THREAD_STACK_RESERVED</span></code></a> 必须为 0。</p>
+<p>要使用特权栈，必须启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_GEN_PRIV_STACKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GEN_PRIV_STACKS</span></code></a>。系统会为找到的每个线程栈生成一个对应的固定大小的内核栈，用于处理系统调用。运行时可使用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_priv_stack_find()</span></code> 根据线程栈地址快速查找对应的特权栈地址。这些栈的布局与其他内核专用栈相同。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>+-----------------------------+ &lt;- z_priv_stack_find(thread.stack_obj)
+| Reserved memory             | } K_KERNEL_STACK_RESERVED
++-----------------------------+
+| Guard carve-out (if needed) |
+|.............................|
+| Privilege elevation stack   |
+|                             |
++-----------------------------+ &lt;- z_priv_stack_find(thread.stack_obj) +
+                                     K_KERNEL_STACK_RESERVED +
+                                     CONFIG_PRIVILEGED_STACK_SIZE
+
++-----------------------------+ &lt;- thread.stack_obj
+| MPU guard carve-out         |
+| (supervisor mode only)      |
+|.............................| &lt;- thread.stack_info.start
+| Stack buffer                |
+.                             .
+</pre></div>
+</div>
+<p>仅当线程在特权模式下运行时，才使用从线程栈对象中划出的保护区。如果线程降至用户模式，则不再设置保护区，整个栈对象都用作栈缓冲区，关联的用户模式线程拥有对该缓冲区的完整访问权限，<code class="docutils literal notranslate"><span class="pre">thread.stack_info</span></code> 也会相应更新。</p>
+</section>
+</section>
+</section>
+<section id="user-mode-threads">
+<h2>用户模式线程<a class="headerlink" href="#user-mode-threads" title="链接到此标题。"></a></h2>
+<p>要支持用户模式线程，需要实现若干供内核调用的架构层 API，系统还必须启用 <code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_HAS_USERSPACE</span></code> 选项。有关详细信息，请参阅以下各函数的文档：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#ga13053a9233b86d5cd19dc3cea5804a16"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_buffer_validate()</span></code></a> 用于检查当前线程是否具有特定内存区域的访问权限。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#ga447daa0454a90a7a3a247de01e522567"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_user_mode_enter()</span></code></a> 将特权线程的权限不可逆地降至用户模式权限。必须清空栈。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#gad53908f229d7e2c333574b009493644b"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_syscall_oops()</span></code></a> 在无法验证系统调用参数时触发内核 oops，并使该 oops 看起来源自用户线程中发起系统调用的位置。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#ga5e9ab24b9c980e327903fbe3f5bd97f3"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_syscall_invoke0()</span></code></a> 至 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#gac6cae2197637993a86b6ec6803b5742b"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_syscall_invoke6()</span></code></a> 使用相应数量的参数发起系统调用。所有参数都必须在提升特权级时通过寄存器传递。</p></li>
+<li><p>如果 CPU 当前在用户模式下运行，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#ga89ab53a218add419e37f89c1f5fd955f"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_is_user_context()</span></code></a> 返回非零值。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html#ga71542fcc679a94ad9ea60d7ac46da361"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_domain_max_partitions_get()</span></code></a> 返回内存域可包含的最大区域数。MMU 系统对此没有限制，MPU 系统则有限制。</p></li>
+</ul>
+<p>某些架构在调用内存域 API 时，可能需要更新软件内存管理数据结构，或修改其他 CPU 上的硬件寄存器。在这种情况下，架构必须选择 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_ARCH_MEM_DOMAIN_SYNCHRONOUS_API"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_MEM_DOMAIN_SYNCHRONOUS_API</span></code></a> 并实现一些额外的 API。这种情况在 MMU 系统上很常见，在 MPU 系统上则较少见：</p>
+<ul class="simple">
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_domain_thread_add()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_domain_thread_remove()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_domain_partition_add()</span></code></p></li>
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_mem_domain_partition_remove()</span></code></p></li>
+</ul>
+<p>有关详细信息，请参阅这些 API 的 Doxygen 文档。</p>
+<p>除了实现这些 API，还需要完成以下任务：</p>
+<ul class="simple">
+<li><p><code class="xref c c-func docutils literal notranslate"><span class="pre">_new_thread()</span></code> 需要以用户模式启动设置了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__thread__apis.html#gacb5340339892f22301e02697c6039ccc"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_USER</span></code></a> 标志的线程。</p></li>
+<li><p>上下文切换时，应相应调整内存管理硬件的配置，将切出线程的栈内存标记为用户模式不可访问，同时将切入线程的栈内存标记为用户模式可访问。这样可防止线程篡改其他线程的栈。</p></li>
+<li><p>上下文切换时，系统需要从切出线程的内存域切换到切入线程的内存域。</p></li>
+<li><p>线程栈必须包含一个内核栈区域。用户线程在任何时候都不应能访问该区域。执行系统调用时将使用此栈。所有线程的内核栈应采用相同的固定大小，且必须足以处理任何系统调用。</p></li>
+<li><p>需要建立软件中断机制或其他特权级提升机制。这与 _arch_syscall_invoke 宏的实现方式密切相关。发起系统调用时，需要在 _k_syscall_table 中查找相应的处理函数。如果系统调用 ID 无效，应跳转到 <code class="xref c c-enum docutils literal notranslate"><span class="pre">K_SYSCALL_BAD</span></code> 处理函数。系统调用完成后，必须确保不向用户模式泄露任何寄存器状态。</p></li>
+</ul>
+</section>
+<section id="gdb-stub">
+<h2>GDB 调试桩<a class="headerlink" href="#gdb-stub" title="链接到此标题。"></a></h2>
+<p>要在新架构上启用 GDB 调试桩以支持远程调试，请执行以下操作：</p>
+<ol class="arabic simple">
+<li><p>在相应架构的头文件目录下新建 <code class="docutils literal notranslate"><span class="pre">gdbstub.h</span></code> 头文件（<code class="file docutils literal notranslate"><span class="pre">include/zephyr/arch/&lt;arch&gt;/gdbstub.h</span></code>）。</p>
+<ul class="simple">
+<li><p>新建结构体 <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">gdb_ctx</span></code> 作为 GDB 上下文。</p>
+<ul>
+<li><p>必须定义一个名为 <code class="docutils literal notranslate"><span class="pre">exception</span></code>、类型为 <code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">int</span></code> 的成员，用于存储 GDB 异常原因。必须在进入 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_gdb_main_loop()</span></code> 之前设置该成员的值。</p></li>
+<li><p>架构可根据 GDB 调试桩的运行需要定义任意数量的成员。</p></li>
+<li><p>需要将指向此结构体的指针传递给 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_gdb_main_loop()</span></code>，该函数会将此指针传递给其他 GDB 调试桩函数。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>用于进入和退出 GDB 调试桩主循环的函数。</p>
+<ul class="simple">
+<li><p>如果架构依赖中断处理断点，则需要实现中断服务例程（ISR），作为 GDB 调试桩主循环的入口。</p></li>
+<li><p>这些函数需要保存和恢复上下文，使代码能够像未遇到断点一样继续执行。</p></li>
+<li><p>这些函数需要在保存执行上下文后调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_gdb_main_loop()</span></code>，进入 GDB 调试桩主循环，接收来自 GDB 的命令。</p></li>
+<li><p>调用 <code class="xref c c-func docutils literal notranslate"><span class="pre">z_gdb_main_loop()</span></code> 之前，必须设置 <code class="xref c c-member docutils literal notranslate"><span class="pre">gdb_ctx.exception</span></code> 以指定异常原因。</p></li>
+</ul>
+</li>
+<li><p>实现支持 GDB 调试桩所需的函数：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#ga21c8a32d35c4d267b8306d595ff1d726"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_init()</span></code></a></p>
+<ul>
+<li><p>此函数需要完成 GDB 调试桩所需的初始化工作，例如设置 GDB 上下文和连接调试中断。</p></li>
+<li><p>此函数必须通过架构特定的方式（例如触发调试中断）暂停代码执行，以便 GDB 在系统启动期间建立连接。</p></li>
+</ul>
+</li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#ga9c130421feeee919651828511743b346"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_continue()</span></code></a></p>
+<ul>
+<li><p>当 GDB 发送 <code class="docutils literal notranslate"><span class="pre">c</span></code> 或 <code class="docutils literal notranslate"><span class="pre">continue</span></code> 命令以继续执行代码时，会调用此函数。</p></li>
+</ul>
+</li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#ga2aa577d5e55c8b739e2be6187336aaf0"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_step()</span></code></a></p>
+<ul>
+<li><p>当 GDB 发送 <code class="docutils literal notranslate"><span class="pre">si</span></code> 或 <code class="docutils literal notranslate"><span class="pre">stepi</span></code> 命令以执行一条机器指令并随后返回 GDB 提示符时，会调用此函数。</p></li>
+</ul>
+</li>
+<li><p>硬件寄存器读写函数：</p>
+<ul>
+<li><p>由于 GDB 调试桩在目标设备上运行，因此需要缓存硬件寄存器的值，以免寄存器操作影响 GDB 调试桩的执行。可以将此过程视为一次上下文切换，即将执行上下文切换到 GDB 调试桩。因此，需要保存上下文切换前正在运行的线程的寄存器值。对寄存器值的操作必须仅针对这份缓存副本进行。切换回先前运行的线程之前，再将更新后的值写入硬件寄存器。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#ga5317106a8022bea2a0d42af0789cc016"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_reg_readall()</span></code></a></p>
+<ul>
+<li><p>此函数收集要发回 GDB 的 <code class="docutils literal notranslate"><span class="pre">g</span></code>/<code class="docutils literal notranslate"><span class="pre">G</span></code> 数据包中包含的所有硬件寄存器值。G 数据包的格式因架构而异。有关具体要求，请查阅 GDB 文档。</p></li>
+<li><p>请注意，对于大多数架构，必须向 GDB 返回有效的 G 数据包。如果发送给 GDB 的数据包长度不正确，GDB 将中止调试会话。</p></li>
+</ul>
+</li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#ga0ef78d7e193e98549d9665632e53d5ca"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_reg_writeall()</span></code></a></p>
+<ul>
+<li><p>此函数接收 GDB 发送的 G 数据包，并将其中的值写入相应的硬件寄存器。</p></li>
+</ul>
+</li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#gaa3216e9f381f974c374a6399af5cdba5"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_reg_readone()</span></code></a></p>
+<ul>
+<li><p>此函数读取单个硬件寄存器的值，并将结果发送给 GDB。</p></li>
+</ul>
+</li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#gad717b520d774294bbda78a56cddcaeff"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_reg_writeone()</span></code></a></p>
+<ul>
+<li><p>此函数将从 GDB 接收的值写入单个硬件寄存器。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>断点：</p>
+<ul>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#gab6f42110cf2340132bf2b3916810c01d"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_add_breakpoint()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html#ga734041433f69030ad98439d10ef56ad6"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_gdb_remove_breakpoint()</span></code></a></p></li>
+<li><p>GDB 可能会选择使用软件断点，即修改断点位置的内存内容，将原指令替换为软件断点指令或陷阱指令。代码执行到断点时，GDB 会恢复原有的内存内容。GDB 默认支持此功能，因此通常无需在架构代码中处理软件断点（断点类型为 <code class="docutils literal notranslate"><span class="pre">0</span></code>）。</p></li>
+<li><p>如果代码位于运行时无法修改的 ROM 或闪存（Flash）中，则必须使用硬件断点（类型为 <code class="docutils literal notranslate"><span class="pre">1</span></code>）。有关如何启用硬件断点，请查阅相应架构的数据手册。</p></li>
+<li><p>如果架构不支持硬件断点，则无需在架构代码中实现相关功能。此时 GDB 将使用软件断点。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>对于某些内存区域不可访问的架构，需要定义一个名为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/gdbstub_8h.html#a9d01831c656bae3ee4592ccb45456295"><code class="xref c c-var docutils literal notranslate"><span class="pre">gdb_mem_region_array</span></code></a>、元素类型为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structgdb__mem__region.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">gdb_mem_region</span></code></a> 的数组，以指定可访问的区域。每个数组元素的成员含义如下：</p>
+<ul class="simple">
+<li><p><code class="xref c c-member docutils literal notranslate"><span class="pre">gdb_mem_region.start</span></code> 指定内存区域的起始地址。</p></li>
+<li><p><code class="xref c c-member docutils literal notranslate"><span class="pre">gdb_mem_region.end</span></code> 指定内存区域的结束地址。</p></li>
+<li><p><code class="xref c c-member docutils literal notranslate"><span class="pre">gdb_mem_region.attributes</span></code> 指定内存区域的访问权限。</p>
+<ul>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/gdbstub_8h.html#a083549c8b9db7f28536481e33d362479"><code class="xref c c-macro docutils literal notranslate"><span class="pre">GDB_MEM_REGION_RO</span></code></a>：该区域为只读区域。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/gdbstub_8h.html#a386751baaedc3e607a37a473a88bb05a"><code class="xref c c-macro docutils literal notranslate"><span class="pre">GDB_MEM_REGION_RW</span></code></a>：该区域可读写。</p></li>
+</ul>
+</li>
+<li><p><code class="xref c c-member docutils literal notranslate"><span class="pre">gdb_mem_region.alignment</span></code> 指定内存区域的读写对齐要求。如果没有对齐要求且可以逐字节读写，请使用 <code class="docutils literal notranslate"><span class="pre">0</span></code>。</p></li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h2>
+<section id="timing">
+<h3>计时<a class="headerlink" href="#timing" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-timing.html"><span class="pre">arch-timing</span></a></dt>
+</dl>
+
+</section>
+<section id="threads">
+<h3>线程<a class="headerlink" href="#threads" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-threads.html"><span class="pre">arch-threads</span></a></dt>
+</dl>
+
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-tls.html"><span class="pre">arch-tls</span></a></dt>
+</dl>
+
+</section>
+<section id="power-management">
+<h3>电源管理<a class="headerlink" href="#power-management" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-pm.html"><span class="pre">arch-pm</span></a></dt>
+</dl>
+
+</section>
+<section id="symmetric-multi-processing">
+<h3>对称多处理<a class="headerlink" href="#symmetric-multi-processing" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-smp.html"><span class="pre">arch-smp</span></a></dt>
+</dl>
+
+</section>
+<section id="interrupts">
+<h3>中断<a class="headerlink" href="#interrupts" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-irq.html"><span class="pre">arch-irq</span></a></dt>
+</dl>
+
+</section>
+<section id="userspace">
+<h3>用户空间<a class="headerlink" href="#userspace" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-userspace.html"><span class="pre">arch-userspace</span></a></dt>
+</dl>
+
+</section>
+<section id="memory-management">
+<h3>内存管理<a class="headerlink" href="#memory-management" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-mmu.html"><span class="pre">arch-mmu</span></a></dt>
+</dl>
+
+</section>
+<section id="miscellaneous-architecture-apis">
+<h3>其他架构相关 API<a class="headerlink" href="#miscellaneous-architecture-apis" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-misc.html"><span class="pre">arch-misc</span></a></dt>
+</dl>
+
+</section>
+<section id="gdb-stub-apis">
+<h3>GDB Stub API<a class="headerlink" href="#gdb-stub-apis" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__arch-gdbstub.html"><span class="pre">arch-gdbstub</span></a></dt>
+</dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

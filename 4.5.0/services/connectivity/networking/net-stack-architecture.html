@@ -1,0 +1,681 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网络协议栈架构 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/connectivity/networking/net-stack-architecture.html" />
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="网络数据包处理统计信息" href="net_pkt_processing_stats.html" />
+    <link rel="prev" title="概述" href="overview.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/connectivity/networking/net-stack-architecture.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/connectivity/networking/net-stack-architecture"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">服务</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">连接性</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">网络</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="overview.html">概述</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">网络协议栈架构</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="net_pkt_processing_stats.html">网络数据包处理统计信息</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#high-level-overview-of-the-network-stack">网络协议栈总体概览</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#network-data-flow">网络数据流</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#data-receiving-rx">数据接收（RX）</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#data-sending-tx">数据发送（TX）</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#network-packet-processing-statistics">网络数据包处理统计信息</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="net_config_guide.html">网络配置指南</a></li>
+<li class="toctree-l4"><a class="reference internal" href="networking_with_host.html">与主机系统联网</a></li>
+<li class="toctree-l4"><a class="reference internal" href="network_monitoring.html">监控网络流量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="network_tracing.html">网络跟踪</a></li>
+<li class="toctree-l4"><a class="reference internal" href="conformance/index.html">使用 TTCN-3 进行协议一致性测试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/index.html">网络 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="conn_mgr/index.html">连接管理器</a></li>
+<li class="toctree-l4"><a class="reference internal" href="dsa.html">分布式交换机架构（DSA）</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../bluetooth/index.html">Bluetooth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../usb/index.html">USB</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../canbus/index.html">控制器局域网（CAN）总线协议</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../messaging.html">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../observability.html">日志、跟踪与调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../storage/index.html">存储与配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../security.html">安全性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">连接性</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">网络</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>网络协议栈架构</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/connectivity/networking/net-stack-architecture.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/connectivity/networking/net-stack-architecture.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/connectivity/networking/net-stack-architecture&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/connectivity/networking/net-stack-architecture%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="network-stack-architecture">
+<span id="id1"></span><h1>网络协议栈架构<a class="headerlink" href="#network-stack-architecture" title="链接到此标题。"></a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<p>Zephyr 网络协议栈是专为 Zephyr 操作系统设计的原生网络协议栈。它由多个层次组成，每层为其他层提供特定服务。通过 Kconfig 选项可以灵活配置网络协议栈的各项功能。</p>
+<nav class="contents local" id="id2">
+<ul class="simple">
+<li><p><a class="reference internal" href="#high-level-overview-of-the-network-stack" id="id6">网络协议栈总体概览</a></p></li>
+<li><p><a class="reference internal" href="#network-data-flow" id="id7">网络数据流</a></p>
+<ul>
+<li><p><a class="reference internal" href="#data-receiving-rx" id="id8">数据接收（RX）</a></p></li>
+<li><p><a class="reference internal" href="#data-sending-tx" id="id9">数据发送（TX）</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#network-packet-processing-statistics" id="id10">网络数据包处理统计信息</a></p></li>
+</ul>
+</nav>
+<section id="high-level-overview-of-the-network-stack">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">网络协议栈总体概览</a><a class="headerlink" href="#high-level-overview-of-the-network-stack" title="链接到此标题。"></a></h2>
+<figure class="align-center align-default" id="id3">
+<img alt="网络协议栈架构概览" src="../../../_images/zephyr_netstack_overview.svg" />
+<figcaption>
+<p><span class="caption-text">网络协议栈概览</span><a class="headerlink" href="#id3" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>网络协议栈采用分层架构，由以下部分组成：</p>
+<ul>
+<li><p><strong>网络应用程序。</strong> 网络应用程序可以使用现有的应用层协议库，也可以直接访问 <a class="reference internal" href="api/sockets.html#bsd-sockets-interface"><span class="std std-ref">BSD 套接字 API</span></a> 来建立网络连接、收发数据和关闭连接。应用程序还可以使用 <a class="reference internal" href="api/net_mgmt.html#net-mgmt-interface"><span class="std std-ref">网络管理 API</span></a> 配置网络和设置相关参数，例如设置网络链路选项、启动扫描（如适用）、监听网络配置事件等。使用 <a class="reference internal" href="api/net_if.html#net-if-interface"><span class="std std-ref">网络接口 API</span></a> 可以为网络接口设置 IP 地址、停用网络接口等。</p></li>
+<li><p><strong>网络协议。</strong> 该层提供多种协议的实现，例如：</p>
+<ul class="simple">
+<li><p>应用层网络协议，如 CoAP、LwM2M 和 MQTT。有关这些协议的信息，请参阅 <a class="reference internal" href="api/protocols.html#net-protocols"><span class="std std-ref">应用层协议章节</span></a>。</p></li>
+<li><p>核心网络协议，如 IPv6、IPv4、UDP、TCP、ICMPv4 和 ICMPv6。可以通过 <a class="reference internal" href="api/sockets.html#bsd-sockets-interface"><span class="std std-ref">BSD 套接字 API</span></a> 访问这些协议。</p></li>
+</ul>
+</li>
+<li><p><strong>网络接口抽象层。</strong> 该层提供所有网络接口共有的功能，例如停用网络接口等。系统中可以有多个网络接口。有关详细信息，请参阅 <a class="reference internal" href="api/net_if.html#net-if-interface"><span class="std std-ref">网络接口概览</span></a>。</p></li>
+<li><p><strong>L2 网络技术。</strong> 该层提供统一的 API，用于与实际网络设备收发数据。有关详细信息，请参阅 <a class="reference internal" href="api/net_l2.html#net-l2-interface"><span class="std std-ref">L2 概览</span></a>。</p>
+<p>这些网络技术包括 <a class="reference internal" href="api/ethernet.html#ethernet-interface"><span class="std std-ref">以太网</span></a>、<a class="reference internal" href="api/ieee802154.html#ieee802154-interface"><span class="std std-ref">IEEE 802.15.4</span></a>、<a class="reference internal" href="../bluetooth/api/index.html#bluetooth-api"><span class="std std-ref">Bluetooth</span></a>、<a class="reference internal" href="../../../hardware/peripherals/can/controller.html#can-api"><span class="std std-ref">CAN 总线</span></a> 等。</p>
+<p>其中一些技术支持 IPv6 首部压缩（6Lo），详见 <span class="target" id="index-4"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc6282.html"><strong>RFC 6282</strong></a>。例如，IPv4 的 ARP（<span class="target" id="index-5"></span><a class="rfc reference external" href="https://datatracker.ietf.org/doc/html/rfc826.html"><strong>RFC 826</strong></a>）由 <a class="reference internal" href="api/ethernet.html#ethernet-interface"><span class="std std-ref">以太网组件</span></a> 实现。</p>
+</li>
+<li><p><strong>网络设备驱动。</strong> 底层设备驱动负责网络数据包的实际发送和接收。</p></li>
+</ul>
+</section>
+<section id="network-data-flow">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">网络数据流</a><a class="headerlink" href="#network-data-flow" title="链接到此标题。"></a></h2>
+<p>应用程序通常由一个或多个执行应用程序逻辑的 <a class="reference internal" href="../../../kernel/services/threads/index.html#threads-v2"><span class="std std-ref">线程</span></a> 组成。使用 <a class="reference internal" href="api/sockets.html#bsd-sockets-interface"><span class="std std-ref">BSD 套接字 API</span></a> 时，处理流程如下。</p>
+<figure class="align-center align-default" id="id4">
+<img alt="网络接收（RX）数据流" src="../../../_images/zephyr_netstack_overview-rx_sequence.svg" />
+<figcaption>
+<p><span class="caption-text">网络接收（RX）数据流</span><a class="headerlink" href="#id4" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<section id="data-receiving-rx">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">数据接收（RX）</a><a class="headerlink" href="#data-receiving-rx" title="链接到此标题。"></a></h3>
+<ol class="arabic simple">
+<li><p>设备驱动接收网络数据包。</p></li>
+<li><p>设备驱动分配足够的网络缓冲区来存储接收到的数据，并将网络数据包放入相应的 RX 队列（由 <a class="reference internal" href="../../../kernel/services/data_passing/fifos.html#fifos-v2"><span class="std std-ref">k_fifo</span></a> 实现）。默认情况下，系统只有一个接收队列，但最多可配置 8 个接收队列。这些队列以不同的优先级处理传入的数据包。有关详细信息，请参阅 <a class="reference internal" href="api/traffic-class.html#traffic-class-support"><span class="std std-ref">流量分类</span></a>。由于设备驱动在中断上下文中运行，必须尽快完成处理，因此接收队列还用于将后续数据处理流程（下半部）与中断处理分离。</p></li>
+<li><p>随后，网络数据包被传递给相应的 L2 驱动。L2 驱动可以检查数据包是否有效，并根据需要对其进行修改，例如移除 L2 首部和帧校验序列等。</p></li>
+<li><p>网络接口对数据包进行处理。如果通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_STATISTICS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_STATISTICS</span></code></a> 启用了网络统计功能，则会收集网络统计信息。</p></li>
+<li><p>随后，数据包被传递给 L3 层处理。如果数据包基于 IP 协议，L3 层会检查其是否为有效的 IPv6 或 IPv4 数据包。</p></li>
+<li><p>随后，套接字处理程序查找该网络数据包所属的活动套接字，并将数据包放入该套接字的队列中，从而将网络处理代码与应用程序分离。通常，应用程序在用户空间上下文中运行，网络协议栈在内核上下文中运行。</p></li>
+<li><p>随后，应用程序接收数据，并可根据需要进行处理。应用程序应事先使用 <a class="reference internal" href="api/sockets.html#bsd-sockets-interface"><span class="std std-ref">BSD 套接字 API</span></a> 创建用于接收数据的套接字。</p></li>
+</ol>
+<figure class="align-center align-default" id="id5">
+<img alt="网络发送（TX）数据流" src="../../../_images/zephyr_netstack_overview-tx_sequence.svg" />
+<figcaption>
+<p><span class="caption-text">网络发送（TX）数据流</span><a class="headerlink" href="#id5" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="data-sending-tx">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">数据发送（TX）</a><a class="headerlink" href="#data-sending-tx" title="链接到此标题。"></a></h3>
+<ol class="arabic simple">
+<li><p>应用程序应使用 <a class="reference internal" href="api/sockets.html#bsd-sockets-interface"><span class="std std-ref">BSD 套接字 API</span></a> 发送数据。</p></li>
+<li><p>准备好要发送到内核空间的应用程序数据，然后将其复制到内部 net_buf 结构中。</p></li>
+<li><p>根据套接字类型，在数据前添加相应的协议首部。例如，如果使用 UDP 套接字，则构造 UDP 首部并将其置于数据之前。</p></li>
+<li><p>对于 UDP 或 TCP 数据包，还会添加 IP 首部。</p></li>
+<li><p>网络协议栈会检查网络数据包的网络接口是否设置正确，并在数据进入发送队列之前确保该网络接口已启用。</p></li>
+<li><p>随后，网络数据包会被分类并放入相应的发送队列（由 <a class="reference internal" href="../../../kernel/services/data_passing/fifos.html#fifos-v2"><span class="std std-ref">k_fifo</span></a> 实现）。默认情况下，系统只有一个发送队列，但最多可配置 8 个发送队列。这些队列以不同的优先级处理待发送的数据包。详情请参阅 <a class="reference internal" href="api/traffic-class.html#traffic-class-support"><span class="std std-ref">流量分类</span></a>。发送数据包分类后，由相应的 L2 层模块进行检查。L2 模块会对数据进行额外检查，并为网络数据包创建所需的 L2 首部。如果一切正常，数据将交给网络设备驱动发送。</p></li>
+<li><p>设备驱动会将数据包发送到网络。</p></li>
+</ol>
+<p>请注意，在 TX 和 RX 数据路径中，队列（<a class="reference internal" href="../../../kernel/services/data_passing/fifos.html#fifos-v2"><span class="std std-ref">k_fifo</span></a>）是数据从一个 <a class="reference internal" href="../../../kernel/services/threads/index.html#threads-v2"><span class="std std-ref">线程</span></a> 传递到另一个线程的分界点。这些 <a class="reference internal" href="../../../kernel/services/threads/index.html#threads-v2"><span class="std std-ref">线程</span></a> 可能运行在不同的上下文中（<a class="reference internal" href="../../../kernel/services/index.html#kernel-api"><span class="std std-ref">内核</span></a> 或 <a class="reference internal" href="../../../kernel/usermode/index.html#usermode-api"><span class="std std-ref">用户空间</span></a>），并具有不同的 <a class="reference internal" href="../../../kernel/services/scheduling/index.html#scheduling-v2"><span class="std std-ref">优先级</span></a>。</p>
+</section>
+</section>
+<section id="network-packet-processing-statistics">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">网络数据包处理统计信息</a><a class="headerlink" href="#network-packet-processing-statistics" title="链接到此标题。"></a></h2>
+<p>有关网络处理统计信息，请参阅 <a class="reference internal" href="net_pkt_processing_stats.html#net-pkt-processing-stats"><span class="std std-ref">此处</span></a>。</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

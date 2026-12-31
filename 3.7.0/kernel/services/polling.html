@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轮询 API &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/polling.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="信号量" href="synchronization/semaphores.html" />
+    <link rel="prev" title="中断" href="interrupts.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/polling.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/polling"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">内核服务</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="threads/index.html">线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scheduling/index.html">调度</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scheduling/index.html#cpu-idling">CPU 空闲</a></li>
+<li class="toctree-l4"><a class="reference internal" href="threads/system_threads.html">系统线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="threads/workqueue.html">工作队列线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="threads/nothread.html">无线程运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interrupts.html">中断</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">轮询 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/semaphores.html">信号量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/mutexes.html">互斥锁</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/condvar.html">条件变量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/events.html">事件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="smp/smp.html">对称多处理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#timing">计时</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>轮询 API</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/polling.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/polling.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/polling&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/polling%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="polling-api">
+<span id="polling-v2"></span><h1>轮询 API<a class="headerlink" href="#polling-api" title="Link to this heading"></a></h1>
+<p>轮询 API 用于同时等待多个条件中的任一条件得到满足。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#concepts" id="id2">概念</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="id3">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#using-k-poll" id="id4">使用 k_poll()</a></p></li>
+<li><p><a class="reference internal" href="#using-k-poll-signal-raise" id="id5">使用 k_poll_signal_raise()</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#suggested-uses" id="id6">建议用法</a></p></li>
+<li><p><a class="reference internal" href="#configuration-options" id="id7">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id8">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="concepts">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">概念</a><a class="headerlink" href="#concepts" title="Link to this heading"></a></h2>
+<p>轮询 API 的主要函数是 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a>，其概念与 POSIX 的 <a class="reference internal" href="../../connectivity/networking/api/sockets.html#c.poll" title="poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">poll()</span></code></a> 函数非常相似，区别在于它操作的是内核对象而非文件描述符。</p>
+<p>轮询 API 允许单个线程同时等待一个或多个条件得到满足，无需主动逐一检查各个条件。</p>
+<p>支持的条件仅限于以下几种：</p>
+<ul class="simple">
+<li><p>信号量变为可用</p></li>
+<li><p>内核 FIFO 中有可读取的数据</p></li>
+<li><p>内核消息队列中有可读取的数据</p></li>
+<li><p>内核管道中有可供读取的数据</p></li>
+<li><p>轮询信号被触发</p></li>
+</ul>
+<p>需要等待多个条件的线程必须定义一个 <strong>轮询事件</strong> 数组，每个条件对应一个事件。</p>
+<p>轮询该数组之前，必须先初始化数组中的所有事件。</p>
+<p>每个事件都必须指定待满足的条件 <strong>类型</strong>。条件满足时，事件状态会发生变化，表明所等待的条件已满足。</p>
+<p>每个事件都必须指定需要满足相应条件的 <strong>内核对象</strong>。</p>
+<p>每个事件都必须指定条件满足时采用的操作 <strong>模式</strong>。</p>
+<p>用户可根据需要为每个事件指定一个 <strong>标签</strong>，以便将多个事件归为一组。</p>
+<p>除内核对象外，还有一种可直接触发的伪对象类型，即 <strong>轮询信号</strong>。</p>
+<p>只要等待的任一条件得到满足，<a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 函数就会立即返回。如果在调用 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 之前已有多个条件得到满足，或由于内核采用抢占式多线程机制，<a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 返回时可能已有多个条件得到满足。调用者必须检查数组中所有轮询事件的状态，以确定哪些条件已满足以及应采取哪些操作。</p>
+<p>目前仅支持一种操作模式，即不获取对象。例如，当 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 返回且轮询事件的状态表明信号量可用时，<a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 的调用者还必须调用 <a class="reference internal" href="synchronization/semaphores.html#c.k_sem_take" title="k_sem_take"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 来获取信号量。如果存在对该信号量的竞争，则无法保证调用 <a class="reference internal" href="synchronization/semaphores.html#c.k_sem_take" title="k_sem_take"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 时该信号量仍然可用。</p>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="using-k-poll">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">使用 k_poll()</a><a class="headerlink" href="#using-k-poll" title="Link to this heading"></a></h3>
+<p>主要 API 是 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a>，它对类型为 <a class="reference internal" href="#c.k_poll_event" title="k_poll_event"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_poll_event</span></code></a> 的轮询事件数组进行操作。数组中的每个条目代表一个事件，调用 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 时会等待其条件得到满足。</p>
+<p>可以使用运行时初始化器 <a class="reference internal" href="#c.K_POLL_EVENT_INITIALIZER" title="K_POLL_EVENT_INITIALIZER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_EVENT_INITIALIZER()</span></code></a> 或 <a class="reference internal" href="#c.k_poll_event_init" title="k_poll_event_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_event_init()</span></code></a>，也可以使用静态初始化器 <a class="reference internal" href="#c.K_POLL_EVENT_STATIC_INITIALIZER" title="K_POLL_EVENT_STATIC_INITIALIZER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_EVENT_STATIC_INITIALIZER()</span></code></a> 来初始化轮询事件。必须向初始化器传入与指定 <strong>类型</strong> 匹配的对象。<strong>模式</strong> <em>必须</em> 设置为 <a class="reference internal" href="#c.k_poll_modes.K_POLL_MODE_NOTIFY_ONLY" title="K_POLL_MODE_NOTIFY_ONLY"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">K_POLL_MODE_NOTIFY_ONLY</span></code></a>。状态 <em>必须</em> 设置为 <a class="reference internal" href="#c.K_POLL_STATE_NOT_READY" title="K_POLL_STATE_NOT_READY"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_NOT_READY</span></code></a>（初始化器会自动完成此操作）。用户 <strong>标签</strong> 是可选的，API 完全不解析其内容，用户可以借此将相似的事件归为一组。由于标签是可选的，出于性能考虑，仅静态初始化器接受该参数，运行时初始化器不接受。使用运行时初始化器时，用户必须在 <a class="reference internal" href="#c.k_poll_event" title="k_poll_event"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_poll_event</span></code></a> 数据结构中单独设置标签。如果需要忽略数组中的某个事件（通常是暂时忽略），可以将其类型设置为 <a class="reference internal" href="#c.K_POLL_TYPE_IGNORE" title="K_POLL_TYPE_IGNORE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_TYPE_IGNORE</span></code></a>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_SEM_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_FIFO_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_fifo</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_MSGQ_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_msgq</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_PIPE_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_pipe</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>或在运行时初始化</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">some_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_SEM_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_FIFO_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_fifo</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_MSGQ_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_msgq</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_PIPE_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_pipe</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// tags are left uninitialized if unused</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>事件初始化后，即可将数组传递给 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a>。可以指定超时时间以限制等待时长，也可以使用特殊值 <a class="reference internal" href="timing/clocks.html#c.K_NO_WAIT" title="K_NO_WAIT"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 和 <a class="reference internal" href="timing/clocks.html#c.K_FOREVER" title="K_FOREVER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>，分别表示不等待或一直等待，直到某个事件的条件得到满足。</p>
+<p>每个信号量或 FIFO 都有一个轮询等待者列表，应用程序可以根据需要让任意数量的事件在该列表中等待。请注意，等待者按先来先服务的顺序处理，而非按优先级顺序处理。</p>
+<p>成功时，<a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 返回 0。超时时，返回 -<a class="reference internal" href="../../develop/languages/c/minimal_libc.html#c.EAGAIN" title="EAGAIN"><code class="xref c c-macro docutils literal notranslate"><span class="pre">EAGAIN</span></code></a>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// assume there is no contention on this semaphore and FIFO</span>
+<span class="c1">// -EADDRINUSE will not occur; the semaphore and/or data will be available</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">events</span><span class="p">),</span><span class="w"> </span><span class="n">K_MSEC</span><span class="p">(</span><span class="mi">1000</span><span class="p">));</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_SEM_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_FIFO_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_fifo_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">fifo</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_MSGQ_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_msgq_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">msgq</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_PIPE_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_pipe_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">pipe</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_to_read</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bytes_read</span><span class="p">,</span><span class="w"> </span><span class="n">min_xfer</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// handle timeout</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>在循环中调用 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 时，用户必须将事件状态重置为 <a class="reference internal" href="#c.K_POLL_STATE_NOT_READY" title="K_POLL_STATE_NOT_READY"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_NOT_READY</span></code></a>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">events</span><span class="p">),</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_SEM_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_FIFO_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_fifo_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">fifo</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_MSGQ_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_msgq_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">msgq</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_PIPE_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_pipe_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">pipe</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_to_read</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">bytes_read</span><span class="p">,</span><span class="w"> </span><span class="n">min_xfer</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="using-k-poll-signal-raise">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">使用 k_poll_signal_raise()</a><a class="headerlink" href="#using-k-poll-signal-raise" title="Link to this heading"></a></h3>
+<p>事件类型之一是 <a class="reference internal" href="#c.K_POLL_TYPE_SIGNAL" title="K_POLL_TYPE_SIGNAL"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_TYPE_SIGNAL</span></code></a>，表示向轮询事件发送的“直接”信号。可将其视为仅允许一个线程等待的轻量级二值信号量。</p>
+<p>轮询信号是一个独立的 <a class="reference internal" href="#c.k_poll_signal" title="k_poll_signal"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_poll_signal</span></code></a> 类型对象，与信号量或 FIFO 类似，必须关联到一个 k_poll_event。首先必须通过 <a class="reference internal" href="#c.K_POLL_SIGNAL_INITIALIZER" title="K_POLL_SIGNAL_INITIALIZER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_SIGNAL_INITIALIZER()</span></code></a> 或 <a class="reference internal" href="#c.k_poll_signal_init" title="k_poll_signal_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_init()</span></code></a> 对其进行初始化。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_signal</span><span class="w"> </span><span class="n">signal</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>通过 <a class="reference internal" href="#c.k_poll_signal_raise" title="k_poll_signal_raise"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_raise()</span></code></a> 函数触发轮询信号。该函数接受用户提供的 <strong>结果</strong> 参数，API 不解析其内容，可用它向等待该事件的线程传递额外信息。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_signal</span><span class="w"> </span><span class="n">signal</span><span class="p">;</span>
+
+<span class="c1">// thread A</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">K_POLL_EVENT_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_SIGNAL</span><span class="p">,</span>
+<span class="w">                                 </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                 </span><span class="o">&amp;</span><span class="n">signal</span><span class="p">),</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">k_poll_signal_check</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">signaled</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mh">0x1337</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// A-OK!</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// weird error</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// thread B</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">signal_do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_raise</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1337</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如果在循环中轮询信号，则在每次迭代中，若信号已触发，<em>既要</em> 将其事件状态重置为 <a class="reference internal" href="#c.K_POLL_STATE_NOT_READY" title="K_POLL_STATE_NOT_READY"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_NOT_READY</span></code></a>，<em>也要</em> 使用 <a class="reference internal" href="#c.k_poll_signal_reset" title="k_poll_signal_reset"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_reset()</span></code></a> 重置其 <code class="docutils literal notranslate"><span class="pre">result</span></code>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_signal</span><span class="w"> </span><span class="n">signal</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">K_POLL_EVENT_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_SIGNAL</span><span class="p">,</span>
+<span class="w">                                 </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                 </span><span class="o">&amp;</span><span class="n">signal</span><span class="p">),</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">k_poll_signal_check</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">signaled</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mh">0x1337</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// A-OK!</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// weird error</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="n">k_poll_signal_reset</span><span class="p">(</span><span class="n">signal</span><span class="p">);</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>请注意，轮询信号没有内部同步机制。将信号传递给 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 后，只要系统中的任意代码调用 <a class="reference internal" href="#c.k_poll_signal_raise" title="k_poll_signal_raise"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_raise()</span></code></a>，该轮询调用就会返回。但如果信号由外部管理并通过 <a class="reference internal" href="#c.k_poll_signal_init" title="k_poll_signal_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_init()</span></code></a> 重置，那么当应用程序检查事件状态时，该状态可能已不再是 <a class="reference internal" href="#c.K_POLL_STATE_SIGNALED" title="K_POLL_STATE_SIGNALED"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_SIGNALED</span></code></a>，处理不当的应用程序就会遗漏事件。最佳做法是始终仅在循环调用 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 的线程中重置信号，或者使用其他能够记录事件次数的事件类型。在这方面，信号量和 FIFO 更不容易出错，因为它们从设计上就不会“遗漏”事件。</p>
+</section>
+</section>
+<section id="suggested-uses">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">建议用法</a><a class="headerlink" href="#suggested-uses" title="Link to this heading"></a></h2>
+<p>使用 <a class="reference internal" href="#c.k_poll" title="k_poll"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 将原本各自等待一个对象的多个线程合并为一个线程，从而可能节省大量栈空间。</p>
+<p>如果只有一个线程等待轮询信号，可以将其用作轻量级二值信号量。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>只有在没有其他线程等待对象变为可用时，才会发出该对象的轮询通知，而且同一对象只能由一个线程轮询。因此，轮询最适合多个线程之间不存在对象竞争的场景。典型情况是由单个线程充当多个对象的主“服务器”或“分发器”，且只有该线程尝试获取这些对象。</p>
+</div>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_POLL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_POLL</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__poll__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Async</span> <span class="pre">polling</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_IGNORE">
+<span class="target" id="group__poll__apis_1gafd5d801eb9e9cf6097b2c08b4933998e"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_IGNORE</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_IGNORE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_SIGNAL">
+<span class="target" id="group__poll__apis_1ga144d8eb34d85f6053e454410a10bf56a"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_SIGNAL</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_SIGNAL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_SEM_AVAILABLE">
+<span class="target" id="group__poll__apis_1ga0fd7605bdffd43dff7480a90a603ffde"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_SEM_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_SEM_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1ga58d656f73f031a39b8a936133fe5504f"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_FIFO_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1ga71734fee18c523cf70276260118afb91"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_FIFO_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_FIFO_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_MSGQ_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1gaa83509b54175fb6c98324422a928d5e1"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_MSGQ_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_MSGQ_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_TYPE_PIPE_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1ga14e113201a3b3ad768c6a5ce917d1912"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_TYPE_PIPE_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_TYPE_PIPE_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_NOT_READY">
+<span class="target" id="group__poll__apis_1ga522822c5e06a89b22ce4dcefd10c66aa"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_NOT_READY</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_NOT_READY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_SIGNALED">
+<span class="target" id="group__poll__apis_1ga478aae7fe4fb5c7b7c76ed216c22a7f1"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_SIGNALED</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_SIGNALED" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_SEM_AVAILABLE">
+<span class="target" id="group__poll__apis_1gae9e3eefd5a29a538d22f53592578bb37"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_SEM_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_SEM_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1gac166d9919d591bace163c5211e7b41f4"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_FIFO_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1gabd5ac3341698534f39ded718079d6168"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_FIFO_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_FIFO_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_MSGQ_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1gac236074cd43f59f28b803fe2c4a4f6f7"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_MSGQ_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_MSGQ_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_PIPE_DATA_AVAILABLE">
+<span class="target" id="group__poll__apis_1ga9028d6868ee964ca25931ed9170068dd"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_PIPE_DATA_AVAILABLE</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_PIPE_DATA_AVAILABLE" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_STATE_CANCELLED">
+<span class="target" id="group__poll__apis_1gadaf4b4c8e13afb54114af72d133e1fdb"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_STATE_CANCELLED</span></span></span><a class="headerlink" href="#c.K_POLL_STATE_CANCELLED" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_SIGNAL_INITIALIZER">
+<span class="target" id="group__poll__apis_1ga6d6321e189afca73a276cd671ec531ae"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_SIGNAL_INITIALIZER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_POLL_SIGNAL_INITIALIZER" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_EVENT_INITIALIZER">
+<span class="target" id="group__poll__apis_1ga8e3889f2bac281a6e65e31068e58047e"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_EVENT_INITIALIZER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">_event_type</span></span>, <span class="n"><span class="pre">_event_mode</span></span>, <span class="n"><span class="pre">_event_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_POLL_EVENT_INITIALIZER" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_POLL_EVENT_STATIC_INITIALIZER">
+<span class="target" id="group__poll__apis_1gada2366896d913dc916b3c28642648b63"></span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_EVENT_STATIC_INITIALIZER</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">_event_type</span></span>, <span class="n"><span class="pre">_event_mode</span></span>, <span class="n"><span class="pre">_event_obj</span></span>, <span class="n"><span class="pre">event_tag</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_POLL_EVENT_STATIC_INITIALIZER" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.k_poll_modes">
+<span class="target" id="group__poll__apis_1ga36d7978872a83191dd3cc16d62165add"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_modes</span></span></span><a class="headerlink" href="#c.k_poll_modes" title="Link to this definition"></a><br /></dt>
+<dd><p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.k_poll_modes.K_POLL_MODE_NOTIFY_ONLY">
+<span class="target" id="group__poll__apis_1gga36d7978872a83191dd3cc16d62165adda22874743e2f6b0f1fd55c5375732b681"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_MODE_NOTIFY_ONLY</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.k_poll_modes.K_POLL_MODE_NOTIFY_ONLY" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.k_poll_modes.K_POLL_NUM_MODES">
+<span class="target" id="group__poll__apis_1gga36d7978872a83191dd3cc16d62165adda71e08944b3e944c28056f9a5fbfb018c"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">K_POLL_NUM_MODES</span></span></span><a class="headerlink" href="#c.k_poll_modes.K_POLL_NUM_MODES" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_poll_event_init">
+<span class="target" id="group__poll__apis_1gaa06bddd93a024fc5326d93187d80eb03"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_event_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_poll_event" title="k_poll_event"><span class="n"><span class="pre">k_poll_event</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">event</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">type</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">mode</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_poll_event_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize one struct <a class="reference internal" href="#structk__poll__event"><span class="std std-ref">k_poll_event</span></a> instance. </p>
+<p>After this routine is called on a poll event, the event it ready to be placed in an event array to be passed to <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>event</strong> – The event to initialize. </p></li>
+<li><p><strong>type</strong> – A bitfield of the types of event, from the K_POLL_TYPE_xxx values. Only values that apply to the same object being polled can be used together. Choosing K_POLL_TYPE_IGNORE disables the event. </p></li>
+<li><p><strong>mode</strong> – Future. Use K_POLL_MODE_NOTIFY_ONLY. </p></li>
+<li><p><strong>obj</strong> – Kernel object or poll signal. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_poll">
+<span class="target" id="group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_poll_event" title="k_poll_event"><span class="n"><span class="pre">k_poll_event</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">events</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">num_events</span></span>, <a class="reference internal" href="timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_poll" title="Link to this definition"></a><br /></dt>
+<dd><p>Wait for one or many of multiple poll events to occur. </p>
+<p>This routine allows a thread to wait concurrently for one or many of multiple poll events to have occurred. Such events can be a kernel object being available, like a semaphore, or a poll signal event.</p>
+<p>When an event notifies that a kernel object is available, the kernel object is not “given” to the thread calling <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a>: it merely signals the fact that the object was available when the <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> call was in effect. Also, all threads trying to acquire an object the regular way, i.e. by pending on the object, have precedence over the thread polling on the object. This means that the polling thread will never get the poll event on an object until the object becomes available and its pend queue is empty. For this reason, the <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> call is more effective when the objects being polled only have one thread, the polling thread, trying to acquire them.</p>
+<p>When <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> returns 0, the caller should loop on all the events that were passed to <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> and check the state field for the values that were expected and take the associated actions.</p>
+<p>Before being reused for another call to <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a>, the user has to reset the state field to K_POLL_STATE_NOT_READY.</p>
+<p>When called from user mode, a temporary memory allocation is required from the caller’s resource pool.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>events</strong> – An array of events to be polled for. </p></li>
+<li><p><strong>num_events</strong> – The number of events in the array. </p></li>
+<li><p><strong>timeout</strong> – Waiting period for an event to be ready, or one of the special values K_NO_WAIT and K_FOREVER.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – One or more events are ready. </p></li>
+<li><p><strong>-EAGAIN</strong> – Waiting period timed out. </p></li>
+<li><p><strong>-EINTR</strong> – Polling has been interrupted, e.g. with <a class="reference internal" href="data_passing/queues.html#group__queue__apis_1ga7c39d86cc6509f59ff9223cac3ea5071"><span class="std std-ref">k_queue_cancel_wait()</span></a>. All output events are still set and valid, cancelled event(s) will be set to K_POLL_STATE_CANCELLED. In other words, -EINTR status means that at least one of output events is K_POLL_STATE_CANCELLED. </p></li>
+<li><p><strong>-ENOMEM</strong> – Thread resource pool insufficient memory (user mode only) </p></li>
+<li><p><strong>-EINVAL</strong> – Bad parameters (user mode only) </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_poll_signal_init">
+<span class="target" id="group__poll__apis_1gaee3090c2a912b93b6a5855e3018c3551"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_signal_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_poll_signal_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize a poll signal object. </p>
+<p>Ready a poll signal object to be signaled via <a class="reference internal" href="#group__poll__apis_1gad0bf3825f828ec3ca37481bf3cbd6723"><span class="std std-ref">k_poll_signal_raise()</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sig</strong> – A poll signal. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_poll_signal_reset">
+<span class="target" id="group__poll__apis_1ga02d899d1455ae1f3f55ffe8f1ebd6994"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_signal_reset</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_poll_signal_reset" title="Link to this definition"></a><br /></dt>
+<dd><p>Reset a poll signal object’s state to unsignaled. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sig</strong> – A poll signal object </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_poll_signal_check">
+<span class="target" id="group__poll__apis_1ga69dae11c7cb2c669caa411c3e7001311"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_signal_check</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span>, <span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">signaled</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_poll_signal_check" title="Link to this definition"></a><br /></dt>
+<dd><p>Fetch the signaled state and result value of a poll signal. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sig</strong> – A poll signal object </p></li>
+<li><p><strong>signaled</strong> – An integer buffer which will be written nonzero if the object was signaled </p></li>
+<li><p><strong>result</strong> – An integer destination buffer which will be written with the result value if the object was signaled, or an undefined value if it was not. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_poll_signal_raise">
+<span class="target" id="group__poll__apis_1gad0bf3825f828ec3ca37481bf3cbd6723"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_signal_raise</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.k_poll_signal" title="k_poll_signal"><span class="n"><span class="pre">k_poll_signal</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sig</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">result</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_poll_signal_raise" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal a poll signal object. </p>
+<p>This routine makes ready a poll signal, which is basically a poll event of type K_POLL_TYPE_SIGNAL. If a thread was polling on that event, it will be made ready to run. A <em>result</em> value can be specified.</p>
+<p>The poll signal contains a ‘signaled’ field that, when set by <a class="reference internal" href="#group__poll__apis_1gad0bf3825f828ec3ca37481bf3cbd6723"><span class="std std-ref">k_poll_signal_raise()</span></a>, stays set until the user sets it back to 0 with <a class="reference internal" href="#group__poll__apis_1ga02d899d1455ae1f3f55ffe8f1ebd6994"><span class="std std-ref">k_poll_signal_reset()</span></a>. It thus has to be reset by the user before being passed again to <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> or <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> will consider it being signaled, and will return immediately.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The result is stored and the ‘signaled’ field is set even if this function returns an error indicating that an expiring poll was not notified. The next <a class="reference internal" href="#group__poll__apis_1gac550dc93662ce164fb22a5a91d6830db"><span class="std std-ref">k_poll()</span></a> will detect the missed raise.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sig</strong> – A poll signal. </p></li>
+<li><p><strong>result</strong> – The value to store in the result field of the signal.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – The signal was delivered successfully. </p></li>
+<li><p><strong>-EAGAIN</strong> – The polling thread’s timeout is in the process of expiring. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_poll_signal">
+<span class="target" id="structk__poll__signal"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_signal</span></span></span><a class="headerlink" href="#c.k_poll_signal" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;kernel.h&gt;</em></div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_signal.poll_events">
+<span class="target" id="structk__poll__signal_1a22e88955ba0e369d39edefadcf4c60fd"></span><a class="reference internal" href="../data_structures/dlist.html#c.sys_dlist_t" title="sys_dlist_t"><span class="n"><span class="pre">sys_dlist_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">poll_events</span></span></span><a class="headerlink" href="#c.k_poll_signal.poll_events" title="Link to this definition"></a><br /></dt>
+<dd><p>PRIVATE - DO NOT TOUCH. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_signal.signaled">
+<span class="target" id="structk__poll__signal_1ae9fe6751d75f7d2b2800cb723603c0fe"></span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">signaled</span></span></span><a class="headerlink" href="#c.k_poll_signal.signaled" title="Link to this definition"></a><br /></dt>
+<dd><p>1 if the event has been signaled, 0 otherwise. </p>
+<p>Stays set to 1 until user resets it to 0. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_signal.result">
+<span class="target" id="structk__poll__signal_1ab438c1e36cecda66fe2c4642518a1db1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">result</span></span></span><a class="headerlink" href="#c.k_poll_signal.result" title="Link to this definition"></a><br /></dt>
+<dd><p>custom result value passed to <a class="reference internal" href="#group__poll__apis_1gad0bf3825f828ec3ca37481bf3cbd6723"><span class="std std-ref">k_poll_signal_raise()</span></a> if needed </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_poll_event">
+<span class="target" id="structk__poll__event"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_poll_event</span></span></span><a class="headerlink" href="#c.k_poll_event" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;kernel.h&gt;</em></div>
+<p>Poll Event. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_event.poller">
+<span class="target" id="structk__poll__event_1ad030c37b97f33e1bbb3361057180fa4f"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">z_poller</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">poller</span></span></span><a class="headerlink" href="#c.k_poll_event.poller" title="Link to this definition"></a><br /></dt>
+<dd><p>PRIVATE - DO NOT TOUCH. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_event.tag">
+<span class="target" id="structk__poll__event_1a37c5f45deaa046b356d95af569220c70"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">tag</span></span></span><a class="headerlink" href="#c.k_poll_event.tag" title="Link to this definition"></a><br /></dt>
+<dd><p>optional user-specified tag, opaque, untouched by the API </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_event.type">
+<span class="target" id="structk__poll__event_1a8f9e251aa8722eb4716f622e85be34ae"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">type</span></span></span><a class="headerlink" href="#c.k_poll_event.type" title="Link to this definition"></a><br /></dt>
+<dd><p>bitfield of event types (bitwise-ORed K_POLL_TYPE_xxx values) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_event.state">
+<span class="target" id="structk__poll__event_1aaf4f32852d799a406bfeea4e57891129"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">state</span></span></span><a class="headerlink" href="#c.k_poll_event.state" title="Link to this definition"></a><br /></dt>
+<dd><p>bitfield of event states (bitwise-ORed K_POLL_STATE_xxx values) </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_event.mode">
+<span class="target" id="structk__poll__event_1acca81763486ef5ebcc911cb1cbd6c899"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mode</span></span></span><a class="headerlink" href="#c.k_poll_event.mode" title="Link to this definition"></a><br /></dt>
+<dd><p>mode of operation, from enum <a class="reference internal" href="#group__poll__apis_1ga36d7978872a83191dd3cc16d62165add"><span class="std std-ref">k_poll_modes</span></a></p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.k_poll_event.unused">
+<span class="target" id="structk__poll__event_1a750ac48e7aa3c8fb70814b24e951fc85"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">unused</span></span></span><a class="headerlink" href="#c.k_poll_event.unused" title="Link to this definition"></a><br /></dt>
+<dd><p>unused bits in 32-bit word </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c">
+<span class="target" id="structk__poll__event_1a9b3ecf7ad9ed6cb74b5364a321ec6233"></span><span class="sig-name descname"><span class="pre">union</span> <span class="pre">k_poll_event</span></span></dt>
+<dd><p>per-type data </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

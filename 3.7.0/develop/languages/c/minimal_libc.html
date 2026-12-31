@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>精简版 libc &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/develop/languages/c/minimal_libc.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="Newlib" href="newlib.html" />
+    <link rel="prev" title="通用 C 库代码" href="common_libc.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/develop/languages/c/minimal_libc.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/develop/languages/c/minimal_libc"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">使用 Zephyr 开发</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../getting_started/index.html">入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../beyond-GSG.html">入门指南进阶</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../env_vars.html">环境变量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../application/index.html">应用程序开发</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../debug/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html">API 状态与指南</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">语言支持</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html">C 语言支持</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="index.html#language-standards">语言标准</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="index.html#standard-library">标准库</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#formatted-output">格式化输出</a></li>
+<li class="toctree-l4"><a class="reference internal" href="index.html#dynamic-memory-management">动态内存管理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../cpp/index.html">C++ 语言支持</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../optimizations/index.html">优化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../flash_debug/index.html">烧录与硬件调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modules.html">模块（外部项目）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../west/index.html">West（Zephyr 的元工具）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../test/index.html">测试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sca/index.html">静态代码分析（SCA）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../toolchains/index.html">工具链</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tools/index.html">工具和 IDE</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">使用 Zephyr 开发</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">语言支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">C 语言支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>精简版 libc</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/develop/languages/c/minimal_libc.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/develop/languages/c/minimal_libc.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20develop/languages/c/minimal_libc&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60develop/languages/c/minimal_libc%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="minimal-libc">
+<span id="c-library-minimal"></span><h1>精简版 libc<a class="headerlink" href="#minimal-libc" title="Link to this heading"></a></h1>
+<p>最基础的 C 库称为“minimal libc”（精简版 libc），是 Zephyr 代码库的一部分。它提供了满足 Zephyr 及其子系统需求所需的最小 C 标准库子集，主要涵盖字符串处理和显示功能。</p>
+<p>该库的资源占用极低，适用于不依赖 ISO C 标准库中较少使用的功能的项目。它还可与多种工具链配合使用。</p>
+<p>精简版 libc 的实现位于 Zephyr 主源码树的 <code class="file docutils literal notranslate"><span class="pre">lib/libc/minimal</span></code> 目录中。</p>
+<section id="functions">
+<h2>函数<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<p>精简版 libc 按照 <a class="reference internal" href="../../../contribute/coding_guidelines/index.html#coding-guideline-libc-usage-restrictions-in-zephyr-kernel"><span class="std std-ref">编码指南规则 A.4</span></a> 的规定，实现了满足 Zephyr 内核需求所需的 ISO/IEC 9899:2011 标准 C 库函数最小子集。</p>
+</section>
+<section id="formatted-output">
+<h2>格式化输出<a class="headerlink" href="#formatted-output" title="Link to this heading"></a></h2>
+<p>精简版 libc 没有自行实现格式化输出处理器，而是将 <code class="docutils literal notranslate"><span class="pre">printf</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sprintf</span></code> 等 C 标准格式化输出函数映射到 <a class="reference internal" href="../../../services/formatted_output.html#c.cbprintf" title="cbprintf"><code class="xref c c-func docutils literal notranslate"><span class="pre">cbprintf()</span></code></a> 函数。该函数是 Zephyr 自行实现的兼容 C99 的格式化输出函数。</p>
+<p>有关详细信息，请参阅 <a class="reference internal" href="../../../services/formatted_output.html#formatted-output"><span class="std std-ref">格式化输出</span></a> 操作系统服务文档。</p>
+</section>
+<section id="dynamic-memory-management">
+<h2>动态内存管理<a class="headerlink" href="#dynamic-memory-management" title="Link to this heading"></a></h2>
+<p>最小化 libc 使用 <a class="reference internal" href="common_libc.html#c-library-common"><span class="std std-ref">通用 C 库</span></a> 提供的 malloc 系列 API 实现，该实现基于 <a class="reference internal" href="../../../kernel/memory_management/heap.html#heap-v2"><span class="std std-ref">内核内存堆 API</span></a>。</p>
+</section>
+<section id="error-numbers">
+<h2>错误码<a class="headerlink" href="#error-numbers" title="Link to this heading"></a></h2>
+<p>Zephyr API 广泛使用错误码作为函数返回值来指示错误情况。错误码通常以本节定义的整数字面量的负值返回，并在 <code class="file docutils literal notranslate"><span class="pre">errno.h</span></code> 头文件中定义。</p>
+<p>最小化 libc 已纳入 <a class="reference external" href="https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/errno.h.html">POSIX errno.h specification</a> 和其他事实标准中定义的部分错误码。</p>
+<p>Zephyr 致力于使最小化 libc 的错误码数值与 Zephyr 支持的各种 C 标准库实现保持一致。为此，会将最小化 libc 的 <code class="file docutils literal notranslate"><span class="pre">errno.h</span></code> 与 <a class="reference internal" href="newlib.html#c-library-newlib"><span class="std std-ref">Newlib</span></a> 的相应头文件进行比对，确保错误码一致。</p>
+<p>以下列出了错误码的定义。具体数值请参阅 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/main/lib/libc/minimal/include/errno.h">errno.h</a>。</p>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__system__errno"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Error</span> <span class="pre">numbers</span></span></dt>
+<dd><p>System error numbers Error codes returned by functions. </p>
+<p>Includes a list of those defined by IEEE Std 1003.1-2017. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.errno">
+<span class="target" id="group__system__errno_1gab03f640d90fbc5bcb75285d08a0f25ed"></span><span class="sig-name descname"><span class="n"><span class="pre">errno</span></span></span><a class="headerlink" href="#c.errno" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EPERM">
+<span class="target" id="group__system__errno_1gadd669d31505a077f769cff8e66c780b3"></span><span class="sig-name descname"><span class="n"><span class="pre">EPERM</span></span></span><a class="headerlink" href="#c.EPERM" title="Link to this definition"></a><br /></dt>
+<dd><p>Not owner. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOENT">
+<span class="target" id="group__system__errno_1ga03e689f378f643d16ea7537918528a48"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOENT</span></span></span><a class="headerlink" href="#c.ENOENT" title="Link to this definition"></a><br /></dt>
+<dd><p>No such file or directory. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ESRCH">
+<span class="target" id="group__system__errno_1ga462e47a8af6288232a5df548221ada4c"></span><span class="sig-name descname"><span class="n"><span class="pre">ESRCH</span></span></span><a class="headerlink" href="#c.ESRCH" title="Link to this definition"></a><br /></dt>
+<dd><p>No such context. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EINTR">
+<span class="target" id="group__system__errno_1ga46b83d9f6c23b1b65a8cecfd775ddaed"></span><span class="sig-name descname"><span class="n"><span class="pre">EINTR</span></span></span><a class="headerlink" href="#c.EINTR" title="Link to this definition"></a><br /></dt>
+<dd><p>Interrupted system call. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EIO">
+<span class="target" id="group__system__errno_1ga70979f50f9c83e5aebab3d6a1bd4cf35"></span><span class="sig-name descname"><span class="n"><span class="pre">EIO</span></span></span><a class="headerlink" href="#c.EIO" title="Link to this definition"></a><br /></dt>
+<dd><p>I/O error. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENXIO">
+<span class="target" id="group__system__errno_1ga2b3884b11e4932bd372bb6d899d6fbfe"></span><span class="sig-name descname"><span class="n"><span class="pre">ENXIO</span></span></span><a class="headerlink" href="#c.ENXIO" title="Link to this definition"></a><br /></dt>
+<dd><p>No such device or address. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.E2BIG">
+<span class="target" id="group__system__errno_1gaba8481985c201ff726f349d7f2d09895"></span><span class="sig-name descname"><span class="n"><span class="pre">E2BIG</span></span></span><a class="headerlink" href="#c.E2BIG" title="Link to this definition"></a><br /></dt>
+<dd><p>Arg list too long. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOEXEC">
+<span class="target" id="group__system__errno_1ga4d0b1b435ec441e7d50a430b83df5832"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOEXEC</span></span></span><a class="headerlink" href="#c.ENOEXEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Exec format error. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EBADF">
+<span class="target" id="group__system__errno_1gac54507d66b43ad12f9356257323c0018"></span><span class="sig-name descname"><span class="n"><span class="pre">EBADF</span></span></span><a class="headerlink" href="#c.EBADF" title="Link to this definition"></a><br /></dt>
+<dd><p>Bad file number. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ECHILD">
+<span class="target" id="group__system__errno_1ga47b42c351e0e011a048058d224205c0f"></span><span class="sig-name descname"><span class="n"><span class="pre">ECHILD</span></span></span><a class="headerlink" href="#c.ECHILD" title="Link to this definition"></a><br /></dt>
+<dd><p>No children. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EAGAIN">
+<span class="target" id="group__system__errno_1gaf0fac1cea1165b4debec7f686edf3313"></span><span class="sig-name descname"><span class="n"><span class="pre">EAGAIN</span></span></span><a class="headerlink" href="#c.EAGAIN" title="Link to this definition"></a><br /></dt>
+<dd><p>No more contexts. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOMEM">
+<span class="target" id="group__system__errno_1ga6a05c923dad0c1208043e9c20a58c8e5"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOMEM</span></span></span><a class="headerlink" href="#c.ENOMEM" title="Link to this definition"></a><br /></dt>
+<dd><p>Not enough core. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EACCES">
+<span class="target" id="group__system__errno_1gac2a2e9fa555401f94478f74e01868032"></span><span class="sig-name descname"><span class="n"><span class="pre">EACCES</span></span></span><a class="headerlink" href="#c.EACCES" title="Link to this definition"></a><br /></dt>
+<dd><p>Permission denied. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EFAULT">
+<span class="target" id="group__system__errno_1ga3f317946e043623f9d6b93dbf60e6316"></span><span class="sig-name descname"><span class="n"><span class="pre">EFAULT</span></span></span><a class="headerlink" href="#c.EFAULT" title="Link to this definition"></a><br /></dt>
+<dd><p>Bad address. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTBLK">
+<span class="target" id="group__system__errno_1gaa0a4b0e307e83f52be51099f01156936"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTBLK</span></span></span><a class="headerlink" href="#c.ENOTBLK" title="Link to this definition"></a><br /></dt>
+<dd><p>Block device required. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EBUSY">
+<span class="target" id="group__system__errno_1ga8368025077a0385849d6817b2007c095"></span><span class="sig-name descname"><span class="n"><span class="pre">EBUSY</span></span></span><a class="headerlink" href="#c.EBUSY" title="Link to this definition"></a><br /></dt>
+<dd><p>Mount device busy. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EEXIST">
+<span class="target" id="group__system__errno_1ga0a3bef9e5c47e42917692b5dae3b5498"></span><span class="sig-name descname"><span class="n"><span class="pre">EEXIST</span></span></span><a class="headerlink" href="#c.EEXIST" title="Link to this definition"></a><br /></dt>
+<dd><p>File exists. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EXDEV">
+<span class="target" id="group__system__errno_1ga3396cf9fb0ff5af3a18dd2a2bbdb21e1"></span><span class="sig-name descname"><span class="n"><span class="pre">EXDEV</span></span></span><a class="headerlink" href="#c.EXDEV" title="Link to this definition"></a><br /></dt>
+<dd><p>Cross-device link. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENODEV">
+<span class="target" id="group__system__errno_1gab9b8cc17d1947160d13faaba7a18d6d1"></span><span class="sig-name descname"><span class="n"><span class="pre">ENODEV</span></span></span><a class="headerlink" href="#c.ENODEV" title="Link to this definition"></a><br /></dt>
+<dd><p>No such device. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTDIR">
+<span class="target" id="group__system__errno_1ga9262fb92f7ef662d0bdd577912a5b101"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTDIR</span></span></span><a class="headerlink" href="#c.ENOTDIR" title="Link to this definition"></a><br /></dt>
+<dd><p>Not a directory. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EISDIR">
+<span class="target" id="group__system__errno_1gae22c3a1e0a38f3896de238cc30d0e19b"></span><span class="sig-name descname"><span class="n"><span class="pre">EISDIR</span></span></span><a class="headerlink" href="#c.EISDIR" title="Link to this definition"></a><br /></dt>
+<dd><p>Is a directory. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EINVAL">
+<span class="target" id="group__system__errno_1ga2d1678d5a7cc8ce499643f3b8957def4"></span><span class="sig-name descname"><span class="n"><span class="pre">EINVAL</span></span></span><a class="headerlink" href="#c.EINVAL" title="Link to this definition"></a><br /></dt>
+<dd><p>Invalid argument. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENFILE">
+<span class="target" id="group__system__errno_1ga5554094b3fb4bb6ebeb0157cb3f82a55"></span><span class="sig-name descname"><span class="n"><span class="pre">ENFILE</span></span></span><a class="headerlink" href="#c.ENFILE" title="Link to this definition"></a><br /></dt>
+<dd><p>File table overflow. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EMFILE">
+<span class="target" id="group__system__errno_1ga64a75c174882ddbfa726c7fd040f87a1"></span><span class="sig-name descname"><span class="n"><span class="pre">EMFILE</span></span></span><a class="headerlink" href="#c.EMFILE" title="Link to this definition"></a><br /></dt>
+<dd><p>Too many open files. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTTY">
+<span class="target" id="group__system__errno_1gac3daf409082bb528032f4452a81e1034"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTTY</span></span></span><a class="headerlink" href="#c.ENOTTY" title="Link to this definition"></a><br /></dt>
+<dd><p>Not a typewriter. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ETXTBSY">
+<span class="target" id="group__system__errno_1gaaed12e82224923d599b6f1939c8e0971"></span><span class="sig-name descname"><span class="n"><span class="pre">ETXTBSY</span></span></span><a class="headerlink" href="#c.ETXTBSY" title="Link to this definition"></a><br /></dt>
+<dd><p>Text file busy. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EFBIG">
+<span class="target" id="group__system__errno_1gaf5401a500939ed1812c04ca200b95eef"></span><span class="sig-name descname"><span class="n"><span class="pre">EFBIG</span></span></span><a class="headerlink" href="#c.EFBIG" title="Link to this definition"></a><br /></dt>
+<dd><p>File too large. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOSPC">
+<span class="target" id="group__system__errno_1ga088abe8bad2df798edad3053d719b937"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOSPC</span></span></span><a class="headerlink" href="#c.ENOSPC" title="Link to this definition"></a><br /></dt>
+<dd><p>No space left on device. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ESPIPE">
+<span class="target" id="group__system__errno_1ga0e42d4f9fecdcf5fcca2b333252173c3"></span><span class="sig-name descname"><span class="n"><span class="pre">ESPIPE</span></span></span><a class="headerlink" href="#c.ESPIPE" title="Link to this definition"></a><br /></dt>
+<dd><p>Illegal seek. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EROFS">
+<span class="target" id="group__system__errno_1gacb02bb67dddd7ca8cf82634a0781d58d"></span><span class="sig-name descname"><span class="n"><span class="pre">EROFS</span></span></span><a class="headerlink" href="#c.EROFS" title="Link to this definition"></a><br /></dt>
+<dd><p>Read-only file system. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EMLINK">
+<span class="target" id="group__system__errno_1ga97f59fa1a5a2f61b792c1b9dfc218072"></span><span class="sig-name descname"><span class="n"><span class="pre">EMLINK</span></span></span><a class="headerlink" href="#c.EMLINK" title="Link to this definition"></a><br /></dt>
+<dd><p>Too many links. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EPIPE">
+<span class="target" id="group__system__errno_1ga5f8d33deb08fa27c04897b278ac7f965"></span><span class="sig-name descname"><span class="n"><span class="pre">EPIPE</span></span></span><a class="headerlink" href="#c.EPIPE" title="Link to this definition"></a><br /></dt>
+<dd><p>Broken pipe. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EDOM">
+<span class="target" id="group__system__errno_1ga5fe247e079b591a68e0fdbf7caec5b70"></span><span class="sig-name descname"><span class="n"><span class="pre">EDOM</span></span></span><a class="headerlink" href="#c.EDOM" title="Link to this definition"></a><br /></dt>
+<dd><p>Argument too large. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ERANGE">
+<span class="target" id="group__system__errno_1gaa1591a4f3a86360108de5b9ba34980ca"></span><span class="sig-name descname"><span class="n"><span class="pre">ERANGE</span></span></span><a class="headerlink" href="#c.ERANGE" title="Link to this definition"></a><br /></dt>
+<dd><p>Result too large. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOMSG">
+<span class="target" id="group__system__errno_1gae40596feaa3f66f5440b485bf7c1c2d1"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOMSG</span></span></span><a class="headerlink" href="#c.ENOMSG" title="Link to this definition"></a><br /></dt>
+<dd><p>Unexpected message type. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EDEADLK">
+<span class="target" id="group__system__errno_1ga55cc70ce0ba661298f3c412095dfeeb6"></span><span class="sig-name descname"><span class="n"><span class="pre">EDEADLK</span></span></span><a class="headerlink" href="#c.EDEADLK" title="Link to this definition"></a><br /></dt>
+<dd><p>Resource deadlock avoided. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOLCK">
+<span class="target" id="group__system__errno_1ga65e1a7bda392be276a701988d0604e63"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOLCK</span></span></span><a class="headerlink" href="#c.ENOLCK" title="Link to this definition"></a><br /></dt>
+<dd><p>No locks available. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOSTR">
+<span class="target" id="group__system__errno_1ga7cea86ddbdacae0b391674e680f17bdb"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOSTR</span></span></span><a class="headerlink" href="#c.ENOSTR" title="Link to this definition"></a><br /></dt>
+<dd><p>STREAMS device required. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENODATA">
+<span class="target" id="group__system__errno_1ga0030614bc864d1b24eaedd71585acc27"></span><span class="sig-name descname"><span class="n"><span class="pre">ENODATA</span></span></span><a class="headerlink" href="#c.ENODATA" title="Link to this definition"></a><br /></dt>
+<dd><p>Missing expected message data. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ETIME">
+<span class="target" id="group__system__errno_1gab59cf3c65eaf836d5c647fa2a24ca649"></span><span class="sig-name descname"><span class="n"><span class="pre">ETIME</span></span></span><a class="headerlink" href="#c.ETIME" title="Link to this definition"></a><br /></dt>
+<dd><p>STREAMS timeout occurred. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOSR">
+<span class="target" id="group__system__errno_1gad88bc6ea94ec1a5e91d3651677d85c00"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOSR</span></span></span><a class="headerlink" href="#c.ENOSR" title="Link to this definition"></a><br /></dt>
+<dd><p>Insufficient memory. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EPROTO">
+<span class="target" id="group__system__errno_1ga5a92de56e8ebe19cbd8a2ce8c80ad03e"></span><span class="sig-name descname"><span class="n"><span class="pre">EPROTO</span></span></span><a class="headerlink" href="#c.EPROTO" title="Link to this definition"></a><br /></dt>
+<dd><p>Generic STREAMS error. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EBADMSG">
+<span class="target" id="group__system__errno_1ga251e9b536ed96ccb16aa28ca2d5bd656"></span><span class="sig-name descname"><span class="n"><span class="pre">EBADMSG</span></span></span><a class="headerlink" href="#c.EBADMSG" title="Link to this definition"></a><br /></dt>
+<dd><p>Invalid STREAMS message. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOSYS">
+<span class="target" id="group__system__errno_1ga43785b9969e0bd1af532dbde06c5540b"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOSYS</span></span></span><a class="headerlink" href="#c.ENOSYS" title="Link to this definition"></a><br /></dt>
+<dd><p>Function not implemented. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTEMPTY">
+<span class="target" id="group__system__errno_1gaa0f602f3fd369a6fede82190710b9c5c"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTEMPTY</span></span></span><a class="headerlink" href="#c.ENOTEMPTY" title="Link to this definition"></a><br /></dt>
+<dd><p>Directory not empty. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENAMETOOLONG">
+<span class="target" id="group__system__errno_1ga41d5ab3a8a05f9c5eab536c9cfba305b"></span><span class="sig-name descname"><span class="n"><span class="pre">ENAMETOOLONG</span></span></span><a class="headerlink" href="#c.ENAMETOOLONG" title="Link to this definition"></a><br /></dt>
+<dd><p>File name too long. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ELOOP">
+<span class="target" id="group__system__errno_1ga2f78c246352d2bf2f19dc5d43da2f0c9"></span><span class="sig-name descname"><span class="n"><span class="pre">ELOOP</span></span></span><a class="headerlink" href="#c.ELOOP" title="Link to this definition"></a><br /></dt>
+<dd><p>Too many levels of symbolic links. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EOPNOTSUPP">
+<span class="target" id="group__system__errno_1ga4b807895c74cea4d0302bf27725d4b9d"></span><span class="sig-name descname"><span class="n"><span class="pre">EOPNOTSUPP</span></span></span><a class="headerlink" href="#c.EOPNOTSUPP" title="Link to this definition"></a><br /></dt>
+<dd><p>Operation not supported on socket. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EPFNOSUPPORT">
+<span class="target" id="group__system__errno_1ga871b9fabb281dbc2d3b81cb79c163c20"></span><span class="sig-name descname"><span class="n"><span class="pre">EPFNOSUPPORT</span></span></span><a class="headerlink" href="#c.EPFNOSUPPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>Protocol family not supported. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ECONNRESET">
+<span class="target" id="group__system__errno_1gadd4258b08af02fbe4590fbaae7260037"></span><span class="sig-name descname"><span class="n"><span class="pre">ECONNRESET</span></span></span><a class="headerlink" href="#c.ECONNRESET" title="Link to this definition"></a><br /></dt>
+<dd><p>Connection reset by peer. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOBUFS">
+<span class="target" id="group__system__errno_1ga9e655f47bfd914a1174f281fc31cf63d"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOBUFS</span></span></span><a class="headerlink" href="#c.ENOBUFS" title="Link to this definition"></a><br /></dt>
+<dd><p>No buffer space available. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EAFNOSUPPORT">
+<span class="target" id="group__system__errno_1ga4c3a793b4d51cb7dd020af92e536fe21"></span><span class="sig-name descname"><span class="n"><span class="pre">EAFNOSUPPORT</span></span></span><a class="headerlink" href="#c.EAFNOSUPPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>Addr family not supported. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EPROTOTYPE">
+<span class="target" id="group__system__errno_1gae6014faa948366b8321d755204acf755"></span><span class="sig-name descname"><span class="n"><span class="pre">EPROTOTYPE</span></span></span><a class="headerlink" href="#c.EPROTOTYPE" title="Link to this definition"></a><br /></dt>
+<dd><p>Protocol wrong type for socket. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTSOCK">
+<span class="target" id="group__system__errno_1gae34fa7a550ac1c415daa2e114a1c0f38"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTSOCK</span></span></span><a class="headerlink" href="#c.ENOTSOCK" title="Link to this definition"></a><br /></dt>
+<dd><p>Socket operation on non-socket. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOPROTOOPT">
+<span class="target" id="group__system__errno_1gacd570f8ab92198653b4459773dc3bca3"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOPROTOOPT</span></span></span><a class="headerlink" href="#c.ENOPROTOOPT" title="Link to this definition"></a><br /></dt>
+<dd><p>Protocol not available. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ESHUTDOWN">
+<span class="target" id="group__system__errno_1ga2a55c5dd8b54ff5aace6c274c6726d68"></span><span class="sig-name descname"><span class="n"><span class="pre">ESHUTDOWN</span></span></span><a class="headerlink" href="#c.ESHUTDOWN" title="Link to this definition"></a><br /></dt>
+<dd><p>Can’t send after socket shutdown. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ECONNREFUSED">
+<span class="target" id="group__system__errno_1gaad88020b394ef1aa4af2f4ef9b4c8b39"></span><span class="sig-name descname"><span class="n"><span class="pre">ECONNREFUSED</span></span></span><a class="headerlink" href="#c.ECONNREFUSED" title="Link to this definition"></a><br /></dt>
+<dd><p>Connection refused. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EADDRINUSE">
+<span class="target" id="group__system__errno_1ga61676e39b42371c65c3b960a91887b03"></span><span class="sig-name descname"><span class="n"><span class="pre">EADDRINUSE</span></span></span><a class="headerlink" href="#c.EADDRINUSE" title="Link to this definition"></a><br /></dt>
+<dd><p>Address already in use. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ECONNABORTED">
+<span class="target" id="group__system__errno_1ga45342991e001e28bbf87916d92b7e09a"></span><span class="sig-name descname"><span class="n"><span class="pre">ECONNABORTED</span></span></span><a class="headerlink" href="#c.ECONNABORTED" title="Link to this definition"></a><br /></dt>
+<dd><p>Software caused connection abort. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENETUNREACH">
+<span class="target" id="group__system__errno_1ga3f91f1ad503432783c7a5d1481b45419"></span><span class="sig-name descname"><span class="n"><span class="pre">ENETUNREACH</span></span></span><a class="headerlink" href="#c.ENETUNREACH" title="Link to this definition"></a><br /></dt>
+<dd><p>Network is unreachable. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENETDOWN">
+<span class="target" id="group__system__errno_1gaac51995026fa19cdd0ad84a272304af0"></span><span class="sig-name descname"><span class="n"><span class="pre">ENETDOWN</span></span></span><a class="headerlink" href="#c.ENETDOWN" title="Link to this definition"></a><br /></dt>
+<dd><p>Network is down. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ETIMEDOUT">
+<span class="target" id="group__system__errno_1ga597718e59a8fc9c4d4ab63f5a34e28b1"></span><span class="sig-name descname"><span class="n"><span class="pre">ETIMEDOUT</span></span></span><a class="headerlink" href="#c.ETIMEDOUT" title="Link to this definition"></a><br /></dt>
+<dd><p>Connection timed out. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EHOSTDOWN">
+<span class="target" id="group__system__errno_1gaa92bcaf70544db6998f4c503026359c5"></span><span class="sig-name descname"><span class="n"><span class="pre">EHOSTDOWN</span></span></span><a class="headerlink" href="#c.EHOSTDOWN" title="Link to this definition"></a><br /></dt>
+<dd><p>Host is down. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EHOSTUNREACH">
+<span class="target" id="group__system__errno_1ga53e186028fc992c3341ccb0d4d239b24"></span><span class="sig-name descname"><span class="n"><span class="pre">EHOSTUNREACH</span></span></span><a class="headerlink" href="#c.EHOSTUNREACH" title="Link to this definition"></a><br /></dt>
+<dd><p>No route to host. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EINPROGRESS">
+<span class="target" id="group__system__errno_1ga6c045d5be06e715cc335784a7320714e"></span><span class="sig-name descname"><span class="n"><span class="pre">EINPROGRESS</span></span></span><a class="headerlink" href="#c.EINPROGRESS" title="Link to this definition"></a><br /></dt>
+<dd><p>Operation now in progress. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EALREADY">
+<span class="target" id="group__system__errno_1gaa4ccb54aa806de3e41a8515f06db85d4"></span><span class="sig-name descname"><span class="n"><span class="pre">EALREADY</span></span></span><a class="headerlink" href="#c.EALREADY" title="Link to this definition"></a><br /></dt>
+<dd><p>Operation already in progress. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EDESTADDRREQ">
+<span class="target" id="group__system__errno_1ga0e416d3478cf030e37e90c55d68ad97a"></span><span class="sig-name descname"><span class="n"><span class="pre">EDESTADDRREQ</span></span></span><a class="headerlink" href="#c.EDESTADDRREQ" title="Link to this definition"></a><br /></dt>
+<dd><p>Destination address required. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EMSGSIZE">
+<span class="target" id="group__system__errno_1gae37becfaa095a9df5c5c788bce5aa06f"></span><span class="sig-name descname"><span class="n"><span class="pre">EMSGSIZE</span></span></span><a class="headerlink" href="#c.EMSGSIZE" title="Link to this definition"></a><br /></dt>
+<dd><p>Message size. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EPROTONOSUPPORT">
+<span class="target" id="group__system__errno_1gad581c46fdd4dee9419f60eaff40415e7"></span><span class="sig-name descname"><span class="n"><span class="pre">EPROTONOSUPPORT</span></span></span><a class="headerlink" href="#c.EPROTONOSUPPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>Protocol not supported. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ESOCKTNOSUPPORT">
+<span class="target" id="group__system__errno_1ga891103a0628442461b41d4d85fb6d945"></span><span class="sig-name descname"><span class="n"><span class="pre">ESOCKTNOSUPPORT</span></span></span><a class="headerlink" href="#c.ESOCKTNOSUPPORT" title="Link to this definition"></a><br /></dt>
+<dd><p>Socket type not supported. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EADDRNOTAVAIL">
+<span class="target" id="group__system__errno_1ga556612e55358838192165684c971a44f"></span><span class="sig-name descname"><span class="n"><span class="pre">EADDRNOTAVAIL</span></span></span><a class="headerlink" href="#c.EADDRNOTAVAIL" title="Link to this definition"></a><br /></dt>
+<dd><p>Can’t assign requested address. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENETRESET">
+<span class="target" id="group__system__errno_1ga92750db73ff8e83591c977bbb3a5bea1"></span><span class="sig-name descname"><span class="n"><span class="pre">ENETRESET</span></span></span><a class="headerlink" href="#c.ENETRESET" title="Link to this definition"></a><br /></dt>
+<dd><p>Network dropped connection on reset. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EISCONN">
+<span class="target" id="group__system__errno_1ga164ca8549da7a385e2fe1cba823b9eaf"></span><span class="sig-name descname"><span class="n"><span class="pre">EISCONN</span></span></span><a class="headerlink" href="#c.EISCONN" title="Link to this definition"></a><br /></dt>
+<dd><p>Socket is already connected. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTCONN">
+<span class="target" id="group__system__errno_1gaf23e48762a0676f49d480db91cfd5e4b"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTCONN</span></span></span><a class="headerlink" href="#c.ENOTCONN" title="Link to this definition"></a><br /></dt>
+<dd><p>Socket is not connected. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ETOOMANYREFS">
+<span class="target" id="group__system__errno_1ga10426080250efba47f4aaf254036ff00"></span><span class="sig-name descname"><span class="n"><span class="pre">ETOOMANYREFS</span></span></span><a class="headerlink" href="#c.ETOOMANYREFS" title="Link to this definition"></a><br /></dt>
+<dd><p>Too many references: can’t splice. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ENOTSUP">
+<span class="target" id="group__system__errno_1ga91457bbf35f0f1085619a99423bb1f33"></span><span class="sig-name descname"><span class="n"><span class="pre">ENOTSUP</span></span></span><a class="headerlink" href="#c.ENOTSUP" title="Link to this definition"></a><br /></dt>
+<dd><p>Unsupported value. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EILSEQ">
+<span class="target" id="group__system__errno_1gac6c071293826a4e66a717bb38db7794d"></span><span class="sig-name descname"><span class="n"><span class="pre">EILSEQ</span></span></span><a class="headerlink" href="#c.EILSEQ" title="Link to this definition"></a><br /></dt>
+<dd><p>Illegal byte sequence. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EOVERFLOW">
+<span class="target" id="group__system__errno_1ga888552a5e3c78b5883904cf5d55244ab"></span><span class="sig-name descname"><span class="n"><span class="pre">EOVERFLOW</span></span></span><a class="headerlink" href="#c.EOVERFLOW" title="Link to this definition"></a><br /></dt>
+<dd><p>Value overflow. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ECANCELED">
+<span class="target" id="group__system__errno_1ga9532d840ef91fd8e1ecc5d7ca7cbf212"></span><span class="sig-name descname"><span class="n"><span class="pre">ECANCELED</span></span></span><a class="headerlink" href="#c.ECANCELED" title="Link to this definition"></a><br /></dt>
+<dd><p>Operation canceled. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.EWOULDBLOCK">
+<span class="target" id="group__system__errno_1ga4a3a0b3605fd3b2336455062ee8e25f0"></span><span class="sig-name descname"><span class="n"><span class="pre">EWOULDBLOCK</span></span></span><a class="headerlink" href="#c.EWOULDBLOCK" title="Link to this definition"></a><br /></dt>
+<dd><p>Operation would block. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

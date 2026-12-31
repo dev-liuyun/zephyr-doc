@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="使用 UpdateHub 执行固件空中升级（FOTA）。" name="description" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UpdateHub embedded Firmware Over-The-Air (FOTA) update &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/samples/subsys/mgmt/updatehub/README.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../../search.html" />
+    <link rel="next" title="Modbus 示例" href="../../modbus/modbus.html" />
+    <link rel="prev" title="开放式受监控设备协议（OSDP）" href="../osdp/README.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/samples/subsys/mgmt/updatehub/README.html">
+  
+  <link rel="stylesheet" href="../../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html">
+            
+              <img src="../../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/samples/subsys/mgmt/updatehub/README"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">示例与演示</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../sample_definition_and_criteria.html">示例的定义与要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../classic.html">经典示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../basic/basic.html">基础示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../userspace/index.html">用户空间示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sysbuild/sysbuild.html">Sysbuild 示例</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../subsys.html">各类子系统示例</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../bindesc/bindesc.html">二进制描述符示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../canbus/canbus.html">控制器局域网（CAN）总线示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../console/console.html">控制台示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../dap/README.html">DAP 示例应用程序</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../debug/index.html">调试示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../display/display.html">显示示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../edac/README.html">EDAC shell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../fs/fs.html">文件系统示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../input/input.html">输入示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../ipc/ipc.html">IPC 示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../llext/llext.html">可链接、可加载扩展示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../logging/logging.html">日志示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../lorawan/lorawan.html">LoRaWAN 示例</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../mgmt.html">管理示例</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../hawkbit/README.html">Eclipse hawkBit Direct Device Integration API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../mcumgr/smp_svr/README.html">SMP server</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../osdp/README.html">开放式受监控设备协议（OSDP）</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">UpdateHub embedded Firmware Over-The-Air (FOTA) update</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../modbus/modbus.html">Modbus 示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../nvs/README.html">Non-Volatile Storage (NVS)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../portability/portability.html">可移植性示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sensing/sensing.html">感知子系统示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../settings/README.html">Settings API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../shell/shell.html">Shell 命令行系统示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../sip_svc/README.html">SiP SVC 示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../smf/smf.html">状态机框架示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../task_wdt/README.html">Task watchdog</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../testsuite/testsuite.html">测试套件示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tracing/README.html">Tracing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usb/usb.html">USB 设备支持示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../usb_c/usbc.html">USB-C 设备支持示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../video/video.html">视频示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../zbus/zbus.html">zbus 示例</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../net/net.html">网络示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../bluetooth/bluetooth.html">Bluetooth 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../sensor/sensor.html">传感器示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../arch/index.html">架构相关示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../boards/boards.html">开发板专用示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../drivers/drivers.html">驱动示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../application_development/application_development.html">应用程序开发示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../shields/shields.html">Shield 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cpp/cpp.html">C++ 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../posix/posix.html">POSIX API 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../kernel/index.html">内核与调度器示例集</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tfm_integration/tfm_integration.html">TF-M 集成示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../modules/index.html">外部模块示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../compression/compression.html">压缩示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../fuel_gauge/fuel_gauge.html">电池电量计示例</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../../index.html">示例与演示</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../subsys.html">各类子系统示例</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../mgmt.html">管理示例</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>UpdateHub embedded Firmware Over-The-Air (FOTA) update</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/samples/subsys/mgmt/updatehub/README.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/samples/subsys/mgmt/updatehub/README.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20samples/subsys/mgmt/updatehub/README&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60samples/subsys/mgmt/updatehub/README%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="updatehub-fota">
+<h1>UpdateHub embedded Firmware Over-The-Air (FOTA) update<a class="headerlink" href="#updatehub-fota" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>UpdateHub 是一款企业级解决方案，可轻松远程更新所有嵌入式设备。它以最高的安全性和效率处理固件空中升级（FOTA）推送的各个环节，让你能够专注于提升产品价值。更多信息请参阅 <a class="reference external" href="https://docs.updatehub.io/">docs.updatehub.io</a>。</p>
+<p>本示例演示如何在轮询和手动更新两种模式下使用 UpdateHub。</p>
+<p>轮询模式按预设周期自动运行，查询服务器是否有可用更新并自动安装，无需用户干预。</p>
+<p>在手动模式下，用户需要主动向服务器查询更新。如果有可用更新，用户还需决定是立即更新还是稍后更新。</p>
+<p>示例源代码位于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/samples/subsys/mgmt/updatehub/src/main.c">samples/subsys/mgmt/updatehub/src/main.c</a>。</p>
+</section>
+<section id="caveats">
+<h2>注意事项<a class="headerlink" href="#caveats" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">UpdateHub</span></code> 的 Zephyr 移植版最初是为使用以太网连接的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nxp/frdm_k64f/doc/index.html#frdm-k64f"><span class="xref std std-ref">Freedom-K64F</span></a> 开发套件设计的。该应用程序应当也能在支持相同连接方式的其他平台上构建和运行。</p></li>
+<li><p>本示例提供了用于启用 Wi-Fi、802.15.4 或 OpenThread 等其他技术的 Overlay 文件。这些技术依赖硬件资源，相应的 Overlay 以通用性为设计目标，未做充分优化。</p></li>
+<li><p>请注意，某些无线技术可能需要网关或某种边界路由器。具体配置方法超出了本文档的范围。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UpdateHub</span></code> 需要 MCUboot 引导加载程序（Bootloader）才能正常工作。选择测试平台前，请确保 SoC 和开发板均支持 MCUboot。UpdateHub 目前使用两个镜像槽进行升级。有关设备固件升级子系统和 MCUboot 的更多信息，请参阅 <a class="reference internal" href="../../../../services/device_mgmt/dfu.html#mcuboot"><span class="std std-ref">MCUboot</span></a>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UpdateHub</span></code> 在 Zephyr 中以服务形式运行。它高度依赖 Zephyr 的各个子系统，并使用基于 UDP 的 CoAP。</p></li>
+</ul>
+</section>
+<section id="building-and-running">
+<h2>构建与运行<a class="headerlink" href="#building-and-running" title="Link to this heading"></a></h2>
+<p>以下步骤介绍如何在 Zephyr 中构建和运行 <code class="docutils literal notranslate"><span class="pre">UpdateHub</span></code> 示例。打开终端 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">1</span></code> 并进入 Zephyr 项目目录，以便在同一目录下完成所有构建和运行操作。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ls</span>
+<span class="go">bootloader  modules  tools  zephyr</span>
+</pre></div>
+</div>
+<section id="step-1-build-flash-mcuboot">
+<h3>步骤 1：构建并烧录 MCUboot<a class="headerlink" href="#step-1-build-flash-mcuboot" title="Link to this heading"></a></h3>
+<p>可按照 <a class="reference internal" href="../../../../services/device_mgmt/dfu.html#mcuboot"><span class="std std-ref">MCUboot</span></a> 文档页面中的说明构建 MCUboot。在 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">1</span></code> 中使用 West 烧录生成的镜像文件。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># From the root of the zephyr repository</span>
+west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>frdm_k64f<span class="w"> </span>-d<span class="w"> </span>build/mcuboot-frdm_k64f<span class="w"> </span>bootloader/mcuboot/boot/zephyr
+west<span class="w"> </span>flash<span class="w"> </span>-d<span class="w"> </span>build/mcuboot-frdm_k64f
+</pre></div>
+</div>
+</section>
+<section id="step-2-start-the-updatehub-server">
+<h3>步骤 2：启动 UpdateHub 服务器<a class="headerlink" href="#step-2-start-the-updatehub-server" title="Link to this heading"></a></h3>
+<section id="step-2-1-updatehub-ce-community-edition">
+<h4>步骤 2.1：UpdateHub-CE（社区版）<a class="headerlink" href="#step-2-1-updatehub-ce-community-edition" title="Link to this heading"></a></h4>
+<p>Zephyr 示例应用程序默认配置为使用 UpdateHub-CE 服务器。使用此版本时，需要自行运行服务器。UpdateHub-CE 以 Docker 容器的形式分发，可部署在本地网络中，也可部署在 Digital Ocean、Vultr 等服务提供商的平台上。要开始使用 UpdateHub-CE，只需在另一个终端 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">2</span></code> 中使用以下参数执行 docker 命令。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">docker run -it -p 8080:8080 -p 5683:5683/udp --rm</span>
+<span class="go">  updatehub/updatehub-ce:latest</span>
+</pre></div>
+</div>
+</section>
+<section id="step-2-2-updatehub-cloud">
+<h4>步骤 2.2：UpdateHub Cloud<a class="headerlink" href="#step-2-2-updatehub-cloud" title="Link to this heading"></a></h4>
+<p>UpdateHub Cloud 是一款企业级解决方案，提供的功能与 UpdateHub-CE 基本相同，主要区别在于支持 DTLS。有关如何使用 UpdateHub Cloud 的详细信息，请参阅 <a class="reference external" href="https://updatehub.io">updatehub.io</a> 上的文档。UpdateHub Cloud 允许选择是否使用 CoAPS/DTLS。要使用 CoAPS/DTLS，只需在构建示例时添加 <code class="docutils literal notranslate"><span class="pre">overlay-dtls.conf</span></code>。可以使用随附的证书测试本示例，也可以自行创建证书。以下步骤介绍如何在 Linux 主机的终端 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">2</span></code> 中使用 openssl 创建新证书。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">openssl genrsa -out privkey.pem 512</span>
+<span class="go">openssl req -new -x509 -key privkey.pem -out servercert.pem</span>
+</pre></div>
+</div>
+<p>必须通过 <code class="docutils literal notranslate"><span class="pre">certificates.h</span></code> 文件将 <code class="docutils literal notranslate"><span class="pre">servercert</span></code> 和 <code class="docutils literal notranslate"><span class="pre">privkey</span></code> 文件嵌入应用程序。可按以下步骤生成所需的 <code class="docutils literal notranslate"><span class="pre">der</span></code> 文件：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">openssl x509 -in servercert.pem -outform DER -out servercert.der</span>
+<span class="go">openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -in privkey.pem</span>
+<span class="go">  -out privkey.der</span>
+</pre></div>
+</div>
+<p>应将 <code class="docutils literal notranslate"><span class="pre">der</span></code> 文件放在示例源码的 certificates 目录中。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>使用 UpdateHub Cloud 服务器时，需要修改自己的 <code class="docutils literal notranslate"><span class="pre">overlay-prj.conf</span></code> 文件，将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UPDATEHUB_CE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UPDATEHUB_CE</span></code></a> 选项设为 <code class="docutils literal notranslate"><span class="pre">n</span></code>。</p>
+</div>
+</section>
+</section>
+<section id="step-3-configure-updatehub-sample">
+<h3>步骤 3：配置 UpdateHub 示例<a class="headerlink" href="#step-3-configure-updatehub-sample" title="Link to this heading"></a></h3>
+<p>UpdateHub 提供了多个 Kconfig 选项，需要配置这些选项才能使其正常工作或调整通信参数。</p>
+<p>设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UPDATEHUB_CE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UPDATEHUB_CE</span></code></a> 以选择 UpdateHub 版本。设为 <code class="docutils literal notranslate"><span class="pre">y</span></code> 时选择 UpdateHub-CE，设为 <code class="docutils literal notranslate"><span class="pre">n</span></code> 时选择 UpdateHub Cloud。</p>
+<p>将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UPDATEHUB_SERVER"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UPDATEHUB_SERVER</span></code></a> 设为运行 UpdateHub-CE 服务器的本地主机的 IP 地址。如果使用服务提供商的平台，也可以填写 DNS 名称。此选项仅在使用 UpdateHub-CE 时有效。</p>
+<p>根据需要设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UPDATEHUB_POLL_INTERVAL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UPDATEHUB_POLL_INTERVAL</span></code></a> 指定的轮询周期，取值范围为 0 至 43200 分钟（30 天）。默认值为 1440 分钟（24 小时）。</p>
+<p>将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UPDATEHUB_PRODUCT_UID"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UPDATEHUB_PRODUCT_UID</span></code></a> 设为你的产品 ID。使用 UpdateHub-CE 时，可在 <code class="docutils literal notranslate"><span class="pre">overlay-prj.conf.example</span></code> 文件中找到有效值。</p>
+</section>
+<section id="step-4-build-updatehub-app">
+<h3>步骤 4：构建 UpdateHub 应用程序<a class="headerlink" href="#step-4-build-updatehub-app" title="Link to this heading"></a></h3>
+<p>要正确构建 UpdateHub，必须正确使用 Overlay 文件。有关 Overlay 文件的更多信息，请参阅 <a class="reference internal" href="../../../../develop/application/index.html#important-build-vars"><span class="std std-ref">重要的构建系统变量</span></a>。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>目前，实验性功能的支持超出了本文档的范围。不过，其配置和使用方法与实验性网络接口所示的入门方法类似。</p>
+</div>
+<section id="step-4-1-build-for-ethernet">
+<h4>步骤 4.1：构建以太网版本<a class="headerlink" href="#step-4-1-build-for-ethernet" title="Link to this heading"></a></h4>
+<p>使用以太网仅需基础配置。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span><span class="o">[</span><span class="w"> </span>frdm_k64f<span class="w"> </span><span class="p">|</span><span class="w"> </span>nucleo_f767zi<span class="w"> </span><span class="o">]</span><span class="w"> </span>-d<span class="w"> </span>build/app<span class="w"> </span>zephyr/samples/subsys/mgmt/updatehub<span class="w"> </span>--<span class="w"> </span>-DEXTRA_CONF_FILE<span class="o">=</span>overlay-prj.conf
+</pre></div>
+</div>
+</section>
+<section id="step-4-2-build-for-wifi">
+<h4>步骤 4.2：构建 Wi-Fi 版本<a class="headerlink" href="#step-4-2-build-for-wifi" title="Link to this heading"></a></h4>
+<p>使用 Wi-Fi 时，需要添加 <code class="docutils literal notranslate"><span class="pre">overlay-wifi.conf</span></code>。本示例使用 Shield 提供 Wi-Fi 连接，例如可通过 Arduino 排针连接 Shield。详情请参阅 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/shields/esp_8266/doc/index.html#module-esp-8266"><span class="xref std std-ref">module_esp_8266</span></a>。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span><span class="o">[</span><span class="w"> </span>frdm_k64f<span class="w"> </span><span class="p">|</span><span class="w"> </span>nrf52840dk/nrf52840<span class="w"> </span><span class="p">|</span><span class="w"> </span>nucleo_f767zi<span class="w"> </span><span class="o">]</span><span class="w"> </span>--shield<span class="w"> </span>esp_8266_arduino<span class="w"> </span>-d<span class="w"> </span>build/app<span class="w"> </span>zephyr/samples/subsys/mgmt/updatehub<span class="w"> </span>--<span class="w"> </span>-DEXTRA_CONF_FILE<span class="o">=</span><span class="s2">"overlay-wifi.conf;overlay-prj.conf"</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>不支持 disco_l475_iot1 开发板。es-WIFI 驱动目前不支持 UDP。</p>
+</div>
+</section>
+<section id="step-4-3-build-for-ieee-802-15-4-experimental">
+<h4>步骤 4.3：构建 IEEE 802.15.4 版本 [实验性]<a class="headerlink" href="#step-4-3-build-for-ieee-802-15-4-experimental" title="Link to this heading"></a></h4>
+<p>使用 IEEE 802.15.4 时，需要添加 <code class="docutils literal notranslate"><span class="pre">overlay-802154.conf</span></code>。这需要两个节点，一个作为主机，另一个作为被测设备。验证时需要使用完整支持 6LoWPAN 的 Linux 4.9 或更高版本内核。建议先尝试复现 Zephyr 的 <a class="reference internal" href="../../../net/wpanusb/README.html#wpan-usb" title="实现一个通过 USB 提供 IEEE 802.15.4 无线收发器访问功能的设备。">802.15.4 USB</a> 示例。由于该功能仍处于实验阶段，目前暂不提供支持。网关已分别使用 Linux 原生驱动与 <code class="docutils literal notranslate"><span class="pre">atusb</span></code> 的组合以及 <code class="docutils literal notranslate"><span class="pre">wpanusb</span></code> 示例进行测试。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>nrf52840dk/nrf52840<span class="w"> </span>-d<span class="w"> </span>build/app<span class="w"> </span>zephyr/samples/subsys/mgmt/updatehub<span class="w"> </span>--<span class="w"> </span>-DEXTRA_CONF_FILE<span class="o">=</span><span class="s2">"overlay-802154.conf;overlay-prj.conf"</span>
+</pre></div>
+</div>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span><span class="o">[</span><span class="w"> </span>frdm_k64f<span class="w"> </span><span class="p">|</span><span class="w"> </span>nucleo_f767zi<span class="w"> </span><span class="o">]</span><span class="w"> </span>--shield<span class="w"> </span>atmel_rf2xx_arduino<span class="w"> </span>-d<span class="w"> </span>build/app<span class="w"> </span>zephyr/samples/subsys/mgmt/updatehub<span class="w"> </span>--<span class="w"> </span>-DEXTRA_CONF_FILE<span class="o">=</span><span class="s2">"overlay-802154.conf;overlay-prj.conf"</span>
+</pre></div>
+</div>
+</section>
+<section id="step-4-4-build-for-openthread-network-experimental">
+<h4>步骤 4.4：为 OpenThread 网络构建应用程序 [实验性]<a class="headerlink" href="#step-4-4-build-for-openthread-network-experimental" title="Link to this heading"></a></h4>
+<p>OpenThread 需要使用 <code class="docutils literal notranslate"><span class="pre">overlay-ot.conf</span></code>。需要两个节点，一个作为主机端 NCP，另一个作为被测设备。验证需要 4.9 或更高版本的 Linux 内核，可选配 NAT-64 支持。首先尝试复现 <a class="reference external" href="https://openthread.io/guides/border-router">OpenThread Router</a>。由于该功能仍处于实验阶段，目前暂不提供相关支持。网关已使用两块在 NCP 模式下运行 OpenThread 1.1.1 的开发板进行测试。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>build<span class="w"> </span>-b<span class="w"> </span>nrf52840dk/nrf52840<span class="w"> </span>-d<span class="w"> </span>build/app<span class="w"> </span>zephyr/samples/subsys/mgmt/updatehub<span class="w"> </span>--<span class="w"> </span>-DEXTRA_CONF_FILE<span class="o">=</span><span class="s2">"overlay-ot.conf;overlay-prj.conf"</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="step-5-sign-the-app-image">
+<h3>步骤 5：为应用程序镜像签名<a class="headerlink" href="#step-5-sign-the-app-image" title="Link to this heading"></a></h3>
+<p>应用程序镜像即将在开发板上运行的应用程序。该应用程序将连接到 UpdateHub 服务器并检查是否有新镜像。加载到开发板上的镜像版本为 1.0.0。务必确认 SoC 工具使用的文件格式。通常，Zephyr 可以生成二进制格式（<code class="docutils literal notranslate"><span class="pre">.bin</span></code>）或 Intel HEX 格式（<code class="docutils literal notranslate"><span class="pre">.hex</span></code>）的镜像。</p>
+<p>Zephyr 提供了 <code class="docutils literal notranslate"><span class="pre">west</span></code> 工具来简化签名流程。只需使用适当的参数值调用 west 即可：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">west sign -t imgtool -d build/app -- --version 1.0.0 --pad</span>
+<span class="go">  --key bootloader/mcuboot/root-rsa-2048.pem</span>
+
+<span class="go">=== image configuration:</span>
+<span class="go">partition offset: 131072 (0x20000)</span>
+<span class="go">partition size: 393216 (0x60000)</span>
+<span class="go">rom start offset: 512 (0x200)</span>
+<span class="go">=== signing binaries</span>
+<span class="go">unsigned bin: &lt;zephyrdir&gt;/build/app/zephyr/zephyr.bin</span>
+<span class="go">signed bin:   &lt;zephyrdir&gt;/build/app/zephyr/zephyr.signed.bin</span>
+</pre></div>
+</div>
+</section>
+<section id="step-6-flash-the-app-image">
+<h3>步骤 6：烧录应用程序镜像<a class="headerlink" href="#step-6-flash-the-app-image" title="Link to this heading"></a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">west flash -d build/app --bin-file build/app/zephyr/zephyr.signed.bin</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>烧录 <code class="docutils literal notranslate"><span class="pre">hex</span></code> 文件时，命令可改为：<code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">-d</span> <span class="pre">build/app</span> <span class="pre">--hex-file</span> <span class="pre">build/app/zephyr/zephyr.signed.hex</span></code></p>
+</div>
+<p>此时，可以使用第三个终端 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">3</span></code> 检查镜像是否正在运行。打开 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">3</span></code> 并按下开发板上的复位按钮：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">minicom -D /dev/ttyACM0</span>
+</pre></div>
+</div>
+</section>
+<section id="step-7-signing-the-binary-test-image">
+<h3>步骤 7：为二进制测试镜像签名<a class="headerlink" href="#step-7-signing-the-binary-test-image" title="Link to this heading"></a></h3>
+<p>为测试镜像签名需要使用不同的参数。请仔细核对，确保生成正确的签名镜像。本教程将创建版本为 2.0.0 的测试镜像：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">west sign --no-hex --bin -B build/zephyr-2.0.0.bin -t imgtool -d build/app --</span>
+<span class="go">  --version 2.0.0 --key bootloader/mcuboot/root-rsa-2048.pem</span>
+
+<span class="go">=== image configuration:</span>
+<span class="go">partition offset: 131072 (0x20000)</span>
+<span class="go">partition size: 393216 (0x60000)</span>
+<span class="go">rom start offset: 512 (0x200)</span>
+<span class="go">=== signing binaries</span>
+<span class="go">unsigned bin: &lt;zephyrdir&gt;/build/app/zephyr/zephyr.bin</span>
+<span class="go">signed bin:   build/zephyr-2.0.0.bin</span>
+</pre></div>
+</div>
+</section>
+<section id="step-8-create-a-package-with-updatehub-utilities-uhu">
+<h3>步骤 8：使用 UpdateHub Utilities（uhu）创建更新包<a class="headerlink" href="#step-8-create-a-package-with-updatehub-utilities-uhu" title="Link to this heading"></a></h3>
+<p>首先，使用以下命令在系统上安装 UpdateHub Utilities（<code class="docutils literal notranslate"><span class="pre">uhu</span></code>）：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pip3 install --user uhu</span>
+</pre></div>
+</div>
+<p>安装 uhu 后，需要设置 <code class="docutils literal notranslate"><span class="pre">product-uid</span></code>。对于 UpdateHub-CE，可以在 <code class="docutils literal notranslate"><span class="pre">overlay-prj.conf.example</span></code> 文件中找到该值。对于 UpdateHub Cloud，需要从 Web 界面复制该值。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">uhu product use "e4d37cfe6ec48a2d069cc0bbb8b078677e9a0d8df3a027c4d8ea131130c4265f"</span>
+</pre></div>
+</div>
+<p>然后，添加更新包并指定其模式（<code class="docutils literal notranslate"><span class="pre">zephyr</span></code>）：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">uhu package add build/zephyr-2.0.0.bin -m zephyr</span>
+</pre></div>
+</div>
+<p>接着，指定该镜像的版本号 <code class="docutils literal notranslate"><span class="pre">version</span></code>：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">uhu package version 2.0.0</span>
+</pre></div>
+</div>
+<p>最后，运行以下命令构建更新包：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">uhu package archive --output build/zephyr-2.0.0.pkg</span>
+</pre></div>
+</div>
+<p>后续步骤仅适用于 UpdateHub-CE。如果使用 UpdateHub Cloud，请参阅 <a class="reference external" href="https://docs.updatehub.io/">docs.updatehub.io</a> 中的相应操作流程。</p>
+</section>
+<section id="step-9-add-the-package-to-server">
+<h3>步骤 9：将更新包添加到服务器<a class="headerlink" href="#step-9-add-the-package-to-server" title="Link to this heading"></a></h3>
+<p>现在，将更新包添加到 UpdateHub 服务器。在浏览器中打开服务器地址 <code class="docutils literal notranslate"><span class="pre">&lt;your-ip-address&gt;:8080</span></code>，使用默认用户名和密码登录服务器，两者均为 <code class="docutils literal notranslate"><span class="pre">admin</span></code>。登录后，点击更新包菜单，再点击 <code class="docutils literal notranslate"><span class="pre">UPLOAD</span> <span class="pre">PACKAGE</span></code>，然后选择在步骤 8 中构建的更新包。</p>
+</section>
+<section id="step-10-register-device-on-server">
+<h3>步骤 10：在服务器上注册设备<a class="headerlink" href="#step-10-register-device-on-server" title="Link to this heading"></a></h3>
+<p>如果选择了 <code class="docutils literal notranslate"><span class="pre">Manual</span></code>，请使用调试开发板的终端会话 <code class="docutils literal notranslate"><span class="pre">terminal</span> <span class="pre">3</span></code> 在 UpdateHub 服务器上注册设备。输入以下命令：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">updatehub run</span>
+</pre></div>
+</div>
+<p>如果一切正常，屏幕上将显示 <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">update</span> <span class="pre">available</span></code>。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">Polling</span></code> 模式下，系统将在 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UPDATEHUB_POLL_INTERVAL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UPDATEHUB_POLL_INTERVAL</span></code></a> 分钟后自动注册设备。可以使用 <code class="docutils literal notranslate"><span class="pre">updatehub</span> <span class="pre">run</span></code> 加快注册进程。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>消息 <code class="docutils literal notranslate"><span class="pre">Could</span> <span class="pre">not</span> <span class="pre">receive</span> <span class="pre">data</span></code> 表示应用程序因某种原因无法访问 UpdateHub 服务器。最常见的原因包括服务器停机、缺少网络路由以及忘记修改 <code class="docutils literal notranslate"><span class="pre">overlay-prj.conf</span></code> 文件的内容。</p>
+</div>
+</section>
+<section id="step-11-create-a-rollout">
+<h3>步骤 11：创建更新发布任务<a class="headerlink" href="#step-11-create-a-rollout" title="Link to this heading"></a></h3>
+<p>在浏览器中打开的 UpdateHub-CE 页面上，点击 <code class="docutils literal notranslate"><span class="pre">menu</span> <span class="pre">Rollout</span></code>，然后点击 <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">ROLLOUT</span></code>。选择在步骤 9 中添加的更新包版本。至此，更新已发布，服务器可以接受更新请求。</p>
+</section>
+<section id="step-12-run-the-update">
+<h3>步骤 12：执行更新<a class="headerlink" href="#step-12-run-the-update" title="Link to this heading"></a></h3>
+<p>返回用于调试开发板的终端会话，输入以下命令：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">updatehub run</span>
+</pre></div>
+</div>
+<p>然后等待。开发板将探测服务器，检查是否有可用更新，然后下载刚刚创建的更新包。如果一切顺利，终端将显示消息 <code class="docutils literal notranslate"><span class="pre">Image</span> <span class="pre">flashed</span> <span class="pre">successfully,</span> <span class="pre">you</span> <span class="pre">can</span> <span class="pre">reboot</span> <span class="pre">now</span></code>。如果使用 <code class="docutils literal notranslate"><span class="pre">Polling</span></code> 模式，开发板将自动重启，可以跳过步骤 13。</p>
+</section>
+<section id="step-13-reboot-the-system">
+<h3>步骤 13：重启系统<a class="headerlink" href="#step-13-reboot-the-system" title="Link to this heading"></a></h3>
+<p>在用于调试开发板的终端中，输入以下命令：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">kernel reboot cold</span>
+</pre></div>
+</div>
+<p>开发板将重启并使用新镜像启动。重启后，开发板将再次自动向服务器发送 ping 请求，终端将显示消息 <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">update</span> <span class="pre">available</span></code>。可以使用以下命令查看新版本：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">uart:~$ </span>updatehub<span class="w"> </span>info
+<span class="go">Unique device id: acbdef0123456789</span>
+<span class="go">Firmware Version: 2.0.0</span>
+<span class="go">Product uid: e4d37cfe6ec48a2d069cc0bbb8b078677e9a0d8df3a027c4d8ea131130c4265f</span>
+<span class="go">UpdateHub Server: &lt;server ip/dns&gt;</span>
+<span class="gp">uart:~$</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="hardware">
+<h2>硬件<a class="headerlink" href="#hardware" title="Link to this heading"></a></h2>
+<p>UpdateHub 团队使用过以下硬件。</p>
+<table class="docutils align-default" style="width: 800px">
+<colgroup>
+<col style="width: 5.0%" />
+<col style="width: 45.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>ID</p></th>
+<th class="head"><p>网络接口</p></th>
+<th class="head"><p>Shield / 设备</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>以太网</p></td>
+<td><p>原生</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>WIFI</p></td>
+<td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/shields/esp_8266/doc/index.html#module-esp-8266"><span class="xref std std-ref">ESP-8266</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>调制解调器（PPP）</p></td>
+<td><p>SIMCOM 808</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>IEEE 802.15.4（6loWPAN）</p></td>
+<td><p>原生、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/shields/atmel_rf2xx/doc/index.html#atmel-at86rf2xx-transceivers"><span class="xref std std-ref">RF2XX</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>OpenThread 网络</p></td>
+<td><p>原生</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default" style="width: 800px">
+<colgroup>
+<col style="width: 50.0%" />
+<col style="width: 50.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>开发板</p></th>
+<th class="head"><p>网络接口</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nxp/frdm_k64f/doc/index.html#frdm-k64f"><span class="xref std std-ref">frdm_k64f</span></a></p></td>
+<td><p>1, 2, 3, 4</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nordic/nrf52840dk/doc/index.html#nrf52840dk-nrf52840"><span class="xref std std-ref">nrf52840dk_nrf52840</span></a></p></td>
+<td><p>2, 3, 4, 5, 6</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/st/nucleo_f767zi/doc/index.html#nucleo-f767zi-board"><span class="xref std std-ref">nucleo_f767zi_board</span></a></p></td>
+<td><p>1, 2, 3, 4</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<script type="application/ld+json">
+                {"@context": "http://schema.org", "@type": "SoftwareSourceCode", "name": "UpdateHub embedded Firmware Over-The-Air (FOTA) update", "description": "\u4f7f\u7528 UpdateHub \u6267\u884c\u56fa\u4ef6\u7a7a\u4e2d\u5347\u7ea7\uff08FOTA\uff09\u3002", "codeSampleType": "full", "codeRepository": "https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0//samples/subsys/mgmt/updatehub/README.rst"}
+                </script>
+
+           </div>
+          </div>
+
+  
+  <script src="../../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

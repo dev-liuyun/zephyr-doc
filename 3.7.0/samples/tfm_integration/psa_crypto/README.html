@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TF-M PSA 密码服务 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/samples/tfm_integration/psa_crypto/README.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="PSA 受保护存储" href="../psa_protected_storage/README.html" />
+    <link rel="prev" title="TF-M 集成示例" href="../tfm_integration.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/samples/tfm_integration/psa_crypto/README.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/samples/tfm_integration/psa_crypto/README"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">示例与演示</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../sample_definition_and_criteria.html">示例的定义与要求</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../classic.html">经典示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../basic/basic.html">基础示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../userspace/index.html">用户空间示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sysbuild/sysbuild.html">Sysbuild 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../subsys/subsys.html">各类子系统示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../net/net.html">网络示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../bluetooth/bluetooth.html">Bluetooth 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sensor/sensor.html">传感器示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../arch/index.html">架构相关示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../boards/boards.html">开发板专用示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/drivers.html">驱动示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../application_development/application_development.html">应用程序开发示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shields/shields.html">Shield 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cpp/cpp.html">C++ 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../posix/posix.html">POSIX API 示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../kernel/index.html">内核与调度器示例集</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../tfm_integration.html">TF-M 集成示例</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">TF-M PSA 密码服务</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#key-files">关键文件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#building-and-running">构建与运行</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../psa_protected_storage/README.html">PSA 受保护存储</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tfm_ipc/README.html">TF-M IPC</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tfm_psa_test/README.html">TF-M 平台安全架构测试示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tfm_regression_test/README.html">TF-M 回归测试示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tfm_secure_partition/README.html">TF-M 安全分区示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tfm_integration.html#overview">概述</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../tfm_integration.html#what-is-trusted-firmware-m-tf-m">什么是 Trusted Firmware-M（TF-M）？</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../modules/index.html">外部模块示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../compression/compression.html">压缩示例</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../fuel_gauge/fuel_gauge.html">电池电量计示例</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">示例与演示</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../tfm_integration.html">TF-M 集成示例</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>TF-M PSA 密码服务</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/samples/tfm_integration/psa_crypto/README.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/samples/tfm_integration/psa_crypto/README.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20samples/tfm_integration/psa_crypto/README&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60samples/tfm_integration/psa_crypto/README%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="tf-m-psa-crypto">
+<span id="tfm-psa-crypto"></span><h1>TF-M PSA 密码服务<a class="headerlink" href="#tf-m-psa-crypto" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>此 TF-M 集成示例演示了如何在 Zephyr 中使用 PSA 加密 API 执行密码学运算并生成设备证书签名请求。此外，此示例还演示了 <a class="reference external" href="https://www.psacertified.org/security-certification/psa-certified-level-1/">PSA Certified Level 1</a> 产品对 RTOS 供应商的要求所涵盖的部分 TF-M 功能，例如安全存储配置数据、通过初始证明验证设备身份。</p>
+<p>安全处理环境使用 Trusted Firmware（TF-M）的平台安全架构（PSA）API，Zephyr 则在非安全处理环境中运行。</p>
+<p>此示例采用 <strong>IPC 模式</strong> 进行通信，通过引入 IPC 机制来处理对 TF-M 安全 API 的调用及其响应。</p>
+<p>此示例可作为单线程或多线程应用程序运行，并将测试信息打印到控制台。</p>
+</section>
+<section id="key-files">
+<h2>关键文件<a class="headerlink" href="#key-files" title="Link to this heading"></a></h2>
+<section id="psa-crypto-c">
+<h3><code class="docutils literal notranslate"><span class="pre">psa_crypto.c</span></code><a class="headerlink" href="#psa-crypto-c" title="Link to this heading"></a></h3>
+<p>演示哈希计算、签名和验签流程：</p>
+<ul class="simple">
+<li><p>生成或导入持久化密钥：secp256r1（用途：ecdsa-with-SHA256）</p></li>
+<li><p>显示根据上述私钥数据生成的公钥</p></li>
+<li><p>计算有效载荷的 SHA256 哈希值</p></li>
+<li><p>使用持久化密钥对哈希值进行签名</p></li>
+<li><p>使用公钥验证签名</p></li>
+<li><p>销毁密钥</p></li>
+</ul>
+<p>还演示了设备证书签名请求（CSR）的生成流程：</p>
+<ul class="simple">
+<li><p>生成或导入持久化密钥：secp256r1（用途：ecdsa-with-SHA256）</p></li>
+<li><p>设置设备 CSR 中的主体名称</p></li>
+<li><p>生成 PEM 格式的设备 CSR</p></li>
+<li><p>将设备 CSR 编码为 JSON 格式</p></li>
+</ul>
+<p>持久密钥的导入或生成方式由配置选项 <code class="docutils literal notranslate"><span class="pre">PSA_IMPORT_KEY</span></code> 决定。启用 <code class="docutils literal notranslate"><span class="pre">PSA_IMPORT_KEY</span></code> 后，如果设置了 <code class="docutils literal notranslate"><span class="pre">PRIVATE_KEY_STATIC</span></code>，则可使用静态密钥数据。如果设置了 <code class="docutils literal notranslate"><span class="pre">PRIVATE_KEY_RANDOM</span></code>，则使用 <code class="docutils literal notranslate"><span class="pre">psa_generate_random</span></code> 生成密钥数据。</p>
+</section>
+<section id="psa-attestation-c">
+<h3><code class="docutils literal notranslate"><span class="pre">psa_attestation.c</span></code><a class="headerlink" href="#psa-attestation-c" title="Link to this heading"></a></h3>
+<p>演示如何从 TF-M 安全处理环境（SPE）请求初始证明令牌（IAT）。</p>
+</section>
+</section>
+<section id="building-and-running">
+<h2>构建与运行<a class="headerlink" href="#building-and-running" title="Link to this heading"></a></h2>
+<p>本项目将启动状态和相关信息输出到控制台。可针对 ARM Cortex-M33 目标开发板或 QEMU 构建并运行本项目。</p>
+<p>本示例只能在 Linux 或 macOS 开发系统上构建（不支持 Windows），并已在以下环境中通过测试：</p>
+<ul class="simple">
+<li><p>macOS Mojave，使用 QEMU 4.2.0 和 gcc-arm-none-eabi-7-2018-q2-update</p></li>
+<li><p>macOS Mojave，使用 gcc-arm-none-eabi-7-2018-q2-update</p></li>
+<li><p>Ubuntu 18.04，使用 Zephyr SDK 0.11.2</p></li>
+</ul>
+<section id="tf-m-bl2-logs">
+<h3>TF-M BL2 日志<a class="headerlink" href="#tf-m-bl2-logs" title="Link to this heading"></a></h3>
+<p>将以下内容添加到 <code class="docutils literal notranslate"><span class="pre">prj.conf</span></code> 中，以查看 TF-M BL2 的日志：</p>
+<div class="highlight-cfg notranslate"><div class="highlight"><pre><span></span><span class="na">CONFIG_TFM_BL2</span><span class="o">=</span><span class="s">y</span>
+<span class="na">CONFIG_TFM_CMAKE_BUILD_TYPE_DEBUG</span><span class="o">=</span><span class="s">y</span>
+</pre></div>
+</div>
+</section>
+<section id="on-mps2-an521">
+<h3>在 MPS2+ AN521 上：<a class="headerlink" href="#on-mps2-an521" title="Link to this heading"></a></h3>
+<ol class="arabic">
+<li><p>使用非安全配置（<code class="docutils literal notranslate"><span class="pre">-DBOARD=mps2/an521/cpu0/ns</span></code>）构建 Zephyr。</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">west</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;
+west<span class="w"> </span>build<span class="w"> </span>-p<span class="w"> </span>-b<span class="w"> </span>mps2/an521/cpu0/ns<span class="w"> </span>samples/tfm_integration/psa_crypto
+</pre></div>
+</div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ninja</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;/samples/tfm_integration/psa_crypto/
+rm<span class="w"> </span>-rf<span class="w"> </span>build
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>-GNinja<span class="w"> </span>-DBOARD<span class="o">=</span>mps2/an521/cpu0/ns<span class="w"> </span>..
+ninja
+</pre></div>
+</div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">make</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;/samples/tfm_integration/psa_crypto/
+rm<span class="w"> </span>-rf<span class="w"> </span>build
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>-DBOARD<span class="o">=</span>mps2/an521/cpu0/ns<span class="w"> </span>..
+make
+</pre></div>
+</div>
+</li>
+<li><p>将应用程序二进制文件（mcuboot.bin 和 tfm_sign.bin）复制到 <code class="docutils literal notranslate"><span class="pre">&lt;MPS2</span> <span class="pre">device</span> <span class="pre">name&gt;/SOFTWARE/</span></code>。</p></li>
+<li><p>编辑 <code class="docutils literal notranslate"><span class="pre">&lt;MPS2</span> <span class="pre">device</span> <span class="pre">name&gt;/MB/HBI0263C/AN521/images.txt</span></code> 文件（例如使用 vim），按如下所示更新其内容：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>TITLE:<span class="w"> </span>Versatile<span class="w"> </span>Express<span class="w"> </span>Images<span class="w"> </span>Configuration<span class="w"> </span>File
+
+<span class="o">[</span>IMAGES<span class="o">]</span>
+TOTALIMAGES:<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="p">;</span>Number<span class="w"> </span>of<span class="w"> </span>Images<span class="w"> </span><span class="o">(</span>Max:<span class="w"> </span><span class="m">32</span><span class="o">)</span>
+
+IMAGE0ADDRESS:<span class="w"> </span>0x10000000
+IMAGE0FILE:<span class="w"> </span><span class="se">\S</span>OFTWARE<span class="se">\m</span>cuboot.bin<span class="w">  </span><span class="p">;</span><span class="w"> </span>BL2<span class="w"> </span>bootloader
+
+IMAGE1ADDRESS:<span class="w"> </span>0x10080000
+IMAGE1FILE:<span class="w"> </span><span class="se">\S</span>OFTWARE<span class="se">\t</span>fm_sign.bin<span class="w"> </span><span class="p">;</span><span class="w"> </span>TF-M<span class="w"> </span>with<span class="w"> </span>application<span class="w"> </span>binary<span class="w"> </span>blob
+</pre></div>
+</div>
+</li>
+<li><p>保存文件，退出编辑器，然后复位 MPS2+ 开发板。</p></li>
+</ol>
+</section>
+<section id="on-qemu">
+<h3>在 QEMU 上：<a class="headerlink" href="#on-qemu" title="Link to this heading"></a></h3>
+<p>使用非安全配置（<code class="docutils literal notranslate"><span class="pre">-DBOARD=mps2/an521/cpu0/ns</span></code>）构建 Zephyr，然后通过 <code class="docutils literal notranslate"><span class="pre">run</span></code> 命令在 QEMU 中运行。</p>
+<blockquote>
+<div><p>使用 <code class="docutils literal notranslate"><span class="pre">west</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;
+west<span class="w"> </span>build<span class="w"> </span>-p<span class="w"> </span>-b<span class="w"> </span>mps2/an521/cpu0/ns<span class="w"> </span>samples/tfm_integration/psa_crypto<span class="w"> </span>-t<span class="w"> </span>run
+</pre></div>
+</div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ninja</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;/samples/tfm_integration/psa_crypto/
+rm<span class="w"> </span>-rf<span class="w"> </span>build
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>-GNinja<span class="w"> </span>-DBOARD<span class="o">=</span>mps2/an521/cpu0/ns<span class="w"> </span>..
+ninja<span class="w"> </span>run
+</pre></div>
+</div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">make</span></code></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;/samples/tfm_integration/psa_crypto/
+rm<span class="w"> </span>-rf<span class="w"> </span>build
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>-DBOARD<span class="o">=</span>mps2/an521/cpu0/ns<span class="w"> </span>..
+make<span class="w"> </span>run
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+<section id="on-lpcxpresso55s69">
+<h3>在 LPCxpresso55S69 上：<a class="headerlink" href="#on-lpcxpresso55s69" title="Link to this heading"></a></h3>
+<p>使用非安全配置构建 Zephyr：</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>west<span class="w"> </span>build<span class="w"> </span>-p<span class="w"> </span>-b<span class="w"> </span>lpcxpresso55s69_ns<span class="w"> </span>samples/tfm_integration/psa_crypto/<span class="w"> </span>--
+</pre></div>
+</div>
+</div></blockquote>
+<p>请确保已为开发板配置 <a class="reference internal" href="../../../develop/flash_debug/probes.html#lpclink2-jlink-onboard-debug-probe"><span class="std std-ref">LPC-Link2 J-Link 板载调试探针</span></a>，因为开发板出厂时默认使用其他调试接口。</p>
+<p>接下来，需要使用 J-Link 按以下步骤手动烧录生成的镜像（<code class="docutils literal notranslate"><span class="pre">tfm_merged.bin</span></code>）：</p>
+<blockquote>
+<div><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">JLinkExe -device lpc55s69 -if swd -speed 2000 -autoconnect 1</span>
+<span class="go">J-Link&gt;r</span>
+<span class="go">J-Link&gt;erase</span>
+<span class="go">J-Link&gt;loadfile build/tfm_merged.bin</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>复位并擦除开发板即可将其解锁。当开发板处于未知状态且无法烧录时，可使用此方法。</p>
+<p>烧录镜像后，需要手动复位开发板才能运行此代码。</p>
+</section>
+<section id="on-nrf5340-and-nrf9160">
+<h3>在 nRF5340 和 nRF9160 上：<a class="headerlink" href="#on-nrf5340-and-nrf9160" title="Link to this heading"></a></h3>
+<p>使用非安全配置（<code class="docutils literal notranslate"><span class="pre">-DBOARD=nrf5340dk/nrf5340/cpuapp/ns</span></code> 或 <code class="docutils literal notranslate"><span class="pre">-DBOARD=nrf9160dk/nrf9160/ns</span></code>）构建 Zephyr。</p>
+<blockquote>
+<div><p>针对 nRF9160 使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ninja</span></code> 的示例</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;/samples/tfm_integration/psa_crypto/
+rm<span class="w"> </span>-rf<span class="w"> </span>build
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>-GNinja<span class="w"> </span>-DBOARD<span class="o">=</span>nrf9160dk/nrf9160/ns<span class="w"> </span>..
+</pre></div>
+</div>
+</div></blockquote>
+<p>如果构建时启用了 BL2（MCUboot 引导加载程序（Bootloader）），请手动烧录 MCUboot 引导加载程序（Bootloader）的二进制镜像（<code class="docutils literal notranslate"><span class="pre">bl2.hex</span></code>）。</p>
+<blockquote>
+<div><p>在 nRF9160 上使用 <code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code> 的示例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nrfjprog<span class="w"> </span>-f<span class="w"> </span>NRF91<span class="w"> </span>--program<span class="w"> </span>tfm/bin/bl2.hex<span class="w"> </span>--sectorerase
+</pre></div>
+</div>
+</div></blockquote>
+<p>最后，烧录由 TF-M 和 Zephyr 拼接而成的二进制文件。</p>
+<blockquote>
+<div><p>针对 nRF9160 使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ninja</span></code> 的示例</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ninja<span class="w"> </span>flash
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+<section id="on-bl5340">
+<h3>在 BL5340 上：<a class="headerlink" href="#on-bl5340" title="Link to this heading"></a></h3>
+<p>使用非安全配置（<code class="docutils literal notranslate"><span class="pre">-DBOARD=bl5340_dvk/nrf5340/cpuapp/ns</span></code>）构建 Zephyr。</p>
+<blockquote>
+<div><p>使用 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ninja</span></code> 的示例</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;ZEPHYR_ROOT&gt;/samples/tfm_integration/psa_crypto/
+rm<span class="w"> </span>-rf<span class="w"> </span>build
+mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
+cmake<span class="w"> </span>-GNinja<span class="w"> </span>-DBOARD<span class="o">=</span>bl5340_dvk/nrf5340/cpuapp/ns<span class="w"> </span>..
+</pre></div>
+</div>
+</div></blockquote>
+<p>烧录由 TF-M 和 Zephyr 拼接而成的二进制文件。</p>
+<blockquote>
+<div><p>使用 <code class="docutils literal notranslate"><span class="pre">west</span></code> 的示例</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>flash<span class="w"> </span>--hex-file<span class="w"> </span>tfm_merged.hex
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+<section id="sample-output">
+<h3>示例输出<a class="headerlink" href="#sample-output" title="Link to this heading"></a></h3>
+<blockquote>
+<div><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">[Sec Thread] Secure image initializing!</span>
+<span class="go">Booting TFM v1.4.1</span>
+<span class="go">[Crypto] Dummy Entropy NV Seed is not suitable for production!</span>
+<span class="go">*** Booting Zephyr OS build v2.7.99-1102-gf503ba9f1ab3  ***</span>
+<span class="go">[00:00:00.014,000] &lt;inf&gt; app: app_cfg: Creating new config file with UID 0x1055CFDA7A</span>
+<span class="go">[00:00:01.215,000] &lt;inf&gt; app: att: System IAT size is: 545 bytes.</span>
+<span class="go">[00:00:01.215,000] &lt;inf&gt; app: att: Requesting IAT with 64 byte challenge.</span>
+<span class="go">[00:00:01.836,000] &lt;inf&gt; app: att: IAT data received: 545 bytes.</span>
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 D2 84 43 A1 01 26 A0 59 01 D5 AA 3A 00 01 24 FF ..C..&amp;.Y...:..$.</span>
+<span class="go">00000010 58 40 00 11 22 33 44 55 66 77 88 99 AA BB CC DD X@.."3DUfw......</span>
+<span class="go">00000020 EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD ...."3DUfw......</span>
+<span class="go">00000030 EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD ...."3DUfw......</span>
+<span class="go">00000040 EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD ...."3DUfw......</span>
+<span class="go">00000050 EE FF 3A 00 01 24 FB 58 20 A0 A1 A2 A3 A4 A5 A6 ..:..$.X .......</span>
+<span class="go">00000060 A7 A8 A9 AA AB AC AD AE AF B0 B1 B2 B3 B4 B5 B6 ................</span>
+<span class="go">00000070 B7 B8 B9 BA BB BC BD BE BF 3A 00 01 25 00 58 21 .........:..%.X!</span>
+<span class="go">00000080 01 FA 58 75 5F 65 86 27 CE 54 60 F2 9B 75 29 67 ..Xu_e.'.T`..u)g</span>
+<span class="go">00000090 13 24 8C AE 7A D9 E2 98 4B 90 28 0E FC BC B5 02 .$..z...K.(.....</span>
+<span class="go">000000A0 48 3A 00 01 24 FA 58 20 AA AA AA AA AA AA AA AA H:..$.X ........</span>
+<span class="go">000000B0 BB BB BB BB BB BB BB BB CC CC CC CC CC CC CC CC ................</span>
+<span class="go">000000C0 DD DD DD DD DD DD DD DD 3A 00 01 24 F8 20 3A 00 ........:..$. :.</span>
+<span class="go">000000D0 01 24 F9 19 30 00 3A 00 01 24 FD 82 A5 01 63 53 .$..0.:..$....cS</span>
+<span class="go">000000E0 50 45 04 65 30 2E 30 2E 30 05 58 20 BF E6 D8 6F PE.e0.0.0.X ...o</span>
+<span class="go">000000F0 88 26 F4 FF 97 FB 96 C4 E6 FB C4 99 3E 46 19 FC .&amp;..........&gt;F..</span>
+<span class="go">00000100 56 5D A2 6A DF 34 C3 29 48 9A DC 38 06 66 53 48 V].j.4.)H..8.fSH</span>
+<span class="go">00000110 41 32 35 36 02 58 20 6D E1 0F 82 E0 CF FC 84 5A A256.X m.......Z</span>
+<span class="go">00000120 24 25 2B EB 70 D7 2C 6B FC 92 CD BE 5B 65 9E C7 $%+.p.,k....[e..</span>
+<span class="go">00000130 34 1E 1C D2 80 5D A3 A5 01 64 4E 53 50 45 04 65 4....]...dNSPE.e</span>
+<span class="go">00000140 30 2E 30 2E 30 05 58 20 B3 60 CA F5 C9 8C 6B 94 0.0.0.X .`....k.</span>
+<span class="go">00000150 2A 48 82 FA 9D 48 23 EF B1 66 A9 EF 6A 6E 4A A3 *H...H#..f..jnJ.</span>
+<span class="go">00000160 7C 19 19 ED 1F CC C0 49 06 66 53 48 41 32 35 36 |......I.fSHA256</span>
+<span class="go">00000170 02 58 20 01 4C F2 64 0D 49 F8 23 69 57 FE F3 73 .X .L.d.I.#iW..s</span>
+<span class="go">00000180 97 7E 73 C2 2C 4F D2 95 25 D8 BE 29 32 14 23 5D .~s.,O..%..)2.#]</span>
+<span class="go">00000190 A9 22 AD 3A 00 01 25 01 77 77 77 77 2E 74 72 75 .".:..%.wwww.tru</span>
+<span class="go">000001A0 73 74 65 64 66 69 72 6D 77 61 72 65 2E 6F 72 67 stedfirmware.org</span>
+<span class="go">000001B0 3A 00 01 24 F7 71 50 53 41 5F 49 4F 54 5F 50 52 :..$.qPSA_IOT_PR</span>
+<span class="go">000001C0 4F 46 49 4C 45 5F 31 3A 00 01 24 FC 72 30 36 30 OFILE_1:..$.r060</span>
+<span class="go">000001D0 34 35 36 35 32 37 32 38 32 39 31 30 30 31 30 58 456527282910010X</span>
+<span class="go">000001E0 40 59 23 3E 80 5E E0 9F FA E3 F4 14 62 D3 15 A5 @Y#&gt;.^......b...</span>
+<span class="go">000001F0 B0 95 B5 E5 CB 79 92 F8 F1 A0 FE 14 0C 6C 84 2A .....y.......l.*</span>
+<span class="go">00000200 41 97 BC 6F C6 7D 9C A5 21 BB 4C 2C D1 2C F3 66 A..o.}..!.L,.,.f</span>
+<span class="go">00000210 4E D4 85 D2 57 15 72 11 E8 9E 06 4F C4 46 D0 58 N...W.r....O.F.X</span>
+<span class="go">00000220 26                                              &amp;</span>
+
+<span class="gp">[00:00:01.905,000] &lt;inf&gt; app: Persisting SECP256R1 key as #</span><span class="m">1</span>
+<span class="gp">[00:00:02.458,000] &lt;inf&gt; app: Retrieving public key for key #</span><span class="m">1</span>
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 04 07 93 39 CD 42 53 7B 18 8C 8A F1 05 7F 49 D1 ...9.BS{......I.</span>
+<span class="go">00000010 6B 30 D5 39 0D 1A 6E 95 BA 0C CD FE DB 59 A3 03 k0.9..n......Y..</span>
+<span class="go">00000020 02 61 B4 CF 13 CC 70 15 67 30 83 FE A0 D4 2A 19 .a....p.g0....*.</span>
+<span class="go">00000030 72 82 3E 3F 90 00 91 C6 5E 43 DC E9 B4 C4 0E F3 r.&gt;?....^C......</span>
+<span class="go">00000040 79                                              y</span>
+
+<span class="go">[00:00:03.020,000] &lt;inf&gt; app: Calculating SHA-256 hash of value</span>
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 50 6C 65 61 73 65 20 68 61 73 68 20 61 6E 64 20 Please hash and</span>
+<span class="go">00000010 73 69 67 6E 20 74 68 69 73 20 6D 65 73 73 61 67 sign this messag</span>
+<span class="go">00000020 65 2E                                           e.</span>
+
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 9D 08 E3 E6 DB 1C 12 39 C0 9B 9A 83 84 83 72 7A .......9......rz</span>
+<span class="go">00000010 EA 96 9E 1D 13 72 1E 4D 35 75 CC D4 C8 01 41 9C .....r.M5u....A.</span>
+
+<span class="go">[00:00:03.032,000] &lt;inf&gt; app: Signing SHA-256 hash</span>
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 EE F1 FE A6 A8 41 5F CC A6 3A 73 A7 C1 33 B4 78 .....A_..:s..3.x</span>
+<span class="go">00000010 BF B7 38 78 2A 91 C8 82 32 F8 73 85 56 08 D2 A0 ..8x*...2.s.V...</span>
+<span class="go">00000020 A6 22 2C 64 7A C7 E4 0A FB 99 D1 8B 67 37 F7 13 .",dz.......g7..</span>
+<span class="go">00000030 E6 6C 54 7B 29 1D 3B A2 D8 E3 C4 79 17 BA 34 A8 .lT{).;....y..4.</span>
+
+<span class="go">[00:00:03.658,000] &lt;inf&gt; app: Verifying signature for SHA-256 hash</span>
+<span class="go">[00:00:06.339,000] &lt;inf&gt; app: Signature verified.</span>
+<span class="gp">[00:00:06.349,000] &lt;inf&gt; app: Destroyed persistent key #</span><span class="m">1</span>
+<span class="go">[00:00:06.354,000] &lt;inf&gt; app: Generating 256 bytes of random data.</span>
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 24 5C B3 EB 88 D2 80 76 23 B3 07 CA 16 92 8F 3D $\.....v#......=</span>
+<span class="go">00000010 27 AC C2 42 59 15 5E 3C EB 11 20 3C 14 A6 EB 60 '..BY.^&lt;.. &lt;...`</span>
+<span class="go">00000020 C0 92 12 97 4D D7 62 BC A0 0A 34 A7 CE A8 78 18 ....M.b...4...x.</span>
+<span class="go">00000030 1B 30 6E 3C DA 80 F2 55 F7 FA 10 8B F5 78 CE 92 .0n&lt;...U.....x..</span>
+<span class="go">00000040 92 FF F2 A3 22 4D 2D F6 62 39 6D A5 DD E1 E1 C4 ...."M-.b9m.....</span>
+<span class="go">00000050 67 67 30 19 98 D7 E4 AD A2 6A 27 1C A4 C2 A2 C6 gg0......j'.....</span>
+<span class="go">00000060 8A B5 98 26 D3 1A 84 75 55 52 4F E1 6D 4B 84 99 ...&amp;...uURO.mK..</span>
+<span class="go">00000070 0F C2 5E 88 D5 8B E6 AA 2F 61 DC 63 79 5B 69 3F ..^...../a.cy[i?</span>
+<span class="go">00000080 19 79 5A 78 49 29 22 92 9D F5 F3 FD 16 60 E2 72 .yZxI)"......`.r</span>
+<span class="go">00000090 EA F8 8E 32 7D 81 A0 21 0C 82 4A A8 4C EE 9C 0E ...2}..!..J.L...</span>
+<span class="go">000000A0 D7 BF 50 60 6C 65 8A 7C A6 CD C5 98 8B 15 EA F0 ..P`le.|........</span>
+<span class="go">000000B0 26 D0 15 F4 EB DE A0 FD 88 2F 72 8B ED 07 44 5C &amp;......../r...D\</span>
+<span class="go">000000C0 91 46 17 8C 26 46 F2 7C BF 6B 45 63 B6 71 E7 51 .F..&amp;F.|.kEc.q.Q</span>
+<span class="go">000000D0 E4 34 A2 5A 01 F4 6E FF A2 67 82 7B F3 36 34 54 .4.Z..n..g.{.64T</span>
+<span class="go">000000E0 80 ED 7E 9D 0A 21 09 9C 9C 55 A9 14 AF A2 66 65 ..~..!...U....fe</span>
+<span class="go">000000F0 DE 8D BE C2 8B 31 B8 ED 06 AE A9 0B 7E 62 75 87 .....1......~bu.</span>
+
+<span class="go">[00:00:06.385,000] &lt;inf&gt; app: Initialising PSA crypto</span>
+<span class="go">[00:00:06.386,000] &lt;inf&gt; app: PSA crypto init completed</span>
+<span class="gp">[00:00:06.387,000] &lt;inf&gt; app: Persisting SECP256R1 key as #</span><span class="m">1</span>
+<span class="gp">[00:00:06.938,000] &lt;inf&gt; app: Retrieving public key for key #</span><span class="m">1</span>
+
+<span class="go">         0  1  2  3  4  5  6  7  8  9  A  B  C  D  E  F</span>
+<span class="go">00000000 04 34 B7 2F D5 EC 41 71 B1 04 D9 BE 1C E7 DD F7 .4./..Aq........</span>
+<span class="go">00000010 C4 C0 B1 E9 64 CB 45 1F E3 4A 95 52 A8 75 B2 8C ....d.E..J.R.u..</span>
+<span class="go">00000020 4D F1 CB 4F C2 26 2C 90 C9 05 B2 E4 4C 2A E9 9D M..O.&amp;,.....L*..</span>
+<span class="go">00000030 11 DF 35 1B 0E 86 D5 9C A1 1F FC FA ED 21 9A B5 ..5..........!..</span>
+<span class="go">00000040 28                                              (</span>
+
+<span class="go">[00:00:07.495,000] &lt;inf&gt; app: Adding subject name to CSR</span>
+<span class="go">[00:00:07.496,000] &lt;inf&gt; app: Adding subject name to CSR completed</span>
+<span class="go">[00:00:07.497,000] &lt;inf&gt; app: Adding EC key to PK container</span>
+<span class="go">[00:00:07.499,000] &lt;inf&gt; app: Adding EC key to PK container completed</span>
+<span class="go">[00:00:07.500,000] &lt;inf&gt; app: Create device Certificate Signing Request</span>
+<span class="go">[00:00:08.692,000] &lt;inf&gt; app: Create device Certificate Signing Request completed</span>
+<span class="go">[00:00:08.693,000] &lt;inf&gt; app: Certificate Signing Request:</span>
+
+<span class="go">-----BEGIN CERTIFICATE REQUEST-----</span>
+<span class="go">MIHrMIGQAgEAMC4xDzANBgNVBAoMBkxpbmFybzEbMBkGA1UEAwwSRGV2aWNlIENl</span>
+<span class="go">cnRpZmljYXRlMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENLcv1exBcbEE2b4c</span>
+<span class="go">5933xMCx6WTLRR/jSpVSqHWyjE3xy0/CJiyQyQWy5Ewq6Z0R3zUbDobVnKEf/Prt</span>
+<span class="go">IZq1KKAAMAwGCCqGSM49BAMCBQADSAAwRQIgaAlTPmrIaRO7myM2Qr+LNk9sagdO</span>
+<span class="go">jPGUqbz4oUWhUsICIQCuHADW6F2l4czv78BO5Nf+FHZEpjbI1+fA2aLzglOaiA==</span>
+<span class="go">-----END CERTIFICATE REQUEST-----</span>
+
+<span class="go">[00:00:08.696,000] &lt;inf&gt; app: Encoding CSR as json</span>
+<span class="go">[00:00:08.699,000] &lt;inf&gt; app: Encoding CSR as json completed</span>
+<span class="go">[00:00:08.700,000] &lt;inf&gt; app: Certificate Signing Request in JSON:</span>
+
+<span class="go">{"CSR":"-----BEGIN CERTIFICATE REQUEST-----\nMIHrMIGQAgEAMC4xDzANBgNVBAoMBkxpbmFybzEbMBkGA1UEAwwSRGV2aWNlIENl\ncnRpZmljYXRlMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENLcv1exBcbEE2b4c\n5933xMCx6WTLRR/jSpVSqHWyjE3xy0/CJiyQyQWy5Ewq6Z0R3zUbDobVnKEf/Prt\nIZq1KKAAMAwGCCqGSM49BAMCBQADSAAwRQIgaAlTPmrIaRO7myM2Qr+LNk9sagdO\njPGUqbz4oUWhUsICIQCuHADW6F2l4czv78BO5Nf+FHZEpjbI1+fA2aLzglOaiA==\n-----END CERTIFICATE REQUEST-----\n"}</span>
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

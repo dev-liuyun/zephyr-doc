@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCUmgr 回调 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/device_mgmt/mcumgr_callbacks.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁" href="mcumgr_backporting.html" />
+    <link rel="prev" title="MCUmgr 处理函数" href="mcumgr_handlers.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/mcumgr_callbacks.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/device_mgmt/mcumgr_callbacks"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">设备管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="mcumgr.html">MCUmgr</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_handlers.html">MCUmgr 处理函数</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">MCUmgr 回调</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementation">实现</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#migration">迁移</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="mcumgr_backporting.html">修复 Zephyr v2.7 MCUmgr 中的问题及回移修复补丁</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_protocol.html">SMP 协议规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smp_transport.html">SMP 传输规范</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dfu.html">设备固件升级</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ota.html">空中下载更新（OTA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ec_host_cmd.html">EC 主机命令</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#smp-groups">SMP 组</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">设备管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>MCUmgr 回调</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/device_mgmt/mcumgr_callbacks.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/device_mgmt/mcumgr_callbacks.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/device_mgmt/mcumgr_callbacks&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/device_mgmt/mcumgr_callbacks%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="mcumgr-callbacks">
+<span id="id1"></span><h1>MCUmgr 回调<a class="headerlink" href="#mcumgr-callbacks" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>MCUmgr 提供可定制的回调/通知系统，允许应用程序（及模块）代码接收所关注的 MCUmgr 事件的回调，并作出响应，或向调用函数返回状态码，以控制是否允许执行相应操作。例如，fs_mgmt 组支持文件访问控制，应用程序可以通过回调检查请求路径，允许或拒绝访问相应文件，也可以将给定路径改写为其他路径，实现透明的文件重定向。</p>
+</section>
+<section id="implementation">
+<h2>实现<a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="enabling">
+<h3>启用<a class="headerlink" href="#enabling" title="Link to this heading"></a></h3>
+<p>可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_MGMT_NOTIFICATION_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_MGMT_NOTIFICATION_HOOKS</span></code></a> 启用基础回调和通知系统，将注册和通知机制编译到代码中。默认情况下，该系统不提供任何回调，还需启用所需回调对应的 Kconfig 选项，以指定当前构建支持的回调（详见 <a class="reference internal" href="#mcumgr-cb-events"><span class="std std-ref">事件</span></a>）。然后，可以声明一个类型为 <a class="reference internal" href="#c.mgmt_cb" title="mgmt_cb"><code class="xref c c-type docutils literal notranslate"><span class="pre">mgmt_cb</span></code></a> 的回调函数，在 mgmt_callback 结构体中指定目标事件，并调用 <a class="reference internal" href="#c.mgmt_callback_register" title="mgmt_callback_register"><code class="xref c c-func docutils literal notranslate"><span class="pre">mgmt_callback_register()</span></code></a> 注册该回调函数。处理函数按注册顺序调用。</p>
+<p>启用该系统后，可按如下方式在应用程序代码中定义并配置一个基本的处理函数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/kernel.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/mgmt/mgmt.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/mgmt/callbacks.h&gt;</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">mgmt_callback</span><span class="w"> </span><span class="n">my_callback</span><span class="p">;</span>
+
+<span class="k">enum</span><span class="w"> </span><span class="n">mgmt_cb_return</span><span class="w"> </span><span class="nf">my_function</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="n">mgmt_cb_return</span><span class="w"> </span><span class="n">prev_status</span><span class="p">,</span>
+<span class="w">                                </span><span class="kt">int32_t</span><span class="w"> </span><span class="o">*</span><span class="n">rc</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="o">*</span><span class="n">group</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="o">*</span><span class="n">abort_more</span><span class="p">,</span>
+<span class="w">                                </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">data_size</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">event</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MGMT_EVT_OP_CMD_DONE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* This is the event we registered for */</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* Return OK status code to continue with acceptance to underlying handler */</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">MGMT_CB_OK</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">my_callback</span><span class="p">.</span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_function</span><span class="p">;</span>
+<span class="w">    </span><span class="n">my_callback</span><span class="p">.</span><span class="n">event_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_EVT_OP_CMD_DONE</span><span class="p">;</span>
+<span class="w">    </span><span class="n">mgmt_callback_register</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_callback</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>此代码为 <a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_DONE" title="MGMT_EVT_OP_CMD_DONE"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_DONE</span></code></a> 事件注册一个处理函数。MCUmgr 命令处理完毕并生成输出后，将调用该处理函数。请注意，必须启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS</span></code></a> 才能接收此回调。</p>
+<p>多个回调可以共用同一个函数，也可以通过分别注册各组，为每个事件指定不同的函数。使用某个 <code class="docutils literal notranslate"><span class="pre">MGMT_EVT_OP_*_ALL</span></code> 事件可启用整个组的所有通知，也可以使用 <a class="reference internal" href="#c.smp_all_events.MGMT_EVT_OP_ALL" title="MGMT_EVT_OP_ALL"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_ALL</span></code></a> 为所有通知设置处理函数。设置处理函数时，只能组合同一组内的事件。例如，一次注册调用可以设置 5 个 img_mgmt 回调，但如果还要设置 os_mgmt 回调，则必须单独注册。这一限制源于组 ID 是递增的数值，而事件 ID 是位掩码。</p>
+<p>例如，以下注册方式是允许的，只需一次注册即可为 3 个 SMP 事件指定同一个回调函数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">my_callback</span><span class="p">.</span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_function</span><span class="p">;</span>
+<span class="n">my_callback</span><span class="p">.</span><span class="n">event_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">MGMT_EVT_OP_CMD_RECV</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                        </span><span class="n">MGMT_EVT_OP_CMD_STATUS</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                        </span><span class="n">MGMT_EVT_OP_CMD_DONE</span><span class="p">);</span>
+<span class="n">mgmt_callback_register</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_callback</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>以下代码混用了 IMG 管理组和 OS 管理组，因此不允许这样做，否则会导致未定义行为。原因是组 ID <strong>不是</strong> 位掩码，只有事件 ID 才是位掩码：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">my_callback</span><span class="p">.</span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_function</span><span class="p">;</span>
+<span class="n">my_callback</span><span class="p">.</span><span class="n">event_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">MGMT_EVT_OP_IMG_MGMT_DFU_STARTED</span><span class="w"> </span><span class="o">|</span>
+<span class="w">                        </span><span class="n">MGMT_EVT_OP_OS_MGMT_RESET</span><span class="p">);</span>
+<span class="n">mgmt_callback_register</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_callback</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="events">
+<span id="mcumgr-cb-events"></span><h3>事件<a class="headerlink" href="#events" title="Link to this heading"></a></h3>
+<p>可通过启用相应的 Kconfig 选项来选择事件：</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS</span></code></a></dt><dd><p>MCUmgr 命令状态（<a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_RECV" title="MGMT_EVT_OP_CMD_RECV"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_RECV</span></code></a>、<a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_STATUS" title="MGMT_EVT_OP_CMD_STATUS"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_STATUS</span></code></a>、<a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_DONE" title="MGMT_EVT_OP_CMD_DONE"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_DONE</span></code></a>）</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_FS_FILE_ACCESS_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_FS_FILE_ACCESS_HOOK</span></code></a></dt><dd><p>fs_mgmt 文件访问（<a class="reference internal" href="#c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_FILE_ACCESS" title="MGMT_EVT_OP_FS_MGMT_FILE_ACCESS"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_FS_MGMT_FILE_ACCESS</span></code></a>）</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_IMG_UPLOAD_CHECK_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_IMG_UPLOAD_CHECK_HOOK</span></code></a></dt><dd><p>img_mgmt 上传检查（<a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK" title="MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK</span></code></a>）</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_IMG_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_IMG_STATUS_HOOKS</span></code></a></dt><dd><p>img_mgmt 上传状态（<a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED" title="MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED</span></code></a>、<a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STARTED" title="MGMT_EVT_OP_IMG_MGMT_DFU_STARTED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_STARTED</span></code></a>、<a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_PENDING" title="MGMT_EVT_OP_IMG_MGMT_DFU_PENDING"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_PENDING</span></code></a>、<a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED" title="MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED</span></code></a>）</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_OS_RESET_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_OS_RESET_HOOK</span></code></a></dt><dd><p>os_mgmt 复位检查（<a class="reference internal" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_RESET" title="MGMT_EVT_OP_OS_MGMT_RESET"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_OS_MGMT_RESET</span></code></a>）</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_SETTINGS_ACCESS_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_SETTINGS_ACCESS_HOOK</span></code></a></dt><dd><p>settings_mgmt 访问（<a class="reference internal" href="#c.settings_mgmt_group_events.MGMT_EVT_OP_SETTINGS_MGMT_ACCESS" title="MGMT_EVT_OP_SETTINGS_MGMT_ACCESS"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_SETTINGS_MGMT_ACCESS</span></code></a>）</p>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+</section>
+<section id="actions">
+<h3>操作<a class="headerlink" href="#actions" title="Link to this heading"></a></h3>
+<p>某些回调需要返回状态，以决定允许还是拒绝某项操作。例如，fs_mgmt 访问钩子可以允许或拒绝文件访问。对于此类处理函数，系统会将各处理函数返回的第一个非 OK 错误码返回给 MCUmgr 客户端。</p>
+<p>选择性拒绝文件访问的示例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/kernel.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/mgmt/mgmt.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/mgmt/callbacks.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">mgmt_callback</span><span class="w"> </span><span class="n">my_callback</span><span class="p">;</span>
+
+<span class="k">enum</span><span class="w"> </span><span class="n">mgmt_cb_return</span><span class="w"> </span><span class="nf">my_function</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="n">mgmt_cb_return</span><span class="w"> </span><span class="n">prev_status</span><span class="p">,</span>
+<span class="w">                                </span><span class="kt">int32_t</span><span class="w"> </span><span class="o">*</span><span class="n">rc</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="w"> </span><span class="o">*</span><span class="n">group</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="o">*</span><span class="n">abort_more</span><span class="p">,</span>
+<span class="w">                                </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">data_size</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Only run this handler if a previous handler has not failed */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">event</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MGMT_EVT_OP_FS_MGMT_FILE_ACCESS</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">prev_status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MGMT_CB_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">struct</span><span class="w"> </span><span class="nc">fs_mgmt_file_access</span><span class="w"> </span><span class="o">*</span><span class="n">fs_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">fs_mgmt_file_access</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">data</span><span class="p">;</span>
+
+<span class="w">        </span><span class="cm">/* Check if this is an upload and deny access if it is, otherwise check</span>
+<span class="cm">         * the path and deny if is matches a name</span>
+<span class="cm">         */</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">fs_data</span><span class="o">-&gt;</span><span class="n">access</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">FS_MGMT_FILE_ACCESS_WRITE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* Return an access denied error code to the client and abort calling</span>
+<span class="cm">             * further handlers</span>
+<span class="cm">             */</span>
+<span class="w">            </span><span class="o">*</span><span class="n">abort_more</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">            </span><span class="o">*</span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_ERR_EACCESSDENIED</span><span class="p">;</span>
+
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">MGMT_CB_ERROR_RC</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">fs_data</span><span class="o">-&gt;</span><span class="n">filename</span><span class="p">,</span><span class="w"> </span><span class="s">"/lfs1/false_deny.txt"</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* Return a no entry error code to the client, call additional handlers</span>
+<span class="cm">             * (which will have failed set to true)</span>
+<span class="cm">             */</span>
+<span class="w">            </span><span class="o">*</span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_ERR_ENOENT</span><span class="p">;</span>
+
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">MGMT_CB_ERROR_RC</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* Return OK status code to continue with acceptance to underlying handler */</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">MGMT_CB_OK</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">my_callback</span><span class="p">.</span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">my_function</span><span class="p">;</span>
+<span class="w">    </span><span class="n">my_callback</span><span class="p">.</span><span class="n">event_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_EVT_OP_FS_MGMT_FILE_ACCESS</span><span class="p">;</span>
+<span class="w">    </span><span class="n">mgmt_callback_register</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_callback</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>此代码为 <a class="reference internal" href="#c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_FILE_ACCESS" title="MGMT_EVT_OP_FS_MGMT_FILE_ACCESS"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_FS_MGMT_FILE_ACCESS</span></code></a> 事件注册一个处理函数。收到 fs_mgmt 文件读写命令后，将调用该处理函数，检查是否允许访问相应文件。请注意，必须启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_FS_FILE_ACCESS_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_FS_FILE_ACCESS_HOOK</span></code></a> 才能接收此回调。可以返回两类错误。第一类是将 <code class="docutils literal notranslate"><span class="pre">rc</span></code> 参数设置为 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t" title="mcumgr_err_t"><code class="xref c c-enum docutils literal notranslate"><span class="pre">mcumgr_err_t</span></code></a> 错误码，并返回 <a class="reference internal" href="#c.mgmt_cb_return.MGMT_CB_ERROR_RC" title="MGMT_CB_ERROR_RC"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_CB_ERROR_RC</span></code></a>。第二类是使用组错误码（在 MCUmgr 协议第 2 版中引入），将 <code class="docutils literal notranslate"><span class="pre">group</span></code> 设置为相应的组 ID，将 <code class="docutils literal notranslate"><span class="pre">rc</span></code> 设置为组错误码，并返回 <a class="reference internal" href="#c.mgmt_cb_return.MGMT_CB_ERROR_ERR" title="MGMT_CB_ERROR_ERR"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_CB_ERROR_ERR</span></code></a>。</p>
+</section>
+<section id="mcumgr-command-callback-usage-adding-new-event-types">
+<h3>使用 MCUmgr 命令回调及添加新事件类型<a class="headerlink" href="#mcumgr-command-callback-usage-adding-new-event-types" title="Link to this heading"></a></h3>
+<p>要为 MCUmgr 命令添加回调，可调用 <a class="reference internal" href="#c.mgmt_callback_notify" title="mgmt_callback_notify"><code class="xref c c-func docutils literal notranslate"><span class="pre">mgmt_callback_notify()</span></code></a>，传入事件 ID，还可选择传入要交给回调的数据结构体（处理函数可以修改该结构体）。如果无需回传数据，可改用 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>，并将数据大小设置为 0。</p>
+<p>MCUmgr 命令处理函数示例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/kernel.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zcbor_common.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zcbor_encode.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/smp/smp.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/mgmt/mgmt.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/mgmt/mcumgr/mgmt/callbacks.h&gt;</span>
+
+<span class="cp">#define MGMT_EVT_GRP_USER_ONE MGMT_EVT_GRP_USER_CUSTOM_START</span>
+
+<span class="k">enum</span><span class="w"> </span><span class="n">user_one_group_events</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/** Callback on first post, data is test_struct. */</span>
+<span class="w">    </span><span class="n">MGMT_EVT_OP_USER_ONE_FIRST</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_DEF_EVT_OP_ID</span><span class="p">(</span><span class="n">MGMT_EVT_GRP_USER_ONE</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+
+<span class="w">    </span><span class="cm">/** Callback on second post, data is test_struct. */</span>
+<span class="w">    </span><span class="n">MGMT_EVT_OP_USER_ONE_SECOND</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_DEF_EVT_OP_ID</span><span class="p">(</span><span class="n">MGMT_EVT_GRP_USER_ONE</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+
+<span class="w">    </span><span class="cm">/** Used to enable all user_one events. */</span>
+<span class="w">    </span><span class="n">MGMT_EVT_OP_USER_ONE_ALL</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">MGMT_DEF_EVT_OP_ALL</span><span class="p">(</span><span class="n">MGMT_EVT_GRP_USER_ONE</span><span class="p">),</span>
+<span class="p">};</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">test_struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">some_value</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">test_command</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">mgmt_ctxt</span><span class="w"> </span><span class="o">*</span><span class="n">ctxt</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">rc</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">err_rc</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">err_group</span><span class="p">;</span>
+<span class="w">    </span><span class="n">zcbor_state_t</span><span class="w"> </span><span class="o">*</span><span class="n">zse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ctxt</span><span class="o">-&gt;</span><span class="n">cnbe</span><span class="o">-&gt;</span><span class="n">zs</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">test_struct</span><span class="w"> </span><span class="n">test_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">some_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mgmt_callback_notify</span><span class="p">(</span><span class="n">MGMT_EVT_OP_USER_ONE_FIRST</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">test_data</span><span class="p">,</span>
+<span class="w">                              </span><span class="k">sizeof</span><span class="p">(</span><span class="n">test_data</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">err_rc</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">err_group</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">MGMT_CB_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* A handler returned a failure code */</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MGMT_CB_ERROR_RC</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* The failure code is the RC value */</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">err_rc</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* The failure is a group and ID error value */</span>
+<span class="w">        </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">smp_add_cmd_err</span><span class="p">(</span><span class="n">zse</span><span class="p">,</span><span class="w"> </span><span class="n">err_group</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="p">)</span><span class="n">err_rc</span><span class="p">);</span>
+<span class="w">        </span><span class="k">goto</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* All handlers returned success codes */</span>
+<span class="w">    </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zcbor_tstr_put_lit</span><span class="p">(</span><span class="n">zse</span><span class="p">,</span><span class="w"> </span><span class="s">"output_value"</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">         </span><span class="n">zcbor_int32_put</span><span class="p">(</span><span class="n">zse</span><span class="p">,</span><span class="w"> </span><span class="mi">1234</span><span class="p">);</span>
+
+<span class="nl">end</span><span class="p">:</span>
+<span class="w">    </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">MGMT_ERR_EOK</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MGMT_ERR_EMSGSIZE</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">rc</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如果无需获取回调的响应，可调用该函数并将其返回值强制转换为 void。</p>
+</section>
+</section>
+<section id="migration">
+<span id="mcumgr-cb-migration"></span><h2>迁移<a class="headerlink" href="#migration" title="Link to this heading"></a></h2>
+<p>如果现有代码使用 Zephyr 3.2 或更早版本中的旧回调系统，则需要将其迁移到新系统。迁移时，需要将以下回调注册函数改为使用 <a class="reference internal" href="#c.mgmt_callback_register" title="mgmt_callback_register"><code class="xref c c-func docutils literal notranslate"><span class="pre">mgmt_callback_register()</span></code></a> 注册回调（请注意，除迁移代码外，还必须设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_MGMT_NOTIFICATION_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_MGMT_NOTIFICATION_HOOKS</span></code></a> 以启用新的通知系统）：</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt>mgmt_evt</dt><dd><p>使用 <a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_RECV" title="MGMT_EVT_OP_CMD_RECV"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_RECV</span></code></a>、<a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_STATUS" title="MGMT_EVT_OP_CMD_STATUS"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_STATUS</span></code></a> 或 <a class="reference internal" href="#c.smp_group_events.MGMT_EVT_OP_CMD_DONE" title="MGMT_EVT_OP_CMD_DONE"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_CMD_DONE</span></code></a> 直接替换原有的同名事件，传入的数据类型为 <a class="reference internal" href="#c.mgmt_evt_op_cmd_arg" title="mgmt_evt_op_cmd_arg"><code class="xref c c-struct docutils literal notranslate"><span class="pre">mgmt_evt_op_cmd_arg</span></code></a>。需要设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS</span></code></a>。</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>fs_mgmt_register_evt_cb</dt><dd><p>使用 <a class="reference internal" href="#c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_FILE_ACCESS" title="MGMT_EVT_OP_FS_MGMT_FILE_ACCESS"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_FS_MGMT_FILE_ACCESS</span></code></a> 时，提供的数据类型为 <code class="xref c c-struct docutils literal notranslate"><span class="pre">fs_mgmt_file_access</span></code>。回调必须返回 MCUmgr 结果码，不能通过返回 true 或 false 来允许或拒绝操作。返回 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t.MGMT_ERR_EOK" title="MGMT_ERR_EOK"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_ERR_EOK</span></code></a> 表示允许操作，返回其他任何结果码都会拒绝操作，并将该结果码返回给客户端（可使用 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t.MGMT_ERR_EACCESSDENIED" title="MGMT_ERR_EACCESSDENIED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_ERR_EACCESSDENIED</span></code></a> 表示访问被拒绝）。必须设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_IMG_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_IMG_STATUS_HOOKS</span></code></a>。</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>img_mgmt_register_callbacks</dt><dd><p>原先使用 <code class="docutils literal notranslate"><span class="pre">dfu_started_cb</span></code> 的改用 <a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STARTED" title="MGMT_EVT_OP_IMG_MGMT_DFU_STARTED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_STARTED</span></code></a>，使用 <code class="docutils literal notranslate"><span class="pre">dfu_stopped_cb</span></code> 的改用 <a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED" title="MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED</span></code></a>，使用 <code class="docutils literal notranslate"><span class="pre">dfu_pending_cb</span></code> 的改用 <a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_PENDING" title="MGMT_EVT_OP_IMG_MGMT_DFU_PENDING"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_PENDING</span></code></a>，使用 <code class="docutils literal notranslate"><span class="pre">dfu_confirmed_cb</span></code> 的改用 <a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED" title="MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED</span></code></a>。这些回调均不返回状态。需要设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_IMG_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_IMG_STATUS_HOOKS</span></code></a>。</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>img_mgmt_set_upload_cb</dt><dd><p>使用 <a class="reference internal" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK" title="MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK</span></code></a>，传入的数据类型为 <code class="xref c c-struct docutils literal notranslate"><span class="pre">img_mgmt_upload_check</span></code>。原先通过返回 true 允许操作或返回 false 拒绝操作的方式需改为返回 MCUmgr 结果码。返回 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t.MGMT_ERR_EOK" title="MGMT_ERR_EOK"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_ERR_EOK</span></code></a> 将允许操作，返回其他任何结果码都将拒绝操作，并将该结果码返回给客户端（可使用 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t.MGMT_ERR_EACCESSDENIED" title="MGMT_ERR_EACCESSDENIED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_ERR_EACCESSDENIED</span></code></a> 表示拒绝访问错误）。需要设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_GRP_IMG_UPLOAD_CHECK_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_GRP_IMG_UPLOAD_CHECK_HOOK</span></code></a>。</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>os_mgmt_register_reset_evt_cb</dt><dd><p>使用 <a class="reference internal" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_RESET" title="MGMT_EVT_OP_OS_MGMT_RESET"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_EVT_OP_OS_MGMT_RESET</span></code></a> 时，回调必须返回 MCUmgr 结果码，不能通过返回 true 或 false 来允许或拒绝操作。返回 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t.MGMT_ERR_EOK" title="MGMT_ERR_EOK"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_ERR_EOK</span></code></a> 表示允许操作，返回其他任何结果码都会拒绝操作，并将该结果码返回给客户端（可使用 <a class="reference internal" href="mcumgr.html#c.mcumgr_err_t.MGMT_ERR_EACCESSDENIED" title="MGMT_ERR_EACCESSDENIED"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">MGMT_ERR_EACCESSDENIED</span></code></a> 表示访问被拒绝）。必须设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MCUMGR_SMP_COMMAND_STATUS_HOOKS</span></code></a>。</p>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__mcumgr__callback__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">MCUmgr</span> <span class="pre">callback</span> <span class="pre">API</span></span></dt>
+<dd><p>MCUmgr callback API. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.MGMT_EVT_GET_GROUP">
+<span class="target" id="group__mcumgr__callback__api_1gaa3290bd9a21f9718adac92bfe313161f"></span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GET_GROUP</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">event</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.MGMT_EVT_GET_GROUP" title="Link to this definition"></a><br /></dt>
+<dd><p>Get group from event. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.MGMT_EVT_GET_ID">
+<span class="target" id="group__mcumgr__callback__api_1ga4c6ff3fb3b14a31e65248cec9840b1dd"></span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GET_ID</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">event</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.MGMT_EVT_GET_ID" title="Link to this definition"></a><br /></dt>
+<dd><p>Get event ID from event. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.MGMT_CB_ERROR_RET">
+<span class="target" id="group__mcumgr__callback__api_1ga6b1f9ca0cf3e296f93c2fc497911dd15"></span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_CB_ERROR_RET</span></span></span><a class="headerlink" href="#c.MGMT_CB_ERROR_RET" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.mgmt_cb">
+<span class="target" id="group__mcumgr__callback__api_1gae61f705224a859776ee5161dfda5ed7d"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.mgmt_cb_return" title="mgmt_cb_return"><span class="n"><span class="pre">mgmt_cb_return</span></span></a><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_cb</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">event</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.mgmt_cb_return" title="mgmt_cb_return"><span class="n"><span class="pre">mgmt_cb_return</span></span></a><span class="w"> </span><span class="n"><span class="pre">prev_status</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rc</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">group</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">abort_more</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">data_size</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.mgmt_cb" title="Link to this definition"></a><br /></dt>
+<dd><p>Function to be called on MGMT notification/event. </p>
+<p>This callback function is used to notify an application or system about a MCUmgr mgmt event.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param event<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gae06a618f492f18e856742b4affab80dd"><span class="std std-ref">mcumgr_op_t</span></a>. </p>
+</dd>
+<dt class="field-even">Param prev_status<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#group__mcumgr__callback__api_1ga1ba636c0efb7a91630ed9743e6fd4d6c"><span class="std std-ref">mgmt_cb_return</span></a> of the previous handler calls, if it is an error then it will be the first error that was returned by a handler (i.e. this handler is being called for a notification only, the return code will be ignored). </p>
+</dd>
+<dt class="field-odd">Param rc<span class="colon">:</span></dt>
+<dd class="field-odd"><p>If <code class="docutils literal notranslate"><span class="pre">prev_status</span></code> is <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6ca6ca7c4ba7dc1c300489da4a935b7d990"><span class="std std-ref">MGMT_CB_ERROR_RC</span></a> then this is the SMP error that was returned by the first handler that failed. If <code class="docutils literal notranslate"><span class="pre">prev_status</span></code> is <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cad88f720a1d62658c346e8bebfb81d66d"><span class="std std-ref">MGMT_CB_ERROR_ERR</span></a> then this will be the group error rc code returned by the first handler that failed. If the handler wishes to raise an SMP error, this must be set to the <a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gac5d8757a7ca945c77f405764b85ad5c5"><span class="std std-ref">mcumgr_err_t</span></a> status and <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6ca6ca7c4ba7dc1c300489da4a935b7d990"><span class="std std-ref">MGMT_CB_ERROR_RC</span></a> must be returned by the function, if the handler wishes to raise a ret error, this must be set to the group ret status and <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cad88f720a1d62658c346e8bebfb81d66d"><span class="std std-ref">MGMT_CB_ERROR_ERR</span></a> must be returned by the function. </p>
+</dd>
+<dt class="field-even">Param group<span class="colon">:</span></dt>
+<dd class="field-even"><p>If <code class="docutils literal notranslate"><span class="pre">prev_status</span></code> is <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cad88f720a1d62658c346e8bebfb81d66d"><span class="std std-ref">MGMT_CB_ERROR_ERR</span></a> then this is the group of the ret error that was returned by the first handler that failed. If the handler wishes to raise a ret error, this must be set to the group ret status and <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cad88f720a1d62658c346e8bebfb81d66d"><span class="std std-ref">MGMT_CB_ERROR_ERR</span></a> must be returned by the function. </p>
+</dd>
+<dt class="field-odd">Param abort_more<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Set to true to abort further processing by additional handlers. </p>
+</dd>
+<dt class="field-even">Param data<span class="colon">:</span></dt>
+<dd class="field-even"><p>Optional event argument. </p>
+</dd>
+<dt class="field-odd">Param data_size<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Size of optional event argument (0 if no data is provided).</p>
+</dd>
+<dt class="field-even">Return<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#group__mcumgr__callback__api_1ga1ba636c0efb7a91630ed9743e6fd4d6c"><span class="std std-ref">mgmt_cb_return</span></a> indicating the status to return to the calling code (only checked when this is the first failure reported by a handler). </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mgmt_cb_return">
+<span class="target" id="group__mcumgr__callback__api_1ga1ba636c0efb7a91630ed9743e6fd4d6c"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_cb_return</span></span></span><a class="headerlink" href="#c.mgmt_cb_return" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event callback return value. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_return.MGMT_CB_OK">
+<span class="target" id="group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cac9a6240975af04d413048d762ca1b0da"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_CB_OK</span></span></span><a class="headerlink" href="#c.mgmt_cb_return.MGMT_CB_OK" title="Link to this definition"></a><br /></dt>
+<dd><p>No error. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_return.MGMT_CB_ERROR_RC">
+<span class="target" id="group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6ca6ca7c4ba7dc1c300489da4a935b7d990"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_CB_ERROR_RC</span></span></span><a class="headerlink" href="#c.mgmt_cb_return.MGMT_CB_ERROR_RC" title="Link to this definition"></a><br /></dt>
+<dd><p>SMP protocol error and <code class="docutils literal notranslate"><span class="pre">err_rc</span></code> contains the <a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gac5d8757a7ca945c77f405764b85ad5c5"><span class="std std-ref">mcumgr_err_t</span></a> error code. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_return.MGMT_CB_ERROR_ERR">
+<span class="target" id="group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cad88f720a1d62658c346e8bebfb81d66d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_CB_ERROR_ERR</span></span></span><a class="headerlink" href="#c.mgmt_cb_return.MGMT_CB_ERROR_ERR" title="Link to this definition"></a><br /></dt>
+<dd><p>Group (application-level) error and <code class="docutils literal notranslate"><span class="pre">err_group</span></code> contains the group ID that caused the error and <code class="docutils literal notranslate"><span class="pre">err_rc</span></code> contains the error code of that group to return. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups">
+<span class="target" id="group__mcumgr__callback__api_1ga40ecf8933112abe76d7fedb3dcc7cdbe"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_cb_groups</span></span></span><a class="headerlink" href="#c.mgmt_cb_groups" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event callback group IDs. </p>
+<p>Note that this is not a 1:1 mapping with <a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1ga81f98b9a0c3810f7d607b783f8e259b5"><span class="std std-ref">mcumgr_group_t</span></a> values. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_ALL">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbea0529ffba74faffdc8f0ad33ab3c4786a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_ALL" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_SMP">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbea18b3bfbd15159108bf60fd8e0569658c"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_SMP</span></span></span><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SMP" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_OS">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbea34df22b866cd61f81bdc7d743edce2ae"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></span><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_IMG">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbeaf55a2f10814a24eb11660ffe4bb930e1"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></span><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_FS">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbea5504e38868b808ea6e46965bf3e6da48"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_FS</span></span></span><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_FS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_SETTINGS">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbea541b2a1541ad78bdfb3d26dc314ba536"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_SETTINGS</span></span></span><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SETTINGS" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.mgmt_cb_groups.MGMT_EVT_GRP_USER_CUSTOM_START">
+<span class="target" id="group__mcumgr__callback__api_1gga40ecf8933112abe76d7fedb3dcc7cdbea66361c0b52e996d2feb0a7c84532594d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_GRP_USER_CUSTOM_START</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><a class="reference internal" href="mcumgr.html#c.mcumgr_group_t.MGMT_GROUP_ID_PERUSER" title="MGMT_GROUP_ID_PERUSER"><span class="n"><span class="pre">MGMT_GROUP_ID_PERUSER</span></span></a><a class="headerlink" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_USER_CUSTOM_START" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.smp_all_events">
+<span class="target" id="group__mcumgr__callback__api_1gaab6470007be89e5aab88838456f9561a"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_all_events</span></span></span><a class="headerlink" href="#c.smp_all_events" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event opcodes for all command processing. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_all_events.MGMT_EVT_OP_ALL">
+<span class="target" id="group__mcumgr__callback__api_1ggaab6470007be89e5aab88838456f9561aaf9e289ad5f7e0fd8bec581f67951813a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ALL</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_ALL" title="MGMT_EVT_GRP_ALL"><span class="n"><span class="pre">MGMT_EVT_GRP_ALL</span></span></a><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_all_events.MGMT_EVT_OP_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to enable all events. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.smp_group_events">
+<span class="target" id="group__mcumgr__callback__api_1ga590788274b4508c6203685d9e9252184"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">smp_group_events</span></span></span><a class="headerlink" href="#c.smp_group_events" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event opcodes for base SMP command processing. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_group_events.MGMT_EVT_OP_CMD_RECV">
+<span class="target" id="group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184a933f494aa22d52d536bb6c3de0dbeb28"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_CMD_RECV</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SMP" title="MGMT_EVT_GRP_SMP"><span class="n"><span class="pre">MGMT_EVT_GRP_SMP</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_group_events.MGMT_EVT_OP_CMD_RECV" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a command is received, data is <a class="reference internal" href="#structmgmt__evt__op__cmd__arg"><span class="std std-ref">mgmt_evt_op_cmd_arg()</span></a>. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_group_events.MGMT_EVT_OP_CMD_STATUS">
+<span class="target" id="group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184afc1cee09954cdc6dfaee196dd7518770"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_CMD_STATUS</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SMP" title="MGMT_EVT_GRP_SMP"><span class="n"><span class="pre">MGMT_EVT_GRP_SMP</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_group_events.MGMT_EVT_OP_CMD_STATUS" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a status is updated, data is <a class="reference internal" href="#structmgmt__evt__op__cmd__arg"><span class="std std-ref">mgmt_evt_op_cmd_arg()</span></a>. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_group_events.MGMT_EVT_OP_CMD_DONE">
+<span class="target" id="group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184adb820d1a8cdea6c74a5a39f096deab12"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_CMD_DONE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SMP" title="MGMT_EVT_GRP_SMP"><span class="n"><span class="pre">MGMT_EVT_GRP_SMP</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_group_events.MGMT_EVT_OP_CMD_DONE" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a command has been processed, data is <a class="reference internal" href="#structmgmt__evt__op__cmd__arg"><span class="std std-ref">mgmt_evt_op_cmd_arg()</span></a>. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.smp_group_events.MGMT_EVT_OP_CMD_ALL">
+<span class="target" id="group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184aa447c50326ec3f90c66314e744de0e70"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_CMD_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ALL</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SMP" title="MGMT_EVT_GRP_SMP"><span class="n"><span class="pre">MGMT_EVT_GRP_SMP</span></span></a><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.smp_group_events.MGMT_EVT_OP_CMD_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to enable all smp_group events. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.fs_mgmt_group_events">
+<span class="target" id="group__mcumgr__callback__api_1ga324223c20cbefe3400272e2789082c79"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fs_mgmt_group_events</span></span></span><a class="headerlink" href="#c.fs_mgmt_group_events" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event opcodes for filesystem management group. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_FILE_ACCESS">
+<span class="target" id="group__mcumgr__callback__api_1gga324223c20cbefe3400272e2789082c79a0475953c86b97afa8e4ed30da3f736d3"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_FS_MGMT_FILE_ACCESS</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_FS" title="MGMT_EVT_GRP_FS"><span class="n"><span class="pre">MGMT_EVT_GRP_FS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_FILE_ACCESS" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a file has been accessed, data is fs_mgmt_file_access(). </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_ALL">
+<span class="target" id="group__mcumgr__callback__api_1gga324223c20cbefe3400272e2789082c79a9d0806e3d6f0276930af97370ae23b53"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_FS_MGMT_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ALL</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_FS" title="MGMT_EVT_GRP_FS"><span class="n"><span class="pre">MGMT_EVT_GRP_FS</span></span></a><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.fs_mgmt_group_events.MGMT_EVT_OP_FS_MGMT_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to enable all fs_mgmt_group events. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events">
+<span class="target" id="group__mcumgr__callback__api_1ga3fa2c42bade08cca1122e32f6315f107"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">img_mgmt_group_events</span></span></span><a class="headerlink" href="#c.img_mgmt_group_events" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event opcodes for image management group. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107a19d53f0c0f6649858e97fbcecfbaf24c"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a client sends a file upload chunk, data is img_mgmt_upload_check(). </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107af6424b9e8f800bde22a764da459a50a8"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STOPPED" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a DFU operation is stopped. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STARTED">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107af8836c552e137e15d5e859515f067bbf"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_STARTED</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_STARTED" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a DFU operation is started. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_PENDING">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107a2ff64450efa47d0d460c866f5634bce4"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_PENDING</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_PENDING" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a DFU operation has finished being transferred. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107a36e486e194d0d6013d188b4ed70a95fb"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">4</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CONFIRMED" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when an image has been confirmed. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK_WRITE_COMPLETE">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107a4204cb29c7308f103644162839abcb88"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK_WRITE_COMPLETE</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">5</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_DFU_CHUNK_WRITE_COMPLETE" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when an image write command has finished writing to flash. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_ALL">
+<span class="target" id="group__mcumgr__callback__api_1gga3fa2c42bade08cca1122e32f6315f107a0ba2354ef268ed22c51df7e5708c50bf"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_IMG_MGMT_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ALL</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_IMG" title="MGMT_EVT_GRP_IMG"><span class="n"><span class="pre">MGMT_EVT_GRP_IMG</span></span></a><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.img_mgmt_group_events.MGMT_EVT_OP_IMG_MGMT_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to enable all img_mgmt_group events. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events">
+<span class="target" id="group__mcumgr__callback__api_1ga261346c700a2522542d8282ca76f88a5"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">os_mgmt_group_events</span></span></span><a class="headerlink" href="#c.os_mgmt_group_events" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event opcodes for operating system management group. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_RESET">
+<span class="target" id="group__mcumgr__callback__api_1gga261346c700a2522542d8282ca76f88a5a9feea9f8cfcca803a18be03e08583c52"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_OS_MGMT_RESET</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="MGMT_EVT_GRP_OS"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_RESET" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a reset command has been received, data is os_mgmt_reset_data. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_INFO_CHECK">
+<span class="target" id="group__mcumgr__callback__api_1gga261346c700a2522542d8282ca76f88a5a60756021758616ee8d90b5508cb34ba5"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_OS_MGMT_INFO_CHECK</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="MGMT_EVT_GRP_OS"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_INFO_CHECK" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when an info command is processed, data is os_mgmt_info_check. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_INFO_APPEND">
+<span class="target" id="group__mcumgr__callback__api_1gga261346c700a2522542d8282ca76f88a5ac931d11c7cc4160a9f93c3f011a26f0f"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_OS_MGMT_INFO_APPEND</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="MGMT_EVT_GRP_OS"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">2</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_INFO_APPEND" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when an info command needs to output data, data is os_mgmt_info_append. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_DATETIME_GET">
+<span class="target" id="group__mcumgr__callback__api_1gga261346c700a2522542d8282ca76f88a5a06b0f21e6905a28251f04ec544095a2d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_OS_MGMT_DATETIME_GET</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="MGMT_EVT_GRP_OS"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_DATETIME_GET" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a datetime get command has been received. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_DATETIME_SET">
+<span class="target" id="group__mcumgr__callback__api_1gga261346c700a2522542d8282ca76f88a5a3cd3ee81f3c691c81a11de2dc6ccf98b"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_OS_MGMT_DATETIME_SET</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="MGMT_EVT_GRP_OS"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">4</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_DATETIME_SET" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a datetime set command has been received, data is struct <a class="reference internal" href="../../hardware/peripherals/rtc.html#structrtc__time"><span class="std std-ref">rtc_time()</span></a>. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_ALL">
+<span class="target" id="group__mcumgr__callback__api_1gga261346c700a2522542d8282ca76f88a5ae5e0c2779b106a03a675ee2f9b1c389a"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_OS_MGMT_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ALL</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_OS" title="MGMT_EVT_GRP_OS"><span class="n"><span class="pre">MGMT_EVT_GRP_OS</span></span></a><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.os_mgmt_group_events.MGMT_EVT_OP_OS_MGMT_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to enable all os_mgmt_group events. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.settings_mgmt_group_events">
+<span class="target" id="group__mcumgr__callback__api_1ga1711bc9f45a8114a6b0c89db4a40e3de"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">settings_mgmt_group_events</span></span></span><a class="headerlink" href="#c.settings_mgmt_group_events" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT event opcodes for settings management group. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.settings_mgmt_group_events.MGMT_EVT_OP_SETTINGS_MGMT_ACCESS">
+<span class="target" id="group__mcumgr__callback__api_1gga1711bc9f45a8114a6b0c89db4a40e3dea65c675aa2e807d9977a5ff13a97c75a0"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_SETTINGS_MGMT_ACCESS</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ID</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SETTINGS" title="MGMT_EVT_GRP_SETTINGS"><span class="n"><span class="pre">MGMT_EVT_GRP_SETTINGS</span></span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">0</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.settings_mgmt_group_events.MGMT_EVT_OP_SETTINGS_MGMT_ACCESS" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback when a setting is read/written/deleted. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.settings_mgmt_group_events.MGMT_EVT_OP_SETTINGS_MGMT_ALL">
+<span class="target" id="group__mcumgr__callback__api_1gga1711bc9f45a8114a6b0c89db4a40e3deac91ef1ec87aabb0b3f3587a9303bdbf2"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">MGMT_EVT_OP_SETTINGS_MGMT_ALL</span></span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="n"><span class="pre">MGMT_DEF_EVT_OP_ALL</span></span><span class="p"><span class="pre">(</span></span><a class="reference internal" href="#c.mgmt_cb_groups.MGMT_EVT_GRP_SETTINGS" title="MGMT_EVT_GRP_SETTINGS"><span class="n"><span class="pre">MGMT_EVT_GRP_SETTINGS</span></span></a><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.settings_mgmt_group_events.MGMT_EVT_OP_SETTINGS_MGMT_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Used to enable all settings_mgmt_group events. </p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.mgmt_evt_get_index">
+<span class="target" id="group__mcumgr__callback__api_1gab309008a29ddcde95654ad812463d3bc"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_evt_get_index</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">event</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.mgmt_evt_get_index" title="Link to this definition"></a><br /></dt>
+<dd><p>Get event ID index from event. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>event</strong> – Event to get ID index from.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Event index. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.mgmt_callback_notify">
+<span class="target" id="group__mcumgr__callback__api_1gaf9308502f8137f7fb80667941cdd46ca"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.mgmt_cb_return" title="mgmt_cb_return"><span class="n"><span class="pre">mgmt_cb_return</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_callback_notify</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">event</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">data_size</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">err_rc</span></span>, <span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">err_group</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.mgmt_callback_notify" title="Link to this definition"></a><br /></dt>
+<dd><p>This function is called to notify registered callbacks about mcumgr notifications/events. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>event</strong> – <a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gae06a618f492f18e856742b4affab80dd"><span class="std std-ref">mcumgr_op_t</span></a>. </p></li>
+<li><p><strong>data</strong> – Optional event argument. </p></li>
+<li><p><strong>data_size</strong> – Size of optional event argument (0 if none). </p></li>
+<li><p><strong>err_rc</strong> – Pointer to rc value. </p></li>
+<li><p><strong>err_group</strong> – Pointer to group value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#group__mcumgr__callback__api_1ga1ba636c0efb7a91630ed9743e6fd4d6c"><span class="std std-ref">mgmt_cb_return</span></a> either <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cac9a6240975af04d413048d762ca1b0da"><span class="std std-ref">MGMT_CB_OK</span></a> if all handlers returned it, or <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6ca6ca7c4ba7dc1c300489da4a935b7d990"><span class="std std-ref">MGMT_CB_ERROR_RC</span></a> if the first failed handler returned an SMP error (in which case <code class="docutils literal notranslate"><span class="pre">err_rc</span></code> will be updated with the SMP error) or <a class="reference internal" href="#group__mcumgr__callback__api_1gga1ba636c0efb7a91630ed9743e6fd4d6cad88f720a1d62658c346e8bebfb81d66d"><span class="std std-ref">MGMT_CB_ERROR_ERR</span></a> if the first failed handler returned a ret group and error (in which case <code class="docutils literal notranslate"><span class="pre">err_group</span></code> will be updated with the failed group ID and <code class="docutils literal notranslate"><span class="pre">err_rc</span></code> will be updated with the group-specific error code). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.mgmt_callback_register">
+<span class="target" id="group__mcumgr__callback__api_1gaaf698627904995930784c96fb48a1d7b"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_callback_register</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.mgmt_callback" title="mgmt_callback"><span class="n"><span class="pre">mgmt_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.mgmt_callback_register" title="Link to this definition"></a><br /></dt>
+<dd><p>Register event callback function. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>callback</strong> – Callback struct. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.mgmt_callback_unregister">
+<span class="target" id="group__mcumgr__callback__api_1ga24d97d6d17c5586a45abacb59d906bd2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_callback_unregister</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.mgmt_callback" title="mgmt_callback"><span class="n"><span class="pre">mgmt_callback</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">callback</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.mgmt_callback_unregister" title="Link to this definition"></a><br /></dt>
+<dd><p>Unregister event callback function. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>callback</strong> – Callback struct. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.mgmt_callback">
+<span class="target" id="structmgmt__callback"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_callback</span></span></span><a class="headerlink" href="#c.mgmt_callback" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;callbacks.h&gt;</em></div>
+<p>MGMT callback struct. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_callback.node">
+<span class="target" id="structmgmt__callback_1a4595cb6a72ebf8b9396e63a8f31c497f"></span><a class="reference internal" href="../../kernel/data_structures/slist.html#c.sys_snode_t" title="sys_snode_t"><span class="n"><span class="pre">sys_snode_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">node</span></span></span><a class="headerlink" href="#c.mgmt_callback.node" title="Link to this definition"></a><br /></dt>
+<dd><p>Entry list node. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_callback.callback">
+<span class="target" id="structmgmt__callback_1acd79e73a2a3d44697bbda2b401d1e7df"></span><a class="reference internal" href="#c.mgmt_cb" title="mgmt_cb"><span class="n"><span class="pre">mgmt_cb</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">callback</span></span></span><a class="headerlink" href="#c.mgmt_callback.callback" title="Link to this definition"></a><br /></dt>
+<dd><p>Callback that will be called. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_callback.event_id">
+<span class="target" id="structmgmt__callback_1a3dc18e5f7e3e00c1c05cc104bb1f3ab1"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">event_id</span></span></span><a class="headerlink" href="#c.mgmt_callback.event_id" title="Link to this definition"></a><br /></dt>
+<dd><p>MGMT_EVT_[…] Event ID for handler to be called on. </p>
+<p>This has special meaning if <a class="reference internal" href="#group__mcumgr__callback__api_1ggaab6470007be89e5aab88838456f9561aaf9e289ad5f7e0fd8bec581f67951813a"><span class="std std-ref">MGMT_EVT_OP_ALL</span></a> is used (which will cover all events for all groups), or MGMT_EVT_OP_*_MGMT_ALL (which will cover all events for a single group). For events that are part of a single group, they can be or’d together for this to have one registration trigger on multiple events, please note that this will only work for a single group, to register for events in different groups, they must be registered separately. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.mgmt_evt_op_cmd_arg">
+<span class="target" id="structmgmt__evt__op__cmd__arg"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">mgmt_evt_op_cmd_arg</span></span></span><a class="headerlink" href="#c.mgmt_evt_op_cmd_arg" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;callbacks.h&gt;</em></div>
+<p>Arguments for <a class="reference internal" href="#group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184a933f494aa22d52d536bb6c3de0dbeb28"><span class="std std-ref">MGMT_EVT_OP_CMD_RECV</span></a>, <a class="reference internal" href="#group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184afc1cee09954cdc6dfaee196dd7518770"><span class="std std-ref">MGMT_EVT_OP_CMD_STATUS</span></a> and <a class="reference internal" href="#group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184adb820d1a8cdea6c74a5a39f096deab12"><span class="std std-ref">MGMT_EVT_OP_CMD_DONE</span></a>. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_evt_op_cmd_arg.group">
+<span class="target" id="structmgmt__evt__op__cmd__arg_1a0607126986dc0a1e9a0dae348d278741"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">group</span></span></span><a class="headerlink" href="#c.mgmt_evt_op_cmd_arg.group" title="Link to this definition"></a><br /></dt>
+<dd><p><a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1ga81f98b9a0c3810f7d607b783f8e259b5"><span class="std std-ref">mcumgr_group_t</span></a></p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_evt_op_cmd_arg.id">
+<span class="target" id="structmgmt__evt__op__cmd__arg_1ac461e832ea0997ae19be72df4caf0bb7"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">id</span></span></span><a class="headerlink" href="#c.mgmt_evt_op_cmd_arg.id" title="Link to this definition"></a><br /></dt>
+<dd><p>Message ID within group. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_evt_op_cmd_arg.op">
+<span class="target" id="structmgmt__evt__op__cmd__arg_1acbd58ae2efe86685df33e58450753fe1"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">op</span></span></span><a class="headerlink" href="#c.mgmt_evt_op_cmd_arg.op" title="Link to this definition"></a><br /></dt>
+<dd><p><a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gae06a618f492f18e856742b4affab80dd"><span class="std std-ref">mcumgr_op_t</span></a> used in <a class="reference internal" href="#group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184a933f494aa22d52d536bb6c3de0dbeb28"><span class="std std-ref">MGMT_EVT_OP_CMD_RECV</span></a></p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_evt_op_cmd_arg.err">
+<span class="target" id="structmgmt__evt__op__cmd__arg_1a7e7a469f944d27d92e25e42d56fa32d2"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">err</span></span></span><a class="headerlink" href="#c.mgmt_evt_op_cmd_arg.err" title="Link to this definition"></a><br /></dt>
+<dd><p><a class="reference internal" href="mcumgr.html#group__mcumgr__mgmt__api_1gac5d8757a7ca945c77f405764b85ad5c5"><span class="std std-ref">mcumgr_err_t</span></a>, used in <a class="reference internal" href="#group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184adb820d1a8cdea6c74a5a39f096deab12"><span class="std std-ref">MGMT_EVT_OP_CMD_DONE</span></a></p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.mgmt_evt_op_cmd_arg.status">
+<span class="target" id="structmgmt__evt__op__cmd__arg_1a4d08fca41a60aee6c458d510d528a307"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">status</span></span></span><a class="headerlink" href="#c.mgmt_evt_op_cmd_arg.status" title="Link to this definition"></a><br /></dt>
+<dd><p>img_mgmt_id_upload_t, used in <a class="reference internal" href="#group__mcumgr__callback__api_1gga590788274b4508c6203685d9e9252184afc1cee09954cdc6dfaee196dd7518770"><span class="std std-ref">MGMT_EVT_OP_CMD_STATUS</span></a></p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

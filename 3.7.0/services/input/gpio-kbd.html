@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPIO 键盘矩阵 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/input/gpio-kbd.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="处理器间通信（IPC）" href="../ipc/index.html" />
+    <link rel="prev" title="输入" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/input/gpio-kbd.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/input/gpio-kbd"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">输入</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="index.html#input-events">输入事件</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#input-devices">输入设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#application-api">应用程序 API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#hid-code-mapping">HID 代码映射</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#kscan-compatibility">Kscan 兼容性</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#driver-documentation">驱动文档</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">GPIO 键盘矩阵</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#api-reference">API 参考</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#input-event-definitions">输入事件定义</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#analog-axis-api-reference">模拟轴 API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">输入</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>GPIO 键盘矩阵</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/input/gpio-kbd.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/input/gpio-kbd.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/input/gpio-kbd&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/input/gpio-kbd%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="gpio-keyboard-matrix">
+<span id="gpio-kbd"></span><h1>GPIO 键盘矩阵<a class="headerlink" href="#gpio-keyboard-matrix" title="Link to this heading"></a></h1>
+<p><a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-gpio-kbd-matrix"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">gpio-kbd-matrix</span></code></a> 驱动支持多种键盘矩阵硬件配置，并提供众多选项来调整其行为。下面概述一些常见配置以及驱动对这些配置的支持方式。</p>
+<p>所有这些配置通常都由驱动通过行 GPIO（输入）读取状态，通过列 GPIO（输出）选择列。</p>
+<section id="base-use-case-no-isolation-diodes-interrupt-capable-gpios">
+<h2>基本用例：无隔离二极管，GPIO 支持中断<a class="headerlink" href="#base-use-case-no-isolation-diodes-interrupt-capable-gpios" title="Link to this heading"></a></h2>
+<p>这是采用薄膜开关和柔性电路板的消费级键盘的常见配置。由于没有隔离二极管，因此需要启用鬼键检测（默认启用）。</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../_images/no-diodes.svg"><img alt="../../_images/no-diodes.svg" src="../../_images/no-diodes.svg" style="width: 50%;" /></a>
+<figcaption>
+<p><span class="caption-text">无二极管的 3×3 矩阵</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>系统必须支持 GPIO 中断，并且能够同时为所有行 GPIO 启用中断。</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd-matrix</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-kbd-matrix"</span><span class="p">;</span>
+<span class="w">     </span><span class="n">row-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_UP</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_UP</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_UP</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">col-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>在此配置下，所有按键释放后，矩阵扫描库即进入空闲模式，键盘矩阵线程仅在有按键按下时才会唤醒。</p>
+<p>当前未选中列的 GPIO 配置为高阻态。因此，从一列切换到下一列时，可能需要等待一段时间，让行电平稳定下来，以免误读按键状态。可通过修改 <code class="docutils literal notranslate"><span class="pre">settle-time-us</span></code> 属性调整稳定时间。</p>
+</section>
+<section id="isolation-diodes">
+<h2>隔离二极管<a class="headerlink" href="#isolation-diodes" title="Link to this heading"></a></h2>
+<p>如果矩阵中的每个按键都配有隔离二极管，则可以：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>禁用鬼键检测，从而允许检测任意按键组合</p></li>
+<li><p>将驱动配置为把未选中列的 GPIO 驱动至无效电平，而非置于高阻态。这样可以缩短稳定时间（甚至可缩短至 0），并使用效率更高的 GPIO 整端口读取 API（GPIO 引脚编号连续时会自动使用）</p></li>
+</ul>
+</div></blockquote>
+<p>对于二极管导通方向从行到列的矩阵，行必须上拉，列必须为低电平有效。</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../_images/diodes-rc.svg"><img alt="../../_images/diodes-rc.svg" src="../../_images/diodes-rc.svg" style="width: 50%;" /></a>
+<figcaption>
+<p><span class="caption-text">隔离二极管导通方向从行到列的 3×3 矩阵。</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd-matrix</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-kbd-matrix"</span><span class="p">;</span>
+<span class="w">     </span><span class="n">row-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_UP</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_UP</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_UP</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">col-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="na">GPIO_ACTIVE_LOW</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">col-drive-inactive</span><span class="p">;</span>
+<span class="w">     </span><span class="n">settle-time-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">no-ghostkey-check</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>对于二极管导通方向从列到行的矩阵，行必须下拉，列必须为高电平有效。</p>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../../_images/diodes-cr.svg"><img alt="../../_images/diodes-cr.svg" src="../../_images/diodes-cr.svg" style="width: 50%;" /></a>
+<figcaption>
+<p><span class="caption-text">隔离二极管导通方向从列到行的 3×3 矩阵。</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd-matrix</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-kbd-matrix"</span><span class="p">;</span>
+<span class="w">     </span><span class="n">row-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_DOWN</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_HIGH</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_DOWN</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_HIGH</span><span class="p">)</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">(</span><span class="na">GPIO_PULL_DOWN</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="na">GPIO_ACTIVE_HIGH</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">col-gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="na">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="na">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">                 </span><span class="o">&lt;&amp;</span><span class="na">gpio0</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="na">GPIO_ACTIVE_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">col-drive-inactive</span><span class="p">;</span>
+<span class="w">     </span><span class="n">settle-time-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">no-ghostkey-check</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-with-no-interrupt-support">
+<h2>不支持中断的 GPIO<a class="headerlink" href="#gpio-with-no-interrupt-support" title="Link to this heading"></a></h2>
+<p>某些 GPIO 控制器对 GPIO 中断有限制，可能不支持同时为所有行 GPIO 启用中断。</p>
+<p>在这种情况下，可将驱动配置为完全不使用中断，在空闲时选中所有列并持续轮询行 GPIO。如果引脚编号连续，则每次轮询只需调用一次 GPIO API。</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">idle-mode</span></code> 属性设置为 <code class="docutils literal notranslate"><span class="pre">poll</span></code> 即可启用此配置：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd-matrix</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-kbd-matrix"</span><span class="p">;</span>
+<span class="w">     </span><span class="p">...</span>
+<span class="w">     </span><span class="n">idle-mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"poll"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="gpio-multiplexer">
+<h2>GPIO 多路复用器<a class="headerlink" href="#gpio-multiplexer" title="Link to this heading"></a></h2>
+<p>在限制更多的情况下，例如列使用多路复用器而无法同时选中所有列时，可将驱动配置为连续扫描。</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">idle-mode</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">scan</span></code>，并将 <code class="docutils literal notranslate"><span class="pre">poll-timeout-ms</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">0</span></code> 即可。</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd-matrix</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-kbd-matrix"</span><span class="p">;</span>
+<span class="w">     </span><span class="p">...</span>
+<span class="w">     </span><span class="n">poll-timeout-ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">     </span><span class="n">idle-mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"scan"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="row-and-column-gpio-selection">
+<h2>行列 GPIO 的选择<a class="headerlink" href="#row-and-column-gpio-selection" title="Link to this heading"></a></h2>
+<p>如果行 GPIO 的引脚编号连续且位于同一 GPIO 控制器上，驱动会自动切换到读取整个 GPIO 端口的 API，无需逐个读取引脚。对于未采用内存映射的 GPIO，例如 I2C 或 SPI 端口扩展器上的 GPIO，这一功能尤其有用，因为它能显著减少相应总线上的事务次数。</p>
+<p>列 GPIO 也支持类似的操作，但仅当矩阵配置了 <code class="docutils literal notranslate"><span class="pre">col-drive-inactive</span></code> 时才可用，因此仅适用于带隔离二极管的矩阵。</p>
+</section>
+<section id="bit-row-support">
+<h2>16 位行状态支持<a class="headerlink" href="#bit-row-support" title="Link to this heading"></a></h2>
+<p>驱动默认使用 8 位数据类型存储行状态，因此矩阵最多支持 8 行。启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_INPUT_KBD_MATRIX_16_BIT_ROW"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_INPUT_KBD_MATRIX_16_BIT_ROW</span></code></a> 选项后，最多可支持 16 行。</p>
+</section>
+<section id="actual-key-mask-configuration">
+<h2>实际按键掩码配置<a class="headerlink" href="#actual-key-mask-configuration" title="Link to this heading"></a></h2>
+<p>如果按键矩阵不完整，可使用 <cite>actual-key-mask</cite> 属性指定实际安装的按键分布。这样便可在鬼键检测前过滤矩阵状态，排除不存在的按键，从而可能允许原本会被鬼键检测阻止的组合键。</p>
+<p>例如，对于缺少一个按键的 3×3 矩阵：</p>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../../_images/no-sw4.svg"><img alt="../../_images/no-sw4.svg" src="../../_images/no-sw4.svg" style="width: 50%;" /></a>
+<figcaption>
+<p><span class="caption-text">缺少一个按键的 3×3 矩阵。</span><a class="headerlink" href="#id4" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd-matrix</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-kbd-matrix"</span><span class="p">;</span>
+<span class="w">     </span><span class="p">...</span>
+<span class="w">     </span><span class="n">actual-key-mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x07</span><span class="w"> </span><span class="mh">0x05</span><span class="w"> </span><span class="mh">0x07</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>例如，这样就能检测到 <code class="docutils literal notranslate"><span class="pre">Sw1</span></code>、<code class="docutils literal notranslate"><span class="pre">SW2</span></code> 和 <code class="docutils literal notranslate"><span class="pre">SW4</span></code> 同时按下，而不会触发防鬼键机制。</p>
+<p>启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_INPUT_KBD_ACTUAL_KEY_MASK_DYNAMIC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_INPUT_KBD_ACTUAL_KEY_MASK_DYNAMIC</span></code></a> 后，可使用 <a class="reference internal" href="#c.input_kbd_matrix_actual_key_mask_set" title="input_kbd_matrix_actual_key_mask_set"><code class="xref c c-func docutils literal notranslate"><span class="pre">input_kbd_matrix_actual_key_mask_set()</span></code></a> API 在运行时修改实际按键掩码。</p>
+</section>
+<section id="keymap-configuration">
+<h2>按键映射配置<a class="headerlink" href="#keymap-configuration" title="Link to this heading"></a></h2>
+<p>键盘矩阵设备会上报一系列 x/y/触摸事件。可使用 <a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-input-keymap"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">input-keymap</span></code></a> 驱动将这些事件映射为普通按键事件。</p>
+<p>例如，以下配置将创建一个 <code class="docutils literal notranslate"><span class="pre">keymap</span></code> 设备，该设备以 x/y/触摸事件为输入，并输出相应的按键事件：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">kbd</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="nf">keymap</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"input-keymap"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">keymap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_1</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_2</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_3</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_4</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_5</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_6</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_7</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_8</span><span class="p">)</span>
+<span class="w">            </span><span class="na">MATRIX_KEY</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="na">INPUT_KEY_9</span><span class="p">)</span>
+<span class="w">        </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="n">row-size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="n">col-size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+<section id="keyboard-matrix-shell-commands">
+<h2>键盘矩阵 Shell 命令行命令<a class="headerlink" href="#keyboard-matrix-shell-commands" title="Link to this heading"></a></h2>
+<p>Shell 命令行命令 <code class="docutils literal notranslate"><span class="pre">kbd_matrix_state_dump</span></code> 可用于测试任何基于键盘矩阵库实现的键盘矩阵驱动的功能。启用后，每当矩阵状态发生变化时，该命令都会记录矩阵状态。禁用后，该命令会打印将所有检测到的按键掩码按位或运算后得到的掩码，可用于设置 <code class="docutils literal notranslate"><span class="pre">actual-key-mask</span></code> 属性。</p>
+<p>可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_INPUT_SHELL_KBD_MATRIX_STATE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_INPUT_SHELL_KBD_MATRIX_STATE</span></code></a> 启用该命令。</p>
+<p>用法示例：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">uart:~$ </span>device<span class="w"> </span>list
+<span class="go">devices:</span>
+<span class="go">- kbd-matrix (READY)</span>
+<span class="gp">uart:~$ </span>input<span class="w"> </span>kbd_matrix_state_dump<span class="w"> </span>kbd-matrix
+<span class="go">Keyboard state logging enabled for kbd-matrix</span>
+<span class="go">[00:01:41.678,466] &lt;inf&gt; input: kbd-matrix state [01 -- -- --] (1)</span>
+<span class="go">[00:01:41.784,912] &lt;inf&gt; input: kbd-matrix state [-- -- -- --] (0)</span>
+<span class="go">...</span>
+<span class="go">press more buttons</span>
+<span class="go">...</span>
+<span class="gp">uart:~$ </span>input<span class="w"> </span>kbd_matrix_state_dump<span class="w"> </span>off
+<span class="go">Keyboard state logging disabled</span>
+<span class="go">[00:01:47.967,651] &lt;inf&gt; input: kbd-matrix key-mask [07 05 07 --] (8)</span>
+</pre></div>
+</div>
+</section>
+<section id="keyboard-matrix-library">
+<h2>键盘矩阵库<a class="headerlink" href="#keyboard-matrix-library" title="Link to this heading"></a></h2>
+<p>GPIO 键盘矩阵驱动基于通用键盘矩阵库，该库实现了扫描延时、消抖、空闲模式等核心功能。可复用该库来实现其他键盘矩阵驱动，包括特定应用程序专用的驱动。</p>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__input__kbd__matrix"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Keyboard</span> <span class="pre">Matrix</span> <span class="pre">API</span></span></dt>
+<dd><p>Keyboard Matrix API. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_COLUMN_DRIVE_NONE">
+<span class="target" id="group__input__kbd__matrix_1ga2f35f23d426f93f71057a31f612a88de"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_COLUMN_DRIVE_NONE</span></span></span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_COLUMN_DRIVE_NONE" title="Link to this definition"></a><br /></dt>
+<dd><p>Special drive_column argument for not driving any column. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_COLUMN_DRIVE_ALL">
+<span class="target" id="group__input__kbd__matrix_1ga6d27ba5612c09d80087e854b21fb9e65"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_COLUMN_DRIVE_ALL</span></span></span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_COLUMN_DRIVE_ALL" title="Link to this definition"></a><br /></dt>
+<dd><p>Special drive_column argument for driving all the columns. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_SCAN_OCURRENCES">
+<span class="target" id="group__input__kbd__matrix_1ga80a384d2041dcee27d7940a1e408d82a"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_SCAN_OCURRENCES</span></span></span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_SCAN_OCURRENCES" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of tracked scan cycles. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.PRIkbdrow">
+<span class="target" id="group__input__kbd__matrix_1ga1343b97a8b072f8ed362e8a4f242bdd1"></span><span class="sig-name descname"><span class="n"><span class="pre">PRIkbdrow</span></span></span><a class="headerlink" href="#c.PRIkbdrow" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_ACTUAL_KEY_MASK_CONST">
+<span class="target" id="group__input__kbd__matrix_1gaec0209680e18da8584bdf41e5229aaae"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_ACTUAL_KEY_MASK_CONST</span></span></span><a class="headerlink" href="#c.INPUT_KBD_ACTUAL_KEY_MASK_CONST" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_ROW_BITS">
+<span class="target" id="group__input__kbd__matrix_1gae395cd03c295673dc9563c252ba7e022"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_ROW_BITS</span></span></span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_ROW_BITS" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum number of rows. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DATA_NAME">
+<span class="target" id="group__input__kbd__matrix_1gac7cc0314fa201b1efbcac37cf5f90576"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DATA_NAME</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">name</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DATA_NAME" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_DEFINE_ROW_COL">
+<span class="target" id="group__input__kbd__matrix_1gac1a4389b1afeab9c48a15c024bfb0cac"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_DEFINE_ROW_COL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">_row_size</span></span>, <span class="n"><span class="pre">_col_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_DEFINE_ROW_COL" title="Link to this definition"></a><br /></dt>
+<dd><p>Defines the common keyboard matrix support data from devicetree, specify row and col count. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_DEFINE">
+<span class="target" id="group__input__kbd__matrix_1ga512bea2ca97569f465074ca8f231a0a3"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Defines the common keyboard matrix support data from devicetree. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_INST_DEFINE_ROW_COL">
+<span class="target" id="group__input__kbd__matrix_1ga1d3fe52f10c75dc4c32c8583c05fb2a2"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_INST_DEFINE_ROW_COL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">row_size</span></span>, <span class="n"><span class="pre">col_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_INST_DEFINE_ROW_COL" title="Link to this definition"></a><br /></dt>
+<dd><p>Defines the common keyboard matrix support data from devicetree instance, specify row and col count. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Instance. </p></li>
+<li><p><strong>row_size</strong> – The matrix row count. </p></li>
+<li><p><strong>col_size</strong> – The matrix column count. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_INST_DEFINE">
+<span class="target" id="group__input__kbd__matrix_1gab3ea5b7d597574b32ced16604648a6d2"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_INST_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_INST_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Defines the common keyboard matrix support data from devicetree instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Instance. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_COMMON_CONFIG_INIT_ROW_COL">
+<span class="target" id="group__input__kbd__matrix_1ga5ad9141616b4a63068bfbe8004bba67d"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_COMMON_CONFIG_INIT_ROW_COL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">_api</span></span>, <span class="n"><span class="pre">_row_size</span></span>, <span class="n"><span class="pre">_col_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_COMMON_CONFIG_INIT_ROW_COL" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize common keyboard matrix config from devicetree, specify row and col count. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – The devicetree node identifier. </p></li>
+<li><p><strong>_api</strong> – Pointer to a <a class="reference internal" href="#structinput__kbd__matrix__api"><span class="std std-ref">input_kbd_matrix_api</span></a> structure. </p></li>
+<li><p><strong>_row_size</strong> – The matrix row count. </p></li>
+<li><p><strong>_col_size</strong> – The matrix column count. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_COMMON_CONFIG_INIT">
+<span class="target" id="group__input__kbd__matrix_1ga3281b4e5909a1c07d8190092bc31cb12"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_COMMON_CONFIG_INIT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node_id</span></span>, <span class="n"><span class="pre">api</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_COMMON_CONFIG_INIT" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize common keyboard matrix config from devicetree. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node_id</strong> – The devicetree node identifier. </p></li>
+<li><p><strong>api</strong> – Pointer to a <a class="reference internal" href="#structinput__kbd__matrix__api"><span class="std std-ref">input_kbd_matrix_api</span></a> structure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_INST_COMMON_CONFIG_INIT_ROW_COL">
+<span class="target" id="group__input__kbd__matrix_1gac6baf9b284f0796cdd5dbcef338f9588"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_INST_COMMON_CONFIG_INIT_ROW_COL</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">api</span></span>, <span class="n"><span class="pre">row_size</span></span>, <span class="n"><span class="pre">col_size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_INST_COMMON_CONFIG_INIT_ROW_COL" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize common keyboard matrix config from devicetree instance, specify row and col count. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Instance. </p></li>
+<li><p><strong>api</strong> – Pointer to a <a class="reference internal" href="#structinput__kbd__matrix__api"><span class="std std-ref">input_kbd_matrix_api</span></a> structure. </p></li>
+<li><p><strong>row_size</strong> – The matrix row count. </p></li>
+<li><p><strong>col_size</strong> – The matrix column count. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_MATRIX_DT_INST_COMMON_CONFIG_INIT">
+<span class="target" id="group__input__kbd__matrix_1gab19b4a8c66c5540b4e690459655f92fd"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_MATRIX_DT_INST_COMMON_CONFIG_INIT</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">inst</span></span>, <span class="n"><span class="pre">api</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_MATRIX_DT_INST_COMMON_CONFIG_INIT" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize common keyboard matrix config from devicetree instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inst</strong> – Instance. </p></li>
+<li><p><strong>api</strong> – Pointer to a <a class="reference internal" href="#structinput__kbd__matrix__api"><span class="std std-ref">input_kbd_matrix_api</span></a> structure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.INPUT_KBD_STRUCT_CHECK">
+<span class="target" id="group__input__kbd__matrix_1ga352d484344c93c30f5cad75551793377"></span><span class="sig-name descname"><span class="n"><span class="pre">INPUT_KBD_STRUCT_CHECK</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">config</span></span>, <span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.INPUT_KBD_STRUCT_CHECK" title="Link to this definition"></a><br /></dt>
+<dd><p>Validate the offset of the common data structures. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> – Name of the config structure. </p></li>
+<li><p><strong>data</strong> – Name of the data structure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.kbd_row_t">
+<span class="target" id="group__input__kbd__matrix_1gac7d5c811da0c9ab2660be3c3f2fcfe86"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">kbd_row_t</span></span></span><a class="headerlink" href="#c.kbd_row_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Row entry data type. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_actual_key_mask_set">
+<span class="target" id="group__input__kbd__matrix_1gab35f4bf523760933294242ccc8226490"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_actual_key_mask_set</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">row</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">col</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">enabled</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.input_kbd_matrix_actual_key_mask_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Enables or disables a specific row, column combination in the actual key mask. </p>
+<p>This allows enabling or disabling specific row, column combination in the actual key mask in runtime. It can be useful if some of the keys are not present in some configuration, and the specific configuration is determined in runtime. Requires <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_INPUT_KBD_ACTUAL_KEY_MASK_DYNAMIC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_INPUT_KBD_ACTUAL_KEY_MASK_DYNAMIC</span></code></a></span>  to be enabled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the keyboard matrix device. </p></li>
+<li><p><strong>row</strong> – The matrix row to enable or disable. </p></li>
+<li><p><strong>col</strong> – The matrix column to enable or disable. </p></li>
+<li><p><strong>enabled</strong> – Whether the specified row, col has to be enabled or disabled.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If the change is successful. </p></li>
+<li><p><strong>-errno</strong> – Negative errno if row or col are out of range for the device. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_poll_start">
+<span class="target" id="group__input__kbd__matrix_1gaf97b6ff410631f111d7c3a7aa7f64171"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_poll_start</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.input_kbd_matrix_poll_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Start scanning the keyboard matrix. </p>
+<p>Starts the keyboard matrix scanning cycle, this should be called in reaction of a press event, after the device has been put in detect mode.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Keyboard matrix device instance. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_drive_column_hook">
+<span class="target" id="group__input__kbd__matrix_1ga6d843c7213bf5c0af9003c165a5f3e03"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_drive_column_hook</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">col</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.input_kbd_matrix_drive_column_hook" title="Link to this definition"></a><br /></dt>
+<dd><p>Drive column hook. </p>
+<p>This can be implemented by the application to handle column selection quirks. Called after the driver specific drive_column function. Requires <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_INPUT_KBD_DRIVE_COLUMN_HOOK"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_INPUT_KBD_DRIVE_COLUMN_HOOK</span></code></a></span>  to be enabled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Keyboard matrix device instance. </p></li>
+<li><p><strong>col</strong> – The column to drive, or <a class="reference internal" href="#group__input__kbd__matrix_1ga2f35f23d426f93f71057a31f612a88de"><span class="std std-ref">INPUT_KBD_MATRIX_COLUMN_DRIVE_NONE</span></a> or <a class="reference internal" href="#group__input__kbd__matrix_1ga6d27ba5612c09d80087e854b21fb9e65"><span class="std std-ref">INPUT_KBD_MATRIX_COLUMN_DRIVE_ALL</span></a>. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_common_init">
+<span class="target" id="group__input__kbd__matrix_1ga938dc38da7e81e5a68b8b9dc585c4bab"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_common_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.input_kbd_matrix_common_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Common function to initialize a keyboard matrix device at init time. </p>
+<p>This function must be called at the end of the device init function.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Keyboard matrix device instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If initialized successfully. </p></li>
+<li><p><strong>-errno</strong> – Negative errno in case of failure. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_api">
+<span class="target" id="structinput__kbd__matrix__api"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_api</span></span></span><a class="headerlink" href="#c.input_kbd_matrix_api" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;input_kbd_matrix.h&gt;</em></div>
+<p>Keyboard matrix internal APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_api.drive_column">
+<span class="target" id="structinput__kbd__matrix__api_1af8211d738527ac44876dd07869862f20"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">drive_column</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">col</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.input_kbd_matrix_api.drive_column" title="Link to this definition"></a><br /></dt>
+<dd><p>Request to drive a specific column. </p>
+<p>Request to drive a specific matrix column, or none, or all.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Pointer to the keyboard matrix device. </p>
+</dd>
+<dt class="field-even">Param col<span class="colon">:</span></dt>
+<dd class="field-even"><p>The column to drive, or <a class="reference internal" href="#group__input__kbd__matrix_1ga2f35f23d426f93f71057a31f612a88de"><span class="std std-ref">INPUT_KBD_MATRIX_COLUMN_DRIVE_NONE</span></a> or <a class="reference internal" href="#group__input__kbd__matrix_1ga6d27ba5612c09d80087e854b21fb9e65"><span class="std std-ref">INPUT_KBD_MATRIX_COLUMN_DRIVE_ALL</span></a>. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_api.read_row">
+<span class="target" id="structinput__kbd__matrix__api_1af04e3f78fde3297a70a63c8a8addb477"></span><a class="reference internal" href="#c.kbd_row_t" title="kbd_row_t"><span class="n"><span class="pre">kbd_row_t</span></span></a><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">read_row</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.input_kbd_matrix_api.read_row" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the matrix row. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Pointer to the keyboard matrix device. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_api.set_detect_mode">
+<span class="target" id="structinput__kbd__matrix__api_1aaae2b1eb357fb4b7f1881ef496d79560"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">set_detect_mode</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">enabled</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.input_kbd_matrix_api.set_detect_mode" title="Link to this definition"></a><br /></dt>
+<dd><p>Request to put the matrix in detection mode. </p>
+<p>Request to put the driver in detection mode, this is called after a request to drive all the column and typically involves reenabling interrupts row pin changes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param dev<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Pointer to the keyboard matrix device. </p>
+</dd>
+<dt class="field-even">Param enable<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether detection mode has to be enabled or disabled. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_common_config">
+<span class="target" id="structinput__kbd__matrix__common__config"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_common_config</span></span></span><a class="headerlink" href="#c.input_kbd_matrix_common_config" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;input_kbd_matrix.h&gt;</em></div>
+<p>Common keyboard matrix config. </p>
+<p>This structure <strong>must</strong> be placed first in the driver’s config structure. </p>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.input_kbd_matrix_common_data">
+<span class="target" id="structinput__kbd__matrix__common__data"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">input_kbd_matrix_common_data</span></span></span><a class="headerlink" href="#c.input_kbd_matrix_common_data" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;input_kbd_matrix.h&gt;</em></div>
+<p>Common keyboard matrix data. </p>
+<p>This structure <strong>must</strong> be placed first in the driver’s data structure. </p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

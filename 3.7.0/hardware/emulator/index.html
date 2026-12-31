@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zephyr 的设备仿真器与模拟器 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/emulator/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="外部总线及总线外设模拟器" href="bus_emulators.html" />
+    <link rel="prev" title="缓存接口" href="../cache/index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/emulator/index.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/emulator/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Zephyr 的设备仿真器与模拟器</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#available-emulators">可用的仿真器</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../peripherals/index.html">外设</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>Zephyr 的设备仿真器与模拟器</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/emulator/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/emulator/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/emulator/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/emulator/index%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="zephyr-s-device-emulators-simulators">
+<span id="emulators"></span><h1>Zephyr 的设备仿真器与模拟器<a class="headerlink" href="#zephyr-s-device-emulators-simulators" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>Zephyr 代码库包含一组设备仿真器和模拟器。它们是与嵌入式软件一起构建的软件组件，在系统的其他部分看来，它们就是某一类设备。</p>
+<p>只要目标平台具有足够的 RAM 和闪存（Flash），就可以为其构建这些设备仿真器和模拟器。不过，某些仿真器和模拟器的附加功能仅在特定目标平台上可用。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<div class="line-block">
+<div class="line">Zephyr 还包含并使用许多其他类型的模拟器和仿真器，包括 CPU 和平台模拟器、无线电模拟器，以及多个可在开发主机上运行嵌入式代码的构建目标。</div>
+<div class="line">Zephyr 的部分通信控制器或驱动还提供环回模式或环回设备。</div>
+<div class="line">本页不涉及上述内容。</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>本页也不涉及特定平台专用的驱动，例如通过调用主机 API 来仿真某类外设的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/native/native_sim/doc/index.html#native-sim-peripherals"><span class="xref std std-ref">native_sim 专用驱动</span></a>。</p>
+</div>
+</section>
+<section id="available-emulators">
+<h2>可用的仿真器<a class="headerlink" href="#available-emulators" title="Link to this heading"></a></h2>
+<dl class="simple">
+<dt><strong>ADC 仿真器</strong></dt><dd><ul class="simple">
+<li><p>模拟实际 ADC 的虚拟驱动，可用于测试 ADC 设备的高层 API。</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_ADC_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ADC_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-adc-emul"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,adc-emul</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>DMA 仿真器</strong></dt><dd><ul class="simple">
+<li><p>仿真的 DMA 控制器</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DMA_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DMA_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-dma-emul"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,dma-emul</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>EEPROM 仿真器</strong></dt><dd><ul class="simple">
+<li><p>在闪存（Flash）分区上仿真 EEPROM</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_EEPROM_EMULATOR"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_EEPROM_EMULATOR</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-emu-eeprom"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,emu-eeprom</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+<dl class="simple" id="emul-eeprom-simu-brief">
+<dt><strong>EEPROM 模拟器</strong></dt><dd><ul class="simple">
+<li><p>在 RAM 中仿真 EEPROM</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_EEPROM_SIMULATOR"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_EEPROM_SIMULATOR</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-sim-eeprom"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,sim-eeprom</span></code></a></p></li>
+<li><p>注意：对于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/native/native_sim/doc/index.html#native-sim"><span class="xref std std-ref">原生目标平台</span></a>，还可以将内容以文件形式保存在主机文件系统中。</p></li>
+</ul>
+</dd>
+<dt><strong>外部总线及其所连接的外设仿真器</strong></dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="bus_emulators.html#bus-emul"><span class="std std-ref">文档</span></a></p></li>
+<li><p>支持仿真 I2C、SPI 等外部总线及其所连接的外设。</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="simple" id="emul-flash-simu-brief">
+<dt><strong>闪存（Flash）模拟器</strong></dt><dd><ul class="simple">
+<li><p>在 RAM 中模拟闪存（Flash）</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_FLASH_SIMULATOR"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_FLASH_SIMULATOR</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-sim-flash"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,sim-flash</span></code></a></p></li>
+<li><p>注意：对于原生目标平台，也可以将闪存内容以文件形式保存在主机文件系统中。请参阅 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/native/native_sim/doc/index.html#nsim-per-flash-simu"><span class="xref std std-ref">native_sim 闪存模拟器一节</span></a>。</p></li>
+</ul>
+</dd>
+<dt><strong>GPIO 仿真器</strong></dt><dd><ul class="simple">
+<li><p>可由软件驱动的仿真 GPIO 控制器</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_GPIO_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_GPIO_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-gpio-emul"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,gpio-emul</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>I2C 仿真器</strong></dt><dd><ul class="simple">
+<li><p>仿真 I2C 总线。请参阅 <a class="reference internal" href="bus_emulators.html#bus-emul"><span class="std std-ref">总线仿真器</span></a>。</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_I2C_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_I2C_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-i2c-emul-controller"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,i2c-emul-controller</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>RTC 仿真器</strong></dt><dd><ul class="simple">
+<li><p>仿真 RTC 外设。请参阅 <a class="reference internal" href="../peripherals/rtc.html#rtc-api-emul-dev"><span class="std std-ref">RTC 仿真设备一节</span></a></p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_RTC_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_RTC_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-rtc-emul"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,rtc-emul</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>SPI 仿真器</strong></dt><dd><ul class="simple">
+<li><p>仿真 SPI 总线。请参阅 <a class="reference internal" href="bus_emulators.html#bus-emul"><span class="std std-ref">总线仿真器</span></a>。</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SPI_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SPI_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-spi-emul-controller"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,spi-emul-controller</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>MSPI 仿真器</strong></dt><dd><ul class="simple">
+<li><p>仿真 MSPI 总线。请参阅 <a class="reference internal" href="bus_emulators.html#bus-emul"><span class="std std-ref">总线仿真器</span></a>。</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MSPI_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MSPI_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-mspi-emul-controller"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,mspi-emul-controller</span></code></a></p></li>
+</ul>
+</dd>
+<dt><strong>UART 仿真器</strong></dt><dd><ul class="simple">
+<li><p>仿真 UART 总线。请参阅 <a class="reference internal" href="bus_emulators.html#bus-emul"><span class="std std-ref">总线仿真器</span></a>。</p></li>
+<li><p>主要 Kconfig 选项：<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_UART_EMUL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_UART_EMUL</span></code></a></p></li>
+<li><p>Devicetree Binding：<a class="reference internal" href="../../build/dts/api/bindings.html#std-dtcompatible-zephyr-uart-emul"><code class="xref std std-dtcompatible docutils literal notranslate"><span class="pre">zephyr,uart-emul</span></code></a></p></li>
+</ul>
+</dd>
+</dl>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

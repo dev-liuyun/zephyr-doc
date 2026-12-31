@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>传感器设备威胁模型 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/security/sensor-threat.html" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="安全加固工具" href="hardening-tool.html" />
+    <link rel="prev" title="安全编码" href="secure-coding.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/security/sensor-threat.html">
+  
+  <link rel="stylesheet" href="../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/security/sensor-threat"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project/index.html">项目与治理</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">信息安全</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="security-overview.html">Zephyr 安全概述</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reporting.html">安全漏洞报告</a></li>
+<li class="toctree-l2"><a class="reference internal" href="secure-coding.html">安全编码</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">传感器设备威胁模型</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#assets">资产</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#communication">通信</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#other-considerations">其他注意事项</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#threats">威胁</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#notes">注释</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="hardening-tool.html">安全加固工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vulnerabilities.html">安全漏洞</a></li>
+<li class="toctree-l2"><a class="reference internal" href="standards/index.html">安全标准与 Zephyr</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">信息安全</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>传感器设备威胁模型</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/security/sensor-threat.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/security/sensor-threat.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20security/sensor-threat&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60security/sensor-threat%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="sensor-device-threat-model">
+<span id="sensor-threat"></span><h1>传感器设备威胁模型<a class="headerlink" href="#sensor-device-threat-model" title="Link to this heading"></a></h1>
+<p>本文档介绍物联网传感器设备的威胁模型。明确威胁模型有助于指导开发工作，也有助于确定各项开发工作的优先级。</p>
+<p>该设备包含某种传感器（例如温度传感器或管道压力传感器），传感器将采集的数据发送到集成了微控制器的 SoC。微控制器连接到云服务，并将传感器数据转发给该服务。云服务还可以向设备发送配置数据和软件更新镜像。总体示意图见图 1：</p>
+<figure class="align-default" id="id26">
+<img alt="../_images/sensor-model.svg" src="../_images/sensor-model.svg" />
+<figcaption>
+<p><span class="caption-text">传感器总体示意图</span><a class="headerlink" href="#id26" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>在该传感器设备中，传感器通过 SPI 总线连接到 SoC，SoC 则通过自身的网络接口与云服务通信。这些接口的具体实现可能会以意想不到的方式影响威胁模型，因此还需考虑不同的实现方案（例如，通过某种总线连接独立的网络接口 SoC）。</p>
+<p>本模型还重点考虑通过 MQTT-over-TLS 协议进行通信，因为该协议似乎已得到广泛应用 <a class="footnote-reference brackets" href="#id23" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>。</p>
+<section id="assets">
+<h2>资产<a class="headerlink" href="#assets" title="Link to this heading"></a></h2>
+<p>设备运行所涉及的资产是威胁模型需要考虑的一个方面。本模型涵盖以下资产：</p>
+<ol class="arabic">
+<li><p><strong>引导加载程序（Bootloader）</strong>。这是存储在设备闪存中的小型代码和数据镜像，其中的代码最先执行。要建立信任根，该镜像必须不可更改。本模型假设 SoC 提供了禁止后续写入特定闪存区域的保护机制，并且在生产初期将该镜像烧录到设备后即启用此机制 <a class="reference internal" href="#th-imboot" id="id2"><span>[th-imboot]</span></a>。</p></li>
+<li><p><strong>应用程序固件镜像</strong>。该资产包含微控制器运行的其余固件。之所以将其单独列出，是因为随着安全漏洞的发现，这部分镜像需要定期更新。该镜像的更新要求如下：</p>
+<ol class="loweralpha simple">
+<li><p>只能使用经授权的镜像替换该镜像 <a class="reference internal" href="#th-authrepl" id="id3"><span>[th-authrepl]</span></a>。</p></li>
+<li><p>有经授权的替换镜像可用时，必须及时更新 <a class="reference internal" href="#th-timely-update" id="id4"><span>[th-timely-update]</span></a>。</p></li>
+<li><p>镜像更新必须体现出原子性，即运行镜像时，闪存中必须包含完整的更新镜像或完整的旧镜像 <a class="reference internal" href="#th-atomic-update" id="id5"><span>[th-atomic-update]</span></a>。</p></li>
+</ol>
+</li>
+<li><p><strong>根证书列表</strong>。为了验证云服务（服务器）的身份，物联网设备必须保存一份根证书列表，其中列出允许用于签发服务器证书的根证书。对于云服务提供商托管的服务，该列表通常由服务提供商提供。由于根证书会过期，也可能被吊销，因此需要定期更新此列表 <a class="reference internal" href="#th-root-certs" id="id6"><span>[th-root-certs]</span></a>, <a class="reference internal" href="#th-root-check" id="id7"><span>[th-root-check]</span></a>。</p></li>
+<li><p><strong>客户端机密信息</strong>。为了向服务证明自身身份，客户端必须持有某种机密信息。这通常是一个私钥，一般为 RSA 私钥或椭圆曲线（EC）私钥。与服务器建立通信时，设备会在建立 TLS 连接的过程中使用该机密信息，或使用它对通信中的消息进行签名。</p>
+<p>该机密信息通常由服务提供商或在其他位置运行的软件生成，必须以安全的方式安装到设备上。安全策略可能要求定期更换该机密信息，因此需要提供更新客户端机密信息的机制。通常，服务允许同时启用两个或三个密钥，以便在继续使用旧密钥的同时进行更新。</p>
+<p>必须防止未经授权读取这些机密信息，并将有权访问它们的代码限制在必要的最小范围内。 <a class="reference internal" href="#th-secret-storage" id="id8"><span>[th-secret-storage]</span></a></p>
+</li>
+<li><p><strong>当前日期和时间</strong>。验证 TLS 证书时，需要知道当前日期和时间，以判断当前时间是否在证书有效期内。此外，基于令牌的客户端身份验证通常要求客户端对包含令牌有效时间窗口的消息进行签名。验证证书时，设备的日期和时间误差需控制在一天左右。生成令牌时，时间误差通常需控制在 5 至 10 分钟以内。</p>
+<p>通过查询外部时间服务器，或许可以获得近似的可信时间。物联网设备的能力可能不足以支持安全 NTP。时间不准确的主要风险是导致拒绝服务（设备拒绝有效证书），以及生成有效时间错误的令牌。攻击者或许可以诱使设备生成在未来某个时段有效的令牌，但要截获该令牌，还必须伪造服务器证书。 <a class="reference internal" href="#th-time" id="id9"><span>[th-time]</span></a></p>
+</li>
+<li><p><strong>传感器数据</strong>。从传感器接收的数据在传送到服务的过程中不得被修改或篡改。</p></li>
+<li><p><strong>设备配置</strong>。设备需要保存各种配置数据，例如要连接的服务的主机名、时间服务器地址、向服务发送传感器数据的频率和时机参数等。随着配置变化，需要定期更新这些配置数据。应仅允许经授权的主体执行更新。 <a class="reference internal" href="#th-conf" id="id10"><span>[th-conf]</span></a></p></li>
+<li><p><strong>日志</strong>。为便于分析安全问题，设备必须记录安全相关事件的信息。物联网设备的存储空间通常有限，因此需要仔细选择要记录的事件。也可以考虑将这些日志事件发送到云服务，存储在资源更充足的环境中。应记录的事件类型包括：</p>
+<ol class="loweralpha simple">
+<li><p><strong>固件镜像更新</strong>。系统应记录新镜像的下载事件和镜像成功更新的时间。</p></li>
+<li><p><strong>客户端机密信息变更</strong>。应记录客户端机密信息的变更和新增事件。</p></li>
+<li><p><strong>设备配置变更</strong>。</p></li>
+</ol>
+<p><a class="reference internal" href="#th-logs" id="id11"><span>[th-logs]</span></a></p>
+</li>
+</ol>
+</section>
+<section id="communication">
+<h2>通信<a class="headerlink" href="#communication" title="Link to this heading"></a></h2>
+<p>除资产外，威胁模型还考虑系统各实体之间传输数据或资产的位置。</p>
+<ol class="arabic">
+<li><p><strong>闪存内容</strong>。闪存器件包含多个区域。SoC 的 CPU 可以通过程序修改闪存内容。</p>
+<ol class="loweralpha">
+<li><p><strong>引导加载程序（Bootloader）</strong>。如“资产”一节所述，引导加载程序（Bootloader）占用闪存器件中的一小块区域，其中存放最先执行的代码。必须在设备生命周期的早期写入该区域，随后将闪存器件配置为永久禁止修改该区域。此配置还应防止通过 JTAG 或 SWD 调试器等外部接口修改该区域。</p>
+<p>引导加载程序（Bootloader）负责验证应用程序镜像的签名，并在需要更新时使用更新镜像更新应用程序镜像。</p>
+<p>引导加载程序（Bootloader）必须在安装更新镜像之前验证其签名。</p>
+<p>引导加载程序（Bootloader）只能接受版本号高于当前镜像的更新镜像。</p>
+</li>
+<li><p><strong>应用程序镜像</strong>。应用程序镜像包含设备正常运行期间执行的代码。在运行该镜像之前，引导加载程序（Bootloader）必须验证镜像的数字签名，以免运行遭到篡改的镜像。必须对闪存或系统进行配置，确保引导加载程序（Bootloader）执行完毕后，CPU 无法再写入应用程序镜像。</p></li>
+<li><p><strong>更新镜像</strong>。该闪存区域用于保存新版本的应用程序镜像。应用程序在正常运行期间下载并存储该镜像。完成后，应用程序可以触发重启，由引导加载程序（Bootloader）安装新镜像。</p></li>
+<li><p><strong>机密信息存储区</strong>。闪存中的一块区域用于存储客户端机密信息。应用程序镜像中的部分代码负责读写该区域。必须对应用程序进行配置，禁止无需访问该区域的代码对其进行读写，同时应考虑到应用程序的大部分代码中都可能存在可被利用的漏洞。机密信息一旦泄露，攻击者就能冒充该设备。</p>
+<p>必须在设备预配过程中将初始机密信息写入设备，预配过程与设备的正常运行相互独立。后续可根据通过与服务之间的安全通道收到的指令进行更新。</p>
+</li>
+<li><p><strong>配置存储区</strong>。必须提供一个区域来存储其他配置信息。在资源受限的设备上，允许将这些信息与机密信息存储在同一区域，但这会增加能够访问机密信息存储区的代码量，从而增加必须仔细审查的代码量。</p></li>
+<li><p><strong>日志存储区</strong>。设备可以在闪存中划出一块区域，用于写入日志事件。</p></li>
+</ol>
+</li>
+<li><p><strong>传感器/执行器接口</strong>。在此设计中，传感器或执行器通过 SPI 等总线与 SoC 通信。硬件设计必须使攻击者难以截获该总线上的通信。具体采用何种技术取决于传感器数据的敏感程度和用途，措施可以是将传感器与 MCU 安装在同一块 PCB 上，也可以是用环氧树脂灌封整个设备。</p></li>
+<li><p><strong>与云服务通信</strong>。设备与云服务通过公共互联网通信。因此，必须假设攻击者可以任意拦截该通道上的通信，例如返回伪造的 DNS 查询结果，或尝试对设备与云服务之间的通信发起中间人攻击。</p>
+<p>设备与云服务之间的所有通信都必须使用 TLS <a class="reference internal" href="#th-all-tls" id="id12"><span>[th-all-tls]</span></a>。必须将 TLS 协议栈配置为仅使用公认安全 <a class="footnote-reference brackets" href="#id24" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> 且具备前向保密性的密码套件。必须采取以下措施保障通信安全：</p>
+<ol class="loweralpha simple">
+<li><p><strong>密码套件选择</strong>。设备应仅允许使用公认安全的密码套件进行通信 <a class="reference internal" href="#th-tls-ciphers" id="id14"><span>[th-tls-ciphers]</span></a>。</p></li>
+<li><p><strong>服务器证书验证</strong>。应验证服务器提供的证书 <a class="reference internal" href="#th-root-check" id="id15"><span>[th-root-check]</span></a>。</p>
+<ol class="lowerroman simple">
+<li><p><strong>命名</strong>。证书必须标明云服务服务器的主机名及其提供的服务名称。<a class="reference external" href="https://tools.ietf.org/html/rfc6125">RFC6125</a> 介绍了相关最佳实践。只要服务能够使用符合要求的证书，设备就可以对证书提出比该 RFC 所述更严格的要求。</p></li>
+<li><p><strong>路径验证</strong>。设备必须验证证书链中是否存在从设备内置的根证书到服务所提供证书的有效签名路径。<a class="reference external" href="https://tools.ietf.org/html/rfc4158">RFC4158</a> 对此作了概述。只要所使用的服务器证书符合限制条件，设备就可以对路径施加更严格的限制。</p></li>
+<li><p><strong>有效期</strong>。应以设备能够获取的最准确的当前时间为准，检查所有出示的证书的有效期。</p></li>
+</ol>
+</li>
+<li><p><strong>客户端身份验证</strong>。客户端应使用仅该设备知晓的秘密值向服务证明自身身份。可采用多种方法，具体技术通常由所选的服务提供商指定 <a class="reference internal" href="#th-tls-client-auth" id="id16"><span>[th-tls-client-auth]</span></a>。</p>
+<ol class="lowerroman simple">
+<li><p><strong>TLS 客户端证书</strong>。TLS 协议允许客户端出示证书，并证明自己持有与该证书对应的私钥。通常，这些证书存储在服务提供商处。证书可以是自签名证书，也可以由证书颁发机构（CA）签名。由于服务提供商维护着有效证书列表，并将证书映射到设备身份，因此由 CA 签名不会进一步提高安全性，但可能有助于管理这些证书。</p></li>
+<li><p><strong>基于令牌的身份验证</strong>。客户端也可以使用 MQTT CONNECT 数据包的 <em>password</em> 字段进行身份验证。但是，绝不得在该数据包中传输秘密值本身。可以改用基于令牌的协议，例如 <a class="reference external" href="https://tools.ietf.org/html/rfc7519">RFC7519</a> 中定义的 JSON Web Token (JWT)。这些令牌的有效期通常较短（例如 1 小时），以防被截获后遭到重复使用。设备在验证服务器身份之前不得发送令牌。</p></li>
+</ol>
+</li>
+<li><p><strong>随机数源/熵源</strong>。加密通信需要生成安全的伪随机数。设备应使用现代且公认的密码学随机比特生成器来生成这些随机数。应使用 SoC 内部硬件实现的非确定性随机比特生成器（真随机比特生成器），或使用由 SoC 内部熵源提供种子的确定性随机比特生成器（伪随机比特生成器）。有关获准使用的随机比特生成器（RBG），请参阅 NIST SP 800-90A；有关设备熵源的测试方法，请参阅 NIST SP 800-90B <a class="reference internal" href="#th-entropy" id="id17"><span>[th-entropy]</span></a>。</p></li>
+</ol>
+</li>
+<li><p><strong>与时间服务通信</strong>。理想情况下，设备应配备能够安全维护时间的硬件。但是，目前使用的大多数 SoC 都不支持此功能，因此需要查询外部时间服务。<a class="reference external" href="https://tools.ietf.org/html/rfc4330">RFC4330</a> 及其引用的 RFC 介绍了简单网络时间协议，可使用该协议向网络时间服务器查询当前时间。</p></li>
+<li><p><strong>设备生命周期</strong>。物联网设备的生命周期从生产开始，直至设备销毁和处置结束。生命周期中影响安全性的环节包括初始配置、正常运行、重新配置和销毁。</p>
+<ol class="loweralpha simple">
+<li><p><strong>初始配置</strong>。在初始配置阶段，需要烧录引导加载程序（Bootloader）、初始应用程序镜像、设备秘密值和初始配置数据 <a class="reference internal" href="#th-initial-provision" id="id18"><span>[th-initial-provision]</span></a>。此外，还应启用引导加载程序（Bootloader）所在闪存区域的保护功能。在这些信息中，只有设备秘密值需要因设备而异。应妥善保护该秘密值，并在将其写入设备后销毁设备外部的所有副本 <a class="reference internal" href="#th-initial-secret" id="id19"><span>[th-initial-secret]</span></a>。</p></li>
+<li><p><strong>正常运行</strong>。正常运行涵盖本文档其余部分描述的行为。</p></li>
+<li><p><strong>重新配置</strong>。有时需要重新配置设备，例如将设备用于其他应用程序。一种方法是保留原有的设备秘密值，替换配置数据以及与该设备关联的云服务数据。也可以写入新的设备秘密值，但必须以安全的方式进行，并在写入设备后销毁新秘密值的所有外部副本 <a class="reference internal" href="#th-reprovision" id="id20"><span>[th-reprovision]</span></a>。</p></li>
+<li><p><strong>销毁</strong>。为防止他人利用设备秘密值冒充设备，应在设备退役时使其秘密值失效 <a class="reference internal" href="#th-destruction" id="id21"><span>[th-destruction]</span></a>。可采用以下方法：</p>
+<ol class="lowerroman simple">
+<li><p>物理销毁设备硬件。</p></li>
+<li><p>安全擦除存储秘密值的闪存区域 <a class="footnote-reference brackets" href="#id25" id="id22" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>。</p></li>
+<li><p>从服务中移除设备身份和证书。</p></li>
+</ol>
+</li>
+</ol>
+</li>
+</ol>
+</section>
+<section id="other-considerations">
+<h2>其他注意事项<a class="headerlink" href="#other-considerations" title="Link to this heading"></a></h2>
+<p>除上述要求外，联网设备通常还需要提供配置方式，以便接入其所在的网络环境。实现方式有很多，重要的是确保这些配置方式不会绕过上述安全要求。</p>
+</section>
+<section id="threats">
+<h2>威胁<a class="headerlink" href="#threats" title="Link to this heading"></a></h2>
+<div role="list" class="citation-list">
+<div class="citation" id="th-imboot" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">th-imboot</a><span class="fn-bracket">]</span></span>
+<p>必须使用不可更改的引导加载程序（Bootloader）启动。</p>
+</div>
+<div class="citation" id="th-authrepl" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">th-authrepl</a><span class="fn-bracket">]</span></span>
+<p>只能使用经授权的镜像替换应用程序镜像。</p>
+</div>
+<div class="citation" id="th-timely-update" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">th-timely-update</a><span class="fn-bracket">]</span></span>
+<p>应及时更新应用程序。</p>
+</div>
+<div class="citation" id="th-atomic-update" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">th-atomic-update</a><span class="fn-bracket">]</span></span>
+<p>应用程序更新应具有原子性。</p>
+</div>
+<div class="citation" id="th-root-certs" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">th-root-certs</a><span class="fn-bracket">]</span></span>
+<p>TLS 必须具备受信任的根证书列表。</p>
+</div>
+<div class="citation" id="th-root-check" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>th-root-check<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id7">1</a>,<a role="doc-backlink" href="#id15">2</a>)</span>
+<p>TLS 必须验证服务器提供的根证书是否有效。</p>
+</div>
+<div class="citation" id="th-secret-storage" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">th-secret-storage</a><span class="fn-bracket">]</span></span>
+<p>必须提供安全存储客户端秘密值的机制。只有必需的最少量代码才应有权访问这些秘密值。</p>
+</div>
+<div class="citation" id="th-time" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">th-time</a><span class="fn-bracket">]</span></span>
+<p>系统必须能够以一定的精度确定当前日期和时间。</p>
+</div>
+<div class="citation" id="th-conf" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">th-conf</a><span class="fn-bracket">]</span></span>
+<p>系统必须接收并保存配置数据。</p>
+</div>
+<div class="citation" id="th-logs" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">th-logs</a><span class="fn-bracket">]</span></span>
+<p>系统必须记录安全相关事件，并将事件日志保存在本地或发送至服务端。</p>
+</div>
+<div class="citation" id="th-all-tls" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id12">th-all-tls</a><span class="fn-bracket">]</span></span>
+<p>与云服务的所有通信均应使用 TLS。</p>
+</div>
+<div class="citation" id="th-tls-ciphers" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">th-tls-ciphers</a><span class="fn-bracket">]</span></span>
+<p>应将 TLS 配置为仅允许使用公认的密码套件，并确保具备前向保密性。</p>
+</div>
+<div class="citation" id="th-tls-client-auth" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id16">th-tls-client-auth</a><span class="fn-bracket">]</span></span>
+<p>设备应使用所述方法之一向云服务提供商证明自身身份。</p>
+</div>
+<div class="citation" id="th-entropy" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">th-entropy</a><span class="fn-bracket">]</span></span>
+<p>TLS 层应使用现代且公认的密码学随机比特生成器，其种子由 SoC 内部熵源提供。</p>
+</div>
+<div class="citation" id="th-initial-provision" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id18">th-initial-provision</a><span class="fn-bracket">]</span></span>
+<p>部署前应为每台设备写入其专属的秘密值。</p>
+</div>
+<div class="citation" id="th-initial-secret" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id19">th-initial-secret</a><span class="fn-bracket">]</span></span>
+<p>应妥善保护初始秘密值，并在设备配置完成后立即销毁其所有外部副本。</p>
+</div>
+<div class="citation" id="th-reprovision" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id20">th-reprovision</a><span class="fn-bracket">]</span></span>
+<p>应以安全的方式重新配置设备。</p>
+</div>
+<div class="citation" id="th-destruction" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id21">th-destruction</a><span class="fn-bracket">]</span></span>
+<p>设备退役时，应使设备秘密值失效。</p>
+</div>
+</div>
+</section>
+<section id="notes">
+<h2>注释<a class="headerlink" href="#notes" title="Link to this heading"></a></h2>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id23" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>请参阅 <a class="reference external" href="https://www.slideshare.net/kartben/iot-developer-survey-2018">https://www.slideshare.net/kartben/iot-developer-survey-2018</a> 。截至本文撰写时，三大物联网云服务提供商 AWS IoT、Google Cloud IoT 和 Microsoft Azure IoT 均支持基于 TLS 的 MQTT。部分反馈表明，一些用户在不同网络中使用 UDP 协议和处理路由问题时遇到了困难。</p>
+</aside>
+<aside class="footnote brackets" id="id24" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id13">2</a><span class="fn-bracket">]</span></span>
+<p>随着新的漏洞利用方式被发现，安全标准也可能随之变化。<a class="reference external" href="https://www.ssllabs.com/">https://www.ssllabs.com/</a> 等机构提供了有关如何安全配置 TLS 的最新建议。</p>
+</aside>
+<aside class="footnote brackets" id="id25" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id22">3</a><span class="fn-bracket">]</span></span>
+<p>请注意，仅擦除该闪存区域可能不足以满足要求。</p>
+</aside>
+</aside>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

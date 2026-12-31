@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Wire 总线 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/peripherals/w1.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="模数转换器（ADC）" href="adc.html" />
+    <link rel="prev" title="外设" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/w1.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/peripherals/w1"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">外设</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">1-Wire 总线</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="adc.html">模数转换器（ADC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="auxdisplay.html">辅助显示器（auxdisplay）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="audio/index.html">音频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bbram.html">电池备份 RAM（BBRAM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bc12.html">BC1.2 设备（实验性）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="clock_control.html">时钟控制</a></li>
+<li class="toctree-l3"><a class="reference internal" href="can/index.html">控制器局域网（CAN）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="charger.html">充电器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coredump.html">核心转储设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="counter.html">计数器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dac.html">数模转换器（DAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dma.html">直接内存访问（DMA）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="display/index.html">显示接口</a></li>
+<li class="toctree-l3"><a class="reference internal" href="eeprom/index.html">电可擦除可编程只读存储器（EEPROM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="espi.html">增强型串行外设接口（eSPI）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="entropy.html">熵</a></li>
+<li class="toctree-l3"><a class="reference internal" href="edac/index.html">错误检测与纠正（EDAC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="flash.html">闪存（Flash）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fuel_gauge.html">电池电量计</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gnss.html">GNSS（全球卫星导航系统）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gpio.html">通用输入/输出（GPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="hwinfo.html">硬件信息</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c_eeprom_target.html">I2C EEPROM 目标设备</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i3c.html">改进型集成电路互连（I3C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="i2c.html">集成电路间（I2C）总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ipm.html">处理器间邮箱（IPM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="kscan.html">键盘扫描</a></li>
+<li class="toctree-l3"><a class="reference internal" href="led.html">发光二极管（LED）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mdio.html">管理数据输入/输出（MDIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dbi.html">MIPI 显示总线接口（DBI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_dsi.html">MIPI 显示串行接口（DSI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mspi.html">多位 SPI 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mbox.html">多通道处理器间邮箱（MBOX）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pcie.html">高速外围组件互连总线（PCIe）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="peci.html">平台环境控制接口（PECI）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ps2.html">PS/2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pwm.html">脉宽调制（PWM）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="rtc.html">实时时钟（RTC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="regulators.html">稳压器与稳流器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reset.html">复位控制器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="retained_mem.html">保持内存</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sdhc.html">高容量安全数字卡（SDHC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sensor/index.html">传感器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="spi.html">串行外设接口 (SPI) 总线</a></li>
+<li class="toctree-l3"><a class="reference internal" href="smbus.html">系统管理总线（SMBus）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="uart.html">通用异步收发器（UART）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="usbc_vbus.html">USB-C VBUS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tcpc.html">USB Type-C 端口控制器（TCPC）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tgpio.html">时间感知型通用输入/输出（TGPIO）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="video.html">视频</a></li>
+<li class="toctree-l3"><a class="reference internal" href="watchdog.html">看门狗</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/index.html">移植</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">外设</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>1-Wire 总线</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/peripherals/w1.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/peripherals/w1.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/peripherals/w1&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/peripherals/w1%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="wire-bus">
+<span id="w1-api"></span><h1>1-Wire 总线<a class="headerlink" href="#wire-bus" title="Link to this heading"></a></h1>
+<section id="overview">
+<h2>概述<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>1-Wire 是一种低速半双工串行总线，仅需一根信号线和一根地线即可实现数据传输和设备供电。与 I2C 类似，1-Wire 使用双向集电极开路数据线，是一种单主机多点总线。这意味着与从设备的所有数据交换均由同一个主机发起。1-Wire 支持的总线长度比 I2C 更长，标准模式下的速率最高可达 15.4 kbps，增强模式（Overdrive）下最高可达 125 kbps。在标准速率配置下，长度为 100 米的总线可支持 10 个节点可靠通信。在增强速率下，长度为 10 米的总线预计可支持 3 个节点稳定通信。优化时序参数并减少总线上的节点数量，有望进一步延长总线的通信距离。</p>
+<p>实现细节详见 <a class="reference external" href="https://www.maximintegrated.com/en/design/technical-documents/app-notes/9/937.html">BOOK OF IBUTTON STANDARDS</a>。</p>
+<figure class="align-center" id="id2">
+<img alt="1-Wire 总线拓扑" src="../../_images/1-Wire_bus_topology.drawio.svg" />
+<figcaption>
+<p><span class="caption-text">典型的 1-Wire 总线拓扑</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<section id="w1-master-api">
+<span id="id1"></span><h3>W1 主机 API<a class="headerlink" href="#w1-master-api" title="Link to this heading"></a></h3>
+<p>Zephyr 的 1-Wire 主机 API 用于与温度传感器、串行存储器等 1-Wire 从设备交互。</p>
+<p>在 Zephyr 中，此 API 分为以下几层。</p>
+<ul>
+<li><p>链路层负责总线复位、存在检测和位传输等基本通信功能。它是 Zephyr 的 1-Wire 实现中唯一依赖硬件的层。该层由使用 Zephyr <a class="reference internal" href="uart.html#uart-api"><span class="std std-ref">通用异步收发器（UART）</span></a> 接口的驱动提供支持，该驱动应能在大多数 Zephyr 平台上运行。未来可能会添加基于 GPIO 和定时器的驱动以及特定硬件的驱动。</p></li>
+<li><p>1-Wire 网络层负责从设备识别和总线仲裁的所有相关操作，包括 Match ROM 和 Search ROM 等 ROM 命令。</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>每个从设备都有一个唯一的 64 位标识号，其中包含一个 8 位 <a class="reference external" href="https://www.maximintegrated.com/en/design/technical-documents/app-notes/1/155.html">1-Wire Family Code</a> 和一个 8 位 CRC。</p></li>
+<li><p>为了查找总线上的从设备，标准规定了一种搜索算法，可依次检测出总线上的所有从设备。<a class="reference external" href="https://www.maximintegrated.com/en/design/technical-documents/app-notes/1/187.html">Maxim’s Applicationnote 187</a> 详细介绍了该算法。</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>通用 1-Wire 驱动未实现传输层和表示层功能，因此这些功能必须由各个从设备驱动实现。</p></li>
+</ul>
+<p>1-Wire API 目前处于实验阶段。</p>
+</section>
+</section>
+<section id="configuration-options">
+<h2>配置选项<a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_W1"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_W1</span></code></a></p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_W1_NET"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_W1_NET</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<section id="wire-data-link-layer">
+<h3>1-Wire 数据链路层<a class="headerlink" href="#wire-data-link-layer" title="Link to this heading"></a></h3>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__w1__data__link"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">1-Wire</span> <span class="pre">data</span> <span class="pre">link</span> <span class="pre">layer</span></span></dt>
+<dd><p>1-Wire data link layer </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_reset_bus">
+<span class="target" id="group__w1__data__link_1gab4eccd585c6f14330807055ccc151fd6"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_reset_bus</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_reset_bus" title="Link to this definition"></a><br /></dt>
+<dd><p>Reset the 1-Wire bus to prepare slaves for communication. </p>
+<p>This routine resets all 1-Wire bus slaves such that they are ready to receive a command. Connected slaves answer with a presence pulse once they are ready to receive data.</p>
+<p>In case the driver supports both standard speed and overdrive speed, the reset routine takes care of sendig either a short or a long reset pulse depending on the current state. The speed can be changed using <em><a class="reference internal" href="#group__w1__data__link_1gae989e0deebe5666edc9ff8a3839cf216"><span class="std std-ref">w1_configure()</span></a></em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If no slaves answer with a present pulse. </p></li>
+<li><p><strong>1</strong> – If at least one slave answers with a present pulse. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_read_bit">
+<span class="target" id="group__w1__data__link_1ga0f2b37163f3d7c9816371942765509b4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_read_bit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_read_bit" title="Link to this definition"></a><br /></dt>
+<dd><p>Read a single bit from the 1-Wire bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>rx_bit</strong> – The read bit value on success. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_write_bit">
+<span class="target" id="group__w1__data__link_1ga3671d8bbf9d044c60d7e96e4190ba2fa"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_write_bit</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">bit</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_write_bit" title="Link to this definition"></a><br /></dt>
+<dd><p>Write a single bit to the 1-Wire bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>bit</strong> – Transmitting bit value 1 or 0.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_read_byte">
+<span class="target" id="group__w1__data__link_1ga868980684bb98149af5b59e3fa8a83b6"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_read_byte</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_read_byte" title="Link to this definition"></a><br /></dt>
+<dd><p>Read a single byte from the 1-Wire bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>rx_byte</strong> – The read byte value on success. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_write_byte">
+<span class="target" id="group__w1__data__link_1ga978a8f14fb8cb3a569f8b731b20cc840"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_write_byte</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">byte</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_write_byte" title="Link to this definition"></a><br /></dt>
+<dd><p>Write a single byte to the 1-Wire bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>byte</strong> – Transmitting byte.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_read_block">
+<span class="target" id="group__w1__data__link_1ga2967c99ec93b7c31beb9cf2a327a23f4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_read_block</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buffer</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_read_block" title="Link to this definition"></a><br /></dt>
+<dd><p>Read a block of data from the 1-Wire bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>buffer</strong> – <strong>[out]</strong> Pointer to receive buffer. </p></li>
+<li><p><strong>len</strong> – Length of receiving buffer (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_write_block">
+<span class="target" id="group__w1__data__link_1gab30a58c42c06088da9e0845de7d089ce"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_write_block</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buffer</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_write_block" title="Link to this definition"></a><br /></dt>
+<dd><p>Write a block of data from the 1-Wire bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>buffer</strong> – <strong>[in]</strong> Pointer to transmitting buffer. </p></li>
+<li><p><strong>len</strong> – Length of transmitting buffer (in bytes).</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_get_slave_count">
+<span class="target" id="group__w1__data__link_1ga65892855c763dccc27b508d870c1d144"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_get_slave_count</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_get_slave_count" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the number of slaves on the bus. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>slave_count</strong> – Positive Number of connected 1-Wire slaves on success. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_configure">
+<span class="target" id="group__w1__data__link_1gae989e0deebe5666edc9ff8a3839cf216"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_configure</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_settings_type" title="w1_settings_type"><span class="n"><span class="pre">w1_settings_type</span></span></a><span class="w"> </span><span class="n"><span class="pre">type</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_configure" title="Link to this definition"></a><br /></dt>
+<dd><p>Configure parameters of the 1-Wire master. </p>
+<p>Allowed configuration parameters are defined in enum <a class="reference internal" href="#group__w1__interface_1ga382989ef707709b5d26c40a394833612"><span class="std std-ref">w1_settings_type</span></a>, but master devices may not support all types.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>type</strong> – Enum specifying the setting type. </p></li>
+<li><p><strong>value</strong> – The new value for the passed settings type.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENOTSUP</strong> – The master doesn’t support the configuration of the supplied type. </p></li>
+<li><p><strong>-EIO</strong> – General input / output error, failed to configure master devices. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+<section id="wire-network-layer">
+<h3>1-Wire 网络层<a class="headerlink" href="#wire-network-layer" title="Link to this heading"></a></h3>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__w1__network"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">1-Wire</span> <span class="pre">network</span> <span class="pre">layer</span></span></dt>
+<dd><p>1-Wire network layer </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-1-wire-rom-commands">1-Wire ROM Commands</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_SKIP_ROM">
+<span class="target" id="group__w1__network_1ga9792cb2093e911a4722b7fa9457093dc"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_SKIP_ROM</span></span></span><a class="headerlink" href="#c.W1_CMD_SKIP_ROM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to read the slave devices without providing their ROM code. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_MATCH_ROM">
+<span class="target" id="group__w1__network_1gae97f7ecda699ccf9b63030f2af632bc8"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_MATCH_ROM</span></span></span><a class="headerlink" href="#c.W1_CMD_MATCH_ROM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to address a specific slave device by providing its ROM code. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_RESUME">
+<span class="target" id="group__w1__network_1ga31230559122289c179f01e09e3847830"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_RESUME</span></span></span><a class="headerlink" href="#c.W1_CMD_RESUME" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to resume a previous read out from where it left off. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_READ_ROM">
+<span class="target" id="group__w1__network_1ga9e1a9a38889bf165370670c28778028b"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_READ_ROM</span></span></span><a class="headerlink" href="#c.W1_CMD_READ_ROM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to read the ROM code from a single slave device. </p>
+<p>This command should be used when there is only a single slave device on the bus. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_SEARCH_ROM">
+<span class="target" id="group__w1__network_1ga57f17871edab0b771f2f664bf9bafb79"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_SEARCH_ROM</span></span></span><a class="headerlink" href="#c.W1_CMD_SEARCH_ROM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to discover the addresses (i.e., ROM codes) of all slave devices on the bus. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_SEARCH_ALARM">
+<span class="target" id="group__w1__network_1gafc7a257428c69bb4549c6cd05a928957"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_SEARCH_ALARM</span></span></span><a class="headerlink" href="#c.W1_CMD_SEARCH_ALARM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to identify which devices have experienced an alarm condition. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_OVERDRIVE_SKIP_ROM">
+<span class="target" id="group__w1__network_1ga8b61b2308f2681801894f24ea2c95b12"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_OVERDRIVE_SKIP_ROM</span></span></span><a class="headerlink" href="#c.W1_CMD_OVERDRIVE_SKIP_ROM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to address all devices on the bus and then switch them to overdrive speed. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CMD_OVERDRIVE_MATCH_ROM">
+<span class="target" id="group__w1__network_1ga3e3f9fa70074188a2e489f34555b519b"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CMD_OVERDRIVE_MATCH_ROM</span></span></span><a class="headerlink" href="#c.W1_CMD_OVERDRIVE_MATCH_ROM" title="Link to this definition"></a><br /></dt>
+<dd><p>This command allows the bus master to address a specific device and switch it to overdrive speed. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-crc-defines">CRC Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CRC8_SEED">
+<span class="target" id="group__w1__network_1gaa4ad8d9a3791fbca6c99d49b9793a002"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CRC8_SEED</span></span></span><a class="headerlink" href="#c.W1_CRC8_SEED" title="Link to this definition"></a><br /></dt>
+<dd><p>Seed value used to calculate the 1-Wire 8-bit crc. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CRC8_POLYNOMIAL">
+<span class="target" id="group__w1__network_1gabe56ffbe20c2ba7e0a5c87c8e36c45e5"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CRC8_POLYNOMIAL</span></span></span><a class="headerlink" href="#c.W1_CRC8_POLYNOMIAL" title="Link to this definition"></a><br /></dt>
+<dd><p>Polynomial used to calculate the 1-Wire 8-bit crc. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CRC16_SEED">
+<span class="target" id="group__w1__network_1ga324f30f17c6cd1b33650b58055a3a57f"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CRC16_SEED</span></span></span><a class="headerlink" href="#c.W1_CRC16_SEED" title="Link to this definition"></a><br /></dt>
+<dd><p>Seed value used to calculate the 1-Wire 16-bit crc. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_CRC16_POLYNOMIAL">
+<span class="target" id="group__w1__network_1gab94362fbf4eec5f115f93fc8976cff0d"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_CRC16_POLYNOMIAL</span></span></span><a class="headerlink" href="#c.W1_CRC16_POLYNOMIAL" title="Link to this definition"></a><br /></dt>
+<dd><p>Polynomial used to calculate the 1-Wire 16-bit crc. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_SEARCH_ALL_FAMILIES">
+<span class="target" id="group__w1__network_1ga909502b9b18c15a9ab0da8d3605e8c37"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_SEARCH_ALL_FAMILIES</span></span></span><a class="headerlink" href="#c.W1_SEARCH_ALL_FAMILIES" title="Link to this definition"></a><br /></dt>
+<dd><p>This flag can be passed to searches in order to not filter on family ID. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.W1_ROM_INIT_ZERO">
+<span class="target" id="group__w1__network_1ga17770ecebad7170e9004afd9a7735c73"></span><span class="sig-name descname"><span class="n"><span class="pre">W1_ROM_INIT_ZERO</span></span></span><a class="headerlink" href="#c.W1_ROM_INIT_ZERO" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize all <a class="reference internal" href="#structw1__rom"><span class="std std-ref">w1_rom</span></a> struct members to zero. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.w1_search_callback_t">
+<span class="target" id="group__w1__network_1ga2f5540f2a86fd55edcd7a8ffecbfd786"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">w1_search_callback_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_rom" title="w1_rom"><span class="n"><span class="pre">w1_rom</span></span></a><span class="w"> </span><span class="n"><span class="pre">rom</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.w1_search_callback_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Define the application callback handler function signature for searches. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param rom<span class="colon">:</span></dt>
+<dd class="field-odd"><p>found The ROM of the found slave. </p>
+</dd>
+<dt class="field-even">Param user_data<span class="colon">:</span></dt>
+<dd class="field-even"><p>User data provided to the <a class="reference internal" href="#group__w1__network_1ga19533f445029a69aac7d4ca5a7aeedcd"><span class="std std-ref">w1_search_bus()</span></a> call. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_read_rom">
+<span class="target" id="group__w1__network_1ga93abefbd0e7067db474e6480301a0c4c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_read_rom</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_rom" title="w1_rom"><span class="n"><span class="pre">w1_rom</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rom</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_read_rom" title="Link to this definition"></a><br /></dt>
+<dd><p>Read Peripheral 64-bit ROM. </p>
+<p>This procedure allows the 1-Wire bus master to read the peripherals’ 64-bit ROM without using the Search ROM procedure. This command can be used as long as not more than a single peripheral is connected to the bus. Otherwise data collisions occur and a faulty ROM is read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>rom</strong> – <strong>[out]</strong> Pointer to the ROM structure.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENODEV</strong> – In case no slave responds to reset. </p></li>
+<li><p><strong>-errno</strong> – Other negative error code in case of invalid crc and communication errors. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_match_rom">
+<span class="target" id="group__w1__network_1ga53f34d64504498dbb194bc2119727908"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_match_rom</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_slave_config" title="w1_slave_config"><span class="n"><span class="pre">w1_slave_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_match_rom" title="Link to this definition"></a><br /></dt>
+<dd><p>Select a specific slave by broadcasting a selected ROM. </p>
+<p>This routine allows the 1-Wire bus master to select a slave identified by its unique ROM, such that the next command will target only this single selected slave.</p>
+<p>This command is only necessary in multidrop environments, otherwise the Skip ROM command can be issued. Once a slave has been selected, to reduce the communication overhead, the resume command can be used instead of this command to communicate with the selected slave.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>config</strong> – <strong>[in]</strong> Pointer to the slave specific 1-Wire config.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENODEV</strong> – In case no slave responds to reset. </p></li>
+<li><p><strong>-errno</strong> – Other negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_resume_command">
+<span class="target" id="group__w1__network_1ga67c815bb99b75c862a483d4f8556b24a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_resume_command</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_resume_command" title="Link to this definition"></a><br /></dt>
+<dd><p>Select the slave last addressed with a Match ROM or Search ROM command. </p>
+<p>This routine allows the 1-Wire bus master to re-select a slave device that was already addressed using a Match ROM or Search ROM command.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENODEV</strong> – In case no slave responds to reset. </p></li>
+<li><p><strong>-errno</strong> – Other negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_skip_rom">
+<span class="target" id="group__w1__network_1gaba2be4e87ff472e90b705dbd73b913de"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_skip_rom</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_slave_config" title="w1_slave_config"><span class="n"><span class="pre">w1_slave_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_skip_rom" title="Link to this definition"></a><br /></dt>
+<dd><p>Select all slaves regardless of ROM. </p>
+<p>This routine sets up the bus slaves to receive a command. It is usually used when there is only one peripheral on the bus to avoid the overhead of the Match ROM command. But it can also be used to concurrently write to all slave devices.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>config</strong> – <strong>[in]</strong> Pointer to the slave specific 1-Wire config.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENODEV</strong> – In case no slave responds to reset. </p></li>
+<li><p><strong>-errno</strong> – Other negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_reset_select">
+<span class="target" id="group__w1__network_1gaa0acc88fe02535a3d512b866b6d34b8a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_reset_select</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_slave_config" title="w1_slave_config"><span class="n"><span class="pre">w1_slave_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_reset_select" title="Link to this definition"></a><br /></dt>
+<dd><p>In single drop configurations use Skip Select command, otherwise use Match ROM command. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>config</strong> – <strong>[in]</strong> Pointer to the slave specific 1-Wire config.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENODEV</strong> – In case no slave responds to reset. </p></li>
+<li><p><strong>-errno</strong> – Other negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_write_read">
+<span class="target" id="group__w1__network_1ga1cf8c016ac66c3970f72fa1f409fa680"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_write_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_slave_config" title="w1_slave_config"><span class="n"><span class="pre">w1_slave_config</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">config</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">write_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">write_len</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">read_buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">read_len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_write_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Write then read data from the 1-Wire slave with matching ROM. </p>
+<p>This routine uses w1_reset_select to select the given ROM. Then writes given data and reads the response back from the slave.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>config</strong> – <strong>[in]</strong> Pointer to the slave specific 1-Wire config. </p></li>
+<li><p><strong>write_buf</strong> – <strong>[in]</strong> Pointer to the data to be written. </p></li>
+<li><p><strong>write_len</strong> – Number of bytes to write. </p></li>
+<li><p><strong>read_buf</strong> – <strong>[out]</strong> Pointer to storage for read data. </p></li>
+<li><p><strong>read_len</strong> – Number of bytes to read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-ENODEV</strong> – In case no slave responds to reset. </p></li>
+<li><p><strong>-errno</strong> – Other negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_search_bus">
+<span class="target" id="group__w1__network_1ga19533f445029a69aac7d4ca5a7aeedcd"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_search_bus</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">command</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">family</span></span>, <a class="reference internal" href="#c.w1_search_callback_t" title="w1_search_callback_t"><span class="n"><span class="pre">w1_search_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_search_bus" title="Link to this definition"></a><br /></dt>
+<dd><p>Search 1-wire slaves on the bus. </p>
+<p>This function searches slaves on the 1-wire bus, with the possibility to search either all slaves or only slaves that have an active alarm state. If a callback is passed, the callback is called for each found slave.</p>
+<p>The algorithm mostly follows the suggestions of <a class="reference external" href="https://pdfserv.maximintegrated.com/en/an/AN187.pdf">https://pdfserv.maximintegrated.com/en/an/AN187.pdf</a></p>
+<p>Note: Filtering on families is not supported.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>command</strong> – Can either be W1_SEARCH_ALARM or W1_SEARCH_ROM. </p></li>
+<li><p><strong>family</strong> – W1_SEARCH_ALL_FAMILIES searcheas all families, filtering on a specific family is not yet supported. </p></li>
+<li><p><strong>callback</strong> – Application callback handler function to be called for each found slave. </p></li>
+<li><p><strong>user_data</strong> – <strong>[in]</strong> User data to pass to the application callback handler function.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>slave_count</strong> – Number of slaves found. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_search_rom">
+<span class="target" id="group__w1__network_1ga024af0ee5018d7078808cc0a544cfd26"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_search_rom</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <a class="reference internal" href="#c.w1_search_callback_t" title="w1_search_callback_t"><span class="n"><span class="pre">w1_search_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_search_rom" title="Link to this definition"></a><br /></dt>
+<dd><p>Search for 1-Wire slave on bus. </p>
+<p>This routine can discover unknown slaves on the bus by scanning for the unique 64-bit registration number.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>callback</strong> – Application callback handler function to be called for each found slave. </p></li>
+<li><p><strong>user_data</strong> – <strong>[in]</strong> User data to pass to the application callback handler function.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>slave_count</strong> – Number of slaves found. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_search_alarm">
+<span class="target" id="group__w1__network_1ga0f510bd3720e54b4eeb4e368934db7f0"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_search_alarm</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span>, <a class="reference internal" href="#c.w1_search_callback_t" title="w1_search_callback_t"><span class="n"><span class="pre">w1_search_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">callback</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_search_alarm" title="Link to this definition"></a><br /></dt>
+<dd><p>Search for 1-Wire slaves with an active alarm. </p>
+<p>This routine searches 1-Wire slaves on the bus, which currently have an active alarm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance. </p></li>
+<li><p><strong>callback</strong> – Application callback handler function to be called for each found slave. </p></li>
+<li><p><strong>user_data</strong> – <strong>[in]</strong> User data to pass to the application callback handler function.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>slave_count</strong> – Number of slaves found. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_rom_to_uint64">
+<span class="target" id="group__w1__network_1ga178a88d0c585d5df0405aadde3ea9178"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_rom_to_uint64</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_rom" title="w1_rom"><span class="n"><span class="pre">w1_rom</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rom</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_rom_to_uint64" title="Link to this definition"></a><br /></dt>
+<dd><p>Function to convert a <a class="reference internal" href="#structw1__rom"><span class="std std-ref">w1_rom</span></a> struct to an uint64_t. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rom</strong> – <strong>[in]</strong> Pointer to the ROM struct.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>rom64</strong> – The ROM converted to an unsigned integer in endianness. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_uint64_to_rom">
+<span class="target" id="group__w1__network_1ga6e4dba051a6b29c974e499db17315034"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_uint64_to_rom</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">rom64</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_rom" title="w1_rom"><span class="n"><span class="pre">w1_rom</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rom</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_uint64_to_rom" title="Link to this definition"></a><br /></dt>
+<dd><p>Function to write an uint64_t to struct <a class="reference internal" href="#structw1__rom"><span class="std std-ref">w1_rom</span></a> pointer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rom64</strong> – Unsigned 64 bit integer representing the ROM in host endianness. </p></li>
+<li><p><strong>rom</strong> – <strong>[out]</strong> The ROM struct pointer. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_crc8">
+<span class="target" id="group__w1__network_1ga350a384a6040d1fbb86bfb804013ade3"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_crc8</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">src</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_crc8" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute CRC-8 chacksum as defined in the 1-Wire specification. </p>
+<p>The 1-Wire of CRC 8 variant is using 0x31 as its polynomial with the initial value set to 0x00. This CRC is used to check the correctness of the unique 56-bit ROM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>src</strong> – <strong>[in]</strong> Input bytes for the computation. </p></li>
+<li><p><strong>len</strong> – Length of the input in bytes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>crc</strong> – The computed CRC8 value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_crc16">
+<span class="target" id="group__w1__network_1ga5635f79a54a2e5b96c8b7ca9a8ab8366"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_crc16</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="n"><span class="pre">seed</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">src</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_crc16" title="Link to this definition"></a><br /></dt>
+<dd><p>Compute 1-Wire variant of CRC 16. </p>
+<p>The 16-bit 1-Wire crc variant is using the reflected polynomial function X^16 + X^15 * + X^2 + 1 with the initial value set to 0x0000. See also APPLICATION NOTE 27: “UNDERSTANDING AND USING CYCLIC REDUNDANCY CHECKS WITH MAXIM 1-WIRE AND IBUTTON PRODUCTS” <a class="reference external" href="https://www.maximintegrated.com/en/design/technical-documents/app-notes/2/27.html">https://www.maximintegrated.com/en/design/technical-documents/app-notes/2/27.html</a></p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>seed</strong> – Init value for the CRC, it is usually set to 0x0000. </p></li>
+<li><p><strong>src</strong> – <strong>[in]</strong> Input bytes for the computation. </p></li>
+<li><p><strong>len</strong> – Length of the input in bytes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>crc</strong> – The computed CRC16 value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.w1_rom">
+<span class="target" id="structw1__rom"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_rom</span></span></span><a class="headerlink" href="#c.w1_rom" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;w1.h&gt;</em></div>
+<p><a class="reference internal" href="#structw1__rom"><span class="std std-ref">w1_rom</span></a> struct. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.w1_rom.family">
+<span class="target" id="structw1__rom_1adc7f4f9fca172392b11864a17424a14c"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">family</span></span></span><a class="headerlink" href="#c.w1_rom.family" title="Link to this definition"></a><br /></dt>
+<dd><p>The 1-Wire family code identifying the slave device type. </p>
+<p>An incomplete list of family codes is available at: <a class="reference external" href="https://www.maximintegrated.com/en/app-notes/index.mvp/id/155">https://www.maximintegrated.com/en/app-notes/index.mvp/id/155</a> others are documented in the respective device data sheet. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.w1_rom.serial">
+<span class="target" id="structw1__rom_1a134ee6d6e5e5eb711caf59449d11732e"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">serial</span></span></span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">6</span></span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#c.w1_rom.serial" title="Link to this definition"></a><br /></dt>
+<dd><p>The serial together with the family code composes the unique 56-bit id. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.w1_rom.crc">
+<span class="target" id="structw1__rom_1a73d85d7ce0ef671027c910b9b7a54165"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">crc</span></span></span><a class="headerlink" href="#c.w1_rom.crc" title="Link to this definition"></a><br /></dt>
+<dd><p>8-bit checksum of the 56-bit unique id. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.w1_slave_config">
+<span class="target" id="structw1__slave__config"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_slave_config</span></span></span><a class="headerlink" href="#c.w1_slave_config" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;w1.h&gt;</em></div>
+<p>Node specific 1-wire configuration struct. </p>
+<p>This struct is passed to network functions, such that they can configure the bus to address the specific slave using the selected speed. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.w1_slave_config.rom">
+<span class="target" id="structw1__slave__config_1a9f42fd1257483f308115ae02e6ef8596"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.w1_rom" title="w1_rom"><span class="n"><span class="pre">w1_rom</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">rom</span></span></span><a class="headerlink" href="#c.w1_slave_config.rom" title="Link to this definition"></a><br /></dt>
+<dd><p>Unique 1-Wire ROM. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.w1_slave_config.overdrive">
+<span class="target" id="structw1__slave__config_1ab8a2d4522505416863fed561df22d058"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">overdrive</span></span></span><a class="headerlink" href="#c.w1_slave_config.overdrive" title="Link to this definition"></a><br /></dt>
+<dd><p>overdrive speed is used if set to 1. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="wire-generic-functions-and-helpers">
+<h3>1-Wire 通用函数和辅助函数<a class="headerlink" href="#wire-generic-functions-and-helpers" title="Link to this heading"></a></h3>
+<p>与任何网络分层均无直接关联的函数。</p>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/drivers/w1/scanner/README.html#w1-scanner" title="扫描 1-Wire 设备并打印其系列 ID 和序列号。">1-Wire scanner</a></dt><dd><p>扫描 1-Wire 设备并打印其系列 ID 和序列号。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__w1__interface"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">1-Wire</span> <span class="pre">Interface</span></span></dt>
+<dd><p>1-Wire Interface </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>3.2 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>0.1.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.w1_settings_type">
+<span class="target" id="group__w1__interface_1ga382989ef707709b5d26c40a394833612"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_settings_type</span></span></span><a class="headerlink" href="#c.w1_settings_type" title="Link to this definition"></a><br /></dt>
+<dd><p>Defines the 1-Wire master settings types, which are runtime configurable. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.w1_settings_type.W1_SETTING_SPEED">
+<span class="target" id="group__w1__interface_1gga382989ef707709b5d26c40a394833612a788fee2803793832c58951d623d823d5"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">W1_SETTING_SPEED</span></span></span><a class="headerlink" href="#c.w1_settings_type.W1_SETTING_SPEED" title="Link to this definition"></a><br /></dt>
+<dd><p>Overdrive speed is enabled in case a value of 1 is passed and disabled passing 0. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.w1_settings_type.W1_SETTING_STRONG_PULLUP">
+<span class="target" id="group__w1__interface_1gga382989ef707709b5d26c40a394833612ae3293dfeaa3f1976e8cf57e694d5f811"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">W1_SETTING_STRONG_PULLUP</span></span></span><a class="headerlink" href="#c.w1_settings_type.W1_SETTING_STRONG_PULLUP" title="Link to this definition"></a><br /></dt>
+<dd><p>The strong pullup resistor is activated immediately after the next written data block by passing a value of 1, and deactivated passing 0. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.w1_settings_type.W1_SETINGS_TYPE_COUNT">
+<span class="target" id="group__w1__interface_1gga382989ef707709b5d26c40a394833612a814e27d05a04e027c52cb206aaf69b22"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">W1_SETINGS_TYPE_COUNT</span></span></span><a class="headerlink" href="#c.w1_settings_type.W1_SETINGS_TYPE_COUNT" title="Link to this definition"></a><br /></dt>
+<dd><p>Number of different settings types. </p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_lock_bus">
+<span class="target" id="group__w1__interface_1gab18b0f60a126d38c982730d3ad9756c1"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_lock_bus</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_lock_bus" title="Link to this definition"></a><br /></dt>
+<dd><p>Lock the 1-wire bus to prevent simultaneous access. </p>
+<p>This routine locks the bus to prevent simultaneous access from different threads. The calling thread waits until the bus becomes available. A thread is permitted to lock a mutex it has already locked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.w1_unlock_bus">
+<span class="target" id="group__w1__interface_1ga7230fad2428ab62fa963b50e67388c19"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">w1_unlock_bus</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dev</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.w1_unlock_bus" title="Link to this definition"></a><br /></dt>
+<dd><p>Unlock the 1-wire bus. </p>
+<p>This routine unlocks the bus to permit access to bus line.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dev</strong> – <strong>[in]</strong> Pointer to the device structure for the driver instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>0</strong> – If successful. </p></li>
+<li><p><strong>-errno</strong> – Negative error code on error. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

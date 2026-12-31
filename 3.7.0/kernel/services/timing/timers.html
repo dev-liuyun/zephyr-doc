@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>定时器 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/timing/timers.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="原子操作服务" href="../other/atomic.html" />
+    <link rel="prev" title="内核计时" href="clocks.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/timing/timers.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/timing/timers"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#timing">计时</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="clocks.html">内核计时</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">定时器</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>定时器</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/timing/timers.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/timing/timers.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/timing/timers&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/timing/timers%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="timers">
+<span id="timers-v2"></span><h1>定时器<a class="headerlink" href="#timers" title="Link to this heading"></a></h1>
+<p>定时器（<em class="dfn">timer</em>）是一种使用内核系统时钟测量时间流逝的内核对象。达到指定的时限后，定时器可以执行应用程序定义的操作，也可以仅记录到期事件，等待应用程序读取其状态。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#concepts" id="id2">概念</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="id3">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#defining-a-timer" id="id4">定义定时器</a></p></li>
+<li><p><a class="reference internal" href="#using-a-timer-expiry-function" id="id5">使用定时器到期函数</a></p></li>
+<li><p><a class="reference internal" href="#reading-timer-status" id="id6">读取定时器状态</a></p></li>
+<li><p><a class="reference internal" href="#using-timer-status-synchronization" id="id7">使用定时器状态同步</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#suggested-uses" id="id8">建议用法</a></p></li>
+<li><p><a class="reference internal" href="#configuration-options" id="id9">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id10">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="concepts">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">概念</a><a class="headerlink" href="#concepts" title="Link to this heading"></a></h2>
+<p>可以定义任意数量的定时器（仅受可用 RAM 的限制）。每个定时器都通过其内存地址引用。</p>
+<p>定时器具有以下主要属性：</p>
+<ul class="simple">
+<li><p><strong>持续时间</strong> 指定定时器首次到期前的时间间隔。其类型为 <a class="reference internal" href="clocks.html#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a>，可使用不同的时间单位进行初始化。</p></li>
+<li><p><strong>周期</strong> 指定定时器首次到期后各次到期之间的时间间隔，其类型同样为 <a class="reference internal" href="clocks.html#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a>。周期必须为非负值。周期为 <code class="docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code>（即零）或 <code class="docutils literal notranslate"><span class="pre">K_FOREVER</span></code> 时，定时器为单次定时器，到期一次后即停止。（例如，如果启动定时器时将持续时间设为 200，周期设为 75，则定时器将在 200 ms 后首次到期，此后每隔 75 ms 到期一次。）</p></li>
+<li><p><strong>到期函数</strong> 在定时器每次到期时执行。该函数由系统时钟中断处理程序执行。如果不需要到期函数，可将其指定为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>。</p></li>
+<li><p><strong>停止函数</strong> 在运行中的定时器被提前停止时执行。该函数由停止定时器的线程执行。如果不需要停止函数，可将其指定为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>。</p></li>
+<li><p><strong>状态</strong> 值表示自上次读取状态值以来定时器到期的次数。</p></li>
+</ul>
+<p>定时器必须先初始化才能使用。初始化时会指定到期函数和停止函数，将定时器的状态值清零，并使定时器进入 <strong>停止</strong> 状态。</p>
+<p>通过指定持续时间和周期来 <strong>启动</strong> 定时器。定时器的状态值清零，随后进入 <strong>运行</strong> 状态，开始倒计时直至到期。</p>
+<p>请注意，定时器的持续时间和周期参数指定的是 <strong>最短</strong> 延迟时间。受系统内部定时器精度以及中断延迟等运行时因素的影响，通过相关系统时间 API 测得的实际经过时间可能更长，但保证不会短于指定的延迟时间。</p>
+<p>运行中的定时器到期时，其状态值加 1，并执行到期函数（如果已定义）。如果有线程正在等待该定时器，则解除该线程的阻塞状态。如果定时器的周期为 0，定时器将进入停止状态。否则，定时器将重新启动，新的持续时间等于其周期。</p>
+<p>如有需要，可在倒计时过程中停止运行中的定时器。定时器的状态值保持不变，随后定时器进入停止状态，并执行停止函数（如果已指定）。如果有线程正在等待该定时器，则解除该线程的阻塞。允许尝试停止未运行的定时器，但由于定时器已停止，此操作不会产生任何影响。</p>
+<p>如有需要，可在倒计时过程中重新启动运行中的定时器。定时器的状态值清零，随后定时器使用调用者指定的新持续时间和周期开始倒计时。如果有线程正在等待该定时器，则该线程继续等待。</p>
+<p>可随时直接读取定时器的状态，以确定自上次读取状态以来定时器到期的次数。读取定时器的状态会将状态值清零。还可以读取定时器到期前的剩余时间，值为零表示定时器已停止。</p>
+<p>线程可以通过与定时器 <strong>同步</strong> 来间接读取其状态。此操作会阻塞线程，直到定时器的状态值非零（表示至少已到期一次）或定时器停止。如果状态值已非零或定时器已停止，线程将继续执行，无需等待。同步操作返回定时器的状态值并将其清零。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>由于直接或间接读取状态都会改变状态值，因此每个定时器的状态应仅由一个使用者查看。同样，同一时刻应仅有一个线程与给定的定时器同步。由于 ISR 不允许阻塞，因此 ISR 不得与定时器同步。</p>
+</div>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="defining-a-timer">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">定义定时器</a><a class="headerlink" href="#defining-a-timer" title="Link to this heading"></a></h3>
+<p>使用 <code class="xref c c-struct docutils literal notranslate"><span class="pre">k_timer</span></code> 类型的变量定义定时器。随后必须调用 <a class="reference internal" href="#c.k_timer_init" title="k_timer_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_timer_init()</span></code></a> 对其进行初始化。</p>
+<p>以下代码定义并初始化一个定时器。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_timer</span><span class="w"> </span><span class="n">my_timer</span><span class="p">;</span>
+<span class="k">extern</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">my_expiry_function</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">k_timer</span><span class="w"> </span><span class="o">*</span><span class="n">timer_id</span><span class="p">);</span>
+
+<span class="n">k_timer_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_timer</span><span class="p">,</span><span class="w"> </span><span class="n">my_expiry_function</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>也可以调用 <a class="reference internal" href="#c.K_TIMER_DEFINE" title="K_TIMER_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TIMER_DEFINE</span></code></a> 在编译时定义并初始化定时器。</p>
+<p>以下代码与上述代码段的效果相同。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">K_TIMER_DEFINE</span><span class="p">(</span><span class="n">my_timer</span><span class="p">,</span><span class="w"> </span><span class="n">my_expiry_function</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="using-a-timer-expiry-function">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">使用定时器到期函数</a><a class="headerlink" href="#using-a-timer-expiry-function" title="Link to this heading"></a></h3>
+<p>以下代码使用定时器周期性地执行一项较复杂的操作。由于所需工作无法在中断上下文中完成，定时器的到期函数会将一个工作项提交到 <a class="reference internal" href="../threads/workqueue.html#workqueues-v2"><span class="std std-ref">系统工作队列</span></a>，由该工作队列的线程完成工作。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">my_work_handler</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">k_work</span><span class="w"> </span><span class="o">*</span><span class="n">work</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* do the processing that needs to be done periodically */</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="n">K_WORK_DEFINE</span><span class="p">(</span><span class="n">my_work</span><span class="p">,</span><span class="w"> </span><span class="n">my_work_handler</span><span class="p">);</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">my_timer_handler</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">k_timer</span><span class="w"> </span><span class="o">*</span><span class="n">dummy</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_work_submit</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_work</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">K_TIMER_DEFINE</span><span class="p">(</span><span class="n">my_timer</span><span class="p">,</span><span class="w"> </span><span class="n">my_timer_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+
+<span class="p">...</span>
+
+<span class="cm">/* start a periodic timer that expires once every second */</span>
+<span class="n">k_timer_start</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_timer</span><span class="p">,</span><span class="w"> </span><span class="n">K_SECONDS</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">K_SECONDS</span><span class="p">(</span><span class="mi">1</span><span class="p">));</span>
+</pre></div>
+</div>
+</section>
+<section id="reading-timer-status">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">读取定时器状态</a><a class="headerlink" href="#reading-timer-status" title="Link to this heading"></a></h3>
+<p>以下代码直接读取定时器的状态，以判断定时器是否已到期。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">K_TIMER_DEFINE</span><span class="p">(</span><span class="n">my_status_timer</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+
+<span class="p">...</span>
+
+<span class="cm">/* start a one-shot timer that expires after 200 ms */</span>
+<span class="n">k_timer_start</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_status_timer</span><span class="p">,</span><span class="w"> </span><span class="n">K_MSEC</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+
+<span class="cm">/* do work */</span>
+<span class="p">...</span>
+
+<span class="cm">/* check timer status */</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k_timer_status_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_status_timer</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* timer has expired */</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k_timer_remaining_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_status_timer</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* timer was stopped (by someone else) before expiring */</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="cm">/* timer is still running */</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="using-timer-status-synchronization">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">使用定时器状态同步</a><a class="headerlink" href="#using-timer-status-synchronization" title="Link to this heading"></a></h3>
+<p>以下代码通过同步定时器状态，使线程能够执行其他有用的工作，同时确保两次协议操作之间相隔指定的时间。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">K_TIMER_DEFINE</span><span class="p">(</span><span class="n">my_sync_timer</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+
+<span class="p">...</span>
+
+<span class="cm">/* do first protocol operation */</span>
+<span class="p">...</span>
+
+<span class="cm">/* start a one-shot timer that expires after 500 ms */</span>
+<span class="n">k_timer_start</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sync_timer</span><span class="p">,</span><span class="w"> </span><span class="n">K_MSEC</span><span class="p">(</span><span class="mi">500</span><span class="p">),</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+
+<span class="cm">/* do other work */</span>
+<span class="p">...</span>
+
+<span class="cm">/* ensure timer has expired (waiting for expiry, if necessary) */</span>
+<span class="n">k_timer_status_sync</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sync_timer</span><span class="p">);</span>
+
+<span class="cm">/* do second protocol operation */</span>
+<span class="p">...</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>如果线程没有其他工作要做，只需在两次协议操作之间休眠即可，无需使用定时器。</p>
+</div>
+</section>
+</section>
+<section id="suggested-uses">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">建议用法</a><a class="headerlink" href="#suggested-uses" title="Link to this heading"></a></h2>
+<p>使用定时器在指定时间后启动异步操作。</p>
+<p>使用定时器判断是否已过去指定的时间。尤其是当需要比简单的 <a class="reference internal" href="../threads/index.html#c.k_sleep" title="k_sleep"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sleep()</span></code></a> 和 <a class="reference internal" href="../threads/index.html#c.k_usleep" title="k_usleep"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_usleep()</span></code></a> 调用更高的精度和/或更灵活的时间单位控制时，应使用定时器。</p>
+<p>使用定时器，以便在执行有时间限制的操作时处理其他工作。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>如果线程需要测量执行某项操作所需的时间，可以直接读取 <a class="reference internal" href="clocks.html#kernel-timing"><span class="std std-ref">系统时钟或硬件时钟</span></a>，无需使用定时器。</p>
+</div>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="Link to this heading"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p>无</p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../../samples/drivers/kscan/README.html#kscan" title="使用 KSCAN API 读取键盘矩阵中的按键按下和释放事件。">KSCAN</a></dt><dd><p>使用 KSCAN API 读取键盘矩阵中的按键按下和释放事件。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__timer__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Timer</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_TIMER_DEFINE">
+<span class="target" id="group__timer__apis_1gaa267fcb0a2e18cd0da29e9f9612510a6"></span><span class="sig-name descname"><span class="n"><span class="pre">K_TIMER_DEFINE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">name</span></span>, <span class="n"><span class="pre">expiry_fn</span></span>, <span class="n"><span class="pre">stop_fn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_TIMER_DEFINE" title="Link to this definition"></a><br /></dt>
+<dd><p>Statically define and initialize a timer. </p>
+<p>The timer can be accessed outside the module where it is defined using:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>extern struct k_timer &lt;name&gt;; 
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the timer variable. </p></li>
+<li><p><strong>expiry_fn</strong> – Function to invoke each time the timer expires. </p></li>
+<li><p><strong>stop_fn</strong> – Function to invoke if the timer is stopped while running. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.k_timer_expiry_t">
+<span class="target" id="group__timer__apis_1ga2915762e70454d98c73c179a45cafbde"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_expiry_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.k_timer_expiry_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Timer expiry function type. </p>
+<p>A timer’s expiry function is executed by the system clock interrupt handler each time the timer expires. The expiry function is optional, and is only invoked if the timer has been initialized with one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param timer<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Address of timer. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c type">
+<dt class="sig sig-object c" id="c.k_timer_stop_t">
+<span class="target" id="group__timer__apis_1ga106733712fc4e62b59bbe6a480bb988c"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_stop_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.k_timer_stop_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Timer stop function type. </p>
+<p>A timer’s stop function is executed if the timer is stopped prematurely. The function runs in the context of call that stops the timer. As <a class="reference internal" href="#group__timer__apis_1ga8d3e3356a10d36570e16f7920e4c8772"><span class="std std-ref">k_timer_stop()</span></a> can be invoked from an ISR, the stop function must be callable from interrupt context (isr-ok).</p>
+<p>The stop function is optional, and is only invoked if the timer has been initialized with one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param timer<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Address of timer. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_init">
+<span class="target" id="group__timer__apis_1ga318c846a740b901e5d56876a47ad7f61"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_init</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span>, <a class="reference internal" href="#c.k_timer_expiry_t" title="k_timer_expiry_t"><span class="n"><span class="pre">k_timer_expiry_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">expiry_fn</span></span>, <a class="reference internal" href="#c.k_timer_stop_t" title="k_timer_stop_t"><span class="n"><span class="pre">k_timer_stop_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">stop_fn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize a timer. </p>
+<p>This routine initializes a timer, prior to its first use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer. </p></li>
+<li><p><strong>expiry_fn</strong> – Function to invoke each time the timer expires. </p></li>
+<li><p><strong>stop_fn</strong> – Function to invoke if the timer is stopped while running. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_start">
+<span class="target" id="group__timer__apis_1ga3ba70e9f059ff52fd2057ab89ea7f2ee"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_start</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span>, <a class="reference internal" href="clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">duration</span></span>, <a class="reference internal" href="clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">period</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Start a timer. </p>
+<p>This routine starts a timer, and resets its status to zero. The timer begins counting down using the specified duration and period values.</p>
+<p>Attempting to start a timer that is already running is permitted. The timer’s status is reset to zero and the timer begins counting down using the new duration and period values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer. </p></li>
+<li><p><strong>duration</strong> – Initial timer duration. </p></li>
+<li><p><strong>period</strong> – Timer period. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_stop">
+<span class="target" id="group__timer__apis_1ga8d3e3356a10d36570e16f7920e4c8772"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_stop</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_stop" title="Link to this definition"></a><br /></dt>
+<dd><p>Stop a timer. </p>
+<p>This routine stops a running timer prematurely. The timer’s stop function, if one exists, is invoked by the caller.</p>
+<p>Attempting to stop a timer that is not running is permitted, but has no effect on the timer.</p>
+<p><dl class="simple">
+<dt><strong>Function properties (list may not be complete)</strong></dt><dd><p><span> <a class="reference internal" href="../../../develop/api/terminology.html#api-term-isr-ok"><span class="std std-ref">isr-ok</span></a></span></p>
+</dd>
+</dl>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The stop handler has to be callable from ISRs if <em>k_timer_stop</em> is to be called from ISRs.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_status_get">
+<span class="target" id="group__timer__apis_1gad532f4834cd4cf8be27b089e6ea347ce"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_status_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_status_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Read timer status. </p>
+<p>This routine reads the timer’s status, which indicates the number of times it has expired since its status was last read.</p>
+<p>Calling this routine resets the timer’s status to zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timer status. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_status_sync">
+<span class="target" id="group__timer__apis_1ga81d6d95b7021e26ad4cab161318e04f2"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_status_sync</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_status_sync" title="Link to this definition"></a><br /></dt>
+<dd><p>Synchronize thread to timer expiration. </p>
+<p>This routine blocks the calling thread until the timer’s status is non-zero (indicating that it has expired at least once since it was last examined) or the timer is stopped. If the timer status is already non-zero, or the timer is already stopped, the caller continues without waiting.</p>
+<p>Calling this routine resets the timer’s status to zero.</p>
+<p>This routine must not be used by interrupt handlers, since they are not allowed to block.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timer status. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_expires_ticks">
+<span class="target" id="group__timer__apis_1ga022b4cf5c8d0ee21b6a3b04fd425533f"></span><a class="reference internal" href="clocks.html#c.k_ticks_t" title="k_ticks_t"><span class="n"><span class="pre">k_ticks_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_expires_ticks</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_expires_ticks" title="Link to this definition"></a><br /></dt>
+<dd><p>Get next expiration time of a timer, in system ticks. </p>
+<p>This routine returns the future system uptime reached at the next time of expiration of the timer, in units of system ticks. If the timer is not running, current system time is returned.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – The timer object </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Uptime of expiration, in ticks </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_remaining_ticks">
+<span class="target" id="group__timer__apis_1ga1176b36b960e786f68eaededf99a88b4"></span><a class="reference internal" href="clocks.html#c.k_ticks_t" title="k_ticks_t"><span class="n"><span class="pre">k_ticks_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_remaining_ticks</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_remaining_ticks" title="Link to this definition"></a><br /></dt>
+<dd><p>Get time remaining before a timer next expires, in system ticks. </p>
+<p>This routine computes the time remaining before a running timer next expires, in units of system ticks. If the timer is not running, it returns zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – The timer object </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Remaining time until expiration, in ticks </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_remaining_get">
+<span class="target" id="group__timer__apis_1ga6c6d8b0aa59bfa0f5924e95ccf756259"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_remaining_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_remaining_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get time remaining before a timer next expires. </p>
+<p>This routine computes the (approximate) time remaining before a running timer next expires. If the timer is not running, it returns zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Remaining time (in milliseconds). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_user_data_set">
+<span class="target" id="group__timer__apis_1gadba1884961e790dd9c5d567de91cc7e2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_user_data_set</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_user_data_set" title="Link to this definition"></a><br /></dt>
+<dd><p>Associate user-specific data with a timer. </p>
+<p>This routine records the <em>user_data</em> with the <em>timer</em>, to be retrieved later.</p>
+<p>It can be used e.g. in a timer handler shared across multiple subsystems to retrieve data specific to the subsystem this timer is associated with.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer. </p></li>
+<li><p><strong>user_data</strong> – User data to associate with the timer. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_timer_user_data_get">
+<span class="target" id="group__timer__apis_1ga19a7d99a01a83828efd7f0d3bf2dd358"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_timer_user_data_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">k_timer</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">timer</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_timer_user_data_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieve the user-specific data from a timer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timer</strong> – Address of timer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The user data. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

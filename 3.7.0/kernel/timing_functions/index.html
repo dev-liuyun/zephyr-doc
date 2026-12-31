@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>执行时间测量函数 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/timing_functions/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="对象核心" href="../object_cores/index.html" />
+    <link rel="prev" title="单生产者单消费者无锁队列" href="../data_structures/spsc_lockfree.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/timing_functions/index.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/timing_functions/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">执行时间测量函数</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#configuration">配置</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#usage">用法</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#example">示例</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#api-documentation">API 文档</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_init"><code class="docutils literal notranslate"><span class="pre">timing_init()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_start"><code class="docutils literal notranslate"><span class="pre">timing_start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_stop"><code class="docutils literal notranslate"><span class="pre">timing_stop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_counter_get"><code class="docutils literal notranslate"><span class="pre">timing_counter_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_cycles_get"><code class="docutils literal notranslate"><span class="pre">timing_cycles_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_freq_get"><code class="docutils literal notranslate"><span class="pre">timing_freq_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_cycles_to_ns"><code class="docutils literal notranslate"><span class="pre">timing_cycles_to_ns()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_cycles_to_ns_avg"><code class="docutils literal notranslate"><span class="pre">timing_cycles_to_ns_avg()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.timing_freq_get_mhz"><code class="docutils literal notranslate"><span class="pre">timing_freq_get_mhz()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_init"><code class="docutils literal notranslate"><span class="pre">arch_timing_init()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_start"><code class="docutils literal notranslate"><span class="pre">arch_timing_start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_stop"><code class="docutils literal notranslate"><span class="pre">arch_timing_stop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_counter_get"><code class="docutils literal notranslate"><span class="pre">arch_timing_counter_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_cycles_get"><code class="docutils literal notranslate"><span class="pre">arch_timing_cycles_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_freq_get"><code class="docutils literal notranslate"><span class="pre">arch_timing_freq_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_cycles_to_ns"><code class="docutils literal notranslate"><span class="pre">arch_timing_cycles_to_ns()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_cycles_to_ns_avg"><code class="docutils literal notranslate"><span class="pre">arch_timing_cycles_to_ns_avg()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.arch_timing_freq_get_mhz"><code class="docutils literal notranslate"><span class="pre">arch_timing_freq_get_mhz()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_init"><code class="docutils literal notranslate"><span class="pre">soc_timing_init()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_start"><code class="docutils literal notranslate"><span class="pre">soc_timing_start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_stop"><code class="docutils literal notranslate"><span class="pre">soc_timing_stop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_counter_get"><code class="docutils literal notranslate"><span class="pre">soc_timing_counter_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_cycles_get"><code class="docutils literal notranslate"><span class="pre">soc_timing_cycles_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_freq_get"><code class="docutils literal notranslate"><span class="pre">soc_timing_freq_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_cycles_to_ns"><code class="docutils literal notranslate"><span class="pre">soc_timing_cycles_to_ns()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_cycles_to_ns_avg"><code class="docutils literal notranslate"><span class="pre">soc_timing_cycles_to_ns_avg()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.soc_timing_freq_get_mhz"><code class="docutils literal notranslate"><span class="pre">soc_timing_freq_get_mhz()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_init"><code class="docutils literal notranslate"><span class="pre">board_timing_init()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_start"><code class="docutils literal notranslate"><span class="pre">board_timing_start()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_stop"><code class="docutils literal notranslate"><span class="pre">board_timing_stop()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_counter_get"><code class="docutils literal notranslate"><span class="pre">board_timing_counter_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_cycles_get"><code class="docutils literal notranslate"><span class="pre">board_timing_cycles_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_freq_get"><code class="docutils literal notranslate"><span class="pre">board_timing_freq_get()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_cycles_to_ns"><code class="docutils literal notranslate"><span class="pre">board_timing_cycles_to_ns()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_cycles_to_ns_avg"><code class="docutils literal notranslate"><span class="pre">board_timing_cycles_to_ns_avg()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#c.board_timing_freq_get_mhz"><code class="docutils literal notranslate"><span class="pre">board_timing_freq_get_mhz()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>执行时间测量函数</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/timing_functions/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/timing_functions/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/timing_functions/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/timing_functions/index%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="executing-time-functions">
+<span id="timing-functions"></span><h1>执行时间测量函数<a class="headerlink" href="#executing-time-functions" title="Link to this heading"></a></h1>
+<p>计时函数可用于测量一段代码的执行时间，以辅助分析和优化。</p>
+<p>请注意，计时函数使用的定时器可能与默认内核定时器不同，具体使用哪个定时器由架构、SoC 或开发板配置指定。</p>
+<section id="configuration">
+<h2>配置<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<p>要使用计时函数，必须启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_TIMING_FUNCTIONS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_TIMING_FUNCTIONS</span></code></a>。</p>
+</section>
+<section id="usage">
+<h2>用法<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<p>按以下步骤收集计时信息：</p>
+<ol class="arabic simple">
+<li><p>调用 <a class="reference internal" href="#c.timing_init" title="timing_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_init()</span></code></a> 初始化定时器。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.timing_start" title="timing_start"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_start()</span></code></a> 通知系统开始收集计时信息。此操作通常会启动定时器。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.timing_counter_get" title="timing_counter_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_counter_get()</span></code></a> 标记代码执行的起始时刻。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.timing_counter_get" title="timing_counter_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_counter_get()</span></code></a> 标记代码执行的结束时刻。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.timing_cycles_get" title="timing_cycles_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_cycles_get()</span></code></a> 获取从代码开始执行到执行结束所经过的定时器周期数。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.timing_cycles_to_ns" title="timing_cycles_to_ns"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_cycles_to_ns()</span></code></a> 并传入总周期数，将周期数转换为纳秒数。</p></li>
+<li><p>从第 3 步开始重复上述操作，收集其他代码块的计时信息。</p></li>
+<li><p>调用 <a class="reference internal" href="#c.timing_stop" title="timing_stop"><code class="xref c c-func docutils literal notranslate"><span class="pre">timing_stop()</span></code></a> 通知系统结束计时信息的收集。此操作通常会停止定时器。</p></li>
+</ol>
+<section id="example">
+<h3>示例<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>以下示例演示如何使用计时函数：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/timing/timing.h&gt;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">gather_timing</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">timing_t</span><span class="w"> </span><span class="n">start_time</span><span class="p">,</span><span class="w"> </span><span class="n">end_time</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">total_cycles</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">total_ns</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">timing_init</span><span class="p">();</span>
+<span class="w">    </span><span class="n">timing_start</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">start_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">timing_counter_get</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">code_execution_to_be_measured</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">end_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">timing_counter_get</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">total_cycles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">timing_cycles_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">start_time</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">end_time</span><span class="p">);</span>
+<span class="w">    </span><span class="n">total_ns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">timing_cycles_to_ns</span><span class="p">(</span><span class="n">total_cycles</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">timing_stop</span><span class="p">();</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="api-documentation">
+<h2>API 文档<a class="headerlink" href="#api-documentation" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__timing__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Timing</span> <span class="pre">Measurement</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Timing Measurement APIs. </p>
+<p>The timing measurement APIs can be used to obtain execution time of a section of code to aid in analysis and optimization.</p>
+<p>Please note that the timing functions may use a different timer than the default kernel timer, where the timer being used is specified by architecture, SoC or board configuration. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_init">
+<span class="target" id="group__timing__api_1ga50ff9040b99d95c56f494014831e4b47"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize the timing subsystem. </p>
+<p>Perform the necessary steps to initialize the timing subsystem. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_start">
+<span class="target" id="group__timing__api_1ga3c28bb4ced0467c284d33c800e070bde"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_start</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the start of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information will be gathered from this point forward. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_stop">
+<span class="target" id="group__timing__api_1gade1584bf683c9c61905513efa4d99cf2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_stop</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_stop" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the end of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information is no longer being gathered from this point forward. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_counter_get">
+<span class="target" id="group__timing__api_1gaa5736c87362de09749af1d8ff30b8208"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_counter_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_counter_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return timing counter. </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Timing counter. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_cycles_get">
+<span class="target" id="group__timing__api_1gaa12074c7645b19578e7ca573c6aa2955"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_cycles_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">start</span></span>, <span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">end</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_cycles_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get number of cycles between <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>. </p>
+<p>For some architectures or SoCs, the raw numbers from counter need to be scaled to obtain actual number of cycles.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start</strong> – Pointer to counter at start of a measured execution. </p></li>
+<li><p><strong>end</strong> – Pointer to counter at stop of a measured execution. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of cycles between start and end. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_freq_get">
+<span class="target" id="group__timing__api_1gab72ed08d19630cb4cbea4977f2e6723b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_freq_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_freq_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in Hz). </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in Hz. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_cycles_to_ns">
+<span class="target" id="group__timing__api_1ga14a85981068350f33c63c93c4b71afe2"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_cycles_to_ns</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_cycles_to_ns" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_cycles_to_ns_avg">
+<span class="target" id="group__timing__api_1ga28b0252f3395b6e6b549cb03ea4dbef4"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_cycles_to_ns_avg</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_cycles_to_ns_avg" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds with averaging. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+<li><p><strong>count</strong> – Times of accumulated cycles to average over </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.timing_freq_get_mhz">
+<span class="target" id="group__timing__api_1ga65370ad32eadf61c84b90dc04ecd1d56"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">timing_freq_get_mhz</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.timing_freq_get_mhz" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in MHz). </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in MHz. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__timing__api__arch"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Arch</span> <span class="pre">specific</span> <span class="pre">Timing</span> <span class="pre">Measurement</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Arch specific Timing Measurement APIs. </p>
+<p>Implements the necessary bits to support timing measurement using architecture specific timing measurement mechanism. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_init">
+<span class="target" id="group__timing__api__arch_1ga5d9923569b40437c28879ff4b3ff77c2"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize the timing subsystem. </p>
+<p>Perform the necessary steps to initialize the timing subsystem.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga50ff9040b99d95c56f494014831e4b47"><span class="std std-ref">timing_init()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_start">
+<span class="target" id="group__timing__api__arch_1gaf8cd88e81c2104b5eb0fbe42967b7834"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_start</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the start of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information will be gathered from this point forward.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga3c28bb4ced0467c284d33c800e070bde"><span class="std std-ref">timing_start()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Any call to <a class="reference internal" href="#group__timing__api__arch_1gad7a709477650c8596a96fe080f583fdd"><span class="std std-ref">arch_timing_counter_get()</span></a> must be done between calls to <a class="reference internal" href="#group__timing__api__arch_1gaf8cd88e81c2104b5eb0fbe42967b7834"><span class="std std-ref">arch_timing_start()</span></a> and <a class="reference internal" href="#group__timing__api__arch_1ga566483c64f5c5d2f0465e3f969303fd3"><span class="std std-ref">arch_timing_stop()</span></a>, and on the same CPU core.</p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_stop">
+<span class="target" id="group__timing__api__arch_1ga566483c64f5c5d2f0465e3f969303fd3"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_stop</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_stop" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the end of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information is no longer being gathered from this point forward.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gade1584bf683c9c61905513efa4d99cf2"><span class="std std-ref">timing_stop()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Any call to <a class="reference internal" href="#group__timing__api__arch_1gad7a709477650c8596a96fe080f583fdd"><span class="std std-ref">arch_timing_counter_get()</span></a> must be done between calls to <a class="reference internal" href="#group__timing__api__arch_1gaf8cd88e81c2104b5eb0fbe42967b7834"><span class="std std-ref">arch_timing_start()</span></a> and <a class="reference internal" href="#group__timing__api__arch_1ga566483c64f5c5d2f0465e3f969303fd3"><span class="std std-ref">arch_timing_stop()</span></a>, and on the same CPU core.</p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_counter_get">
+<span class="target" id="group__timing__api__arch_1gad7a709477650c8596a96fe080f583fdd"></span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_counter_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_counter_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return timing counter. </p>
+<p><p></p>
+<p></p>
+</p>
+<p><p></p>
+<p></p>
+</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gaa5736c87362de09749af1d8ff30b8208"><span class="std std-ref">timing_counter_get()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Any call to <a class="reference internal" href="#group__timing__api__arch_1gad7a709477650c8596a96fe080f583fdd"><span class="std std-ref">arch_timing_counter_get()</span></a> must be done between calls to <a class="reference internal" href="#group__timing__api__arch_1gaf8cd88e81c2104b5eb0fbe42967b7834"><span class="std std-ref">arch_timing_start()</span></a> and <a class="reference internal" href="#group__timing__api__arch_1ga566483c64f5c5d2f0465e3f969303fd3"><span class="std std-ref">arch_timing_stop()</span></a>, and on the same CPU core.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all architectures have a timing counter with 64 bit precision. It is possible to see this value “go backwards” due to internal rollover. Timing code must be prepared to address the rollover (with platform-dependent code, e.g. by casting to a uint32_t before subtraction) or by using <a class="reference internal" href="#group__timing__api__arch_1ga44d3a7bd8b7008c9cd6c0524e97f128c"><span class="std std-ref">arch_timing_cycles_get()</span></a> which is required to understand the distinction.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Timing counter.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_cycles_get">
+<span class="target" id="group__timing__api__arch_1ga44d3a7bd8b7008c9cd6c0524e97f128c"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_cycles_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">start</span></span>, <span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">end</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_cycles_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get number of cycles between <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gaa12074c7645b19578e7ca573c6aa2955"><span class="std std-ref">timing_cycles_get()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>For some architectures, the raw numbers from counter need to be scaled to obtain actual number of cycles, or may roll over internally. This function computes a positive-definite interval between two returned cycle values.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start</strong> – Pointer to counter at start of a measured execution. </p></li>
+<li><p><strong>end</strong> – Pointer to counter at stop of a measured execution. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of cycles between start and end.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_freq_get">
+<span class="target" id="group__timing__api__arch_1ga026409e1dc323ceddb82b2a6f1cc7ca2"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_freq_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_freq_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in Hz). </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gab72ed08d19630cb4cbea4977f2e6723b"><span class="std std-ref">timing_freq_get()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in Hz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_cycles_to_ns">
+<span class="target" id="group__timing__api__arch_1ga8424bc96c05dcae34b7ffd445e2916fe"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_cycles_to_ns</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_cycles_to_ns" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga14a85981068350f33c63c93c4b71afe2"><span class="std std-ref">timing_cycles_to_ns()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_cycles_to_ns_avg">
+<span class="target" id="group__timing__api__arch_1ga925b4caff80f1dbac36531b479b24364"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_cycles_to_ns_avg</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_cycles_to_ns_avg" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds with averaging. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga28b0252f3395b6e6b549cb03ea4dbef4"><span class="std std-ref">timing_cycles_to_ns_avg()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+<li><p><strong>count</strong> – Times of accumulated cycles to average over </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_timing_freq_get_mhz">
+<span class="target" id="group__timing__api__arch_1ga1f7bfb9ce0588f3b423c2a63933d40eb"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_timing_freq_get_mhz</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_timing_freq_get_mhz" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in MHz). </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga65370ad32eadf61c84b90dc04ecd1d56"><span class="std std-ref">timing_freq_get_mhz()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in MHz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__timing__api__soc"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">SoC</span> <span class="pre">specific</span> <span class="pre">Timing</span> <span class="pre">Measurement</span> <span class="pre">APIs</span></span></dt>
+<dd><p>SoC specific Timing Measurement APIs. </p>
+<p>Implements the necessary bits to support timing measurement using SoC specific timing measurement mechanism. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_init">
+<span class="target" id="group__timing__api__soc_1ga46359ee972c8af3540ffd866e1722fd0"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize the timing subsystem on SoC. </p>
+<p>Perform the necessary steps to initialize the timing subsystem.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga50ff9040b99d95c56f494014831e4b47"><span class="std std-ref">timing_init()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_start">
+<span class="target" id="group__timing__api__soc_1ga38bf58ad86707eba888ebf19b2bb3020"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_start</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the start of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information will be gathered from this point forward.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga3c28bb4ced0467c284d33c800e070bde"><span class="std std-ref">timing_start()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_stop">
+<span class="target" id="group__timing__api__soc_1ga1d05ea99038456ff1b6b2bf8c5289688"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_stop</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_stop" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the end of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information is no longer being gathered from this point forward.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gade1584bf683c9c61905513efa4d99cf2"><span class="std std-ref">timing_stop()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_counter_get">
+<span class="target" id="group__timing__api__soc_1ga58abe336c243b2edb34d77b8247ac9e2"></span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_counter_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_counter_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return timing counter. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gaa5736c87362de09749af1d8ff30b8208"><span class="std std-ref">timing_counter_get()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all SoCs have timing counters with 64 bit precision. It is possible to see this value “go backwards” due to internal rollover. Timing code must be prepared to address the rollover (with SoC dependent code, e.g. by casting to a uint32_t before subtraction) or by using <a class="reference internal" href="#group__timing__api__soc_1ga97f010f79b60089b982d60d543e07660"><span class="std std-ref">soc_timing_cycles_get()</span></a> which is required to understand the distinction.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Timing counter.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_cycles_get">
+<span class="target" id="group__timing__api__soc_1ga97f010f79b60089b982d60d543e07660"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_cycles_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">start</span></span>, <span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">end</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_cycles_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get number of cycles between <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gaa12074c7645b19578e7ca573c6aa2955"><span class="std std-ref">timing_cycles_get()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The raw numbers from counter need to be scaled to obtain actual number of cycles, or may roll over internally. This function computes a positive-definite interval between two returned cycle values.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start</strong> – Pointer to counter at start of a measured execution. </p></li>
+<li><p><strong>end</strong> – Pointer to counter at stop of a measured execution. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of cycles between start and end.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_freq_get">
+<span class="target" id="group__timing__api__soc_1gaf9416f2d3438df707e883e4b4a212a7f"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_freq_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_freq_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in Hz). </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gab72ed08d19630cb4cbea4977f2e6723b"><span class="std std-ref">timing_freq_get()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in Hz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_cycles_to_ns">
+<span class="target" id="group__timing__api__soc_1gaa6135848e3b4aa536d977fcbe8b71d5e"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_cycles_to_ns</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_cycles_to_ns" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga14a85981068350f33c63c93c4b71afe2"><span class="std std-ref">timing_cycles_to_ns()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_cycles_to_ns_avg">
+<span class="target" id="group__timing__api__soc_1ga54e65aedaaa3befce5ce1f2e92740fdd"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_cycles_to_ns_avg</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_cycles_to_ns_avg" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds with averaging. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga28b0252f3395b6e6b549cb03ea4dbef4"><span class="std std-ref">timing_cycles_to_ns_avg()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+<li><p><strong>count</strong> – Times of accumulated cycles to average over </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.soc_timing_freq_get_mhz">
+<span class="target" id="group__timing__api__soc_1ga7fecec11527b307c39467745912bd511"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">soc_timing_freq_get_mhz</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.soc_timing_freq_get_mhz" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in MHz). </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga65370ad32eadf61c84b90dc04ecd1d56"><span class="std std-ref">timing_freq_get_mhz()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in MHz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__timing__api__board"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Board</span> <span class="pre">specific</span> <span class="pre">Timing</span> <span class="pre">Measurement</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Board specific Timing Measurement APIs. </p>
+<p>Implements the necessary bits to support timing measurement using board specific timing measurement mechanism. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_init">
+<span class="target" id="group__timing__api__board_1ga742db89830e823a804691d1946a8659c"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_init</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_init" title="Link to this definition"></a><br /></dt>
+<dd><p>Initialize the timing subsystem. </p>
+<p>Perform the necessary steps to initialize the timing subsystem.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga50ff9040b99d95c56f494014831e4b47"><span class="std std-ref">timing_init()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_start">
+<span class="target" id="group__timing__api__board_1gaf086f6f6881fd1e530a91f56c7ca3972"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_start</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_start" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the start of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information will be gathered from this point forward.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga3c28bb4ced0467c284d33c800e070bde"><span class="std std-ref">timing_start()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_stop">
+<span class="target" id="group__timing__api__board_1ga5cf801e99ca32b4dcb86d82c8d4c10d8"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_stop</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_stop" title="Link to this definition"></a><br /></dt>
+<dd><p>Signal the end of the timing information gathering. </p>
+<p>Signal to the timing subsystem that timing information is no longer being gathered from this point forward.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gade1584bf683c9c61905513efa4d99cf2"><span class="std std-ref">timing_stop()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_counter_get">
+<span class="target" id="group__timing__api__board_1gafda53aa3668e5a98d92d48eec6c6da3a"></span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_counter_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_counter_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return timing counter. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gaa5736c87362de09749af1d8ff30b8208"><span class="std std-ref">timing_counter_get()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all timing counters have 64 bit precision. It is possible to see this value “go backwards” due to internal rollover. Timing code must be prepared to address the rollover (with board dependent code, e.g. by casting to a uint32_t before subtraction) or by using <a class="reference internal" href="#group__timing__api__board_1ga087f9f0a8915ec2f23e64c2e8b023ec8"><span class="std std-ref">board_timing_cycles_get()</span></a> which is required to understand the distinction.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Timing counter.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_cycles_get">
+<span class="target" id="group__timing__api__board_1ga087f9f0a8915ec2f23e64c2e8b023ec8"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_cycles_get</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">start</span></span>, <span class="k"><span class="pre">volatile</span></span><span class="w"> </span><span class="n"><span class="pre">timing_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">end</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_cycles_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get number of cycles between <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gaa12074c7645b19578e7ca573c6aa2955"><span class="std std-ref">timing_cycles_get()</span></a></p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>The raw numbers from counter need to be scaled to obtain actual number of cycles, or may roll over internally. This function computes a positive-definite interval between two returned cycle values.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start</strong> – Pointer to counter at start of a measured execution. </p></li>
+<li><p><strong>end</strong> – Pointer to counter at stop of a measured execution. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of cycles between start and end.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_freq_get">
+<span class="target" id="group__timing__api__board_1ga905f59f65aae3802906274ff6d8ab1ee"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_freq_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_freq_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in Hz). </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1gab72ed08d19630cb4cbea4977f2e6723b"><span class="std std-ref">timing_freq_get()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in Hz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_cycles_to_ns">
+<span class="target" id="group__timing__api__board_1ga05755593eaf5ab7c2cc9af3d33bea343"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_cycles_to_ns</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_cycles_to_ns" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga14a85981068350f33c63c93c4b71afe2"><span class="std std-ref">timing_cycles_to_ns()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_cycles_to_ns_avg">
+<span class="target" id="group__timing__api__board_1ga69ec0aee09f8492f293a3e90a49faa83"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_cycles_to_ns_avg</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="n"><span class="pre">cycles</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">count</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_cycles_to_ns_avg" title="Link to this definition"></a><br /></dt>
+<dd><p>Convert number of <code class="docutils literal notranslate"><span class="pre">cycles</span></code> into nanoseconds with averaging. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga28b0252f3395b6e6b549cb03ea4dbef4"><span class="std std-ref">timing_cycles_to_ns_avg()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cycles</strong> – Number of cycles </p></li>
+<li><p><strong>count</strong> – Times of accumulated cycles to average over </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Converted time value</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.board_timing_freq_get_mhz">
+<span class="target" id="group__timing__api__board_1gac32edf3332275176d6fa7563da0e06ff"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">board_timing_freq_get_mhz</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.board_timing_freq_get_mhz" title="Link to this definition"></a><br /></dt>
+<dd><p>Get frequency of counter used (in MHz). </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__timing__api_1ga65370ad32eadf61c84b90dc04ecd1d56"><span class="std std-ref">timing_freq_get_mhz()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Frequency of counter used for timing in MHz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

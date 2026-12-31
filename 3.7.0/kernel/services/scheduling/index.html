@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>调度 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/scheduling/index.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="系统线程" href="../threads/system_threads.html" />
+    <link rel="prev" title="线程" href="../threads/index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/scheduling/index.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/scheduling/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../threads/index.html">线程</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">调度</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cpu-idling">CPU 空闲</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/system_threads.html">系统线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/workqueue.html">工作队列线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../threads/nothread.html">无线程运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../interrupts.html">中断</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../polling.html">轮询 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/semaphores.html">信号量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/mutexes.html">互斥锁</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/condvar.html">条件变量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../synchronization/events.html">事件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../smp/smp.html">对称多处理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#timing">计时</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>调度</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/scheduling/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/scheduling/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/scheduling/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/scheduling/index%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="scheduling">
+<span id="scheduling-v2"></span><h1>调度<a class="headerlink" href="#scheduling" title="Link to this heading"></a></h1>
+<p>内核基于优先级的调度器允许应用程序的多个线程共享 CPU。</p>
+<section id="concepts">
+<h2>基本概念<a class="headerlink" href="#concepts" title="Link to this heading"></a></h2>
+<p>调度器决定任一时刻允许哪个线程执行，该线程称为 <strong>当前线程</strong>。</p>
+<p>调度器有机会在多个时刻切换当前线程。这些时刻称为 <strong>重新调度点</strong>。以下是一些可能的重新调度点：</p>
+<ul class="simple">
+<li><p>线程从运行状态转为挂起或等待状态，例如通过调用 <a class="reference internal" href="../synchronization/semaphores.html#c.k_sem_take" title="k_sem_take"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 或 <a class="reference internal" href="../threads/index.html#c.k_sleep" title="k_sleep"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sleep()</span></code></a>。</p></li>
+<li><p>线程转为 <a class="reference internal" href="../threads/index.html#thread-states"><span class="std std-ref">就绪状态</span></a>，例如通过调用 <a class="reference internal" href="../synchronization/semaphores.html#c.k_sem_give" title="k_sem_give"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_give()</span></code></a> 或 <a class="reference internal" href="../threads/index.html#c.k_thread_start" title="k_thread_start"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_start()</span></code></a></p></li>
+<li><p>处理完中断后返回线程上下文</p></li>
+<li><p>正在运行的线程调用 <a class="reference internal" href="../threads/index.html#c.k_yield" title="k_yield"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_yield()</span></code></a> 时</p></li>
+</ul>
+<p>线程主动发起某项操作，使自身转为挂起或等待状态时，称为线程 <strong>休眠</strong>。</p>
+<p>每当调度器切换当前线程，或 ISR 取代当前线程执行时，内核都会先保存当前线程的 CPU 寄存器值。该线程随后恢复执行时，内核会恢复这些寄存器值。</p>
+<section id="scheduling-algorithm">
+<h3>调度算法<a class="headerlink" href="#scheduling-algorithm" title="Link to this heading"></a></h3>
+<p>内核调度器选择优先级最高的就绪线程作为当前线程。当存在多个优先级相同的就绪线程时，调度器选择等待时间最长的线程。</p>
+<p>线程的相对优先级主要由其静态优先级决定。不过，启用最早截止时间优先调度（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_DEADLINE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_DEADLINE</span></code></a>）后，如果候选线程的静态优先级相同，则截止时间较早的线程被视为具有更高的优先级。因此，启用最早截止时间优先调度后，只有静态优先级和截止时间均相同的两个线程才被视为具有相同的优先级。使用 <a class="reference internal" href="../threads/index.html#c.k_thread_deadline_set" title="k_thread_deadline_set"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_thread_deadline_set()</span></code></a> 函数设置线程的截止时间。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>ISR 优先于线程执行，因此除非已屏蔽中断，否则 ISR 随时都可能取代当前线程执行。这一规则同时适用于协作式线程和抢占式线程。</p>
+</div>
+<p>构建内核时，可以从多种就绪队列实现中选择一种，在代码大小、运行时开销的常数因子以及线程数量大幅增加时的性能扩展性之间进行权衡。</p>
+<ul>
+<li><p>基于简单链表的就绪队列（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_DUMB"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_DUMB</span></code></a>）</p>
+<p>调度器的就绪队列采用简单的无序链表实现。队列中只有一个线程时，操作耗时为常数且极短，代码占用空间也很小。如果系统对代码大小有限制，且任一时刻队列中最多只有少量（约 3 个）可运行线程，则应选择此实现。在大多数未在其他地方使用红黑树的平台上，此实现可节省约 2 KB 的代码空间。</p>
+</li>
+<li><p>红黑树就绪队列（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_SCALABLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_SCALABLE</span></code></a>）</p>
+<p>调度器的就绪队列采用红黑树实现。插入和删除操作的固定时间开销较大，在大多数未在其他地方使用红黑树的平台上，还需要额外约 2 KB 的代码空间。此实现具有良好的扩展性，即使线程数量达到数千个，仍能保持较高的运行效率。</p>
+<p>需要大量并发可运行线程（约 20 个以上）的应用程序应选择此实现。大多数应用程序无需使用这种就绪队列实现。</p>
+</li>
+<li><p>传统多队列式就绪队列（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_MULTIQ"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_MULTIQ</span></code></a>）</p>
+<p>选择此选项后，调度器的就绪队列采用经典的链表数组实现，每个优先级对应一个链表。</p>
+<p>这与 Zephyr 1.12 之前版本使用的调度算法一致。</p>
+<p>与“简单”调度器相比，此实现仅增加极少的代码空间开销，几乎在所有情况下都能以 O(1) 时间复杂度运行，且常数因子很小。不过，它需要较多 RAM 来存储各链表的表头。此外，由于功能有限，它无法支持需要对线程进行更精细排序的截止时间调度，也无法支持需要遍历线程链表的 SMP 亲和性等功能。</p>
+<p>对于可运行线程数量较少的典型应用程序，通常适合使用 DUMB 调度器。</p>
+</li>
+</ul>
+<p>IPC 原语使用 wait_q 抽象将线程置于等待状态，以便稍后唤醒。wait_q 与调度器可选用相同的后端数据结构，也可使用相同的配置选项。</p>
+<ul>
+<li><p>可扩展的 wait_q 实现（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_WAITQ_SCALABLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_WAITQ_SCALABLE</span></code></a>）</p>
+<p>选择此选项后，wait_q 将采用平衡树实现。如果预计会有大量线程等待同一个同步原语，请选择此选项。如果应用程序的其他部分未使用红黑树，则与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_WAITQ_DUMB"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_WAITQ_DUMB</span></code></a> 相比，代码大小会增加约 2 KB（新增代码可与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SCHED_SCALABLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SCHED_SCALABLE</span></code></a> 共享）。此外，小型队列上的挂起和解除挂起操作会稍慢一些（不过这些操作通常不在性能关键路径上）。</p>
+</li>
+<li><p>基于简单链表的 wait_q（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_WAITQ_DUMB"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_WAITQ_DUMB</span></code></a>）</p>
+<p>选择此选项后，wait_q 采用双向链表实现。如果预计在任一 IPC 原语上阻塞的线程都只有少数几个，请选择此实现。</p>
+</li>
+</ul>
+</section>
+<section id="cooperative-time-slicing">
+<h3>协作式时间片调度<a class="headerlink" href="#cooperative-time-slicing" title="Link to this heading"></a></h3>
+<p>协作式线程一旦成为当前线程，就会一直保持为当前线程，直到它执行某项操作使自身进入非就绪状态。因此，如果协作式线程长时间执行计算，可能会导致其他线程的调度出现不可接受的延迟，包括优先级更高或相同的线程。</p>
+<blockquote>
+<div><img alt="../../../_images/cooperative.svg" class="align-center" src="../../../_images/cooperative.svg" />
+</div></blockquote>
+<p>为解决此类问题，协作式线程可以不时主动让出 CPU，使其他线程有机会执行。线程可以通过两种方式让出 CPU：</p>
+<ul class="simple">
+<li><p>调用 <a class="reference internal" href="../threads/index.html#c.k_yield" title="k_yield"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_yield()</span></code></a> 会将该线程移至调度器按优先级排列的就绪线程列表中同优先级线程的末尾，然后调用调度器。所有优先级高于或等于该线程的其他就绪线程都有机会在该线程再次被调度之前执行。如果不存在这样的就绪线程，调度器会立即重新调度让出 CPU 的线程，无需进行上下文切换。</p></li>
+<li><p>调用 <a class="reference internal" href="../threads/index.html#c.k_sleep" title="k_sleep"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sleep()</span></code></a> 会使线程在指定时间内处于非就绪状态。此时，<em>所有</em> 优先级的就绪线程都有机会执行。不过，无法保证优先级低于休眠线程的线程一定会在休眠线程重新就绪之前得到调度。</p></li>
+</ul>
+</section>
+<section id="preemptive-time-slicing">
+<h3>抢占式时间片调度<a class="headerlink" href="#preemptive-time-slicing" title="Link to this heading"></a></h3>
+<p>抢占式线程一旦成为当前线程，就会一直保持为当前线程，直到有更高优先级的线程就绪，或该线程执行某项操作使自身进入非就绪状态。因此，如果抢占式线程长时间执行计算，可能会导致其他线程的调度出现不可接受的延迟，包括优先级相同的线程。</p>
+<blockquote>
+<div><img alt="../../../_images/preemptive.svg" class="align-center" src="../../../_images/preemptive.svg" />
+</div></blockquote>
+<p>为解决此类问题，抢占式线程可以采用上述协作式时间片调度，也可以利用调度器的时间片调度功能，让其他同优先级线程有机会执行。</p>
+<img alt="../../../_images/timeslicing.svg" class="align-center" src="../../../_images/timeslicing.svg" />
+<p>调度器将时间划分为一系列 <strong>时间片</strong>，每个时间片以系统时钟节拍为单位。时间片长度可配置，也可在应用程序运行期间更改。</p>
+<p>每个时间片结束时，调度器都会检查当前线程是否可被抢占。如果可以，调度器会代表该线程隐式调用 <a class="reference internal" href="../threads/index.html#c.k_yield" title="k_yield"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_yield()</span></code></a>。这样，其他优先级相同的就绪线程就有机会在当前线程再次被调度之前执行。如果没有优先级相同的就绪线程，当前线程将继续运行。</p>
+<p>优先级高于指定阈值的线程不参与抢占式时间片调度，也永远不会被同优先级的线程抢占。这样，应用程序就可以仅对时间敏感度较低的低优先级线程使用抢占式时间片调度。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>内核的时间片调度算法 <em>不能</em> 保证一组同优先级线程公平地获得 CPU 时间，因为该算法不统计线程实际执行的时间。不过，该算法 <em>确实</em> 能保证线程最多执行一个时间片就必须让出 CPU。</p>
+</div>
+</section>
+<section id="scheduler-locking">
+<h3>锁定调度器<a class="headerlink" href="#scheduler-locking" title="Link to this heading"></a></h3>
+<p>可抢占线程如果不希望在执行关键操作时被抢占，可以调用 <a class="reference internal" href="../threads/index.html#c.k_sched_lock" title="k_sched_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sched_lock()</span></code></a> 让调度器暂时将其视为协作式线程。这样可以防止其他线程干扰关键操作的执行。</p>
+<p>关键操作完成后，可抢占线程必须调用 <a class="reference internal" href="../threads/index.html#c.k_sched_unlock" title="k_sched_unlock"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sched_unlock()</span></code></a> 恢复正常的可抢占状态。</p>
+<p>如果线程调用 <a class="reference internal" href="../threads/index.html#c.k_sched_lock" title="k_sched_lock"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sched_lock()</span></code></a> 后执行了使自身进入非就绪状态的操作，调度器会将锁定调度器的线程切换出去，允许其他线程执行。当该线程再次成为当前线程时，仍保持不可抢占状态。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>对于可抢占线程，锁定调度器比将自身优先级改为负值更能高效地防止抢占。</p>
+</div>
+</section>
+<section id="thread-sleeping">
+<span id="id1"></span><h3>线程休眠<a class="headerlink" href="#thread-sleeping" title="Link to this heading"></a></h3>
+<p>线程可以调用 <a class="reference internal" href="../threads/index.html#c.k_sleep" title="k_sleep"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sleep()</span></code></a> 将自身的处理延迟指定的时间。线程休眠期间会让出 CPU，以便其他就绪线程执行。指定的延迟时间到期后，线程进入就绪状态，可以再次被调度。</p>
+<p>其他线程可以调用 <a class="reference internal" href="../threads/index.html#c.k_wakeup" title="k_wakeup"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_wakeup()</span></code></a> 提前唤醒休眠中的线程。在某些情况下，其他线程可以通过这种方式通知休眠线程某个事件已发生，<em>无需</em> 定义信号量等内核同步对象。允许对未休眠的线程执行唤醒操作，但不会产生任何效果。</p>
+</section>
+<section id="busy-waiting">
+<span id="id2"></span><h3>忙等待<a class="headerlink" href="#busy-waiting" title="Link to this heading"></a></h3>
+<p>线程可以调用 <a class="reference internal" href="../threads/index.html#c.k_busy_wait" title="k_busy_wait"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_busy_wait()</span></code></a> 执行忙等待（<code class="docutils literal notranslate"><span class="pre">busy</span> <span class="pre">wait</span></code>），将自身的处理延迟指定的时间，<em>而不</em> 将 CPU 让给其他就绪线程。</p>
+<p>如果所需的延迟时间很短，不值得让调度器执行两次上下文切换，从当前线程切换到其他线程再切换回来，通常会采用忙等待来代替线程休眠。</p>
+</section>
+</section>
+<section id="suggested-uses">
+<h2>建议用法<a class="headerlink" href="#suggested-uses" title="Link to this heading"></a></h2>
+<p>使用协作式线程执行设备驱动及其他对性能要求较高的任务。</p>
+<p>使用协作式线程实现互斥，无需使用互斥锁等内核对象。</p>
+<p>使用抢占式线程，让对时间更敏感的处理任务优先执行。</p>
+</section>
+</section>
+<section id="cpu-idling">
+<span id="cpu-idle"></span><h1>CPU 空闲<a class="headerlink" href="#cpu-idling" title="Link to this heading"></a></h1>
+<p>通常由空闲线程负责使 CPU 进入空闲状态，但在某些特殊应用程序中，其他线程也可能需要使 CPU 进入空闲状态。</p>
+<nav class="contents local" id="id3">
+<ul class="simple">
+<li><p><a class="reference internal" href="#id4" id="id6">基本概念</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="id7">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#making-the-cpu-idle" id="id8">使 CPU 进入空闲状态</a></p></li>
+<li><p><a class="reference internal" href="#making-the-cpu-idle-in-an-atomic-fashion" id="id9">以原子方式使 CPU 进入空闲状态</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#id5" id="id10">建议用法</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id11">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="id4">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">基本概念</a><a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<p>使 CPU 进入空闲状态会让内核暂停所有操作，直到某个事件（通常是中断）唤醒 CPU。在常规系统中，空闲线程负责这项工作。但在某些资源受限的系统中，其他线程也可能承担这一职责。</p>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="Link to this heading"></a></h2>
+<section id="making-the-cpu-idle">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">使 CPU 进入空闲状态</a><a class="headerlink" href="#making-the-cpu-idle" title="Link to this heading"></a></h3>
+<p>只需调用 k_cpu_idle() API 即可使 CPU 进入空闲状态。CPU 将停止执行指令，直到发生某个事件。通常会在循环中调用此函数。请注意，在某些架构上，k_cpu_idle() 返回时会无条件解除中断屏蔽。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="n">k_sem</span><span class="w"> </span><span class="n">my_sem</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">my_isr</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">unused</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_sem_give</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_sem_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* wait for semaphore from ISR, then do related work */</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">        </span><span class="cm">/* wait for ISR to trigger work to perform */</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k_sem_take</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">            </span><span class="cm">/* ... do processing */</span>
+
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* put CPU to sleep to save power */</span>
+<span class="w">        </span><span class="n">k_cpu_idle</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="making-the-cpu-idle-in-an-atomic-fashion">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">以原子方式使 CPU 进入空闲状态</a><a class="headerlink" href="#making-the-cpu-idle-in-an-atomic-fashion" title="Link to this heading"></a></h3>
+<p>有时需要在使 CPU 进入空闲状态之前以原子方式执行一些操作。在这种情况下，应改用 k_cpu_atomic_idle()。</p>
+<p>实际上，前面的示例存在竞态条件：线程尝试获取信号量并发现其不可用后，在使 CPU 再次进入空闲状态之前，可能会发生中断。在某些系统上，这可能导致 CPU 一直处于空闲状态，直到发生 <em>另一次</em> 中断，而该中断可能 <em>永远不会发生</em>，从而导致整个系统挂起。为避免这种情况，应使用 k_cpu_atomic_idle()，如下例所示。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="n">k_sem</span><span class="w"> </span><span class="n">my_sem</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">my_isr</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">unused</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_sem_give</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_sem_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">        </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">irq_lock</span><span class="p">();</span>
+
+<span class="w">        </span><span class="cm">/*</span>
+<span class="cm">         * Wait for semaphore from ISR; if acquired, do related work, then</span>
+<span class="cm">         * go to next loop iteration (the semaphore might have been given</span>
+<span class="cm">         * again); else, make the CPU idle.</span>
+<span class="cm">         */</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">k_sem_take</span><span class="p">(</span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">            </span><span class="n">irq_unlock</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+
+<span class="w">            </span><span class="cm">/* ... do processing */</span>
+
+
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* put CPU to sleep to save power */</span>
+<span class="w">            </span><span class="n">k_cpu_atomic_idle</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id5">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">建议用法</a><a class="headerlink" href="#id5" title="Link to this heading"></a></h2>
+<p>如果线程除了使 CPU 进入空闲状态以等待事件外，还需要执行其他实际工作，请使用 k_cpu_atomic_idle()。参见上面的示例。</p>
+<p>仅当线程只负责使 CPU 进入空闲状态，即不执行任何实际工作时，才使用 k_cpu_idle()，如下例所示。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* ... do some system/application initialization */</span>
+
+
+<span class="w">    </span><span class="cm">/* thread is only used for CPU idling from this point on */</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">k_cpu_idle</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>除非绝对必要，否则请勿使用这些 API。</strong> 在常规系统中，空闲线程负责电源管理，包括使 CPU 进入空闲状态。</p>
+</div>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__cpu__idle__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">CPU</span> <span class="pre">Idling</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_cpu_idle">
+<span class="target" id="group__cpu__idle__apis_1ga7b25e1bed511a813b32fbd0f91b09356"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_cpu_idle</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_cpu_idle" title="Link to this definition"></a><br /></dt>
+<dd><p>Make the CPU idle. </p>
+<p>This function makes the CPU idle until an event wakes it up.</p>
+<p>In a regular system, the idle thread should be the only thread responsible for making the CPU idle and triggering any type of power management. However, in some more constrained systems, such as a single-threaded system, the only thread would be responsible for this if needed.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>In some architectures, before returning, the function unmasks interrupts unconditionally. </p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_cpu_atomic_idle">
+<span class="target" id="group__cpu__idle__apis_1gadf88ece6447b65b7d0d2f3a70ab4fe8f"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_cpu_atomic_idle</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">key</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_cpu_atomic_idle" title="Link to this definition"></a><br /></dt>
+<dd><p>Make the CPU idle in an atomic fashion. </p>
+<p>Similar to <a class="reference internal" href="#group__cpu__idle__apis_1ga7b25e1bed511a813b32fbd0f91b09356"><span class="std std-ref">k_cpu_idle()</span></a>, but must be called with interrupts locked.</p>
+<p>Enabling interrupts and entering a low-power mode will be atomic, i.e. there will be no period of time where interrupts are enabled before the processor enters a low-power mode.</p>
+<p>After waking up from the low-power mode, the interrupt lockout state will be restored as if by <a class="reference internal" href="../interrupts.html#group__isr__apis_1ga646045943b3b2a130738bcc48867bf57"><span class="std std-ref">irq_unlock(key)</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>key</strong> – Interrupt locking key obtained from <a class="reference internal" href="../interrupts.html#group__isr__apis_1ga19fdde73c3b02fcca6cf1d1e67631228"><span class="std std-ref">irq_lock()</span></a>. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

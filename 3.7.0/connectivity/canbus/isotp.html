@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISO-TP 传输协议 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/connectivity/canbus/isotp.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="网络" href="../networking/index.html" />
+    <link rel="prev" title="控制器局域网（CAN）总线协议" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/connectivity/canbus/isotp.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/connectivity/canbus/isotp"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">连接功能</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../bluetooth/index.html">Bluetooth</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">控制器局域网（CAN）总线协议</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">ISO-TP 传输协议</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../networking/index.html">网络</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../lora_lorawan/index.html">LoRa 和 LoRaWAN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usb/index.html">USB</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">连接功能</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">控制器局域网（CAN）总线协议</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>ISO-TP 传输协议</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/connectivity/canbus/isotp.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/connectivity/canbus/isotp.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20connectivity/canbus/isotp&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60connectivity/canbus/isotp%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="iso-tp-transport-protocol">
+<span id="can-isotp"></span><h1>ISO-TP 传输协议<a class="headerlink" href="#iso-tp-transport-protocol" title="Link to this heading"></a></h1>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#overview" id="id2">概述</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id3">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="overview">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">概述</a><a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>ISO-TP 是 ISO 15765-2《道路车辆——基于控制器局域网的诊断通信（DoCAN）——第 2 部分：传输协议和网络层服务》标准中定义的传输协议。顾名思义，该协议最初为基于控制器局域网的道路车辆诊断而设计，至今仍用于此类诊断。不过，其应用范围并不限于道路车辆或汽车领域。</p>
+<p>该传输协议将经典 CAN（8 字节）和 CAN FD（64 字节）的有效载荷大小上限理论上扩展至 4 GB。此外，该协议还引入了流量控制机制，用于调节发送端的行为。ISO-TP 根据 CAN 帧的有效载荷大小将数据包拆分为多个小片段。这些片段的报头称为协议控制信息（PCI）。</p>
+<p>在经典 CAN 中，长度不超过 7 字节的数据包称为单帧（SF）。这类数据包无需分片，也不进行流量控制。</p>
+<p>超过该大小的数据包会被分段为一个首帧（FF）和所需数量的连续帧（CF）。FF 包含整个有效载荷的长度信息以及有效载荷的前几个字节。接收端返回流控制帧（FC），以拒绝、暂缓或接受后续连续帧。FC 还规定了发送条件，即块大小（BS）和最小帧间隔时间（STmin）。块大小规定了发送端在必须等待下一个 FC 之前允许发送的 CF 数量。</p>
+<a class="reference internal image-reference" href="../../_images/isotp_sequence.svg"><img alt="ISO-TP 时序" class="align-center" src="../../_images/isotp_sequence.svg" style="width: 20%;" /></a>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../samples/subsys/canbus/isotp/README.html#isotp" title="使用 ISO-TP 库在两块开发板之间交换消息。">ISO-TP library</a></dt><dd><p>使用 ISO-TP 库在两块开发板之间交换消息。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__can__isotp"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">CAN</span> <span class="pre">ISO-TP</span> <span class="pre">Protocol</span></span></dt>
+<dd><p>CAN ISO-TP Protocol. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-iso-tp-message-id-flags">ISO-TP message ID flags</p>
+<p><span class="target" id="group__can__isotp_1ISOTP_MSG_FLAGS"></span></p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_MSG_EXT_ADDR">
+<span class="target" id="group__can__isotp_1ga903d326b3bfb05151b9d5d0a0ace59b9"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_MSG_EXT_ADDR</span></span></span><a class="headerlink" href="#c.ISOTP_MSG_EXT_ADDR" title="Link to this definition"></a><br /></dt>
+<dd><p>Message uses ISO-TP extended addressing (first payload byte of CAN frame). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_MSG_FIXED_ADDR">
+<span class="target" id="group__can__isotp_1ga998ae9b1645485f567e692bfbaa50cbe"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_MSG_FIXED_ADDR</span></span></span><a class="headerlink" href="#c.ISOTP_MSG_FIXED_ADDR" title="Link to this definition"></a><br /></dt>
+<dd><p>Message uses ISO-TP fixed addressing (according to SAE J1939). </p>
+<p>Only valid in combination with <code class="docutils literal notranslate"><a class="reference internal" href="#group__can__isotp_1ga16935466c1a543c03d11b71b8944d0b8"><span class="std std-ref"><span class="pre">ISOTP_MSG_IDE</span></span></a></code>. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_MSG_IDE">
+<span class="target" id="group__can__isotp_1ga16935466c1a543c03d11b71b8944d0b8"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_MSG_IDE</span></span></span><a class="headerlink" href="#c.ISOTP_MSG_IDE" title="Link to this definition"></a><br /></dt>
+<dd><p>Message uses extended (29-bit) CAN ID. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_MSG_FDF">
+<span class="target" id="group__can__isotp_1ga70b485a2e576b1b0fec2cc8037215bd9"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_MSG_FDF</span></span></span><a class="headerlink" href="#c.ISOTP_MSG_FDF" title="Link to this definition"></a><br /></dt>
+<dd><p>Message uses CAN FD format (FDF). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_MSG_BRS">
+<span class="target" id="group__can__isotp_1ga9275708b5afba61c8b5c98c718ec4635"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_MSG_BRS</span></span></span><a class="headerlink" href="#c.ISOTP_MSG_BRS" title="Link to this definition"></a><br /></dt>
+<dd><p>Message uses CAN FD Baud Rate Switch (BRS). </p>
+<p>Only valid in combination with <code class="docutils literal notranslate"><a class="reference internal" href="#group__can__isotp_1ga70b485a2e576b1b0fec2cc8037215bd9"><span class="std std-ref"><span class="pre">ISOTP_MSG_FDF</span></span></a></code>. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_OK">
+<span class="target" id="group__can__isotp_1gab7daaebbc303665beb2946ce077d5312"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_OK</span></span></span><a class="headerlink" href="#c.ISOTP_N_OK" title="Link to this definition"></a><br /></dt>
+<dd><p>Completed successfully. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_TIMEOUT_A">
+<span class="target" id="group__can__isotp_1ga8298423e96932f94308f3064755d18fb"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_TIMEOUT_A</span></span></span><a class="headerlink" href="#c.ISOTP_N_TIMEOUT_A" title="Link to this definition"></a><br /></dt>
+<dd><p>Ar/As has timed out. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_TIMEOUT_BS">
+<span class="target" id="group__can__isotp_1ga9e525bb24928a2656e7cd2842b306553"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_TIMEOUT_BS</span></span></span><a class="headerlink" href="#c.ISOTP_N_TIMEOUT_BS" title="Link to this definition"></a><br /></dt>
+<dd><p>Reception of next FC has timed out. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_TIMEOUT_CR">
+<span class="target" id="group__can__isotp_1ga77b802df46c66ed6002f143b57f73b7a"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_TIMEOUT_CR</span></span></span><a class="headerlink" href="#c.ISOTP_N_TIMEOUT_CR" title="Link to this definition"></a><br /></dt>
+<dd><p>Cr has timed out. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_WRONG_SN">
+<span class="target" id="group__can__isotp_1ga9caa5677a171e1bd0be06ebb6b006046"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_WRONG_SN</span></span></span><a class="headerlink" href="#c.ISOTP_N_WRONG_SN" title="Link to this definition"></a><br /></dt>
+<dd><p>Unexpected sequence number. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_INVALID_FS">
+<span class="target" id="group__can__isotp_1ga99312831df8e1822f02b41e3fccc0661"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_INVALID_FS</span></span></span><a class="headerlink" href="#c.ISOTP_N_INVALID_FS" title="Link to this definition"></a><br /></dt>
+<dd><p>Invalid flow status received. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_UNEXP_PDU">
+<span class="target" id="group__can__isotp_1ga45e3bfdd3948be6ccb3daec5db412b78"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_UNEXP_PDU</span></span></span><a class="headerlink" href="#c.ISOTP_N_UNEXP_PDU" title="Link to this definition"></a><br /></dt>
+<dd><p>Unexpected PDU received. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_WFT_OVRN">
+<span class="target" id="group__can__isotp_1gad6bcb7b6fb8ab30da1a4ddeabe3e3178"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_WFT_OVRN</span></span></span><a class="headerlink" href="#c.ISOTP_N_WFT_OVRN" title="Link to this definition"></a><br /></dt>
+<dd><p>Maximum number of WAIT flowStatus PDUs exceeded. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_BUFFER_OVERFLW">
+<span class="target" id="group__can__isotp_1ga1b8e6b35a637b5f98e7a2ab4270efd41"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_BUFFER_OVERFLW</span></span></span><a class="headerlink" href="#c.ISOTP_N_BUFFER_OVERFLW" title="Link to this definition"></a><br /></dt>
+<dd><p>FlowStatus OVFLW PDU was received. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_N_ERROR">
+<span class="target" id="group__can__isotp_1ga0805646e65d39a9e2f15e110720887ca"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_N_ERROR</span></span></span><a class="headerlink" href="#c.ISOTP_N_ERROR" title="Link to this definition"></a><br /></dt>
+<dd><p>General error. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_NO_FREE_FILTER">
+<span class="target" id="group__can__isotp_1gaf0624cd5e7d12e94f4a739bc47ee0361"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_NO_FREE_FILTER</span></span></span><a class="headerlink" href="#c.ISOTP_NO_FREE_FILTER" title="Link to this definition"></a><br /></dt>
+<dd><p>Implementation specific errors. </p>
+<p>Can’t bind or send because the CAN device has no filter left </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_NO_NET_BUF_LEFT">
+<span class="target" id="group__can__isotp_1ga901f61175e228a70c2f882bc999caea6"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_NO_NET_BUF_LEFT</span></span></span><a class="headerlink" href="#c.ISOTP_NO_NET_BUF_LEFT" title="Link to this definition"></a><br /></dt>
+<dd><p>No net buffer left to allocate. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_NO_BUF_DATA_LEFT">
+<span class="target" id="group__can__isotp_1gaed5270f0ee489128adb8c2ea481c6c77"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_NO_BUF_DATA_LEFT</span></span></span><a class="headerlink" href="#c.ISOTP_NO_BUF_DATA_LEFT" title="Link to this definition"></a><br /></dt>
+<dd><p>Not sufficient space in the buffer left for the data. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_NO_CTX_LEFT">
+<span class="target" id="group__can__isotp_1gac5cb1fafeb8aa5cf9fe1695612671c7d"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_NO_CTX_LEFT</span></span></span><a class="headerlink" href="#c.ISOTP_NO_CTX_LEFT" title="Link to this definition"></a><br /></dt>
+<dd><p>No context buffer left to allocate. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_RECV_TIMEOUT">
+<span class="target" id="group__can__isotp_1gaa3e873d4a80ee128f1858520874f93b6"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_RECV_TIMEOUT</span></span></span><a class="headerlink" href="#c.ISOTP_RECV_TIMEOUT" title="Link to this definition"></a><br /></dt>
+<dd><p>Timeout for recv. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_SA_POS">
+<span class="target" id="group__can__isotp_1gaedb0e7330d19b1cdc380c0b36cabf2f5"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_SA_POS</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_SA_POS" title="Link to this definition"></a><br /></dt>
+<dd><p>Position of fixed source address (SA). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_SA_MASK">
+<span class="target" id="group__can__isotp_1ga2a9cbfd95bae05a9f7433f3b1c58689e"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_SA_MASK</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_SA_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask to obtain fixed source address (SA). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_TA_POS">
+<span class="target" id="group__can__isotp_1ga2b64d4dffde99159ae5120586364e1c6"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_TA_POS</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_TA_POS" title="Link to this definition"></a><br /></dt>
+<dd><p>Position of fixed target address (TA). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_TA_MASK">
+<span class="target" id="group__can__isotp_1ga5d5415982e04e506c9b045bfbe2be337"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_TA_MASK</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_TA_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask to obtain fixed target address (TA). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_PRIO_POS">
+<span class="target" id="group__can__isotp_1ga29f8806889f4e41c1529c35a56ee98a9"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_PRIO_POS</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_PRIO_POS" title="Link to this definition"></a><br /></dt>
+<dd><p>Position of priority in fixed addressing mode. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_PRIO_MASK">
+<span class="target" id="group__can__isotp_1gab5dc33148923e7cd58b438a8906d1ace"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_PRIO_MASK</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_PRIO_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>Mask for priority in fixed addressing mode. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.ISOTP_FIXED_ADDR_RX_MASK">
+<span class="target" id="group__can__isotp_1gac27b3210cb754b4621c54923696bfe2d"></span><span class="sig-name descname"><span class="n"><span class="pre">ISOTP_FIXED_ADDR_RX_MASK</span></span></span><a class="headerlink" href="#c.ISOTP_FIXED_ADDR_RX_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>CAN filter RX mask to match any priority and source address (SA). </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.isotp_tx_callback_t">
+<span class="target" id="group__can__isotp_1gad4f9c0d3f847d453ea662128db2603bb"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">isotp_tx_callback_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">error_nr</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.isotp_tx_callback_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Transmission callback. </p>
+<p>This callback is called when a transmission is completed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param error_nr<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ISOTP_N_OK on success, ISOTP_N_* on error </p>
+</dd>
+<dt class="field-even">Param arg<span class="colon">:</span></dt>
+<dd class="field-even"><p>Callback argument passed to the send function </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.isotp_bind">
+<span class="target" id="group__can__isotp_1ga725696a26c3bdc0c99e3c4e611a897f9"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_bind</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">isotp_recv_ctx</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rctx</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">can_dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.isotp_msg_id" title="isotp_msg_id"><span class="n"><span class="pre">isotp_msg_id</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.isotp_msg_id" title="isotp_msg_id"><span class="n"><span class="pre">isotp_msg_id</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.isotp_fc_opts" title="isotp_fc_opts"><span class="n"><span class="pre">isotp_fc_opts</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">opts</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.isotp_bind" title="Link to this definition"></a><br /></dt>
+<dd><p>Bind an address to a receiving context. </p>
+<p>This function binds an RX and TX address combination to an RX context. When data arrives from the specified address, it is buffered and can be read by calling isotp_recv. When calling this routine, a filter is applied in the CAN device, and the context is initialized. The context must be valid until calling unbind.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rctx</strong> – Context to store the internal states. </p></li>
+<li><p><strong>can_dev</strong> – The CAN device to be used for sending and receiving. </p></li>
+<li><p><strong>rx_addr</strong> – Identifier for incoming data. </p></li>
+<li><p><strong>tx_addr</strong> – Identifier for FC frames. </p></li>
+<li><p><strong>opts</strong> – Flow control options. </p></li>
+<li><p><strong>timeout</strong> – Timeout for FF SF buffer allocation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ISOTP_N_OK</strong> – on success </p></li>
+<li><p><strong>ISOTP_NO_FREE_FILTER</strong> – if CAN device has no filters left. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.isotp_unbind">
+<span class="target" id="group__can__isotp_1ga622293da5564203bf6dcb993410d21ba"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_unbind</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">isotp_recv_ctx</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rctx</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.isotp_unbind" title="Link to this definition"></a><br /></dt>
+<dd><p>Unbind a context from the interface. </p>
+<p>This function removes the binding from isotp_bind. The filter is detached from the CAN device, and if a transmission is ongoing, buffers are freed. The context can be discarded safely after calling this function.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rctx</strong> – Context that should be unbound. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.isotp_recv">
+<span class="target" id="group__can__isotp_1ga79c9cad7f39802c5c80af743717e22c6"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_recv</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">isotp_recv_ctx</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rctx</span></span>, <span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.isotp_recv" title="Link to this definition"></a><br /></dt>
+<dd><p>Read out received data from fifo. </p>
+<p>This function reads the data from the receive FIFO of the context. It blocks if the FIFO is empty. If an error occurs, the function returns a negative number and leaves the data buffer unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rctx</strong> – Context that is already bound. </p></li>
+<li><p><strong>data</strong> – Pointer to a buffer where the data is copied to. </p></li>
+<li><p><strong>len</strong> – Size of the buffer. </p></li>
+<li><p><strong>timeout</strong> – Timeout for incoming data.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>Number</strong> – of bytes copied on success </p></li>
+<li><p><strong>ISOTP_RECV_TIMEOUT</strong> – when “timeout” timed out </p></li>
+<li><p><strong>ISOTP_N_*</strong> – on error </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.isotp_recv_net">
+<span class="target" id="group__can__isotp_1ga4fb0ef794b7c4104d6e6b17bc68e09d8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_recv_net</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">isotp_recv_ctx</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rctx</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../networking/api/net_buf.html#c.net_buf" title="net_buf"><span class="n"><span class="pre">net_buf</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buffer</span></span>, <a class="reference internal" href="../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.isotp_recv_net" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the net buffer on data reception. </p>
+<p>This function reads incoming data into net-buffers. It blocks until the entire packet is received, BS is reached, or an error occurred. If BS was zero, the data is in a single <a class="reference internal" href="../networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a>. Otherwise, the data is fragmented in chunks of BS size. The net-buffers are referenced and must be freed with net_buf_unref after the data is processed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rctx</strong> – Context that is already bound. </p></li>
+<li><p><strong>buffer</strong> – Pointer where the <a class="reference internal" href="../networking/api/net_buf.html#structnet__buf"><span class="std std-ref">net_buf</span></a> pointer is written to. </p></li>
+<li><p><strong>timeout</strong> – Timeout for incoming data.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>Remaining</strong> – data length for this transfer if BS &gt; 0, 0 for BS = 0 </p></li>
+<li><p><strong>ISOTP_RECV_TIMEOUT</strong> – when “timeout” timed out </p></li>
+<li><p><strong>ISOTP_N_*</strong> – on error </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.isotp_send">
+<span class="target" id="group__can__isotp_1ga3723fae583a1d7deabc2deee475ba756"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_send</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">isotp_send_ctx</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sctx</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">can_dev</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.isotp_msg_id" title="isotp_msg_id"><span class="n"><span class="pre">isotp_msg_id</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">tx_addr</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.isotp_msg_id" title="isotp_msg_id"><span class="n"><span class="pre">isotp_msg_id</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">rx_addr</span></span>, <a class="reference internal" href="#c.isotp_tx_callback_t" title="isotp_tx_callback_t"><span class="n"><span class="pre">isotp_tx_callback_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">complete_cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cb_arg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.isotp_send" title="Link to this definition"></a><br /></dt>
+<dd><p>Send data. </p>
+<p>This function is used to send data to a peer that listens to the tx_addr. An internal work-queue is used to transfer the segmented data. Data and context must be valid until the transmission has finished. If a complete_cb is given, this function is non-blocking, and the callback is called on completion with the return value as a parameter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sctx</strong> – Context to store the internal states. </p></li>
+<li><p><strong>can_dev</strong> – The CAN device to be used for sending and receiving. </p></li>
+<li><p><strong>data</strong> – Data to be sent. </p></li>
+<li><p><strong>len</strong> – Length of the data to be sent. </p></li>
+<li><p><strong>rx_addr</strong> – Identifier for FC frames. </p></li>
+<li><p><strong>tx_addr</strong> – Identifier for outgoing frames the receiver listens on. </p></li>
+<li><p><strong>complete_cb</strong> – Function called on completion or NULL. </p></li>
+<li><p><strong>cb_arg</strong> – Argument passed to the complete callback.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ISOTP_N_OK</strong> – on success </p></li>
+<li><p><strong>ISOTP_N_*</strong> – on error </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.isotp_msg_id">
+<span class="target" id="structisotp__msg__id"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_msg_id</span></span></span><a class="headerlink" href="#c.isotp_msg_id" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;isotp.h&gt;</em></div>
+<p>ISO-TP message id struct. </p>
+<p>Used to pass addresses to the bind and send functions. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c">
+<span class="target" id="structisotp__msg__id_1aa2952d55f06018920a2033244dfb2582"></span><span class="sig-name descname"><span class="pre">union</span> <span class="pre">isotp_msg_id</span></span></dt>
+<dd><p>CAN identifier. </p>
+<p>If ISO-TP fixed addressing is used, isotp_bind ignores SA and priority sections and modifies TA section in flow control frames. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.isotp_msg_id.ext_addr">
+<span class="target" id="structisotp__msg__id_1a7b818e7c6dab02347b32bcc74dfc44a3"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ext_addr</span></span></span><a class="headerlink" href="#c.isotp_msg_id.ext_addr" title="Link to this definition"></a><br /></dt>
+<dd><p>ISO-TP extended address (if used). </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.isotp_msg_id.dl">
+<span class="target" id="structisotp__msg__id_1adc7ff4eac4573221b89a5bb5a5e53d49"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">dl</span></span></span><a class="headerlink" href="#c.isotp_msg_id.dl" title="Link to this definition"></a><br /></dt>
+<dd><p>ISO-TP frame data length (TX_DL for TX address or RX_DL for RX address). </p>
+<p>Valid values are 8 for classical CAN or 8, 12, 16, 20, 24, 32, 48 and 64 for CAN FD.</p>
+<p>0 will be interpreted as 8 or 64 (if ISOTP_MSG_FDF is set).</p>
+<p>The value for incoming transmissions (RX_DL) is determined automatically based on the received first frame and does not need to be set during initialization. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.isotp_msg_id.flags">
+<span class="target" id="structisotp__msg__id_1a3185e5b5fddb5d7fc94b86c8d30e61a9"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flags</span></span></span><a class="headerlink" href="#c.isotp_msg_id.flags" title="Link to this definition"></a><br /></dt>
+<dd><p>Flags. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__can__isotp_1ISOTP_MSG_FLAGS"><span class="std std-ref">ISOTP_MSG_FLAGS</span></a>. </p>
+</div>
+</p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.isotp_fc_opts">
+<span class="target" id="structisotp__fc__opts"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">isotp_fc_opts</span></span></span><a class="headerlink" href="#c.isotp_fc_opts" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;isotp.h&gt;</em></div>
+<p>ISO-TP frame control options struct. </p>
+<p>Used to pass the options to the bind and send functions. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.isotp_fc_opts.bs">
+<span class="target" id="structisotp__fc__opts_1a8f31bf5c95069352043da33541911b3c"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">bs</span></span></span><a class="headerlink" href="#c.isotp_fc_opts.bs" title="Link to this definition"></a><br /></dt>
+<dd><p>Block size. </p>
+<p>Number of CF PDUs before next CF is sent </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.isotp_fc_opts.stmin">
+<span class="target" id="structisotp__fc__opts_1a5db0ceeed259c26d1d8fe0a901edcbca"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">stmin</span></span></span><a class="headerlink" href="#c.isotp_fc_opts.stmin" title="Link to this definition"></a><br /></dt>
+<dd><p>Minimum separation time. </p>
+<p>Min time between frames </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

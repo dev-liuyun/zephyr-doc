@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>核心转储 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/debugging/coredump.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="GDB 调试桩" href="gdbstub.html" />
+    <link rel="prev" title="线程分析器" href="thread-analyzer.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/debugging/coredump.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/debugging/coredump"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">调试</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="thread-analyzer.html">线程分析器</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">核心转储</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#configuration">配置</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#usage">用法</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#file-format">文件格式</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#adding-new-target">添加新目标</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-documentation">API 文档</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="gdbstub.html">GDB 调试桩</a></li>
+<li class="toctree-l3"><a class="reference internal" href="debugmon.html">Cortex-M 调试监视器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="mipi_stp_decoder.html">MIPI STP 解码器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="symtab.html">符号表（Symtab）</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">调试</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>核心转储</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/debugging/coredump.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/debugging/coredump.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/debugging/coredump&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/debugging/coredump%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="core-dump">
+<span id="coredump"></span><h1>核心转储<a class="headerlink" href="#core-dump" title="Link to this heading"></a></h1>
+<p>核心转储模块可转储 CPU 寄存器和内存内容，以供离线调试。发生致命错误时，系统会调用此模块，并根据已启用的后端打印或存储数据。</p>
+<section id="configuration">
+<h2>配置<a class="headerlink" href="#configuration" title="Link to this heading"></a></h2>
+<p>使用以下选项配置此模块。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DEBUG_COREDUMP</span></code>：启用此模块。</p></li>
+</ul>
+<p>以下选项用于启用核心转储的输出后端：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DEBUG_COREDUMP_BACKEND_LOGGING</span></code>：使用日志模块输出核心转储数据。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DEBUG_COREDUMP_BACKEND_FLASH_PARTITION</span></code>：使用闪存分区输出核心转储数据。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DEBUG_COREDUMP_BACKEND_NULL</span></code>：当其他后端均无法启用时，作为备用核心转储后端。所有输出均被丢弃。</p></li>
+</ul>
+<p>内存转储有以下选项：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DEBUG_COREDUMP_MEMORY_DUMP_MIN</span></code>：仅转储发生异常的线程的栈、线程结构体以及调试器执行栈回溯所需的其他最少量数据。仅在需要将转储数据量降至最低时使用此选项。</p></li>
+</ul>
+<p>即使选择了“DEBUG_COREDUMP_MEMORY_DUMP_MIN”配置，也可通过一个或多个 <a class="reference internal" href="../../hardware/peripherals/coredump.html#coredump-device-api"><span class="std std-ref">核心转储设备</span></a> 将额外的内存区域纳入转储。</p>
+</section>
+<section id="usage">
+<h2>用法<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<p>启用核心转储模块后，发生致命错误时，系统会根据已启用的后端打印或存储 CPU 寄存器值和内存内容。可将这些核心转储数据输入专用的 GDB 服务器，由该服务器充当 GDB（以及其他兼容 GDB 的调试器）的远程目标。可在调试器中检查 CPU 寄存器、内存内容和栈。</p>
+<p>通常需要执行以下步骤：</p>
+<ol class="arabic simple">
+<li><p>根据已启用的后端，从设备获取核心转储日志。例如，如果使用日志模块后端，则从该后端获取日志输出。</p></li>
+<li><p>将核心转储日志转换为 GDB 服务器可解析的二进制格式。例如，可使用 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/coredump/coredump_serial_log_parser.py">scripts/coredump/coredump_serial_log_parser.py</a> 将串口控制台日志转换为二进制文件。</p></li>
+<li><p>使用 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/coredump/coredump_gdbserver.py">scripts/coredump/coredump_gdbserver.py</a> 脚本启动专用 GDB 服务器，并将核心转储二进制日志文件和 Zephyr ELF 文件作为参数传入。也可在 GDB 内部启动 GDB 服务器，详见下文。</p></li>
+<li><p>启动与目标架构对应的调试器。</p></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>针对 Intel ADSP CAVS 15-25 平台进行开发时，如果使用 <code class="docutils literal notranslate"><span class="pre">ZEPHYR_TOOLCHAIN_VARIANT=zephyr</span></code>，应使用 SDK 中 <code class="docutils literal notranslate"><span class="pre">xtensa-intel_apl_adsp</span></code> 工具链提供的调试器。</p>
+</div>
+<ol class="arabic" start="5">
+<li><p>启用 <code class="docutils literal notranslate"><span class="pre">DEBUG_COREDUMP_BACKEND_FLASH_PARTITION</span></code> 后，核心转储数据将存储在闪存分区中。必须在 Devicetree 中定义该闪存分区：</p>
+<blockquote>
+<div><div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="nf">flash0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nf">partitions</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nl">coredump_partition</span><span class="p">:</span><span class="w"> </span><span class="nf">partition</span><span class="o">@</span><span class="mi">255000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"coredump-partition"</span><span class="p">;</span>
+<span class="w">                        </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x255000</span><span class="w"> </span><span class="na">DT_SIZE_K</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+</ol>
+<section id="example">
+<h3>示例<a class="headerlink" href="#example" title="Link to this heading"></a></h3>
+<p>本示例使用与串口控制台关联的日志模块后端。示例在 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/qemu/x86/doc/index.html#qemu-x86"><span class="xref std std-ref">qemu_x86</span></a> 上运行，通过解引用空指针触发错误。</p>
+<p>以下是从串行控制台获取的核心转储日志，保存在 <code class="file docutils literal notranslate"><span class="pre">coredump.log</span></code> 中：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Booting from ROM..*** Booting Zephyr OS build zephyr-v2.3.0-1840-g7bba91944a63  ***
+Hello World! qemu_x86
+E: Page fault at address 0x0 (error code 0x2)
+E: Linear address not present in page tables
+E:   PDE: 0x0000000000115827 Writable, User, Execute Enabled
+E:   PTE: Non-present
+E: EAX: 0x00000000, EBX: 0x00000000, ECX: 0x00119d74, EDX: 0x000003f8
+E: ESI: 0x00000000, EDI: 0x00101aa7, EBP: 0x00119d10, ESP: 0x00119d00
+E: EFLAGS: 0x00000206 CS: 0x0008 CR3: 0x00119000
+E: call trace:
+E: EIP: 0x00100459
+E:      0x00100477 (0x0)
+E:      0x00100492 (0x0)
+E:      0x001004c8 (0x0)
+E:      0x00105465 (0x105465)
+E:      0x00101abe (0x0)
+E: &gt;&gt;&gt; ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+E: Current thread: 0x00119080 (unknown)
+E: #CD:BEGIN#
+E: #CD:5a4501000100050000000000
+E: #CD:4101003800
+E: #CD:0e0000000200000000000000749d1100f803000000000000009d1100109d1100
+E: #CD:00000000a71a100059041000060200000800000000901100
+E: #CD:4d010080901100e0901100
+E: #CD:0100000000000000000000000180000000000000000000000000000000000000
+E: #CD:00000000000000000000000000000000e364100000000000000000004c9c1100
+E: #CD:000000000000000000000000b49911000004000000000000fc03000000000000
+E: #CD:4d0100b4991100b49d1100
+E: #CD:f8030000020000000200000002000000f8030000fd03000a02000000dc9e1100
+E: #CD:149a1160fd03000002000000dc9e1100249a110087201000049f11000a000000
+E: #CD:349a11000a4f1000049f11000a9e1100449a11000a8b10000200000002000000
+E: #CD:449a1100388b1000049f11000a000000549a1100ad201000049f11000a000000
+E: #CD:749a11000a201000049f11000a000000649a11000a201000049f11000a000000
+E: #CD:749a1100e8201000049f11000a000000949a1100890b10000a0000000a000000
+E: #CD:a49a1100890b10000a0000000a000000f8030000189b11000200000002000000
+E: #CD:f49a1100289b11000a000000189b1100049b11009b0710000a000000289b1100
+E: #CD:f49a110087201000049f110045000000f49a1100509011000a00000020901100
+E: #CD:f49a110060901100049f1100ffffffff0000000000000000049f1100ffffffff
+E: #CD:0000000000000000630b1000189b1100349b1100af0b1000630b1000289b1100
+E: #CD:55891000789b11000000000020901100549b1100480000004a891000609b1100
+E: #CD:649b1100d00b10004a891000709b110000000000609b11000a00000000000000
+E: #CD:849b1100709b11004a89100000000000949b1100794a10000000000058901100
+E: #CD:20901100c34a10000a00001734020000d001000000000000d49b110038000000
+E: #CD:c49b110078481000b49911000004000000000000000000000c9c11000c9c1100
+E: #CD:149c110000000000d49b110038000000f49b1100da481000b499110000040000
+E: #CD:0e0000000200000000000000744d0100b4991100b49d1100009d1100109d1100
+E: #CD:149c110099471000b4991100000400000800000000901100ad861000409c1100
+E: #CD:349c1100e94710008090110000000000349c1100b64710008086100045000000
+E: #CD:849c11002d53100000000000d09c11008090110020861000f5ffffff8c9c1100
+E: #CD:000000000000000000000000a71a1000a49c1100020200008090110000000000
+E: #CD:a49c1100020200000800000000000000a49c11001937100000000000d09c1100
+E: #CD:0c9d0000bc9c0000b49d1100b4991100c49c1100ae37100000000000d09c1100
+E: #CD:0800000000000000c888100000000000109d11005d031000d09c1100009d1100
+E: #CD:109d11000000000000000000a71a1000f803000000000000749d110002000000
+E: #CD:5904100008000000060200000e0000000202000002020000000000002c9d1100
+E: #CD:7704100000000000d00b1000c9881000549d110000000000489d110092041000
+E: #CD:00000000689d1100549d11000000000000000000689d1100c804100000000000
+E: #CD:c0881000000000007c9d110000000000749d11007c9d11006554100065541000
+E: #CD:00000000000000009c9d1100be1a100000000000000000000000000038041000
+E: #CD:08000000020200000000000000000000f4531000000000000000000000000000
+E: #CD:END#
+E: Halting system
+</pre></div>
+</div>
+<ol class="arabic">
+<li><p>运行核心转储串行日志转换器：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/coredump/coredump_serial_log_parser.py coredump.log coredump.bin</span>
+</pre></div>
+</div>
+</li>
+<li><p>启动自定义 GDB 服务器：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">./scripts/coredump/coredump_gdbserver.py build/zephyr/zephyr.elf coredump.bin</span>
+</pre></div>
+</div>
+</li>
+<li><p>启动 GDB：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">&lt;path to SDK&gt;/x86_64-zephyr-elf/bin/x86_64-zephyr-elf-gdb build/zephyr/zephyr.elf</span>
+</pre></div>
+</div>
+</li>
+<li><p>在 GDB 中，通过端口 1234 连接到 GDB 服务器：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">target remote localhost:1234</span>
+</pre></div>
+</div>
+</li>
+<li><p>查看 CPU 寄存器：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">info registers</span>
+</pre></div>
+</div>
+<p>GDB 输出：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>eax            0x0                 0
+ecx            0x119d74            1154420
+edx            0x3f8               1016
+ebx            0x0                 0
+esp            0x119d00            0x119d00 &lt;z_main_stack+844&gt;
+ebp            0x119d10            0x119d10 &lt;z_main_stack+860&gt;
+esi            0x0                 0
+edi            0x101aa7            1055399
+eip            0x100459            0x100459 &lt;func_3+16&gt;
+eflags         0x206               [ PF IF ]
+cs             0x8                 8
+ss             &lt;unavailable&gt;
+ds             &lt;unavailable&gt;
+es             &lt;unavailable&gt;
+fs             &lt;unavailable&gt;
+gs             &lt;unavailable&gt;
+</pre></div>
+</div>
+</li>
+<li><p>查看调用栈回溯信息：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">bt</span>
+</pre></div>
+</div>
+<p>GDB 输出：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>#0  0x00100459 in func_3 (addr=0x0) at zephyr/rtos/zephyr/samples/hello_world/src/main.c:14
+#1  0x00100477 in func_2 (addr=0x0) at zephyr/rtos/zephyr/samples/hello_world/src/main.c:21
+#2  0x00100492 in func_1 (addr=0x0) at zephyr/rtos/zephyr/samples/hello_world/src/main.c:28
+#3  0x001004c8 in main () at zephyr/rtos/zephyr/samples/hello_world/src/main.c:42
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="starting-the-gdb-server-from-within-gdb">
+<h3>在 GDB 中启动 GDB 服务器<a class="headerlink" href="#starting-the-gdb-server-from-within-gdb" title="Link to this heading"></a></h3>
+<p>可以使用 <code class="docutils literal notranslate"><span class="pre">target</span> <span class="pre">remote</span> <span class="pre">|</span></code> 在 GDB 中启动自定义 GDB 服务器，无需另开 Shell 命令行。</p>
+<ol class="arabic">
+<li><p>启动 GDB：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">&lt;path to SDK&gt;/x86_64-zephyr-elf/bin/x86_64-zephyr-elf-gdb build/zephyr/zephyr.elf</span>
+</pre></div>
+</div>
+</li>
+<li><p>在 GDB 中，使用 <code class="docutils literal notranslate"><span class="pre">--pipe</span></code> 选项启动 GDB 服务器：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">target remote | ./scripts/coredump/coredump_gdbserver.py --pipe build/zephyr/zephyr.elf coredump.bin</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+</section>
+<section id="file-format">
+<h2>文件格式<a class="headerlink" href="#file-format" title="Link to this heading"></a></h2>
+<p>核心转储二进制文件由一个文件头、一个特定于架构的数据块和多个内存块组成。以下各头部中的所有数值均采用小端字节序。</p>
+<section id="file-header">
+<h3>文件头<a class="headerlink" href="#file-header" title="Link to this heading"></a></h3>
+<p>文件头包含以下字段：</p>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">核心转储二进制文件头</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 10.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>数据类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ID</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">char[2]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Z</span></code> 和 <code class="docutils literal notranslate"><span class="pre">E</span></code> 用作文件标识符。</p></td>
+</tr>
+<tr class="row-odd"><td><p>头部版本</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint16_t</span></code></p></td>
+<td><p>标识头部的版本。每次修改头部结构体时，都必须递增版本号。这样，解析器就可以拒绝旧版本的头部，避免解析错误。</p></td>
+</tr>
+<tr class="row-even"><td><p>目标代码</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint16_t</span></code></p></td>
+<td><p>指明目标平台（例如架构或 SoC），以便解析器实例化相应的寄存器块解析器。</p></td>
+</tr>
+<tr class="row-odd"><td><p>指针大小</p></td>
+<td><p>‘uint8_t’</p></td>
+<td><p>以 2 的幂指数表示 <code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code> 的位宽（例如，32 位对应 5，64 位对应 6）。该字段用于在解析内存块地址时兼容 32 位和 64 位目标平台。</p></td>
+</tr>
+<tr class="row-even"><td><p>标志</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint8_t</span></code></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>致命错误原因</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">unsigned</span> <span class="pre">int</span></code></p></td>
+<td><p>致命错误的原因，取值与 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/include/zephyr/fatal.h">include/zephyr/fatal.h</a> 中定义的 <code class="docutils literal notranslate"><span class="pre">enum</span> <span class="pre">k_fatal_error_reason</span></code> 一致。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="architecture-specific-block">
+<h3>架构特定块<a class="headerlink" href="#architecture-specific-block" title="Link to this heading"></a></h3>
+<p>架构特定块包含目标架构特有数据（例如 CPU 寄存器数据）的字节流。</p>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">架构特定块</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 10.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>数据类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ID</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">char</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">A</span></code> 表示这是一个架构特定块。</p></td>
+</tr>
+<tr class="row-odd"><td><p>头部版本</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint16_t</span></code></p></td>
+<td><p>标识此块的版本，由目标架构对应的块解析器解读。</p></td>
+</tr>
+<tr class="row-even"><td><p>字节数</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint16_t</span></code></p></td>
+<td><p>头部之后的目标数据字节流所占的字节数。字节流的格式因目标平台而异，仅由相应的目标平台解析器解析。</p></td>
+</tr>
+<tr class="row-odd"><td><p>寄存器字节流</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint8_t[]</span></code></p></td>
+<td><p>包含目标架构特有的数据。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="memory-block">
+<h3>内存块<a class="headerlink" href="#memory-block" title="Link to this heading"></a></h3>
+<p>内存块包含内存区域的起始地址、结束地址以及该区域内的数据。</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">内存块</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 10.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>数据类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ID</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">char</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">M</span></code> 表示这是一个内存块。</p></td>
+</tr>
+<tr class="row-odd"><td><p>头部版本</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint16_t</span></code></p></td>
+<td><p>标识头部的版本。每次修改头部结构体时，都必须递增版本号。这样，解析器就可以拒绝旧版本的头部，避免解析错误。</p></td>
+</tr>
+<tr class="row-even"><td><p>起始地址</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code></p></td>
+<td><p>内存区域的起始地址。</p></td>
+</tr>
+<tr class="row-odd"><td><p>结束地址</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uintptr_t</span></code></p></td>
+<td><p>内存区域的结束地址。</p></td>
+</tr>
+<tr class="row-even"><td><p>内存字节流</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uint8_t[]</span></code></p></td>
+<td><p>包含起始地址与结束地址之间的内存内容。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="adding-new-target">
+<h2>添加新目标<a class="headerlink" href="#adding-new-target" title="Link to this heading"></a></h2>
+<p>架构特定数据块因目标而异，因此需要为新目标编写新的转储例程和解析器。添加新目标需要完成以下步骤：</p>
+<ol class="arabic simple">
+<li><p>在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/include/zephyr/debug/coredump.h">include/zephyr/debug/coredump.h</a> 的 <code class="docutils literal notranslate"><span class="pre">enum</span> <span class="pre">coredump_tgt_code</span></code> 中添加新的目标代码。</p></li>
+<li><p>实现 <a class="reference internal" href="#c.arch_coredump_tgt_code_get" title="arch_coredump_tgt_code_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_coredump_tgt_code_get()</span></code></a>，使其直接返回新增的目标代码。</p></li>
+<li><p>实现 <a class="reference internal" href="#c.arch_coredump_info_dump" title="arch_coredump_info_dump"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_coredump_info_dump()</span></code></a>，构造目标架构数据块，并调用 <a class="reference internal" href="#c.coredump_buffer_output" title="coredump_buffer_output"><code class="xref c c-func docutils literal notranslate"><span class="pre">coredump_buffer_output()</span></code></a> 将该数据块输出到核心转储后端。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">scripts/coredump/gdbstubs/</span></code> 下的核心转储 GDB 桩脚本中添加解析器</p>
+<ol class="arabic simple">
+<li><p>继承 <code class="docutils literal notranslate"><span class="pre">gdbstubs.gdbstub.GdbStub</span></code> 类。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">__init__</span></code> 中，将与异常原因对应的 GDB 信号存储在 <code class="docutils literal notranslate"><span class="pre">self.gdb_signal</span></code> 中。</p></li>
+<li><p>解析 <code class="docutils literal notranslate"><span class="pre">self.logfile.get_arch_data()</span></code> 返回的架构特定数据块。解析格式必须与步骤 3 中（即 <a class="reference internal" href="#c.arch_coredump_info_dump" title="arch_coredump_info_dump"><code class="xref c c-func docutils literal notranslate"><span class="pre">arch_coredump_info_dump()</span></code></a> 中）实现的格式一致。</p></li>
+<li><p>实现抽象方法 <code class="docutils literal notranslate"><span class="pre">handle_register_group_read_packet</span></code>，使其按 GDB 预期的格式返回寄存器组。有关 GDB 对新目标的具体要求，请参阅 GDB 的源码和文档。</p></li>
+<li><p>对于 <code class="docutils literal notranslate"><span class="pre">g</span></code> 数据包未涵盖的寄存器，可选择实现 <code class="docutils literal notranslate"><span class="pre">handle_register_single_read_packet</span></code>。</p></li>
+</ol>
+</li>
+<li><p>扩展 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/scripts/coredump/gdbstubs/__init__.py">scripts/coredump/gdbstubs/__init__.py</a> 中的 <code class="docutils literal notranslate"><span class="pre">get_gdbstub()</span></code>，使其返回新实现的 GDB 桩。</p></li>
+</ol>
+</section>
+<section id="api-documentation">
+<h2>API 文档<a class="headerlink" href="#api-documentation" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__coredump__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Coredump</span> <span class="pre">APIs</span></span></dt>
+<dd><p>Coredump APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-enums">Enums</p>
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.coredump_query_id">
+<span class="target" id="group__coredump__apis_1ga26360cadb6b43f5c86b59332e66008f5"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_query_id</span></span></span><a class="headerlink" href="#c.coredump_query_id" title="Link to this definition"></a><br /></dt>
+<dd><p>Query ID. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_query_id.COREDUMP_QUERY_GET_ERROR">
+<span class="target" id="group__coredump__apis_1gga26360cadb6b43f5c86b59332e66008f5afa7363b57e57c55fffa8cc9e9050d6cb"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_QUERY_GET_ERROR</span></span></span><a class="headerlink" href="#c.coredump_query_id.COREDUMP_QUERY_GET_ERROR" title="Link to this definition"></a><br /></dt>
+<dd><p>Returns error code from backend. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_query_id.COREDUMP_QUERY_HAS_STORED_DUMP">
+<span class="target" id="group__coredump__apis_1gga26360cadb6b43f5c86b59332e66008f5a89f3cc157e790b8aa324d76a01b73e83"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_QUERY_HAS_STORED_DUMP</span></span></span><a class="headerlink" href="#c.coredump_query_id.COREDUMP_QUERY_HAS_STORED_DUMP" title="Link to this definition"></a><br /></dt>
+<dd><p>Check if there is a stored coredump from backend. </p>
+<p>Returns:<ul class="simple">
+<li><p>1 if there is a stored coredump, 0 if none.</p></li>
+<li><p>-ENOTSUP if this query is not supported.</p></li>
+<li><p>Otherwise, error code from backend. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_query_id.COREDUMP_QUERY_GET_STORED_DUMP_SIZE">
+<span class="target" id="group__coredump__apis_1gga26360cadb6b43f5c86b59332e66008f5ac3e34206cd358efdc1ed7a2996b98483"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_QUERY_GET_STORED_DUMP_SIZE</span></span></span><a class="headerlink" href="#c.coredump_query_id.COREDUMP_QUERY_GET_STORED_DUMP_SIZE" title="Link to this definition"></a><br /></dt>
+<dd><p>Returns: </p>
+<p><ul class="simple">
+<li><p>coredump raw size from backend, 0 if none.</p></li>
+<li><p>-ENOTSUP if this query is not supported.</p></li>
+<li><p>Otherwise, error code from backend. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_query_id.COREDUMP_QUERY_MAX">
+<span class="target" id="group__coredump__apis_1gga26360cadb6b43f5c86b59332e66008f5ae4a1cdeb5c337eae17d59a1d1f1d1e2d"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_QUERY_MAX</span></span></span><a class="headerlink" href="#c.coredump_query_id.COREDUMP_QUERY_MAX" title="Link to this definition"></a><br /></dt>
+<dd><p>Max value for query ID. </p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="c enum">
+<dt class="sig sig-object c" id="c.coredump_cmd_id">
+<span class="target" id="group__coredump__apis_1ga48765a88d430aaec373a2ce6e4796578"></span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_cmd_id</span></span></span><a class="headerlink" href="#c.coredump_cmd_id" title="Link to this definition"></a><br /></dt>
+<dd><p>Command ID. </p>
+<p><em>Values:</em></p>
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_cmd_id.COREDUMP_CMD_CLEAR_ERROR">
+<span class="target" id="group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578aef8cf1d85b2dfb2c911cb2abb7e3b38f"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_CMD_CLEAR_ERROR</span></span></span><a class="headerlink" href="#c.coredump_cmd_id.COREDUMP_CMD_CLEAR_ERROR" title="Link to this definition"></a><br /></dt>
+<dd><p>Clear error code from backend. </p>
+<p>Returns 0 if successful, failed otherwise. </p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_cmd_id.COREDUMP_CMD_VERIFY_STORED_DUMP">
+<span class="target" id="group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578ab8f6dd3e8062175c9790bfe5d2b2aeaa"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_CMD_VERIFY_STORED_DUMP</span></span></span><a class="headerlink" href="#c.coredump_cmd_id.COREDUMP_CMD_VERIFY_STORED_DUMP" title="Link to this definition"></a><br /></dt>
+<dd><p>Verify that the stored coredump is valid. </p>
+<p>Returns:<ul class="simple">
+<li><p>1 if valid.</p></li>
+<li><p>0 if not valid or no stored coredump.</p></li>
+<li><p>-ENOTSUP if this command is not supported.</p></li>
+<li><p>Otherwise, error code from backend. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_cmd_id.COREDUMP_CMD_ERASE_STORED_DUMP">
+<span class="target" id="group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578ab46f9f907e75e1187a6b7a2efd7e54f6"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_CMD_ERASE_STORED_DUMP</span></span></span><a class="headerlink" href="#c.coredump_cmd_id.COREDUMP_CMD_ERASE_STORED_DUMP" title="Link to this definition"></a><br /></dt>
+<dd><p>Erase the stored coredump. </p>
+<p>Returns:<ul class="simple">
+<li><p>0 if successful.</p></li>
+<li><p>-ENOTSUP if this command is not supported.</p></li>
+<li><p>Otherwise, error code from backend. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_cmd_id.COREDUMP_CMD_COPY_STORED_DUMP">
+<span class="target" id="group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578a0cc9387829efa1f3c6f802217adc3819"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_CMD_COPY_STORED_DUMP</span></span></span><a class="headerlink" href="#c.coredump_cmd_id.COREDUMP_CMD_COPY_STORED_DUMP" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy the raw stored coredump. </p>
+<p>Returns:<ul class="simple">
+<li><p>copied size if successful</p></li>
+<li><p>0 if stored coredump is not found</p></li>
+<li><p>-ENOTSUP if this command is not supported.</p></li>
+<li><p>Otherwise, error code from backend. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_cmd_id.COREDUMP_CMD_INVALIDATE_STORED_DUMP">
+<span class="target" id="group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578aa45b8520053c56075a29441c27e4e321"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_CMD_INVALIDATE_STORED_DUMP</span></span></span><a class="headerlink" href="#c.coredump_cmd_id.COREDUMP_CMD_INVALIDATE_STORED_DUMP" title="Link to this definition"></a><br /></dt>
+<dd><p>Invalidate the stored coredump. </p>
+<p>This is faster than erasing the whole partition.</p>
+<p>Returns:<ul class="simple">
+<li><p>0 if successful.</p></li>
+<li><p>-ENOTSUP if this command is not supported.</p></li>
+<li><p>Otherwise, error code from backend. </p></li>
+</ul>
+</p>
+</dd></dl>
+
+<dl class="c enumerator">
+<dt class="sig sig-object c" id="c.coredump_cmd_id.COREDUMP_CMD_MAX">
+<span class="target" id="group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578a1b35195ff848aa9803bdcb4136e386c6"></span><span class="k"><span class="pre">enumerator</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">COREDUMP_CMD_MAX</span></span></span><a class="headerlink" href="#c.coredump_cmd_id.COREDUMP_CMD_MAX" title="Link to this definition"></a><br /></dt>
+<dd><p>Max value for command ID. </p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.coredump">
+<span class="target" id="group__coredump__apis_1gab97503d4de13bdde139fe0880947379a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">unsigned</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">reason</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">arch_esf</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">esf</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../kernel/services/threads/index.html#c.k_thread" title="k_thread"><span class="n"><span class="pre">k_thread</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">thread</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.coredump" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform coredump. </p>
+<p>Normally, this is called inside z_fatal_error() to generate coredump when a fatal error is encountered. This can also be called on demand whenever a coredump is desired.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>reason</strong> – Reason for the fatal error </p></li>
+<li><p><strong>esf</strong> – Exception context </p></li>
+<li><p><strong>thread</strong> – Thread information to dump </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.coredump_memory_dump">
+<span class="target" id="group__coredump__apis_1gab8823860579eee41380da8b7a4d93cd0"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_memory_dump</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">start_addr</span></span>, <span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">end_addr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.coredump_memory_dump" title="Link to this definition"></a><br /></dt>
+<dd><p>Dump memory region. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start_addr</strong> – Start address of memory region to be dumped </p></li>
+<li><p><strong>end_addr</strong> – End address of memory region to be dumped </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.coredump_buffer_output">
+<span class="target" id="group__coredump__apis_1gabe58e47cc733572a6650d3fd2cfc7d9d"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_buffer_output</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">buf</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">buflen</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.coredump_buffer_output" title="Link to this definition"></a><br /></dt>
+<dd><p>Output the buffer via coredump. </p>
+<p>This outputs the buffer of byte array to the coredump backend. For example, this can be called to output the coredump section containing registers, or a section for memory dump.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buf</strong> – Buffer to be send to coredump output </p></li>
+<li><p><strong>buflen</strong> – Buffer length </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.coredump_query">
+<span class="target" id="group__coredump__apis_1ga772697785da4247a7a8c3fccdbe921ce"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_query</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.coredump_query_id" title="coredump_query_id"><span class="n"><span class="pre">coredump_query_id</span></span></a><span class="w"> </span><span class="n"><span class="pre">query_id</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.coredump_query" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform query on coredump subsystem. </p>
+<p>Query the coredump subsystem for information, for example, if there is an error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>query_id</strong> – <strong>[in]</strong> Query ID </p></li>
+<li><p><strong>arg</strong> – <strong>[inout]</strong> Pointer to argument for exchanging information </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Depends on the query </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.coredump_cmd">
+<span class="target" id="group__coredump__apis_1ga5c7f6fb24c724ede550d2c54f7ce2336"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_cmd</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">enum</span></span><span class="w"> </span><a class="reference internal" href="#c.coredump_cmd_id" title="coredump_cmd_id"><span class="n"><span class="pre">coredump_cmd_id</span></span></a><span class="w"> </span><span class="n"><span class="pre">query_id</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">arg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.coredump_cmd" title="Link to this definition"></a><br /></dt>
+<dd><p>Perform command on coredump subsystem. </p>
+<p>Perform command on coredump subsystem, for example, output the stored coredump via logging.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cmd_id</strong> – <strong>[in]</strong> Command ID </p></li>
+<li><p><strong>arg</strong> – <strong>[inout]</strong> Pointer to argument for exchanging information </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Depends on the command </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.coredump_cmd_copy_arg">
+<span class="target" id="structcoredump__cmd__copy__arg"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">coredump_cmd_copy_arg</span></span></span><a class="headerlink" href="#c.coredump_cmd_copy_arg" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;coredump.h&gt;</em></div>
+<p>Coredump copy command (<a class="reference internal" href="#group__coredump__apis_1gga48765a88d430aaec373a2ce6e4796578a0cc9387829efa1f3c6f802217adc3819"><span class="std std-ref">COREDUMP_CMD_COPY_STORED_DUMP</span></a>) argument definition. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.coredump_cmd_copy_arg.offset">
+<span class="target" id="structcoredump__cmd__copy__arg_1a724583bd7203d16cc46f06698acfc6ef"></span><span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">offset</span></span></span><a class="headerlink" href="#c.coredump_cmd_copy_arg.offset" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy offset. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.coredump_cmd_copy_arg.buffer">
+<span class="target" id="structcoredump__cmd__copy__arg_1a74495abb94670f983a3f136274485c40"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">buffer</span></span></span><a class="headerlink" href="#c.coredump_cmd_copy_arg.buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy destination buffer. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.coredump_cmd_copy_arg.length">
+<span class="target" id="structcoredump__cmd__copy__arg_1ae9266221235083dcf6efd7aba2177a75"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">length</span></span></span><a class="headerlink" href="#c.coredump_cmd_copy_arg.length" title="Link to this definition"></a><br /></dt>
+<dd><p>Copy length. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__arch-coredump"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Architecture-specific</span> <span class="pre">core</span> <span class="pre">dump</span> <span class="pre">APIs</span></span></dt>
+<dd><div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_coredump_info_dump">
+<span class="target" id="group__arch-coredump_1gae997cb3dc249bec6d5166145f37d9292"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_coredump_info_dump</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">arch_esf</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">esf</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_coredump_info_dump" title="Link to this definition"></a><br /></dt>
+<dd><p>Architecture-specific handling during coredump. </p>
+<p>This dumps architecture-specific information during coredump.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>esf</strong> – Exception Stack Frame (arch-specific) </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.arch_coredump_tgt_code_get">
+<span class="target" id="group__arch-coredump_1ga1d9b0c011a03434272ff9bec120f273d"></span><span class="n"><span class="pre">uint16_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">arch_coredump_tgt_code_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.arch_coredump_tgt_code_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the target code specified by the architecture. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,1279 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网络缓冲区 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/services/net_buf/index.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12.1.0/dist/mermaid.esm.min.mjs";
+
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: auto;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="电源管理" href="../power_management.html" />
+    <link rel="prev" title="内存属性" href="../mem_mgmt/index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/services/net_buf/index.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/services/net_buf/index"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../connectivity/index.html">连接性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../io.html">输入/输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../messaging.html">进程间通信</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../observability.html">日志、跟踪与调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储与配置</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../memory_management.html">内存管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">网络缓冲区</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#buffer-layout">缓冲区布局</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#creating-buffers">创建缓冲区</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#pool-types">缓冲池类型</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#allocation-timeouts">分配超时</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#common-operations">常用操作</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#simple-buffers">简单缓冲区</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#fragments">分片</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ownership">所有权</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#debugging">调试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#common-mistakes">常见错误</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../power_management.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../security.html">安全性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithms.html">算法与数据</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../frameworks.html">框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="category-link reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../memory_management.html">内存管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>网络缓冲区</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/services/net_buf/index.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/services/net_buf/index.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20services/net_buf/index&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/net_buf/index%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="network-buffers">
+<span id="net-buf-interface"></span><h1>网络缓冲区<a class="headerlink" href="#network-buffers" title="链接到此标题。"></a></h1>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#overview" id="id5">概述</a></p></li>
+<li><p><a class="reference internal" href="#buffer-layout" id="id6">缓冲区布局</a></p></li>
+<li><p><a class="reference internal" href="#creating-buffers" id="id7">创建缓冲区</a></p>
+<ul>
+<li><p><a class="reference internal" href="#pool-types" id="id8">缓冲池类型</a></p></li>
+<li><p><a class="reference internal" href="#allocation-timeouts" id="id9">分配超时</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#common-operations" id="id10">常用操作</a></p></li>
+<li><p><a class="reference internal" href="#simple-buffers" id="id11">简单缓冲区</a></p></li>
+<li><p><a class="reference internal" href="#fragments" id="id12">分片</a></p></li>
+<li><p><a class="reference internal" href="#ownership" id="id13">所有权</a></p></li>
+<li><p><a class="reference internal" href="#debugging" id="id14">调试</a></p></li>
+<li><p><a class="reference internal" href="#common-mistakes" id="id15">常见错误</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id16">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="overview">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">概述</a><a class="headerlink" href="#overview" title="链接到此标题。"></a></h2>
+<p>网络缓冲区是网络协议栈和 Bluetooth 协议栈传递数据的核心概念。相关 API 定义在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v4.5.0/include/zephyr/net_buf.h">include/zephyr/net_buf.h</a> 中。</p>
+</section>
+<section id="buffer-layout">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">缓冲区布局</a><a class="headerlink" href="#buffer-layout" title="链接到此标题。"></a></h2>
+<p>缓冲区的数据保存在一块存储区中，其大小在分配缓冲区时确定，此后固定不变。数据不必从存储区的起始位置开始。数据前后都可以留有空闲空间，分别称为头部预留空间（headroom）和尾部剩余空间（tailroom）。</p>
+<figure class="align-default" id="id2">
+<pre  class="mermaid">
+        block-beta
+  %% The widest label per column sets the text size, so the long labels span several columns
+  columns 16
+  space:2 size&lt;[&quot;总大小 (size)&quot;]&gt;(x):12 space:2
+  space:2 headroom[&quot;头部预留空间&quot;]:3 len[&quot;数据长度 (len)&quot;]:5 tailroom[&quot;尾部预留空间&quot;]:4 space:2
+  p0[&quot;__buf&quot;]:4 p1[&quot;data&quot;]:2 space:2 p2[&quot;data + len&quot;]:4 p3[&quot;__buf + size&quot;]:4
+
+  classDef ptr fill:none,stroke:none
+  classDef free stroke-dasharray:5,fill-opacity:0.3
+  class p0,p1,p2,p3 ptr
+  class headroom,tailroom free
+    </pre><figcaption>
+<p><span class="caption-text">网络缓冲区布局</span><a class="headerlink" href="#id2" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>缓冲区的以下四个字段描述了这一布局：</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">data</span></code></dt><dd><p>指向数据的起始位置。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">len</span></code></dt><dd><p>从 <code class="docutils literal notranslate"><span class="pre">data</span></code> 指针所指位置开始的数据长度。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">size</span></code></dt><dd><p>存储区的总大小，包括头部预留空间和尾部剩余空间。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">__buf</span></code></dt><dd><p>存储区的起始位置。请勿直接访问该字段，应使用 <code class="docutils literal notranslate"><span class="pre">data</span></code> 指针。</p>
+</dd>
+</dl>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gac9a09897f44e708f920064826aa2f703"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_headroom()</span></code></a> 返回头部预留空间的大小，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaecbc6adf16469e3366c88445ea7a553a"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_tailroom()</span></code></a> 返回尾部剩余空间的大小，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaedb10a84b352a3d7716bef979af2ab31"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_tail()</span></code></a> 返回 <code class="docutils literal notranslate"><span class="pre">data</span> <span class="pre">+</span> <span class="pre">len</span></code>，即向缓冲区追加下一个字节的位置。可用于追加数据的空间是尾部剩余空间，不能用 <code class="docutils literal notranslate"><span class="pre">size</span></code> 减去 <code class="docutils literal notranslate"><span class="pre">len</span></code> 来计算，因为 <code class="docutils literal notranslate"><span class="pre">size</span></code> 还包含头部预留空间。</p>
+</section>
+<section id="creating-buffers">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">创建缓冲区</a><a class="headerlink" href="#creating-buffers" title="链接到此标题。"></a></h2>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf</span></code></a> 从缓冲池中分配，必须先使用与缓冲池类型对应的宏定义缓冲池（参见 <a class="reference internal" href="#pool-types">Pool Types</a>）。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf__simple.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf_simple</span></code></a> 无需缓冲池（参见 <a class="reference internal" href="#simple-buffers">Simple Buffers</a>）。可按以下方式定义由固定大小的缓冲区组成的缓冲池：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">NET_BUF_POOL_FIXED_DEFINE</span><span class="p">(</span><span class="n">pool_name</span><span class="p">,</span><span class="w"> </span><span class="n">buf_count</span><span class="p">,</span><span class="w"> </span><span class="n">buf_size</span><span class="p">,</span><span class="w"> </span><span class="n">user_data_size</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>缓冲池是静态变量，因此如果需要将其导出到其他模块，必须另行定义一个指针。</p>
+<p>定义缓冲池后，可按以下方式从中分配缓冲区：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">net_buf_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pool_name</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>缓冲池及其缓冲区没有显式初始化函数，初始化在调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga534366f3b5c7f41a28372c12149ca005"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_alloc()</span></code></a> 时隐式完成。</p>
+<p>如果需要在缓冲区中预留空间，以便稍后在数据前添加协议头，可按以下方式预留头部空间：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">net_buf_reserve</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">headroom</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>除了实际的协议数据和通用解析上下文外，网络缓冲区还可以包含协议特定的上下文，称为用户数据。用户数据大小是缓冲池的一个属性。池中的每个缓冲区都有 <code class="docutils literal notranslate"><span class="pre">user_data_size</span></code> 字节的用户数据，可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaf2df457abe3e56d47107b76bdc004756"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_user_data()</span></code></a> 获取。</p>
+<p>缓冲池定义的最后一个参数是可选的销毁回调函数。释放缓冲区的最后一个引用时，系统会调用该回调函数，而不会直接将缓冲区归还给缓冲池。该回调函数最终必须调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga739249547eb37b839b3c1ebdbcb88d28"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_destroy()</span></code></a> 将缓冲区归还给缓冲池。</p>
+<p>缓冲区原生支持通过 k_fifo 内核对象传递。使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fifo__apis.html#ga3addb10f86f19e245c23362433d5c913"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_fifo_put()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fifo__apis.html#ga1e2c480e2124116af97e94e7b4435de6"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_fifo_get()</span></code></a> 可将缓冲区从一个线程传递到另一个线程。</p>
+<p>缓冲区也可以通过其 <code class="docutils literal notranslate"><span class="pre">node</span></code> 字段存放在 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__single-linked-list__apis.html#ga44658c336b634c03938a251cdc8134f8"><code class="xref c c-type docutils literal notranslate"><span class="pre">sys_slist_t</span></code></a> 链表中。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga6d2dfc45e1e5acf21fe08359a4f92a18"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_slist_put()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga218d4a0c160c57a44946154478724cb3"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_slist_get()</span></code></a> 在自旋锁保护下分别追加和移除缓冲区，因此只要所有链表访问都通过这两个函数进行，线程和中断处理程序就可以共享该链表。对于此类链表，应使用这两个函数代替 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__single-linked-list__apis.html#ga829fd7b6f1944dc38e10685e861e62b5"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_append()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__single-linked-list__apis.html#ga497d7e9069c08e25a03ebc212ef8bbb3"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_slist_get()</span></code></a>。每个缓冲区只有一个 <code class="docutils literal notranslate"><span class="pre">node</span></code> 字段，因此无论有多少个引用指向它，它同一时间只能位于一个 FIFO 或链表中。</p>
+<section id="pool-types">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">缓冲池类型</a><a class="headerlink" href="#pool-types" title="链接到此标题。"></a></h3>
+<p>缓冲池类型决定了池中缓冲区的数据存储空间来源：</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>缓冲池</p></th>
+<th class="head"><p>数据存储</p></th>
+<th class="head"><p>数据分配</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gacc53824e01db7935bcc9cad564b716cd"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_POOL_FIXED_DEFINE</span></code></a></p></td>
+<td><p>静态数组，为每个缓冲区提供一个大小为 <code class="docutils literal notranslate"><span class="pre">data_size</span></code> 字节的数据块。</p></td>
+<td><p>始终分配整个数据块，从不等待。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga90e691e793c964847d737f5ecf7646ec"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_POOL_VAR_DEFINE</span></code></a></p></td>
+<td><p>池中所有缓冲区共享一个大小为 <code class="docutils literal notranslate"><span class="pre">data_size</span></code> 字节的堆。</p></td>
+<td><p>按每个缓冲区请求的大小分配。等待堆内存可用，直至分配超时。</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaf9d47aed60bc1da8fa40cc8160251ecd"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_POOL_VAR_ALIGN_DEFINE</span></code></a></p></td>
+<td><p>与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga90e691e793c964847d737f5ecf7646ec"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_POOL_VAR_DEFINE</span></code></a> 相同。</p></td>
+<td><p>与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga90e691e793c964847d737f5ecf7646ec"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_POOL_VAR_DEFINE</span></code></a> 相同，但数据起始地址按 <code class="docutils literal notranslate"><span class="pre">align</span></code> 对齐，分配大小向上取整为该值的整数倍。请求分配的字节数小于 <code class="docutils literal notranslate"><span class="pre">align</span></code> 时，请求将失败，除非请求的数据长度为零。</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga61671ac866081d31dfe9eddbf3b6f210"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_POOL_HEAP_DEFINE</span></code></a></p></td>
+<td><p>通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#gaa8edf1e63e5d5dd78d7adcfd787394ee"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_malloc()</span></code></a> 使用系统堆。需要配置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HEAP_MEM_POOL_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HEAP_MEM_POOL_SIZE</span></code></a>。</p></td>
+<td><p>按每个缓冲区请求的大小分配。从不等待，堆内存耗尽时立即失败。</p></td>
+</tr>
+</tbody>
+</table>
+<p>对于所有类型的缓冲池，缓冲区本身均来自一个包含 <code class="docutils literal notranslate"><span class="pre">buf_count</span></code> 个元素的固定数组。分配时会等待空闲缓冲区，直至超时。随后在同一超时时限的剩余时间内分配数据存储空间。因此，即使使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>，从基于堆的缓冲池分配时也可能返回 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>。每次从可变大小缓冲池或基于堆的缓冲池分配时，还会占用几个字节的堆内存来记录管理信息，因此设置可变大小缓冲池的堆大小时必须预留这部分空间。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga534366f3b5c7f41a28372c12149ca005"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_alloc()</span></code></a> 按缓冲池的固定数据大小分配缓冲区，适用于固定大小缓冲池。从可变大小缓冲池或基于堆的缓冲池分配时，该函数返回的缓冲区没有数据存储空间。对于这两类缓冲池，请使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga11d489aedcca82117965fa6ba9d11ca5"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_alloc_len()</span></code></a>。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga8c24d0761d6d38facb6cca60c7c13c0c"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_alloc_with_data()</span></code></a> 适用于所有类型的缓冲池。此时缓冲区使用调用者提供的存储空间，缓冲池不为其分配数据存储空间。初始时，缓冲区将整个存储空间都视为有效数据，因此尾部没有剩余空间。释放缓冲区不会释放该存储空间，调用者必须确保它在缓冲区的整个生命周期内始终有效。</p>
+</section>
+<section id="allocation-timeouts">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">分配超时</a><a class="headerlink" href="#allocation-timeouts" title="链接到此标题。"></a></h3>
+<p>分配超时时间规定了等待空闲缓冲区的最长时间。对于可变大小缓冲池，该时限还包括等待数据存储内存的时间。中断处理程序不能等待，必须使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga3d9541cfe2e8395af66d186efa77362f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a>。</p>
+<p>如果某个缓冲池中的缓冲区只能由某个线程直接释放，或通过该线程自身处理的工作项释放，那么该线程使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a> 等待该池的空闲缓冲区时，将永远无法唤醒。在这种情况下，请设置有限的超时时间，并处理返回值为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 的情况。</p>
+</section>
+</section>
+<section id="common-operations">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">常用操作</a><a class="headerlink" href="#common-operations" title="链接到此标题。"></a></h2>
+<p>网络缓冲区 API 提供了一些实用的辅助函数，用于对缓冲区中的数据进行编码和解码。要充分理解这些辅助函数，最好先了解它们所用的基本操作名称：</p>
+<figure class="align-default" id="id3">
+<pre  class="mermaid">
+        block-beta
+  columns 24
+  space:2 push&lt;[&quot;头部添加 (push)&quot;]&gt;(left):4 space:10 add&lt;[&quot;尾部添加 (add)&quot;]&gt;(right):4 space:4
+  headroom[&quot;头部预留空间&quot;]:6 len[&quot;数据长度 (len)&quot;]:10 tailroom[&quot;尾部预留空间&quot;]:8
+  space:6 pull&lt;[&quot;头部移除 (pull)&quot;]&gt;(right):4 space:2 remove&lt;[&quot;尾部移除 (remove)&quot;]&gt;(left):4 space:8
+
+  classDef free stroke-dasharray:5,fill-opacity:0.3
+  class headroom,tailroom free
+    </pre><figcaption>
+<p><span class="caption-text">四种操作对缓冲区数据起止位置的影响</span><a class="headerlink" href="#id3" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 12.0%" />
+<col style="width: 18.0%" />
+<col style="width: 18.0%" />
+<col style="width: 22.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>操作</p></th>
+<th class="head"><p>操作位置</p></th>
+<th class="head"><p>修改的字段</p></th>
+<th class="head"><p>所需条件</p></th>
+<th class="head"><p>典型用途</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>追加（Add）</p></td>
+<td><p>数据末尾</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">len</span></code></p></td>
+<td><p>尾部有足够的剩余空间</p></td>
+<td><p>从消息开头开始编码</p></td>
+</tr>
+<tr class="row-odd"><td><p>移除（Remove）</p></td>
+<td><p>数据末尾</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">len</span></code></p></td>
+<td><p>有足够的数据</p></td>
+<td><p>解码尾部字段，例如校验和</p></td>
+</tr>
+<tr class="row-even"><td><p>前插（Push）</p></td>
+<td><p>数据起始处</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data</span></code> 和 <code class="docutils literal notranslate"><span class="pre">len</span></code></p></td>
+<td><p>头部有足够的预留空间</p></td>
+<td><p>在数据前添加下层协议的首部</p></td>
+</tr>
+<tr class="row-odd"><td><p>从头部移除（Pull）</p></td>
+<td><p>数据起始处</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data</span></code> 和 <code class="docutils literal notranslate"><span class="pre">len</span></code></p></td>
+<td><p>有足够的数据</p></td>
+<td><p>解码首部</p></td>
+</tr>
+</tbody>
+</table>
+<p>每种操作都为每种数据类型提供了对应的函数。以追加（Add）操作为例：</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">net_buf_add_mem()</span></code></dt><dd><p>复制一段内存区域的内容。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">net_buf_add_u8()</span></code></dt><dd><p>添加一个 8 位值。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">net_buf_add_le16()</span></code>、<code class="docutils literal notranslate"><span class="pre">net_buf_add_be16()</span></code></dt><dd><p>以小端或大端字节序添加一个 16 位值。24、32、40、48 和 64 位值也都支持这两种字节序。</p>
+</dd>
+</dl>
+<p>Push、Pull 和 Remove 操作也有相应的一组函数，分别命名为 <code class="docutils literal notranslate"><span class="pre">net_buf_push_*()</span></code>、<code class="docutils literal notranslate"><span class="pre">net_buf_pull_*()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">net_buf_remove_*()</span></code>。Pull 和 Remove 的固定位宽变体会返回取出或移除的值。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga30776d2b21f06d244c083af5c25b0f3e"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_add()</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga96a2b1f07f3a7958057d9c7cc1f01b73"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_push()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaef433d92734dd8691c292abdb823ba0e"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_pull()</span></code></a> 将边界移动指定长度，不复制任何数据，并返回指向缓冲区内部的指针：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">foo_hdr</span><span class="w"> </span><span class="o">*</span><span class="n">hdr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">net_buf_push</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">hdr</span><span class="p">));</span>
+
+<span class="n">hdr</span><span class="o">-&gt;</span><span class="n">opcode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FOO_OP_WRITE</span><span class="p">;</span>
+<span class="n">hdr</span><span class="o">-&gt;</span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_cpu_to_le16</span><span class="p">(</span><span class="n">len</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="simple-buffers">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">简单缓冲区</a><a class="headerlink" href="#simple-buffers" title="链接到此标题。"></a></h2>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf</span></code></a> 基于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf__simple.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf_simple</span></code></a> 构建，后者仅包含描述缓冲区布局的四个字段。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf</span></code></a> 增加了在不同上下文之间传递缓冲区所需的信息，包括引用计数、缓冲区归还的目标池、用于 FIFO 和链表的链接、分片链以及用户数据。</p>
+<p>对于由单个函数或对象独自使用的缓冲区，例如在栈上编码的短消息，使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf__simple.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf_simple</span></code></a> 即可。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaf85aa0b705bb4fbe2630191fde802501"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_SIMPLE_DEFINE</span></code></a> 同时定义简单缓冲区及其存储空间，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga21ced8b3082d57bf071008de5fffc0f4"><code class="xref c c-macro docutils literal notranslate"><span class="pre">NET_BUF_SIMPLE_DEFINE_STATIC</span></code></a> 则定义静态简单缓冲区及其存储空间。每个 add、remove、push 和 pull 函数都有对应的 <code class="docutils literal notranslate"><span class="pre">net_buf_simple_</span></code> 变体：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">NET_BUF_SIMPLE_DEFINE</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span>
+
+<span class="n">net_buf_simple_add_u8</span><span class="p">(</span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">opcode</span><span class="p">);</span>
+<span class="n">net_buf_simple_add_le16</span><span class="p">(</span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">handle</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>解析器在将缓冲区交给从中取出数据的代码之前，可以先使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gabf5b098aa0926d9b7fb88baff8a3e2d8"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_simple_save()</span></code></a> 保存数据位置，之后再使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaedd36481657a7a9d108659d56e131721"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_simple_restore()</span></code></a> 恢复该位置：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">NET_BUF_SIMPLE_DEFINE</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">);</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">net_buf_simple_state</span><span class="w"> </span><span class="n">state</span><span class="p">;</span>
+
+<span class="n">net_buf_simple_add_mem</span><span class="p">(</span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">);</span>
+
+<span class="n">net_buf_simple_save</span><span class="p">(</span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">state</span><span class="p">);</span>
+<span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_header</span><span class="p">(</span><span class="o">&amp;</span><span class="n">msg</span><span class="p">);</span>
+<span class="n">net_buf_simple_restore</span><span class="p">(</span><span class="o">&amp;</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">state</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>保存的状态仅包含数据位置，不包含数据内容。在此期间对缓冲区的写入不会被撤销。</p>
+</section>
+<section id="fragments">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">分片</a><a class="headerlink" href="#fragments" title="链接到此标题。"></a></h2>
+<p>如果单个缓冲区容纳不下所有数据，或者数据由多个片段拼接而成，则使用通过 <code class="docutils literal notranslate"><span class="pre">frags</span></code> 字段链接起来的缓冲区链存储数据。链中的第一个缓冲区称为链头。</p>
+<figure class="align-default" id="id4">
+<pre  class="mermaid">
+        block-beta
+  columns 17
+  block:b0:4
+    columns 4
+    t0[&quot;头缓冲区&quot;]:4
+    h0[&quot; &quot;] l0[&quot;len&quot;]:2 r0[&quot; &quot;]
+    f0[&quot;frags&quot;]:4
+  end
+  a0&lt;[&quot;&amp;nbsp;&quot;]&gt;(right)
+  block:b1:4
+    columns 4
+    t1[&quot;分片&quot;]:4
+    h1[&quot; &quot;] l1[&quot;len&quot;]:3
+    f1[&quot;frags&quot;]:4
+  end
+  a1&lt;[&quot;&amp;nbsp;&quot;]&gt;(right)
+  block:b2:4
+    columns 4
+    t2[&quot;分片&quot;]:4
+    l2[&quot;len&quot;]:3 r2[&quot; &quot;]
+    f2[&quot;frags&quot;]:4
+  end
+  a2&lt;[&quot;&amp;nbsp;&quot;]&gt;(right)
+  n[&quot;NULL&quot;]:2
+
+  classDef ptr fill:none,stroke:none
+  classDef free stroke-dasharray:5,fill-opacity:0.3
+  class t0,t1,t2,n ptr
+  class h0,r0,h1,r2 free
+    </pre><figcaption>
+<p><span class="caption-text">由三个缓冲区组成的缓冲区链</span><a class="headerlink" href="#id4" title="链接到此图片"></a></p>
+</figcaption>
+</figure>
+<p>链中的每个缓冲区都有各自的头部和尾部可用空间，其 <code class="docutils literal notranslate"><span class="pre">len</span></code> 仅表示自身的数据长度。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaebb95f08dbd4d38a250170aa78ddeb44"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frags_len()</span></code></a> 返回整条链的数据总长度。</p>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga0d7e310802a2bc7b2078f9310827535f"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_add()</span></code></a> 在链尾添加一个分片，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gac032b44db4a845dba8303fecfe1b63e7"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_insert()</span></code></a> 在指定缓冲区之后插入一个分片，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga602a99833bd401a0ada5bd5defa7a2ff"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_del()</span></code></a> 则移除一个分片并释放链对该分片的引用。有关链中各缓冲区的所有权，参见 <a class="reference internal" href="#ownership">Ownership</a>。</p>
+<p>有些函数可以操作整条链的数据。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaffd49f2de8e72d5f7585b4e5167923d8"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_linearize()</span></code></a> 将链中的数据复制到连续的缓冲区中，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga646d680491753b3ed29fa83c26732d1a"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_append_bytes()</span></code></a> 在链尾追加数据，并根据需要分配更多分片，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaef938c3ab676a5bd5bf8338b8d7cb30c"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_data_match()</span></code></a> 则将给定数据与链中的内容进行比较。这些函数返回的长度都可能小于请求的长度。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga2d7096280d4fa6f5e32c4674d542889b"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_skip()</span></code></a> 从链首移除数据，释放被清空的分片，并返回剩余的链。</p>
+</section>
+<section id="ownership">
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">所有权</a><a class="headerlink" href="#ownership" title="链接到此标题。"></a></h2>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf</span></code></a> 使用引用计数，而 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf__simple.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf_simple</span></code></a> 不使用。新分配的缓冲区有一个引用，最后一个引用释放后，缓冲区即归还所属的池。每个引用有且仅有一个所有者。所有者要么将引用转移给新的所有者，例如 FIFO、链表或接管缓冲区所有权的函数，要么释放该引用。引用转移后，原所有者不得再使用该缓冲区，除非它还持有通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga29387b2a672bf2bb8739046a46f3601f"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_ref()</span></code></a> 获取的另一个独立引用。</p>
+<p>有两个辅助函数直接操作持有引用的指针，使原所有者的指针变为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>，避免其继续指向已不再拥有的缓冲区。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga4ff24d6ae1aff46e17647ef91db593ca"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_take()</span></code></a> 从指针中移出引用，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga6b43ad0740b23c0544d706c77c9f1e13"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_drop()</span></code></a> 则释放引用。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga6b43ad0740b23c0544d706c77c9f1e13"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_drop()</span></code></a> 适用于释放引用后仍然存在的指针（如结构体成员），也适用于可能已为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 的指针。如果局部指针在即将离开作用域时仍持有引用，只需调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gabedcb728bc2fc0c2b5319a8fd87e8273"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_unref()</span></code></a>。</p>
+<p>分片链的所有权通过链头持有。链中的每个缓冲区都持有对下一个分片的引用，并在自身被释放时释放该引用。因此，释放链头的最后一个引用会沿链依次释放各分片，直至遇到第一个仍被其他地方引用的分片。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gac032b44db4a845dba8303fecfe1b63e7"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_insert()</span></code></a> 会接管传入分片的所有权。链头非 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 时，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga0d7e310802a2bc7b2078f9310827535f"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_add()</span></code></a> 也会接管分片的所有权。链头为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 时，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga0d7e310802a2bc7b2078f9310827535f"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_add()</span></code></a> 会为分片新增一个引用并返回该分片，调用者仍保留自己的引用。</p>
+<p>接收缓冲区的函数或回调函数会以下列方式之一处理引用，其文档应明确说明采用哪种方式：</p>
+<dl class="simple">
+<dt>借用</dt><dd><p>函数可以在返回前使用缓冲区，但不得保留或转移借用的引用。要保留借用的缓冲区，函数必须先通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga29387b2a672bf2bb8739046a46f3601f"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_ref()</span></code></a> 获取自己的引用。</p>
+</dd>
+<dt>接管所有权</dt><dd><p>无论函数成功返回还是出错返回，引用都会转移给该函数。</p>
+</dd>
+<dt>成功时接管所有权</dt><dd><p>仅当函数成功时才转移引用。出错时，调用者仍拥有该缓冲区。</p>
+</dd>
+</dl>
+<p>将缓冲区放入 FIFO 或链表会将引用转移给队列。接收方甚至可能在 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fifo__apis.html#ga3addb10f86f19e245c23362433d5c913"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_fifo_put()</span></code></a> 返回之前就处理并释放缓冲区，例如有更高优先级的线程正在等待该 FIFO 时。应在同一表达式中使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga4ff24d6ae1aff46e17647ef91db593ca"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_take()</span></code></a> 转移引用：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="n">k_fifo_put</span><span class="p">(</span><span class="o">&amp;</span><span class="n">tx_queue</span><span class="p">,</span><span class="w"> </span><span class="n">net_buf_take</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buf</span><span class="p">));</span>
+</pre></div>
+</div>
+<p>即使 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 在调用后立即离开作用域，也应这样做。直接传递指针与仅借用缓冲区时的写法相同，而使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga4ff24d6ae1aff46e17647ef91db593ca"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_take()</span></code></a> 可以在调用处明确表明引用发生了转移。</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">net_buf_take(&amp;buf)</span></code> 作为参数传递仅适用于始终接管所有权的函数，例如 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__fifo__apis.html#ga3addb10f86f19e245c23362433d5c913"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_fifo_put()</span></code></a>、<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga6d2dfc45e1e5acf21fe08359a4f92a18"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_slist_put()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gac032b44db4a845dba8303fecfe1b63e7"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_frag_insert()</span></code></a>。如果向仅在成功时接管所有权的函数直接传递指针，无论调用成功与否，调用者的指针都不会改变，只能通过返回值判断调用者是否仍拥有该缓冲区。</p>
+<p>因此，新编写的接管所有权的函数应接受指向调用者缓冲区指针的指针，并在接管所有权时使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga4ff24d6ae1aff46e17647ef91db593ca"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_take()</span></code></a> 移出引用。这样，当且仅当所有权已转移时，调用者的指针才为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>。无论调用结果如何，调用后都可以安全地使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga6b43ad0740b23c0544d706c77c9f1e13"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_drop()</span></code></a>：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="nf">foo_send</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">foo</span><span class="w"> </span><span class="o">*</span><span class="n">foo</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">net_buf</span><span class="w"> </span><span class="o">**</span><span class="n">buf</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">foo</span><span class="o">-&gt;</span><span class="n">ready</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EAGAIN</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">k_fifo_put</span><span class="p">(</span><span class="o">&amp;</span><span class="n">foo</span><span class="o">-&gt;</span><span class="n">tx_queue</span><span class="p">,</span><span class="w"> </span><span class="n">net_buf_take</span><span class="p">(</span><span class="n">buf</span><span class="p">));</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">foo_send</span><span class="p">(</span><span class="n">foo</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">buf</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">LOG_WRN</span><span class="p">(</span><span class="s">"Not sent (err %d)"</span><span class="p">,</span><span class="w"> </span><span class="n">err</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="cm">/* Releases the buffer only if foo_send() did not take it */</span>
+<span class="n">net_buf_drop</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buf</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>将现有函数改为这种形式会破坏与现有调用代码的兼容性，因此最好在重构该函数时一并修改。</p>
+</section>
+<section id="debugging">
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">调试</a><a class="headerlink" href="#debugging" title="链接到此标题。"></a></h2>
+<dl class="simple">
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_BUF_LOG"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_BUF_LOG</span></code></a></dt><dd><p>启用该库的日志。日志级别设为警告或更高级别时，如果使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a> 进行分配时必须等待缓冲区，就会输出警告，提示可能发生了 <a class="reference internal" href="#allocation-timeouts">Allocation Timeouts</a> 中描述的死锁。</p>
+</dd>
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_BUF_POOL_USAGE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_BUF_POOL_USAGE</span></code></a></dt><dd><p>跟踪每个池中的空闲缓冲区数量以及同时使用的缓冲区数量峰值，分别由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga9cd6d30ea47a91647d3c4a60d82b5cd4"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_get_available()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gad652ef7d2895f8077c366a564b785291"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_get_max_used()</span></code></a> 返回。这有助于确定缓冲区池的大小。</p>
+</dd>
+<dt><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_BUF_HARDENING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_BUF_HARDENING</span></code></a></dt><dd><p>为 add、remove、push 和 pull 函数添加不依赖断言的检查。断言默认禁用。操作被拒绝时，调用者不一定会收到通知。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga8d258ef1e4241c438a726486bc7fe766"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_is_valid()</span></code></a> 可按需检查缓冲区的状态是否一致，以及缓冲区是否仍被引用。</p>
+</dd>
+</dl>
+</section>
+<section id="common-mistakes">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">常见错误</a><a class="headerlink" href="#common-mistakes" title="链接到此标题。"></a></h2>
+<dl class="simple">
+<dt>所有权</dt><dd><p>如果在错误处理路径上未释放缓冲区，所属的池就会丢失该缓冲区。池可能要到很久以后才会耗尽，此时出错位置已远离问题根源。如果重复释放缓冲区，它可能在其他所有者仍在使用时就被归还给池。请遵循 <a class="reference internal" href="#ownership">Ownership</a> 中的规则。每个引用只有一个所有者，将引用转移给队列或始终接管所有权的函数时使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga4ff24d6ae1aff46e17647ef91db593ca"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_take()</span></code></a>，释放已保存的引用时使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga6b43ad0740b23c0544d706c77c9f1e13"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_drop()</span></code></a>。</p>
+</dd>
+<dt>两个线程操作同一个缓冲区</dt><dd><p>缓冲区池为并发分配和释放提供了保护，但缓冲区的字段没有并发保护。两个线程不得同时修改同一个缓冲区的 <code class="docutils literal notranslate"><span class="pre">data</span></code>、<code class="docutils literal notranslate"><span class="pre">len</span></code> 或 <code class="docutils literal notranslate"><span class="pre">frags</span></code> 字段。可以通过队列将缓冲区从一个线程传递给另一个线程，也可以让每个线程各自持有一个引用，并保持缓冲区不变。取出数据也会改变缓冲区。解析共享缓冲区的线程应使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga0186c153b72a379affdd3e2e3994b5a7"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_simple_clone()</span></code></a> 创建自己的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structnet__buf__simple.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">net_buf_simple</span></code></a>，使其指向同一份数据，然后从中取出数据。</p>
+</dd>
+<dt>头部和尾部可用空间</dt><dd><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga96a2b1f07f3a7958057d9c7cc1f01b73"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_push()</span></code></a> 需要头部可用空间，必须在添加任何数据之前使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga8ac58ad4f73b498bef2ff3ac7e30c6c3"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_reserve()</span></code></a> 预留该空间。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#ga30776d2b21f06d244c083af5c25b0f3e"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_add()</span></code></a> 需要尾部可用空间，可继续添加数据的剩余空间由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gaecbc6adf16469e3366c88445ea7a553a"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_tailroom()</span></code></a> 返回，不能用 <code class="docutils literal notranslate"><span class="pre">size</span></code> 表示。只有默认禁用的断言或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_BUF_HARDENING"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_BUF_HARDENING</span></code></a> 才会检查这两处空间是否耗尽。push 或 pull 操作还会移动 <code class="docutils literal notranslate"><span class="pre">data</span></code> 指针，因此此前保存的指针副本在操作后就会失效，且没有任何机制对此进行检查。</p>
+</dd>
+<dt>确定缓冲区池的大小</dt><dd><p>如果发送和接收等相互独立的数据流共享一个缓冲区池，其中一个数据流可能会耗尽缓冲区，导致另一个数据流无法获得缓冲区。应为每个数据流分配独立的池，并根据使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_NET_BUF_POOL_USAGE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_NET_BUF_POOL_USAGE</span></code></a> 测得的同时使用的缓冲区数量确定池的大小（参见 <a class="reference internal" href="#debugging">Debugging</a>）。</p>
+</dd>
+<dt>用户数据</dt><dd><p>持有缓冲区的每一层都可以读写其用户数据，用户数据也会随缓冲区一同移交。除非接收方 API 的文档明确说明，否则不要假定缓冲区传递后其用户数据仍保持不变。只有一个模块需要的状态信息可以存储在缓冲池旁的独立数组中，使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html#gacdf048dc0afc7ef67027117e0d51d3a3"><code class="xref c c-func docutils literal notranslate"><span class="pre">net_buf_id()</span></code></a> 进行索引。</p>
+</dd>
+</dl>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h2>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__net__buf.html"><span class="pre">net_buf</span></a></dt>
+</dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

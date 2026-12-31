@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虚拟内存 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/memory_management/virtual_memory.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="数据结构" href="../data_structures/index.html" />
+    <link rel="prev" title="按需分页" href="demand_paging.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/memory_management/virtual_memory.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/memory_management/virtual_memory"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">内存管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="heap.html">内存堆</a></li>
+<li class="toctree-l3"><a class="reference internal" href="shared_multi_heap.html">共享多堆</a></li>
+<li class="toctree-l3"><a class="reference internal" href="slabs.html">内存块（Memory Slab）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sys_mem_blocks.html">内存块分配器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="demand_paging.html">按需分页</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">虚拟内存</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#kconfigs">Kconfig 配置项</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#memory-map-overview">内存映射概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#virtual-memory-mappings">虚拟内存映射</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">内存管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>虚拟内存</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/memory_management/virtual_memory.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/memory_management/virtual_memory.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/memory_management/virtual_memory&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/memory_management/virtual_memory%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="virtual-memory">
+<span id="memory-management-api-virtual-memory"></span><h1>虚拟内存<a class="headerlink" href="#virtual-memory" title="Link to this heading"></a></h1>
+<p>Zephyr 的虚拟内存（VM）功能允许开发者精细控制内存访问。要使用虚拟内存，平台必须支持内存管理单元（MMU），且必须在构建时启用 MMU。由于 Zephyr 主要面向嵌入式系统，其虚拟内存支持与传统操作系统略有不同：</p>
+<dl class="simple">
+<dt>内核镜像映射</dt><dd><p>如果未启用按需分页，默认情况下，内核镜像（包括代码和数据）在物理地址空间与虚拟地址空间之间采用 1:1 映射。要更改此映射方式，需谨慎调整链接器脚本。</p>
+</dd>
+<dt>辅助存储</dt><dd><p>基本的虚拟内存功能不使用辅助存储来扩展可用内存。可用内存的上限等于物理内存的大小。</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="demand_paging.html#memory-management-api-demand-paging"><span class="std std-ref">按需分页</span></a> 允许使用辅助存储作为虚拟内存的后备存储，从而使可用内存容量超过现有物理内存容量。请注意，必须显式启用按需分页。</p></li>
+<li><p>尽管虚拟内存空间可以大于物理内存空间，但如果未启用按需分页，所有映射到虚拟地址空间的内存都必须有对应的物理内存作为后备存储。</p></li>
+</ul>
+</dd>
+</dl>
+<section id="kconfigs">
+<h2>Kconfig 配置项<a class="headerlink" href="#kconfigs" title="Link to this heading"></a></h2>
+<section id="required">
+<h3>必需配置项<a class="headerlink" href="#required" title="Link to this heading"></a></h3>
+<p>要使内核支持虚拟内存，必须启用或定义以下 Kconfig 配置项。</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MMU"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MMU</span></code></a>：必须启用此选项，内核才能支持虚拟内存。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_MMU_PAGE_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_MMU_PAGE_SIZE</span></code></a>：内存页大小，默认为 4 KB。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_VM_BASE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_VM_BASE</span></code></a>：虚拟地址空间的基地址。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_VM_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_VM_SIZE</span></code></a>：虚拟地址空间的大小，默认为 8 MB。</p></li>
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_VM_OFFSET"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_VM_OFFSET</span></code></a>：内核镜像的起始地址相对于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_VM_BASE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_VM_BASE</span></code></a> 的偏移量。</p></li>
+</ul>
+</section>
+<section id="optional">
+<h3>可选<a class="headerlink" href="#optional" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_DIRECT_MAP"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_DIRECT_MAP</span></code></a>：允许虚拟地址与物理地址之间采用 1:1 映射，无需内核在虚拟地址空间中选择地址。这有助于映射设备 MMIO 区域，实现更精细的访问控制。</p></li>
+</ul>
+</section>
+</section>
+<section id="memory-map-overview">
+<h2>内存映射概述<a class="headerlink" href="#memory-map-overview" title="Link to this heading"></a></h2>
+<p>本节概述虚拟地址空间的内存映射。请注意，代码中使用的 <code class="docutils literal notranslate"><span class="pre">Z_*</span></code> 宏的含义可能因架构和 Kconfig 配置而异，下文将详细说明。</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span><span class="hll">+--------------+ &lt;- K_MEM_VIRT_RAM_START
+</span>| Undefined VM | &lt;- architecture specific reserved area
+<span class="hll">+--------------+ &lt;- K_MEM_KERNEL_VIRT_START
+</span>| Mapping for  |
+| main kernel  |
+| image        |
+|              |
+|              |
+<span class="hll">+--------------+ &lt;- K_MEM_VM_FREE_START
+</span>|              |
+| Unused,      |
+| Available VM |
+|              |
+|..............| &lt;- grows downward as more mappings are made
+| Mapping      |
++--------------+
+| Mapping      |
++--------------+
+| ...          |
++--------------+
+| Mapping      |
+<span class="hll">+--------------+ &lt;- memory mappings start here
+</span>| Reserved     | &lt;- special purpose virtual page(s) of size K_MEM_VM_RESERVED
+<span class="hll">+--------------+ &lt;- K_MEM_VIRT_RAM_END
+</span></pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_VIRT_RAM_START</span></code> 是虚拟地址空间的起始地址，必须按页对齐。目前，其值与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_VM_BASE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_VM_BASE</span></code></a> 相同。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_VIRT_RAM_SIZE</span></code> 是虚拟地址空间的大小，必须按页对齐。目前，其值与 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_KERNEL_VM_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_KERNEL_VM_SIZE</span></code></a> 相同。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_VIRT_RAM_END</span></code> 的值即为（<code class="docutils literal notranslate"><span class="pre">K_MEM_VIRT_RAM_START</span></code> + <code class="docutils literal notranslate"><span class="pre">K_MEM_VIRT_RAM_SIZE</span></code>）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_KERNEL_VIRT_START</span></code> 与链接脚本中指定的 <code class="docutils literal notranslate"><span class="pre">z_mapped_start</span></code> 相同，表示启动时内核镜像的起始虚拟地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_KERNEL_VIRT_END</span></code> 与链接脚本中指定的 <code class="docutils literal notranslate"><span class="pre">z_mapped_end</span></code> 相同，表示启动时内核镜像的结束虚拟地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_VM_FREE_START</span></code> 是可为内存映射分配地址的虚拟地址空间的起始地址。其值取决于是否启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_ARCH_MAPS_ALL_RAM"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ARCH_MAPS_ALL_RAM</span></code></a>。</p>
+<ul>
+<li><p>如果启用此选项，则所有物理内存都映射到虚拟内存地址空间中，此时该值等于（<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SRAM_BASE_ADDRESS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SRAM_BASE_ADDRESS</span></code></a> + <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SRAM_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SRAM_SIZE</span></code></a>）。</p></li>
+<li><p>如果禁用该选项，<code class="docutils literal notranslate"><span class="pre">K_MEM_VM_FREE_START</span></code> 的值与 <code class="docutils literal notranslate"><span class="pre">K_MEM_KERNEL_VIRT_END</span></code> 相同，即内核镜像的结束地址。</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">K_MEM_VM_RESERVED</span></code> 是为支持内核功能而预留的区域。例如，内核会预留一些地址以支持按需分页。</p></li>
+</ul>
+</section>
+<section id="virtual-memory-mappings">
+<h2>虚拟内存映射<a class="headerlink" href="#virtual-memory-mappings" title="Link to this heading"></a></h2>
+<section id="setting-up-mappings-at-boot">
+<h3>启动时建立映射<a class="headerlink" href="#setting-up-mappings-at-boot" title="Link to this heading"></a></h3>
+<p>通常，大多数受支持的架构在启动时按以下方式建立内存映射：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.text</span></code> 段只读且可执行，内核态和用户态均可访问。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.rodata</span></code> 段只读且不可执行，内核态和用户态均可访问。</p></li>
+<li><p>其他内核段（如 <code class="docutils literal notranslate"><span class="pre">.data</span></code>、<code class="docutils literal notranslate"><span class="pre">.bss</span></code> 和 <code class="docutils literal notranslate"><span class="pre">.noinit</span></code>）可读写但不可执行，仅内核态可访问。</p>
+<ul>
+<li><p>创建用户态线程时，系统会自动授予该线程对其栈的读写权限。</p></li>
+<li><p>默认情况下，用户态线程无法访问全局变量。有关如何在用户态线程中使用全局变量以及如何在用户态线程之间共享数据，请参阅 <a class="reference internal" href="../usermode/memory_domain.html#memory-domain"><span class="std std-ref">内存域和分区</span></a>。</p></li>
+</ul>
+</li>
+</ul>
+<p>这些映射的缓存模式因架构而异，可以是不缓存、写回或直写。</p>
+<p>请注意，各 SoC 还需要额外的映射才能启动，这些映射在各自的 SoC 配置中定义，通常包括初始化硬件所需的设备 MMIO 区域。</p>
+</section>
+<section id="mapping-anonymous-memory">
+<h3>映射匿名内存<a class="headerlink" href="#mapping-anonymous-memory" title="Link to this heading"></a></h3>
+<p>未使用的物理内存可按需映射到虚拟地址空间。这在概念上类似于从堆中分配内存，但这些映射必须按页大小对齐，并支持更精细的访问控制。</p>
+<ul class="simple">
+<li><p>可使用 <a class="reference internal" href="#c.k_mem_map" title="k_mem_map"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_map()</span></code></a> 映射未使用的物理内存：</p>
+<ul>
+<li><p>请求的内存大小必须是页大小的整数倍。</p></li>
+<li><p>返回的地址位于虚拟地址空间中的 <code class="docutils literal notranslate"><span class="pre">K_MEM_VM_FREE_START</span></code> 与 <code class="docutils literal notranslate"><span class="pre">K_MEM_VIRT_RAM_END</span></code> 之间。</p></li>
+<li><p>映射区域在物理内存中不一定连续。</p></li>
+<li><p>系统会在映射的虚拟区域前后各自动分配一个紧邻该区域的保护页，以检测缓冲区起始地址之前或结束地址之后的越界访问。</p></li>
+</ul>
+</li>
+<li><p>可通过 <a class="reference internal" href="#c.k_mem_unmap" title="k_mem_unmap"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_unmap()</span></code></a> 解除该区域的映射（即释放该区域）：</p>
+<ul>
+<li><p>务必确保传给 <a class="reference internal" href="#c.k_mem_map" title="k_mem_map"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_map()</span></code></a> 和 <a class="reference internal" href="#c.k_mem_unmap" title="k_mem_unmap"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_mem_unmap()</span></code></a> 的区域大小相同。解除映射函数在解除映射前不会检查指定区域是否为有效的已映射区域。</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__kernel__memory__management"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">Kernel</span> <span class="pre">Memory</span> <span class="pre">Management</span></span></dt>
+<dd><p>Kernel Memory Management. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-caching-mode-definitions.">Caching mode definitions.</p>
+<p>These are mutually exclusive. </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_CACHE_NONE">
+<span class="target" id="group__kernel__memory__management_1gaae7605452be94d1bd6e0364e9db113c6"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_CACHE_NONE</span></span></span><a class="headerlink" href="#c.K_MEM_CACHE_NONE" title="Link to this definition"></a><br /></dt>
+<dd><p>No caching. </p>
+<p>Most drivers want this. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_CACHE_WT">
+<span class="target" id="group__kernel__memory__management_1ga1c8d5fee98c68b08cc6acf781eb35320"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_CACHE_WT</span></span></span><a class="headerlink" href="#c.K_MEM_CACHE_WT" title="Link to this definition"></a><br /></dt>
+<dd><p>Write-through caching. </p>
+<p>Used by certain drivers. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_CACHE_WB">
+<span class="target" id="group__kernel__memory__management_1ga802a69d7a53cafcf357861ab50258c99"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_CACHE_WB</span></span></span><a class="headerlink" href="#c.K_MEM_CACHE_WB" title="Link to this definition"></a><br /></dt>
+<dd><p>Full write-back caching. </p>
+<p>Any RAM mapped wants this. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_CACHE_MASK">
+<span class="target" id="group__kernel__memory__management_1gaae828c97c7bae5d235b863ff3b6b913e"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_CACHE_MASK</span></span></span><a class="headerlink" href="#c.K_MEM_CACHE_MASK" title="Link to this definition"></a><br /></dt>
+<dd><p>Reserved bits for cache modes in k_map() flags argument. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-region-permission-attributes.">Region permission attributes.</p>
+<p>Default is read-only, no user, no exec </p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_PERM_RW">
+<span class="target" id="group__kernel__memory__management_1gab9ea94b7155e276f0b653bc1a081866e"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_PERM_RW</span></span></span><a class="headerlink" href="#c.K_MEM_PERM_RW" title="Link to this definition"></a><br /></dt>
+<dd><p>Region will have read/write access (and not read-only). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_PERM_EXEC">
+<span class="target" id="group__kernel__memory__management_1gaf1b0db3c1c5b28b1810f39cdac03f9de"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_PERM_EXEC</span></span></span><a class="headerlink" href="#c.K_MEM_PERM_EXEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Region will be executable (normally forbidden). </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_PERM_USER">
+<span class="target" id="group__kernel__memory__management_1gaa96222e46728d507ca229796a5724425"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_PERM_USER</span></span></span><a class="headerlink" href="#c.K_MEM_PERM_USER" title="Link to this definition"></a><br /></dt>
+<dd><p>Region will be accessible to user mode (normally supervisor-only). </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-region-mapping-behaviour-attributes">Region mapping behaviour attributes</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_DIRECT_MAP">
+<span class="target" id="group__kernel__memory__management_1ga36c4d2ede2f91490bc20ec399df663be"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_DIRECT_MAP</span></span></span><a class="headerlink" href="#c.K_MEM_DIRECT_MAP" title="Link to this definition"></a><br /></dt>
+<dd><p>Region will be mapped to 1:1 virtual and physical address. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-k_mem_map()-control-flags">k_mem_map() control flags</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_MAP_UNINIT">
+<span class="target" id="group__kernel__memory__management_1ga0a3569731c9a9f8e94e913f840b4be61"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_MAP_UNINIT</span></span></span><a class="headerlink" href="#c.K_MEM_MAP_UNINIT" title="Link to this definition"></a><br /></dt>
+<dd><p>The mapped region is not guaranteed to be zeroed. </p>
+<p>This may improve performance. The associated page frames may contain indeterminate data, zeroes, or even sensitive information.</p>
+<p>This may not be used with K_MEM_PERM_USER as there are no circumstances where this is safe. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MEM_MAP_LOCK">
+<span class="target" id="group__kernel__memory__management_1ga7bed120eac76f03a55b1ab8a1f61ce8b"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MEM_MAP_LOCK</span></span></span><a class="headerlink" href="#c.K_MEM_MAP_LOCK" title="Link to this definition"></a><br /></dt>
+<dd><p>Region will be pinned in memory and never paged. </p>
+<p>Such memory is guaranteed to never produce a page fault due to page-outs or copy-on-write once the mapping call has returned. Physical page frames will be pre-fetched as necessary and pinned. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_free_get">
+<span class="target" id="group__kernel__memory__management_1gabb315b4994193147e9f51b0c3268bfcd"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_free_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_free_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the amount of free memory available. </p>
+<p>The returned value will reflect how many free RAM page frames are available. If demand paging is enabled, it may still be possible to allocate more.</p>
+<p>The information reported by this function may go stale immediately if concurrent memory mappings or page-ins take place.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Free physical RAM, in bytes </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_map">
+<span class="target" id="group__kernel__memory__management_1gacf5f9c43ac2c31c376fed4a19f607feb"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_map</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n"><span class="pre">flags</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_map" title="Link to this definition"></a><br /></dt>
+<dd><p>Map anonymous memory into Zephyr’s address space. </p>
+<p>This function effectively increases the data space available to Zephyr. The kernel will choose a base virtual address and return it to the caller. The memory will have access permissions for all contexts set per the provided flags argument.</p>
+<p>If user thread access control needs to be managed in any way, do not enable K_MEM_PERM_USER flags here; instead manage the region’s permissions with memory domain APIs after the mapping has been established. Setting K_MEM_PERM_USER here will allow all user threads to access this memory which is usually undesirable.</p>
+<p>Unless K_MEM_MAP_UNINIT is used, the returned memory will be zeroed.</p>
+<p>The mapped region is not guaranteed to be physically contiguous in memory. Physically contiguous buffers should be allocated statically and pinned at build time.</p>
+<p>Pages mapped in this way have write-back cache settings.</p>
+<p>The returned virtual memory pointer will be page-aligned. The size parameter, and any base address for re-mapping purposes must be page- aligned.</p>
+<p>Note that the allocation includes two guard pages immediately before and after the requested region. The total size of the allocation will be the requested size plus the size of these two guard pages.</p>
+<p>Many K_MEM_MAP_* flags have been implemented to alter the behavior of this function, with details in the documentation for these flags.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>size</strong> – Size of the memory mapping. This must be page-aligned. </p></li>
+<li><p><strong>flags</strong> – K_MEM_PERM_*, K_MEM_MAP_* control flags. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>The mapped memory location, or NULL if insufficient virtual address space, insufficient physical memory to establish the mapping, or insufficient memory for paging structures. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_unmap">
+<span class="target" id="group__kernel__memory__management_1ga1867ea13671daae6a5f38929ea9fd64a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_unmap</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_unmap" title="Link to this definition"></a><br /></dt>
+<dd><p>Un-map mapped memory. </p>
+<p>This removes a memory mapping for the provided page-aligned region. Associated page frames will be free and the kernel may re-use the associated virtual address region. Any paged out data pages may be discarded.</p>
+<p>Calling this function on a region which was not mapped to begin with is undefined behavior.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>addr</strong> – Page-aligned memory region base virtual address </p></li>
+<li><p><strong>size</strong> – Page-aligned memory region size </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_mem_region_align">
+<span class="target" id="group__kernel__memory__management_1gad9a0110394e8026e27deb15687321ee9"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_mem_region_align</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">aligned_addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">aligned_size</span></span>, <span class="n"><span class="pre">uintptr_t</span></span><span class="w"> </span><span class="n"><span class="pre">addr</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">size</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">align</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_mem_region_align" title="Link to this definition"></a><br /></dt>
+<dd><p>Given an arbitrary region, provide a aligned region that covers it. </p>
+<p>The returned region will have both its base address and size aligned to the provided alignment value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>aligned_addr</strong> – <strong>[out]</strong> Aligned address </p></li>
+<li><p><strong>aligned_size</strong> – <strong>[out]</strong> Aligned region size </p></li>
+<li><p><strong>addr</strong> – <strong>[in]</strong> Region base address </p></li>
+<li><p><strong>size</strong> – <strong>[in]</strong> Region size </p></li>
+<li><p><strong>align</strong> – <strong>[in]</strong> What to align the address and size to </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>offset</strong> – between aligned_addr and addr </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,855 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轮询 API &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/kernel/services/polling.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="信号量" href="synchronization/semaphores.html" />
+    <link rel="prev" title="中断" href="interrupts.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/kernel/services/polling.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/kernel/services/polling"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">内核服务</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="threads/index.html">线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scheduling/index.html">调度</a></li>
+<li class="toctree-l4"><a class="reference internal" href="scheduling/index.html#cpu-idling">CPU 空闲</a></li>
+<li class="toctree-l4"><a class="reference internal" href="threads/system_threads.html">系统线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="threads/workqueue.html">工作队列线程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="threads/nothread.html">无线程运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="interrupts.html">中断</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">轮询 API</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#concepts">概念</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#implementation">实现</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#using-k-poll">使用 k_poll()</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#using-k-poll-signal-raise">使用 k_poll_signal_raise()</a></li>
+</ul>
+</li>
+<li class="toctree-l5"><a class="reference internal" href="#suggested-uses">建议用法</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/semaphores.html">信号量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/mutexes.html">互斥锁</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/condvar.html">条件变量</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/events.html">事件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="synchronization/spinlocks.html">自旋锁</a></li>
+<li class="toctree-l4"><a class="reference internal" href="smp/smp.html">对称多处理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#timing">计时</a></li>
+<li class="toctree-l3"><a class="reference internal" href="index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../precision_timing.html">精密计时</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cleanup.html">基于作用域的清理辅助工具</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>轮询 API</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/kernel/services/polling.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/kernel/services/polling.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20kernel/services/polling&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/polling%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="polling-api">
+<span id="polling-v2"></span><h1>轮询 API<a class="headerlink" href="#polling-api" title="链接到此标题。"></a></h1>
+<p>轮询 API 用于同时等待多个条件中的任一条件得到满足。</p>
+<nav class="contents local" id="id1">
+<ul class="simple">
+<li><p><a class="reference internal" href="#concepts" id="id2">概念</a></p></li>
+<li><p><a class="reference internal" href="#implementation" id="id3">实现</a></p>
+<ul>
+<li><p><a class="reference internal" href="#using-k-poll" id="id4">使用 k_poll()</a></p></li>
+<li><p><a class="reference internal" href="#using-k-poll-signal-raise" id="id5">使用 k_poll_signal_raise()</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#suggested-uses" id="id6">建议用法</a></p></li>
+<li><p><a class="reference internal" href="#configuration-options" id="id7">配置选项</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id8">API 参考</a></p></li>
+</ul>
+</nav>
+<section id="concepts">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">概念</a><a class="headerlink" href="#concepts" title="链接到此标题。"></a></h2>
+<p>轮询 API 的主要函数是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a>，其概念与 POSIX 的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/poll_8h.html#afa7e83ddea0ab5b08fcf614b89ac48ba"><code class="xref c c-func docutils literal notranslate"><span class="pre">poll()</span></code></a> 函数非常相似，区别在于它操作的是内核对象而非文件描述符。</p>
+<p>轮询 API 允许单个线程同时等待一个或多个条件得到满足，无需主动逐一检查各个条件。</p>
+<p>支持的条件仅限于以下几种：</p>
+<ul class="simple">
+<li><p>信号量变为可用</p></li>
+<li><p>内核 FIFO 中有可读取的数据</p></li>
+<li><p>内核 LIFO 中有可读取的数据</p></li>
+<li><p>内核消息队列中有可读取的数据</p></li>
+<li><p>内核管道中有可读取的数据，或管道已关闭</p></li>
+<li><p>轮询信号被触发</p></li>
+</ul>
+<p>需要等待多个条件的线程必须定义一个 <strong>轮询事件</strong> 数组，每个条件对应一个事件。</p>
+<p>轮询该数组之前，必须先初始化数组中的所有事件。</p>
+<p>每个事件都必须指定待满足的条件 <strong>类型</strong>。条件满足时，事件状态会发生变化，表明所等待的条件已满足。</p>
+<p>每个事件都必须指定需要满足相应条件的 <strong>内核对象</strong>。</p>
+<p>每个事件都必须指定条件满足时采用的操作 <strong>模式</strong>。</p>
+<p>用户可以根据需要为每个事件指定一个 <strong>标签</strong>，以便将多个事件归为一组。</p>
+<p>除内核对象外，还有一种可直接触发的伪对象类型，即 <strong>轮询信号</strong>。</p>
+<p>只要等待的任一条件得到满足，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 函数就会立即返回。如果在调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 之前已有多个条件得到满足，或由于内核采用抢占式多线程机制，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 返回时可能已有多个条件得到满足。调用者必须检查数组中所有轮询事件的状态，以确定哪些条件已满足以及应采取哪些操作。</p>
+<p>目前仅支持一种操作模式，即不获取对象。例如，当 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 返回且轮询事件的状态表明信号量可用时，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 的调用者还必须调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__semaphore__apis.html#gac71e2383c1920dddc45a561cacfef090"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 来获取信号量。如果存在对该信号量的竞争，则无法保证调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__semaphore__apis.html#gac71e2383c1920dddc45a561cacfef090"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 时该信号量仍然可用。</p>
+</section>
+<section id="implementation">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">实现</a><a class="headerlink" href="#implementation" title="链接到此标题。"></a></h2>
+<section id="using-k-poll">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">使用 k_poll()</a><a class="headerlink" href="#using-k-poll" title="链接到此标题。"></a></h3>
+<p>主要 API 是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a>，它操作一个由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__poll__event.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_poll_event</span></code></a> 类型的轮询事件组成的数组。数组中的每个元素代表一个带有条件的事件，调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 将等待相应条件得到满足。</p>
+<p>可以使用运行时初始化器 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga8e3889f2bac281a6e65e31068e58047e"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_EVENT_INITIALIZER()</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gaa06bddd93a024fc5326d93187d80eb03"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_event_init()</span></code></a>，也可以使用静态初始化器 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gada2366896d913dc916b3c28642648b63"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_EVENT_STATIC_INITIALIZER()</span></code></a> 来初始化轮询事件。必须向初始化器传入与指定 <strong>类型</strong> 匹配的对象。<strong>模式</strong> <em>必须</em> 设置为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gga36d7978872a83191dd3cc16d62165adda22874743e2f6b0f1fd55c5375732b681"><code class="xref c c-enumerator docutils literal notranslate"><span class="pre">K_POLL_MODE_NOTIFY_ONLY</span></code></a>。状态 <em>必须</em> 设置为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga522822c5e06a89b22ce4dcefd10c66aa"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_NOT_READY</span></code></a>（初始化器会自动完成此操作）。用户 <strong>标签</strong> 是可选的，API 完全不解析其内容，用户可以借此将相似的事件归为一组。由于标签是可选的，出于性能考虑，仅静态初始化器接受该参数，运行时初始化器不接受。使用运行时初始化器时，用户必须在 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__poll__event.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_poll_event</span></code></a> 数据结构中单独设置标签。如果需要忽略数组中的某个事件（通常是暂时忽略），可以将其类型设置为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gafd5d801eb9e9cf6097b2c08b4933998e"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_TYPE_IGNORE</span></code></a>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_SEM_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_FIFO_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_fifo</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_MSGQ_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_msgq</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">K_POLL_EVENT_STATIC_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_PIPE_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                                    </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                    </span><span class="o">&amp;</span><span class="n">my_pipe</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>或在运行时初始化</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">some_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_SEM_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_sem</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_FIFO_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_fifo</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_MSGQ_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_msgq</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">k_poll_event_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span>
+<span class="w">                      </span><span class="n">K_POLL_TYPE_PIPE_DATA_AVAILABLE</span><span class="p">,</span>
+<span class="w">                      </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                      </span><span class="o">&amp;</span><span class="n">my_pipe</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// tags are left uninitialized if unused</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>事件初始化后，即可将数组传递给 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a>。可以指定超时时间以限制等待时长，也可以使用特殊值 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga3d9541cfe2e8395af66d186efa77362f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>，分别表示不等待或一直等待，直到某个事件的条件得到满足。</p>
+<p>每个信号量或 FIFO 都有一个轮询等待者列表，应用程序可以根据需要让任意数量的事件在该列表中等待。请注意，等待者按先来先服务的顺序处理，而非按优先级顺序处理。</p>
+<p>成功时，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 返回 0。超时时，返回 -<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__system__errno.html#gaf0fac1cea1165b4debec7f686edf3313"><code class="xref c c-macro docutils literal notranslate"><span class="pre">EAGAIN</span></code></a>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// assume there is no contention on this semaphore and FIFO</span>
+<span class="c1">// -EADDRINUSE will not occur; the semaphore and/or data will be available</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">events</span><span class="p">),</span><span class="w"> </span><span class="n">K_MSEC</span><span class="p">(</span><span class="mi">1000</span><span class="p">));</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_SEM_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_FIFO_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_fifo_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">fifo</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_MSGQ_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_msgq_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">msgq</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_PIPE_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">bytes_read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_pipe_read</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">pipe</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_to_read</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes_read</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="n">EPIPE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// pipe is closed</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// handle data</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// handle timeout</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>在循环中调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 时，用户必须将事件状态重置为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga522822c5e06a89b22ce4dcefd10c66aa"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_NOT_READY</span></code></a>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">rc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="p">(</span><span class="n">events</span><span class="p">),</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_SEM_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_FIFO_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_fifo_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">fifo</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_MSGQ_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_msgq_get</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">msgq</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// handle data</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">K_POLL_STATE_PIPE_DATA_AVAILABLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">bytes_read</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_pipe_read</span><span class="p">(</span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">pipe</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">bytes_to_read</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">bytes_read</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="n">EPIPE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// closed pipe stays ready; stop polling it</span>
+<span class="w">                </span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_TYPE_IGNORE</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="c1">// handle data</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">3</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="using-k-poll-signal-raise">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">使用 k_poll_signal_raise()</a><a class="headerlink" href="#using-k-poll-signal-raise" title="链接到此标题。"></a></h3>
+<p>事件类型之一是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga144d8eb34d85f6053e454410a10bf56a"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_TYPE_SIGNAL</span></code></a>，表示向轮询事件发送的“直接”信号。可将其视为仅允许一个线程等待的轻量级二值信号量。</p>
+<p>轮询信号是一个独立的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__poll__signal.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_poll_signal</span></code></a> 类型对象，与信号量或 FIFO 类似，必须关联到一个 k_poll_event。首先必须通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga6d6321e189afca73a276cd671ec531ae"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_SIGNAL_INITIALIZER()</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gaee3090c2a912b93b6a5855e3018c3551"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_init()</span></code></a> 对其进行初始化。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_signal</span><span class="w"> </span><span class="n">signal</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gad0bf3825f828ec3ca37481bf3cbd6723"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_raise()</span></code></a> 函数触发轮询信号。该函数接受用户提供的 <strong>结果</strong> 参数，API 不解析其内容，可用它向等待该事件的线程传递额外信息。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_signal</span><span class="w"> </span><span class="n">signal</span><span class="p">;</span>
+
+<span class="c1">// thread A</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">K_POLL_EVENT_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_SIGNAL</span><span class="p">,</span>
+<span class="w">                                 </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                 </span><span class="o">&amp;</span><span class="n">signal</span><span class="p">),</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">k_poll_signal_check</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">signaled</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mh">0x1337</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// A-OK!</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// weird error</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// thread B</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">signal_do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_raise</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1337</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如果在循环中轮询信号，则在每次迭代中，若信号已触发，<em>既要</em> 将其事件状态重置为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga522822c5e06a89b22ce4dcefd10c66aa"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_NOT_READY</span></code></a>，<em>也要</em> 使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga02d899d1455ae1f3f55ffe8f1ebd6994"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_reset()</span></code></a> 重置其 <code class="docutils literal notranslate"><span class="pre">result</span></code>。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_signal</span><span class="w"> </span><span class="n">signal</span><span class="p">;</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_stuff</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">k_poll_signal_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">k_poll_event</span><span class="w"> </span><span class="n">events</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">K_POLL_EVENT_INITIALIZER</span><span class="p">(</span><span class="n">K_POLL_TYPE_SIGNAL</span><span class="p">,</span>
+<span class="w">                                 </span><span class="n">K_POLL_MODE_NOTIFY_ONLY</span><span class="p">,</span>
+<span class="w">                                 </span><span class="o">&amp;</span><span class="n">signal</span><span class="p">),</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">k_poll</span><span class="p">(</span><span class="n">events</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">k_poll_signal_check</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">signaled</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">signaled</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mh">0x1337</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// A-OK!</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// weird error</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="n">k_poll_signal_reset</span><span class="p">(</span><span class="o">&amp;</span><span class="n">signal</span><span class="p">);</span>
+<span class="w">        </span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">K_POLL_STATE_NOT_READY</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>请注意，轮询信号没有内部同步机制。将信号传递给 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 后，只要系统中的任意代码调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gad0bf3825f828ec3ca37481bf3cbd6723"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_raise()</span></code></a>，该轮询调用就会返回。但如果信号由外部管理并通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gaee3090c2a912b93b6a5855e3018c3551"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll_signal_init()</span></code></a> 重置，那么当应用程序检查事件状态时，该状态可能已不再是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#ga478aae7fe4fb5c7b7c76ed216c22a7f1"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_POLL_STATE_SIGNALED</span></code></a>，处理不当的应用程序就会遗漏事件。最佳做法是始终仅在循环调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 的线程中重置信号，或者使用其他能够记录事件次数的事件类型。在这方面，信号量和 FIFO 更不容易出错，因为它们从设计上就不会“遗漏”事件。</p>
+</section>
+</section>
+<section id="suggested-uses">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">建议用法</a><a class="headerlink" href="#suggested-uses" title="链接到此标题。"></a></h2>
+<p>使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html#gac550dc93662ce164fb22a5a91d6830db"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_poll()</span></code></a> 将原本各自等待一个对象的多个线程合并为一个线程，从而可能节省大量栈空间。</p>
+<p>如果只有一个线程等待轮询信号，可以将其用作轻量级二值信号量。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>只有在没有其他线程等待对象变为可用时，才会发出该对象的轮询通知，而且同一对象只能由一个线程轮询。因此，轮询最适合多个线程之间不存在对象竞争的场景。典型情况是由单个线程充当多个对象的主“服务器”或“分发器”，且只有该线程尝试获取这些对象。</p>
+</div>
+</section>
+<section id="configuration-options">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">配置选项</a><a class="headerlink" href="#configuration-options" title="链接到此标题。"></a></h2>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_POLL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_POLL</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h2>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__poll__apis.html"><span class="pre">poll_apis</span></a></dt>
+</dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>设备电源管理 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/pm/device.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="设备运行时电源管理" href="device_runtime.html" />
+    <link rel="prev" title="系统电源管理" href="system.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/pm/device.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/pm/device"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugging/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notify.html">异步通知</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">电源管理</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="overview.html">概述</a></li>
+<li class="toctree-l3"><a class="reference internal" href="system.html">系统电源管理</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">设备电源管理</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#introduction">简介</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#device-power-management-states">设备电源管理状态</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#device-model-with-power-management-support">支持电源管理的设备模型</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#shell-commands">Shell 命令行命令</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#busy-status-indication">忙碌状态指示</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#device-power-management-x-system-power-management">设备电源管理与系统电源管理</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wakeup-capability">唤醒能力</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#examples">示例</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="device_runtime.html">设备运行时电源管理</a></li>
+<li class="toctree-l3"><a class="reference internal" href="power_domain.html">电源域</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html">电源管理 API</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">电源管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>设备电源管理</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/pm/device.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/pm/device.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/pm/device&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/pm/device%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="device-power-management">
+<h1>设备电源管理<a class="headerlink" href="#device-power-management" title="Link to this heading"></a></h1>
+<section id="introduction">
+<h2>简介<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<p>Zephyr 的设备电源管理（PM）功能可让设备在闲置时节省能耗。将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PM_DEVICE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM_DEVICE</span></code></a> 设置为 <code class="docutils literal notranslate"><span class="pre">y</span></code> 即可启用此功能。选中此选项后，实现了电源管理的设备驱动即可使用设备电源管理子系统。</p>
+<p>Zephyr 支持两种设备电源管理方式：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><a class="reference internal" href="#pm-device-runtime-pm"><span class="std std-ref">设备运行时电源管理</span></a></p></li>
+<li><p><a class="reference internal" href="#pm-device-system-pm"><span class="std std-ref">由系统管理的设备电源管理</span></a></p></li>
+</ul>
+</div></blockquote>
+<section id="device-runtime-power-management">
+<span id="pm-device-runtime-pm"></span><h3>设备运行时电源管理<a class="headerlink" href="#device-runtime-power-management" title="Link to this heading"></a></h3>
+<p>设备运行时电源管理需要设备驱动、子系统和应用程序相互协调。设备驱动在直接控制设备电源状态方面起着关键作用，软件栈的上层也可以影响挂起或恢复设备的决策。</p>
+<p>子系统使用引用计数来判断何时需要挂起或恢复设备，因此设备驱动、子系统和应用程序各层都可以独立运行，无需了解其他层的具体实现。</p>
+<ul class="simple">
+<li><p><strong>设备驱动</strong> 负责管理设备的电源状态。它们直接与硬件交互，在设备闲置时使其进入低功耗状态（挂起），并在需要时使其恢复工作（恢复）。驱动应使用 Zephyr 提供的 <a class="reference internal" href="api/index.html#device-runtime-apis"><span class="std std-ref">设备运行时电源管理 API</span></a> 控制设备的电源状态。</p></li>
+<li><p><strong>子系统</strong>，如传感器、文件系统和网络子系统，也可以影响设备电源管理。子系统可能更了解系统的整体状态和工作负载，因此能够更合理地判断何时挂起或恢复设备。例如，如果网络子系统预计近期会有网络活动，就可能决定保持网络接口供电。</p></li>
+<li><p>在 Zephyr 上运行的 <strong>应用程序</strong> 也可以影响设备电源管理。应用程序可能对设备使用和功耗有特定要求。例如，通过网络传输流式数据的应用程序可能需要持续为网络接口供电。</p></li>
+</ul>
+<p>设备驱动、子系统和应用程序之间的协调是实现高效设备电源管理的关键。例如，设备驱动可能不知道某个子系统即将连续执行一系列操作，而这些操作要求设备保持供电。在这种情况下，子系统可以使用设备运行时电源管理，确保设备在所有操作完成之前始终处于活动状态。</p>
+<p>采用设备运行时电源管理后，系统电源管理子系统无需花费时间挂起和恢复已启用运行时电源管理的设备，因此能够快速切换电源状态。</p>
+<p>有关更多信息，请参阅 <a class="reference internal" href="device_runtime.html#pm-device-runtime"><span class="std std-ref">设备运行时电源管理</span></a>。</p>
+</section>
+<section id="system-managed-device-power-management">
+<span id="pm-device-system-pm"></span><h3>由系统管理的设备电源管理<a class="headerlink" href="#system-managed-device-power-management" title="Link to this heading"></a></h3>
+<p>在由系统管理的设备电源管理（PM）框架中，当系统进入某个 CPU（或 SoC）电源状态时，设备会随系统一同挂起。可通过设置 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PM_DEVICE_SYSTEM_MANAGED"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM_DEVICE_SYSTEM_MANAGED</span></code></a> 启用此框架。采用这种方式时，设备电源管理主要在 <code class="xref c c-func docutils literal notranslate"><span class="pre">pm_system_suspend()</span></code> 中完成。</p>
+<p>当系统决定让 CPU 进入功耗更低的状态时，电源管理子系统会检查所选低功耗状态是否会触发设备电源管理。如果会，则在切换状态前挂起设备。子系统根据设备的初始化顺序挂起设备，确保满足设备之间可能存在的依赖关系。CPU 从睡眠状态唤醒后，系统会立即按与挂起顺序相反的顺序恢复设备。</p>
+<p>进入低功耗状态时是否挂起设备，取决于所选状态及其是否设置了 <code class="docutils literal notranslate"><span class="pre">zephyr,pm-device-disabled</span></code> 属性。以下示例中的目标平台有两个低功耗状态，其中只有一个会触发设备电源管理：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="cm">/* Node in a DTS file */</span>
+<span class="nf">cpus</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="nf">power-states</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">             </span><span class="nl">state0</span><span class="p">:</span><span class="w"> </span><span class="nf">state0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,power-state"</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">power-state-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"standby"</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">min-residency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">5000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">exit-latency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">240</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">zephyr</span><span class="p">,</span><span class="n">pm-device-disabled</span><span class="p">;</span>
+<span class="w">             </span><span class="p">};</span>
+<span class="w">             </span><span class="nl">state1</span><span class="p">:</span><span class="w"> </span><span class="nf">state1</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                     </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,power-state"</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">power-state-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"suspend-to-ram"</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">min-residency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">8000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                     </span><span class="n">exit-latency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">360</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">             </span><span class="p">};</span>
+<span class="w">     </span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>使用 <a class="reference internal" href="system.html#pm-system"><span class="std std-ref">系统电源管理</span></a> 时，可以在空闲线程中执行设备状态转换。由于此上下文中的函数不能阻塞，因此如果状态转换过程中需要使用阻塞式 API，就 <strong>必须</strong> 先通过 <a class="reference internal" href="../../kernel/services/threads/index.html#c.k_can_yield" title="k_can_yield"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_can_yield()</span></code></a> 检查是否允许这样做。</p>
+</div>
+<p>这种设备电源管理方式适用于以下场景：</p>
+<ul class="simple">
+<li><p>系统中的所有设备在挂起和恢复时都无需执行阻塞操作。与设备运行时电源管理相比，这种方式的实现较为简单。</p></li>
+<li><p>设备无法自行做出电源管理决策，且必须始终保持活动状态。例如，基于 Zephyr 的固件由外部实体（如主机 CPU）控制。在这种情况下，某些设备必须始终保持活动状态，并在外部实体发出请求时随 SoC 一同挂起。</p></li>
+</ul>
+<p>需要强调的是，这种方式存在上述缺点，<a class="reference internal" href="#pm-device-runtime-pm"><span class="std std-ref">设备运行时电源管理</span></a> 是实现设备电源管理的 <strong>首选</strong> 方式。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>采用这种设备电源管理方式时，只要有设备无法挂起，CPU 就不会进入低功耗状态。例如，设备在响应 <code class="docutils literal notranslate"><span class="pre">PM_DEVICE_ACTION_SUSPEND</span></code> 操作时可能返回 <code class="docutils literal notranslate"><span class="pre">-EBUSY</span></code> 等错误，表示设备正在执行不可中断的事务。此外，如果设置了 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PM_NEED_ALL_DEVICES_IDLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM_NEED_ALL_DEVICES_IDLE</span></code></a> 选项，且有设备被标记为忙，CPU 也无法进入低功耗状态。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>仅当最后一个处于活动状态的内核即将进入低功耗状态时，才会挂起设备，并由最先恢复活动状态的内核恢复设备。</p>
+</div>
+</section>
+</section>
+<section id="device-power-management-states">
+<h2>设备电源管理状态<a class="headerlink" href="#device-power-management-states" title="Link to this heading"></a></h2>
+<p>电源管理子系统在 <a class="reference internal" href="api/index.html#c.pm_device_state" title="pm_device_state"><code class="xref c c-enum docutils literal notranslate"><span class="pre">pm_device_state</span></code></a> 中定义设备状态，用于跟踪特定设备的电源状态。需要强调的是，尽管子系统负责跟踪状态，但各设备驱动仍须负责处理改变设备状态的设备操作（<a class="reference internal" href="api/index.html#c.pm_device_action" title="pm_device_action"><code class="xref c c-enum docutils literal notranslate"><span class="pre">pm_device_action</span></code></a>）。</p>
+<p>每个 <a class="reference internal" href="api/index.html#c.pm_device_action" title="pm_device_action"><code class="xref c c-enum docutils literal notranslate"><span class="pre">pm_device_action</span></code></a> 都与一个 <a class="reference internal" href="api/index.html#c.pm_device_state" title="pm_device_state"><code class="xref c c-enum docutils literal notranslate"><span class="pre">pm_device_state</span></code></a> 具有直接且明确的对应关系。</p>
+<figure class="align-default" id="id1">
+<div class="graphviz"><object data="../../_images/graphviz-d6bbcfd155dc36687264f24c0749569e333830b0.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">digraph {
+     node [shape=circle];
+     rankdir=LR;
+     subgraph {
+
+         SUSPENDED [label=PM_DEVICE_STATE_SUSPENDED];
+         SUSPENDING [label=PM_DEVICE_STATE_SUSPENDING];
+         ACTIVE [label=PM_DEVICE_STATE_ACTIVE];
+         OFF [label=PM_DEVICE_STATE_OFF];
+
+
+         ACTIVE -&gt; SUSPENDING -&gt; SUSPENDED;
+         ACTIVE -&gt; SUSPENDED [&quot;label&quot;=&quot;PM_DEVICE_ACTION_SUSPEND&quot;];
+         SUSPENDED -&gt; ACTIVE [&quot;label&quot;=&quot;PM_DEVICE_ACTION_RESUME&quot;];
+
+         {rank = same; SUSPENDED; SUSPENDING;}
+
+         OFF -&gt; SUSPENDED [&quot;label&quot;=&quot;PM_DEVICE_ACTION_TURN_ON&quot;];
+         SUSPENDED -&gt; OFF [&quot;label&quot;=&quot;PM_DEVICE_ACTION_TURN_OFF&quot;];
+         ACTIVE -&gt; OFF [&quot;label&quot;=&quot;PM_DEVICE_ACTION_TURN_OFF&quot;];
+     }
+ }</p></object></div>
+<figcaption>
+<p><span class="caption-text">设备操作与状态的对应关系</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>如上所述，设备驱动不直接切换这些状态。状态切换完全由电源管理子系统负责。驱动负责执行处理状态变化所需的硬件相关操作。</p>
+</section>
+<section id="device-model-with-power-management-support">
+<h2>支持电源管理的设备模型<a class="headerlink" href="#device-model-with-power-management-support" title="Link to this heading"></a></h2>
+<p>驱动使用宏初始化设备。有关这些宏的用法，详见 <a class="reference internal" href="../../kernel/drivers/index.html#device-model-api"><span class="std std-ref">设备驱动模型</span></a>。支持设备电源管理的驱动必须向这些宏传递描述其电源管理实现的参数。</p>
+<p>使用 <a class="reference internal" href="api/index.html#c.PM_DEVICE_DEFINE" title="PM_DEVICE_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">PM_DEVICE_DEFINE</span></code></a> 或 <a class="reference internal" href="api/index.html#c.PM_DEVICE_DT_DEFINE" title="PM_DEVICE_DT_DEFINE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">PM_DEVICE_DT_DEFINE</span></code></a> 定义驱动所需的电源管理资源。这些宏为电源管理子系统所需的驱动专用状态分配存储空间。</p>
+<p>驱动可以使用 <a class="reference internal" href="api/index.html#c.PM_DEVICE_GET" title="PM_DEVICE_GET"><code class="xref c c-macro docutils literal notranslate"><span class="pre">PM_DEVICE_GET</span></code></a> 或 <a class="reference internal" href="api/index.html#c.PM_DEVICE_DT_GET" title="PM_DEVICE_DT_GET"><code class="xref c c-macro docutils literal notranslate"><span class="pre">PM_DEVICE_DT_GET</span></code></a> 获取指向该状态的指针。应将这些指针传递给 <code class="docutils literal notranslate"><span class="pre">DEVICE_DEFINE</span></code> 或 <code class="docutils literal notranslate"><span class="pre">DEVICE_DT_DEFINE</span></code>，以初始化每个 <a class="reference internal" href="../../kernel/drivers/index.html#c.device" title="device"><code class="xref c c-struct docutils literal notranslate"><span class="pre">device</span></code></a> 中的电源管理字段。</p>
+<p>以下示例代码展示了如何在设备驱动中实现设备电源管理支持。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#define DT_DRV_COMPAT dummy_device</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">dummy_driver_pm_action</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+<span class="w">                                  </span><span class="k">enum</span><span class="w"> </span><span class="n">pm_device_action</span><span class="w"> </span><span class="n">action</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">action</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">PM_DEVICE_ACTION_SUSPEND</span><span class="p">:</span>
+<span class="w">        </span><span class="cm">/* suspend the device */</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">PM_DEVICE_ACTION_RESUME</span><span class="p">:</span>
+<span class="w">        </span><span class="cm">/* resume the device */</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">PM_DEVICE_ACTION_TURN_ON</span><span class="p">:</span>
+<span class="w">        </span><span class="cm">/*</span>
+<span class="cm">         * powered on the device, used when the power</span>
+<span class="cm">         * domain this device belongs is resumed.</span>
+<span class="cm">         */</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">PM_DEVICE_ACTION_TURN_OFF</span><span class="p">:</span>
+<span class="w">        </span><span class="cm">/*</span>
+<span class="cm">         * power off the device, used when the power</span>
+<span class="cm">         * domain this device belongs is suspended.</span>
+<span class="cm">         */</span>
+<span class="w">        </span><span class="p">...</span>
+<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="k">default</span><span class="o">:</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">ENOTSUP</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">PM_DEVICE_DT_INST_DEFINE</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">dummy_driver_pm_action</span><span class="p">);</span>
+
+<span class="n">DEVICE_DT_INST_DEFINE</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">dummy_init</span><span class="p">,</span>
+<span class="w">    </span><span class="n">PM_DEVICE_DT_INST_GET</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">POST_KERNEL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONFIG_KERNEL_INIT_PRIORITY_DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="shell-commands">
+<span id="pm-device-shell"></span><h2>Shell 命令行命令<a class="headerlink" href="#shell-commands" title="Link to this heading"></a></h2>
+<p>可以通过 Shell 命令行触发电源管理操作，以便进行测试。为此，请启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PM_DEVICE_SHELL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM_DEVICE_SHELL</span></code></a> 选项，然后在 Shell 命令行中对设备执行 <code class="docutils literal notranslate"><span class="pre">pm</span></code> 命令，例如：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">uart:~$ </span>device<span class="w"> </span>list
+<span class="go">- buttons (active)</span>
+<span class="gp">uart:~$ </span>pm<span class="w"> </span><span class="nb">suspend</span><span class="w"> </span>buttons
+<span class="gp">uart:~$ </span>device<span class="w"> </span>list
+<span class="go">devices:</span>
+<span class="go">- buttons (suspended)</span>
+</pre></div>
+</div>
+<p>要打印设备的电源管理状态，请启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_DEVICE_SHELL"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_DEVICE_SHELL</span></code></a> 并使用 <code class="docutils literal notranslate"><span class="pre">device</span> <span class="pre">list</span></code> 命令，例如：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">uart:~$ </span>device<span class="w"> </span>list
+<span class="go">devices:</span>
+<span class="go">- i2c@40003000 (active)</span>
+<span class="go">- buttons (active, usage=1)</span>
+<span class="go">- leds (READY)</span>
+</pre></div>
+</div>
+<p>在此示例中，<code class="docutils literal notranslate"><span class="pre">leds</span></code> 不支持 PM，<code class="docutils literal notranslate"><span class="pre">i2c</span></code> 支持手动挂起和恢复的 PM 操作，当前处于活动状态，<code class="docutils literal notranslate"><span class="pre">buttons</span></code> 支持运行时 PM，当前处于活动状态，且有一个使用者。</p>
+</section>
+<section id="busy-status-indication">
+<span id="pm-device-busy"></span><h2>忙碌状态指示<a class="headerlink" href="#busy-status-indication" title="Link to this heading"></a></h2>
+<p>当系统空闲且 SoC 即将进入休眠状态时，电源管理子系统可以挂起设备，详见 <a class="reference internal" href="#pm-device-system-pm"><span class="std std-ref">由系统管理的设备电源管理</span></a>。这可能导致设备硬件丢失部分状态。挂起正在执行硬件事务（如写入闪存（Flash））的设备，可能导致未定义行为或状态不一致。此 API 通过告知内核设备正在执行操作、不应挂起，来保护此类事务。</p>
+<p>调用 <a class="reference internal" href="api/index.html#c.pm_device_busy_set" title="pm_device_busy_set"><code class="xref c c-func docutils literal notranslate"><span class="pre">pm_device_busy_set()</span></code></a> 后，设备将被标记为忙碌，系统不会对其执行电源管理操作。设备完成操作且可以挂起后，应调用 <a class="reference internal" href="api/index.html#c.pm_device_busy_clear" title="pm_device_busy_clear"><code class="xref c c-func docutils literal notranslate"><span class="pre">pm_device_busy_clear()</span></code></a>。</p>
+</section>
+<section id="device-power-management-x-system-power-management">
+<span id="pm-device-constraint"></span><h2>设备电源管理与系统电源管理<a class="headerlink" href="#device-power-management-x-system-power-management" title="Link to this heading"></a></h2>
+<p>在嵌入式系统中进行电源管理时，了解设备电源状态与系统整体电源状态之间的相互作用至关重要。某些设备可能依赖于系统电源状态。例如，SoC 在某些低功耗状态下可能不向外设供电，如果此时设备正在执行操作，就可能出现问题。妥善协调两者对于维持系统稳定性和数据完整性至关重要。</p>
+<p>为避免此类问题，设备必须针对会导致其在操作期间断电的电源状态<a class="reference internal" href="system.html#pm-policy-power-states"><span class="std std-ref">获取和释放锁</span></a>。</p>
+<p>Zephyr 提供了一种机制，允许设备声明哪些电源状态会导致其断电，并提供了自动获取和释放这些状态锁的 API。将 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_PM_POLICY_DEVICE_CONSTRAINTS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_PM_POLICY_DEVICE_CONSTRAINTS</span></code></a> 设为 <code class="docutils literal notranslate"><span class="pre">y</span></code> 即可启用此功能。</p>
+<p>启用此功能后，设备必须在 Devicetree 中声明哪些状态会导致其断电。在以下示例中，设备 <code class="docutils literal notranslate"><span class="pre">test_dev</span></code> 声明电源状态 <code class="docutils literal notranslate"><span class="pre">state1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">state2</span></code> 会导致其断电。</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nf">power-states</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nl">state0</span><span class="p">:</span><span class="w"> </span><span class="nf">state0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,power-state"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">power-state-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"suspend-to-idle"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">min-residency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">10000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                </span><span class="n">exit-latency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">100</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="nl">state1</span><span class="p">:</span><span class="w"> </span><span class="nf">state1</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,power-state"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">power-state-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"standby"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">min-residency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">20000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                </span><span class="n">exit-latency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">200</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="nl">state2</span><span class="p">:</span><span class="w"> </span><span class="nf">state2</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,power-state"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">power-state-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"suspend-to-ram"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">min-residency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">50000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                </span><span class="n">exit-latency-us</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">500</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="nl">state3</span><span class="p">:</span><span class="w"> </span><span class="nf">state3</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"zephyr,power-state"</span><span class="p">;</span>
+<span class="w">                </span><span class="n">power-state-name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"suspend-to-ram"</span><span class="p">;</span>
+<span class="w">                </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"disabled"</span><span class="p">;</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="p">};</span>
+
+<span class="nl">test_dev</span><span class="p">:</span><span class="w"> </span><span class="nf">test_dev</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"test-device-pm"</span><span class="p">;</span>
+<span class="w">        </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">zephyr</span><span class="p">,</span><span class="n">disabling-power-states</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">state1</span><span class="w"> </span><span class="o">&amp;</span><span class="na">state2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>随后，设备可以调用 <a class="reference internal" href="api/index.html#c.pm_policy_device_power_lock_get" title="pm_policy_device_power_lock_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">pm_policy_device_power_lock_get()</span></code></a> 锁定这些状态，并调用 <a class="reference internal" href="api/index.html#c.pm_policy_device_power_lock_put" title="pm_policy_device_power_lock_put"><code class="xref c c-func docutils literal notranslate"><span class="pre">pm_policy_device_power_lock_put()</span></code></a> 释放锁。例如：</p>
+<div class="highlight-C notranslate"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">timer_expire_cb</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">k_timer</span><span class="w"> </span><span class="o">*</span><span class="n">timer</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">       </span><span class="k">struct</span><span class="w"> </span><span class="nc">test_driver_data</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_timer_user_data_get</span><span class="p">(</span><span class="n">timer</span><span class="p">);</span>
+
+<span class="w">       </span><span class="n">data</span><span class="o">-&gt;</span><span class="n">ongoing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">       </span><span class="n">k_timer_stop</span><span class="p">(</span><span class="n">timer</span><span class="p">);</span>
+<span class="w">       </span><span class="n">pm_policy_device_power_lock_put</span><span class="p">(</span><span class="n">data</span><span class="o">-&gt;</span><span class="n">self</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">test_driver_async_operation</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">       </span><span class="k">struct</span><span class="w"> </span><span class="nc">test_driver_data</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dev</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">;</span>
+
+<span class="w">       </span><span class="n">data</span><span class="o">-&gt;</span><span class="n">ongoing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">       </span><span class="n">pm_policy_device_power_lock_get</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+
+<span class="w">       </span><span class="cm">/** Lets set a timer big enough to ensure that any deep</span>
+<span class="cm">        *  sleep state would be suitable but constraints will</span>
+<span class="cm">        *  make only state0 (suspend-to-idle) will be used.</span>
+<span class="cm">        */</span>
+<span class="w">       </span><span class="n">k_timer_start</span><span class="p">(</span><span class="o">&amp;</span><span class="n">data</span><span class="o">-&gt;</span><span class="n">timer</span><span class="p">,</span><span class="w"> </span><span class="n">K_MSEC</span><span class="p">(</span><span class="mi">500</span><span class="p">),</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="wakeup-capability">
+<h2>唤醒能力<a class="headerlink" href="#wakeup-capability" title="Link to this heading"></a></h2>
+<p>某些设备能够将系统从休眠状态唤醒。对于具备此能力的设备，应用程序可以使用 <a class="reference internal" href="api/index.html#c.pm_device_wakeup_enable" title="pm_device_wakeup_enable"><code class="xref c c-func docutils literal notranslate"><span class="pre">pm_device_wakeup_enable()</span></code></a> 动态启用或禁用其唤醒功能。</p>
+<p>可以在 Devicetree 的设备节点中声明 <code class="docutils literal notranslate"><span class="pre">wakeup-source</span></code> 属性，为设备设置此属性。例如，以下 Devicetree 片段将 <code class="docutils literal notranslate"><span class="pre">gpio0</span></code> 设备设为唤醒源：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nl">gpio0</span><span class="p">:</span><span class="w"> </span><span class="nf">gpio</span><span class="o">@</span><span class="mi">40022000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ti,cc13xx-cc26xx-gpio"</span><span class="p">;</span>
+<span class="w">        </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x40022000</span><span class="w"> </span><span class="mh">0x400</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="n">interrupts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">        </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"disabled"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"GPIO_0"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">gpio-controller</span><span class="p">;</span>
+<span class="w">        </span><span class="n">wakeup-source</span><span class="p">;</span>
+<span class="w">        </span><span class="o">#</span><span class="n">gpio-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>默认情况下，具备唤醒能力的设备在初始化时不会启用唤醒功能。应用程序可以稍后调用 <a class="reference internal" href="api/index.html#c.pm_device_wakeup_enable" title="pm_device_wakeup_enable"><code class="xref c c-func docutils literal notranslate"><span class="pre">pm_device_wakeup_enable()</span></code></a> 启用此功能。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>系统电源管理 <strong>仅</strong> 使用此属性来识别不应挂起的设备。设备为支持唤醒功能所需的其他配置均由驱动或应用程序负责完成。</p>
+</div>
+</section>
+<section id="examples">
+<h2>示例<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<p>以下示例展示了设备电源管理的相关功能：</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/samples/subsys/pm/device_pm/">samples/subsys/pm/device_pm/</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/tests/subsys/pm/power_mgmt/">tests/subsys/pm/power_mgmt/</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/tests/subsys/pm/device_wakeup_api/">tests/subsys/pm/device_wakeup_api/</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/tests/subsys/pm/device_driver_init/">tests/subsys/pm/device_driver_init/</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

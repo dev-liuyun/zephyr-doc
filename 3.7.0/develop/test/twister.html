@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>测试运行器（Twister） &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tabs.css?v=a5c4661c" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/develop/test/twister.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script src="../../_static/tabs.js?v=3030b3cb"></script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="Twister 黑盒测试" href="twister/twister_blackbox.html" />
+    <link rel="prev" title="测试框架" href="ztest.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/develop/test/twister.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/develop/test/twister"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">使用 Zephyr 开发</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/index.html">入门指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../beyond-GSG.html">入门指南进阶</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../env_vars.html">环境变量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../application/index.html">应用程序开发</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debug/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html">API 状态与指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../languages/index.html">语言支持</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../optimizations/index.html">优化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flash_debug/index.html">烧录与硬件调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html">模块（外部项目）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../west/index.html">West（Zephyr 的元工具）</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">测试</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="ztest.html">测试框架</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">测试运行器（Twister）</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#board-configuration">开发板配置</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tests">测试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#managing-tests-timeouts">管理测试超时</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-in-integration-mode">在集成模式下运行</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-tests-on-custom-emulator">在自定义仿真器上运行测试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-tests-on-hardware">在硬件上运行测试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#test-configuration">测试配置</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-in-tests-in-random-order">以随机顺序运行测试</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#robot-framework-tests">Robot Framework 测试</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="twister/twister_blackbox.html">Twister 黑盒测试</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pytest.html">与 pytest 测试框架集成</a></li>
+<li class="toctree-l3"><a class="reference internal" href="coverage.html">生成覆盖率报告</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bsim.html">BabbleSim</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ztest_deprecated.html">ZTest 已弃用的 API</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../sca/index.html">静态代码分析（SCA）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../toolchains/index.html">工具链</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools/index.html">工具和 IDE</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">使用 Zephyr 开发</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">测试</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>测试运行器（Twister）</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/develop/test/twister.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/develop/test/twister.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20develop/test/twister&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60develop/test/twister%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="test-runner-twister">
+<span id="twister-script"></span><h1>测试运行器（Twister）<a class="headerlink" href="#test-runner-twister" title="Link to this heading"></a></h1>
+<p>Twister 扫描 Git 仓库中的测试应用程序并尝试执行它们。默认情况下，Twister 会尝试为开发板定义文件中标记为默认的开发板构建每个测试应用程序。</p>
+<p>使用默认选项时，Twister 会为一组预先指定的开发板构建大多数测试应用程序。如果被测架构或配置有可用的仿真环境，还会在该环境中运行这些应用程序。</p>
+<p>由于测试执行的覆盖范围有限，Twister 无法保证本地更改能在完整构建环境中顺利通过。不过，Twister 会针对不同的开发板和配置构建示例和测试，进行充分的测试，帮助确保整个代码树始终可构建。</p>
+<p>至少使用一次 <code class="docutils literal notranslate"><span class="pre">-v</span></code> 选项时，Twister 的控制台输出会显示每个测试应用程序的运行方式（qemu、native_sim 等），或指明是否仅构建了二进制文件。Twister 仅构建测试而不运行的原因有以下几种：</p>
+<ul class="simple">
+<li><p>测试在其 <code class="docutils literal notranslate"><span class="pre">.yaml</span></code> 配置文件中标记为 <code class="docutils literal notranslate"><span class="pre">build_only:</span> <span class="pre">true</span></code>。</p></li>
+<li><p>测试配置中定义了 <code class="docutils literal notranslate"><span class="pre">harness</span></code>，但你没有相应的测试框架或尚未完成配置。</p></li>
+<li><p>目标设备未连接，无法烧录</p></li>
+<li><p>你或上层自动化程序在调用 Twister 时指定了 <code class="docutils literal notranslate"><span class="pre">--build-only</span></code>。</p></li>
+</ul>
+<p>要在本地源码树中运行此脚本，请按照以下步骤操作：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-0-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-0-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-0-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-0-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-0-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-0-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>zephyr-env.sh
+$<span class="w"> </span>./scripts/twister
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-0-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-0-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>zephyr-env.cmd
+python .\scripts\twister
+</pre></div>
+</div>
+</div></div>
+<p>如果系统具有大量处理器核心和充足的可用存储空间，可以使用以下选项构建并运行所有可能的测试：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-1-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-1-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-1-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-1-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-1-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-1-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>./scripts/twister<span class="w"> </span>--all<span class="w"> </span>--enable-slow
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-1-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-1-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python .\scripts\twister --all --enable-slow
+</pre></div>
+</div>
+</div></div>
+<p>这将针对所有可用的开发板进行构建，并在仿真环境（例如 QEMU）中运行所有适用的测试。</p>
+<p>要在一个或多个指定平台上运行测试，可以使用 <code class="docutils literal notranslate"><span class="pre">--platform</span></code> 选项筛选测试平台。指定此选项后，Twister 仅在指定平台上构建和运行测试套件。此选项还支持同一开发板的不同修订版本。可以使用 <code class="docutils literal notranslate"><span class="pre">--platform</span> <span class="pre">board&#64;revision</span></code> 在指定修订版本上进行测试。</p>
+<p>可以使用以下命令查看 Twister 支持的命令行选项列表：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-2-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-2-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-2-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-2-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-2-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-2-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>./scripts/twister<span class="w"> </span>--help
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-2-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-2-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python .\scripts\twister --help
+</pre></div>
+</div>
+</div></div>
+<section id="board-configuration">
+<h2>开发板配置<a class="headerlink" href="#board-configuration" title="Link to this heading"></a></h2>
+<p>要为特定开发板构建测试，并在实际硬件或 QEMU 等仿真环境中执行部分测试，需要提供开发板配置文件。该文件应具有足够的通用性，以便其他需要开发板清单的任务也能使用。清单中包含开发板及其配置的详细信息，这些信息通常只有在构建时才能获取。</p>
+<p>开发板元数据文件位于开发板目录中，采用 YAML 标记语言组织。以下示例展示了为特定开发板实现最佳测试覆盖率所需的元数据：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">identifier</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">frdm_k64f</span>
+<span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">NXP FRDM-K64F</span>
+<span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcu</span>
+<span class="nt">arch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arm</span>
+<span class="nt">toolchain</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">zephyr</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gnuarmemb</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">xtools</span>
+<span class="nt">supported</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arduino_gpio</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arduino_i2c</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">netif:eth</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">adc</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">i2c</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nvs</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spi</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpio</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">usb_device</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">watchdog</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">can</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pwm</span>
+<span class="nt">testing</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+</div>
+<dl>
+<dt>identifier:</dt><dd><p>与构建系统中开发板定义相匹配的字符串。构建时也使用该字符串，例如调用 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cmake</span></code> 时：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp"># </span>with<span class="w"> </span>west
+<span class="go">west build -b reel_board</span>
+<span class="gp"># </span>with<span class="w"> </span>cmake
+<span class="go">cmake -DBOARD=reel_board ..</span>
+</pre></div>
+</div>
+</dd>
+<dt>name:</dt><dd><p>开发板在产品宣传资料中使用的实际名称。</p>
+</dd>
+<dt>type:</dt><dd><p>开发板或配置的类型，目前支持两种类型：mcu 和 qemu。</p>
+</dd>
+<dt>simulation:</dt><dd><p>用于模拟该平台的仿真器，例如 qemu。</p>
+</dd>
+<dt>arch:</dt><dd><p>开发板的架构</p>
+</dd>
+<dt>toolchain:</dt><dd><p>可用于为此开发板构建应用程序的受支持工具链列表。列表中的每个值都应与在命令行中构建时 <span class="target" id="index-2"></span><a class="reference internal" href="../env_vars.html#envvar-ZEPHYR_TOOLCHAIN_VARIANT"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">ZEPHYR_TOOLCHAIN_VARIANT</span></code></a> 的可选值之一匹配。</p>
+</dd>
+<dt>ram:</dt><dd><p>开发板上的可用 RAM 容量（以 KB 为单位），用于匹配测试场景的需求。若未指定，默认为 128 KB。</p>
+</dd>
+<dt>flash:</dt><dd><p>开发板上的可用闪存（Flash）容量（以 KB 为单位），用于匹配测试场景的需求。若未指定，默认为 512 KB。</p>
+</dd>
+<dt>supported:</dt><dd><p>此开发板支持的功能列表。功能可以用单个单词指定，也可以指定为某个功能类别的变体。例如：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">supported</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pci</span>
+</pre></div>
+</div>
+<p>这表示该开发板支持 PCI。可以将测试场景配置为仅在此类开发板上构建或运行。也可以采用以下方式：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">supported</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">netif:eth</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor:bmi16</span>
+</pre></div>
+</div>
+<p>测试场景可以依赖 ‘eth’，以仅测试以太网，也可以依赖 ‘netif’，以便在任何具有网络接口的开发板上运行。</p>
+</dd>
+<dt>testing:</dt><dd><p>测试相关的关键字，用于尽可能全面地覆盖此开发板的各项功能。</p>
+<dl class="simple">
+<dt>default: [True|False]:</dt><dd><p>此开发板为默认开发板，测试优先级最高。以简化方式调用 Twister 且不附加任何参数时，测试范围也包含此开发板。</p>
+</dd>
+<dt>ignore_tags:</dt><dd><p>不尝试构建带有此列表中所列标签的测试，因此也不会运行这些测试。</p>
+</dd>
+<dt>only_tags:</dt><dd><p>在指定平台上仅执行带有此列表中所列标签的测试。</p>
+</dd>
+</dl>
+<dl class="simple" id="twister-board-timeout-multiplier">
+<dt>timeout_multiplier: &lt;float&gt;（默认为 1）</dt><dd><p>将每个测试场景的超时时间乘以指定的系数。此选项允许仅针对需要调整的平台设置超时时间，适用于本身运行速度较慢的平台，例如采用低功耗但速度较慢的 CPU 的硬件开发板，或能够进行指令级精确仿真但仿真速度较慢的平台。</p>
+</dd>
+</dl>
+</dd>
+<dt>env:</dt><dd><p>环境变量列表。Twister 会检查是否已设置所有这些环境变量，若有任何变量未设置，则跳过此平台。例如，用户可以定义一个仅在具备某些必要软件或硬件时才使用的平台，并通过这些环境变量告知 Twister 所需的软件或硬件已就绪。</p>
+</dd>
+</dl>
+</section>
+<section id="tests">
+<h2>测试<a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
+<p>Twister 通过检查应用程序的项目目录中是否存在 <code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code> 或 <code class="docutils literal notranslate"><span class="pre">sample.yaml</span></code> 文件来发现测试。此测试应用程序配置文件的 tests 节可包含一个或多个条目，每个条目标识一个测试场景。</p>
+<figure class="align-center align-default" id="id1">
+<span id="twister-test-project-diagram"></span><img alt="Twister 与测试应用程序项目。" src="../../_images/twister_test_project.svg" />
+<figcaption>
+<p><span class="caption-text">Twister 与测试应用程序项目。</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>测试应用程序配置采用 YAML 语法编写，结构与示例相同。</p>
+<p>测试场景是在测试场景条目中定义的一组条件或变量，决定一组测试套件在何种条件下执行。“测试场景”与“测试场景条目”可互换使用。</p>
+<p>测试套件是一组用于测试软件程序的测试用例，旨在确保程序满足特定要求。测试套件中的测试用例通常相互关联或需要一起执行。</p>
+<p>每个测试场景的名称在整个测试应用程序中必须唯一，并遵循以下基本规则：</p>
+<ol class="arabic simple">
+<li><p>测试场景标识符必须是由多个分段组成的字符串，各段之间以点号（.）分隔。各段不得包含空格或特殊字符（允许的字符为字母、数字和 [_=]）。</p></li>
+<li><p>每个测试场景标识符必须以主段和子段开头，两者之间以点号分隔。例如，涵盖内核信号量的测试场景必须以 <code class="docutils literal notranslate"><span class="pre">kernel.semaphore</span></code> 开头。</p></li>
+<li><p>同一 <code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code> 文件中的所有测试场景标识符必须唯一。例如，涵盖内核信号量的 <code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code> 文件可包含以下标识符：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">kernel.semaphore</span></code>：用于常规信号量测试。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kernel.semaphore.stress</span></code>：对内核信号量进行压力测试。</p></li>
+</ul>
+</li>
+<li><p>根据测试的性质，标识符至少应包含两个分段：</p>
+<ul class="simple">
+<li><p>Ztest 测试：将 ztest 测试套件中各个测试用例的名称追加到 <code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code> 文件中的标识符之后，以点号（<cite>.</cite>）分隔，从而为套件中的每个测试用例生成唯一标识符。</p></li>
+<li><p>独立测试和示例：对于此类测试，<code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code>（或 <code class="docutils literal notranslate"><span class="pre">sample.yaml</span></code>）文件中的测试场景标识符应至少包含三个以点号（<cite>.</cite>）分隔的分段。名称的最后一段必须标识测试用例本身。</p></li>
+</ul>
+</li>
+</ol>
+<p>以下测试配置示例包含本文档介绍的几个选项。</p>
+<blockquote>
+<div><div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">bluetooth.gatt</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">platform_allow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qemu_cortex_m3 qemu_x86</span>
+<span class="w">    </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bluetooth</span>
+<span class="w">  </span><span class="nt">bluetooth.gatt.br</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">extra_args</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CONF_FILE="prj_br.conf"</span>
+<span class="w">    </span><span class="nt">filter</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">not CONFIG_DEBUG</span>
+<span class="w">    </span><span class="nt">platform_exclude</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">up_squared</span>
+<span class="w">    </span><span class="nt">platform_allow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qemu_cortex_m3 qemu_x86</span>
+<span class="w">    </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bluetooth</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>包含测试的示例采用相同的结构，并附有示例及其演示内容的相关信息：</p>
+<blockquote>
+<div><div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">sample</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hello world</span>
+<span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Hello World sample, the simplest Zephyr application</span>
+<span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">sample.basic.hello_world</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tests</span>
+<span class="w">    </span><span class="nt">min_ram</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="w">  </span><span class="nt">sample.basic.hello_world.singlethread</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">extra_args</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CONF_FILE=prj_single.conf</span>
+<span class="w">    </span><span class="nt">filter</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">not CONFIG_BT</span>
+<span class="w">    </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tests</span>
+<span class="w">    </span><span class="nt">min_ram</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+</pre></div>
+</div>
+</div></blockquote>
+<p>每个测试场景的完整规范名称为：<code class="docutils literal notranslate"><span class="pre">&lt;path</span> <span class="pre">to</span> <span class="pre">test</span> <span class="pre">application&gt;/&lt;test</span> <span class="pre">scenario</span> <span class="pre">identifier&gt;</span></code></p>
+<p>测试场景条目是 YAML 文件中以测试场景标识符开头的配置块或条目。</p>
+<p>测试应用程序配置中的每个测试场景条目均可定义以下键值对：</p>
+<dl>
+<dt>tags: &lt;标签列表&gt;（必填）</dt><dd><p>测试场景的一组字符串标签。标签通常表示功能领域，也可以是任意内容。通过命令行调用此脚本时，可根据标签筛选要运行的测试。</p>
+</dd>
+<dt>skip: &lt;True|False&gt;（默认为 False）</dt><dd><p>无条件跳过此测试场景。例如，可用于跳过无法正常工作的测试。</p>
+</dd>
+<dt>slow: &lt;True|False&gt;（默认为 False）</dt><dd><p>仅当命令行中传入 <code class="docutils literal notranslate"><span class="pre">--enable-slow</span></code> 或 <code class="docutils literal notranslate"><span class="pre">--enable-slow-only</span></code> 时，才运行此测试场景。此选项适用于仅在特定情况下（如每日构建时）运行的耗时测试场景。即使不运行，仍会编译这些测试场景。</p>
+</dd>
+<dt>extra_args: &lt;额外参数列表&gt;</dt><dd><p>构建或运行测试场景时传递给构建工具的额外参数。</p>
+</dd>
+<dt>extra_configs: &lt;额外配置列表&gt;</dt><dd><p>构建或运行测试场景时要与主配置文件 prj.conf 合并的额外配置选项。例如：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">common</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">drivers adc</span>
+<span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">adc</span>
+<span class="w">  </span><span class="nt">test_async</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">extra_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CONFIG_ADC_ASYNC=y</span>
+</pre></div>
+</div>
+<p>通过命名空间，可将配置仅应用于特定硬件。目前支持按架构或平台指定：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">common</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">drivers adc</span>
+<span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">adc</span>
+<span class="w">  </span><span class="nt">test_async</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">extra_configs</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arch:x86:CONFIG_ADC_ASYNC=y</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">platform:qemu_x86:CONFIG_DEBUG=y</span>
+</pre></div>
+</div>
+</dd>
+<dt>build_only: &lt;True|False&gt;（默认为 False）</dt><dd><p>若为 True，即使测试可在该平台上运行，Twister 也不会尝试运行该测试。</p>
+<p>此关键字专用于验证代码能否成功构建的测试。<code class="docutils literal notranslate"><span class="pre">build_only</span></code> 测试不应在任何环境中运行，也不应测试任何功能，仅用于验证代码能否成功构建。</p>
+<p>此选项常用于检查驱动（如传感器驱动）是否已在 Zephyr 中正确启用，以及驱动代码能否成功构建。不得使用此类测试验证驱动的功能。</p>
+</dd>
+<dt>build_on_all: &lt;True|False&gt;（默认为 False）</dt><dd><p>若为 True，则尝试在所有可用平台上构建此测试场景。此选项主要用于在 CI 中提高测试覆盖率。请勿在新测试中使用此标志。</p>
+</dd>
+<dt>depends_on: &lt;功能列表&gt;</dt><dd><p>开发板或平台可以声明其支持的功能。设置此选项后，仅在提供所需功能的平台上启用该测试。</p>
+</dd>
+<dt>levels: &lt;级别列表&gt;</dt><dd><p>此测试应归属的测试级别。指定级别后，可使用命令行选项 <code class="docutils literal notranslate"><span class="pre">--level</span> <span class="pre">&lt;level</span> <span class="pre">name&gt;</span></code> 选择此测试。</p>
+</dd>
+<dt>min_ram: &lt;整数&gt;</dt><dd><p>构建和运行此测试所需的最小 RAM 容量，单位为 KB。该值将与开发板元数据提供的信息进行比较。</p>
+</dd>
+<dt>min_flash: &lt;整数&gt;</dt><dd><p>构建和运行此测试所需的最小 ROM 容量，单位为 KB。该值将与开发板元数据提供的信息进行比较。</p>
+</dd>
+</dl>
+<dl id="twister-test-case-timeout">
+<dt>timeout: &lt;秒数&gt;</dt><dd><p>测试自动终止前允许运行的时长。默认为 60 秒。</p>
+</dd>
+<dt>arch_allow: &lt;架构列表，如 x86、arm、arc&gt;</dt><dd><p>仅允许在指定的架构上运行此测试场景。</p>
+</dd>
+<dt>arch_exclude: &lt;架构列表，如 x86、arm、arc&gt;</dt><dd><p>禁止运行此测试场景的架构集合。</p>
+</dd>
+<dt>platform_allow: &lt;平台列表&gt;</dt><dd><p>仅允许在指定的平台上运行此测试场景。请勿因时间或资源限制而使用此选项缩小 CI 中的测试或构建范围。仅当测试或示例只能在所列平台上运行时，才应使用此选项。</p>
+</dd>
+<dt>integration_platforms: &lt;平台或开发板的 YML 列表&gt;</dt><dd><p>使用 <code class="docutils literal notranslate"><span class="pre">--integration</span></code> 选项调用 Twister 时，此选项将测试范围限定为所列平台。如果因时间或资源限制需要缩小测试范围，请使用此选项代替 platform_allow。</p>
+</dd>
+<dt>platform_exclude: &lt;平台列表&gt;</dt><dd><p>禁止运行此测试场景的平台集合。</p>
+</dd>
+<dt>extra_sections: &lt;二进制文件中的额外节区列表&gt;</dt><dd><p>计算大小时，如果 Twister 在 Zephyr 二进制文件中发现未在此处列出的非预期额外节区，就会报错。此处列出的额外节区不计入大小。</p>
+</dd>
+<dt>sysbuild: &lt;True|False&gt;（默认为 False）</dt><dd><p>使用 Sysbuild 基础设施构建项目。筛选测试时，仅使用主项目生成的 Devicetree 和 Kconfig。在设备上测试时，必须使用硬件映射表或 west flash 将镜像加载到目标设备。启用此选项时，不支持 west flash 的 <code class="docutils literal notranslate"><span class="pre">--erase</span></code> 选项。使用不受支持的选项会导致需要 Sysbuild 支持的测试被跳过。</p>
+</dd>
+<dt>harness: &lt;字符串&gt;</dt><dd><p><code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code> 文件中的 harness 关键字用于指定成功运行测试所需的 Twister 测试适配器（harness）。测试适配器是由 Twister 实现的一项功能。部分测试适配器仅定义为占位符，尚未实现。</p>
+<p>测试适配器可以看作 Twister 中需要实现的处理程序，用于判断测试是否满足通过条件。例如，对于需要通过键盘交互来判定测试通过或失败的测试，应指定 keyboard 测试适配器。不过，Twister 目前尚未实现此适配器。</p>
+<p>支持的测试适配器：</p>
+<ul class="simple">
+<li><p>ztest</p></li>
+<li><p>测试</p></li>
+<li><p>console</p></li>
+<li><p>pytest</p></li>
+<li><p>gtest</p></li>
+<li><p>robot</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">ztest</span></code>、<code class="docutils literal notranslate"><span class="pre">gtest</span></code> 和 <code class="docutils literal notranslate"><span class="pre">console</span></code> 测试执行器通过解析输出并匹配特定短语来工作。<code class="docutils literal notranslate"><span class="pre">ztest</span></code> 和 <code class="docutils literal notranslate"><span class="pre">gtest</span></code> 测试执行器会查找相应框架定义的通过、失败等状态帧。如果已有使用 gTest 框架编写的测试，且不希望将其迁移到 zTest，请使用 <code class="docutils literal notranslate"><span class="pre">gtest</span></code> 测试执行器。<code class="docutils literal notranslate"><span class="pre">console</span></code> 测试执行器指示 Twister 解析测试的文本输出，匹配测试 YAML 文件中定义的正则表达式。<code class="docutils literal notranslate"><span class="pre">robot</span></code> 测试执行器用于在 Renode 仿真框架中执行 Robot Framework 测试套件。</p>
+<p>以下是一些广泛使用但尚不支持的测试执行器：</p>
+<ul class="simple">
+<li><p>keyboard</p></li>
+<li><p>net</p></li>
+<li><p>bluetooth</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">bsim</span></code> 测试执行器的功能有限，仅用于将最终的可执行文件（<code class="docutils literal notranslate"><span class="pre">zephyr.exe</span></code>）从构建目录复制到 BabbleSim 的 <code class="docutils literal notranslate"><span class="pre">bin</span></code> 目录（<code class="docutils literal notranslate"><span class="pre">${BSIM_OUT_PATH}/bin</span></code>），以便随后直接运行 BabbleSim 测试。默认情况下，可执行文件名为 <code class="docutils literal notranslate"><span class="pre">bs_&lt;platform_name&gt;_&lt;test_path&gt;_&lt;test_scenario_name&gt;</span></code>（其中的点号和斜杠均替换为下划线）。可使用 <code class="docutils literal notranslate"><span class="pre">harness_config</span></code> 节中的 <code class="docutils literal notranslate"><span class="pre">bsim_exe_name</span></code> 选项覆盖此名称。</p>
+</dd>
+<dt>platform_key: &lt;平台属性列表&gt;</dt><dd><p>通常，测试只需构建并运行一次即可判定是否通过。假设某个代码库依赖于平台架构，只要在每种架构的一个平台上通过测试，即可判定测试和代码均通过验证。platform_key 属性正是为此而设计的。</p>
+<p>例如，以 (arch, simulation) 为键，确保每种架构与仿真环境的组合仅运行一次测试（这是最常见的用法）：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">platform_key</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arch</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">simulation</span>
+</pre></div>
+</div>
+<p>为平台（开发板）添加 SoC 名称、SoC 系列以及实现各外设接口的 IP 核集合等属性，还可以支持其他有用的场景。例如，可以针对每种不同的 IP 核仅构建并运行一次 SPI 测试。</p>
+</dd>
+<dt>harness_config: &lt;测试框架配置选项&gt;</dt><dd><p>额外的测试框架配置选项，用于选择开发板和/或通过正则表达式匹配处理通用控制台输出。配置中可以声明支持的功能。此选项可确保测试仅在满足该外部依赖的平台上运行。</p>
+<p>目前支持以下选项：</p>
+<dl>
+<dt>type: &lt;one_line|multi_line&gt;（必填）</dt><dd><p>取决于要匹配的正则表达式字符串</p>
+</dd>
+<dt>regex: &lt;正则表达式列表&gt;（必填）</dt><dd><p>用于匹配测试输出的正则表达式字符串，以确认测试是否按预期运行。</p>
+</dd>
+<dt>ordered: &lt;True|False&gt;（默认值为 False）</dt><dd><p>指定按顺序还是以任意顺序匹配正则表达式字符串</p>
+</dd>
+<dt>record: &lt;记录选项&gt;（可选）</dt><dd><dl>
+<dt>regex: &lt;正则表达式&gt;（必填）</dt><dd><p>带命名子组的正则表达式，用于匹配测试输出行中的数据字段。测试通过这些输出行提供自定义数据，供进一步分析。这些记录将写入构建目录下的 <code class="docutils literal notranslate"><span class="pre">recording.csv</span></code> 文件以及 <code class="docutils literal notranslate"><span class="pre">twister.json</span></code> 中测试套件对象的 <code class="docutils literal notranslate"><span class="pre">recording</span></code> 属性。</p>
+<p>例如，要提取 <code class="docutils literal notranslate"><span class="pre">metric</span></code>、<code class="docutils literal notranslate"><span class="pre">cycles</span></code>、<code class="docutils literal notranslate"><span class="pre">nanoseconds</span></code> 这三个数据字段：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">record</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">regex</span><span class="p">:</span><span class="w"> </span><span class="s">"(?P&lt;metric&gt;.*):(?P&lt;cycles&gt;.*)</span><span class="nv"> </span><span class="s">cycles,</span><span class="nv"> </span><span class="s">(?P&lt;nanoseconds&gt;.*)</span><span class="nv"> </span><span class="s">ns"</span>
+</pre></div>
+</div>
+</dd>
+<dt>as_json: &lt;正则表达式子组名称列表&gt;（可选）</dt><dd><p>由正则表达式提取到命名子组中的数据字段。这些字段还会按 JSON 编码的字符串进行解析，并作为 <code class="docutils literal notranslate"><span class="pre">recording</span></code> 对象的嵌套属性写入 <code class="docutils literal notranslate"><span class="pre">twister.json</span></code>。<code class="docutils literal notranslate"><span class="pre">recording.csv</span></code> 中的对应列将原样保留这些字符串。</p>
+<p>使用此选项，测试日志可以传递来自测试镜像的多层数据结构，其中包含汇总结果、跟踪记录、统计信息等，供进一步分析。</p>
+<p>例如，以下配置：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">record</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">regex</span><span class="p">:</span><span class="w"> </span><span class="s">"RECORD:(?P&lt;type&gt;.*):DATA:(?P&lt;metrics&gt;.*)"</span>
+<span class="w">  </span><span class="nt">as_json</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">metrics</span><span class="p p-Indicator">]</span>
+</pre></div>
+</div>
+<p>匹配以下测试日志字符串时：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>RECORD:jitter_drift:DATA:{"rollovers":0, "mean_us":1000.0}
+</pre></div>
+</div>
+<p>将在 <code class="docutils literal notranslate"><span class="pre">twister.json</span></code> 中生成如下报告：</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="nt">"recording"</span><span class="p">:[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">         </span><span class="nt">"type"</span><span class="p">:</span><span class="s2">"jitter_drift"</span><span class="p">,</span>
+<span class="w">         </span><span class="nt">"metrics"</span><span class="p">:{</span>
+<span class="w">             </span><span class="nt">"rollovers"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"mean_us"</span><span class="p">:</span><span class="mf">1000.0</span>
+<span class="w">         </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd>
+<dt>fixture: &lt;表达式&gt;</dt><dd><p>指定测试场景对外部设备（例如传感器）的依赖，并标识满足该依赖的测试环境。在自动化测试环境中，如果有多块开发板满足依赖条件，则由具体的测试环境和开发板选择逻辑根据 <code class="docutils literal notranslate"><span class="pre">fixture</span></code> 关键字选出一块或多块开发板。测试夹具名称示例包括 i2c_hts221、i2c_bme280、i2c_FRAM、ble_fw 和 gpio_loop。</p>
+<p>每个测试场景只能定义一个测试夹具，且夹具名称在测试套件的所有测试中必须唯一。</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<blockquote id="pytest-root">
+<div><dl>
+<dt>pytest_root: &lt;pytest 测试路径列表&gt;（默认为 pytest）</dt><dd><p>指定测试场景开始运行时需要执行的 pytest 目录、文件或子测试列表。默认的 pytest 目录为 <code class="docutils literal notranslate"><span class="pre">pytest</span></code>。pytest 运行结束后，Twister 将根据 pytest 报告判断测试场景是通过还是失败。以下示例列出了有效的 pytest 根路径：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">pytest_root</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"pytest/test_shell_help.py"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"../shell/pytest/test_shell.py"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"/tmp/test_shell.py"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"~/tmp/test_shell.py"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"$ZEPHYR_BASE/samples/subsys/testsuite/pytest/shell/pytest/test_shell.py"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"pytest/test_shell_help.py::test_shell2_sample"</span><span class="w">  </span><span class="c1"># select pytest subtest</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"pytest/test_shell_help.py::test_shell2_sample[param_a]"</span><span class="w">  </span><span class="c1"># select pytest parametrized subtest</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</div></blockquote>
+<blockquote id="pytest-args">
+<div><dl class="simple">
+<dt>pytest_args: &lt;参数列表&gt;（默认为空）</dt><dd><p>指定要传递给 <code class="docutils literal notranslate"><span class="pre">pytest</span></code> 的附加参数列表，例如：<code class="docutils literal notranslate"><span class="pre">pytest_args:</span> <span class="pre">[‘-k=test_method’,</span> <span class="pre">‘--log-level=DEBUG’]</span></code>。请注意，可多次指定 <code class="docutils literal notranslate"><span class="pre">--pytest-args</span></code> 以向 pytest 传递多个参数。</p>
+</dd>
+</dl>
+</div></blockquote>
+<blockquote id="pytest-dut-scope">
+<div><dl class="simple">
+<dt>pytest_dut_scope: &lt;function|class|module|package|session&gt;（默认为 function）</dt><dd><p>指定 pytest 夹具 <code class="docutils literal notranslate"><span class="pre">dut</span></code> 和 <code class="docutils literal notranslate"><span class="pre">shell</span></code> 的共享作用域。若作用域设为 <code class="docutils literal notranslate"><span class="pre">function</span></code>，则 Python 脚本中的每个测试用例都会启动一次 DUT。若作用域设为 <code class="docutils literal notranslate"><span class="pre">session</span></code>，则仅启动一次 DUT。</p>
+</dd>
+<dt>robot_testsuite: &lt;Robot 文件路径&gt;（默认为空）</dt><dd><p>指定一个或多个文件路径，这些文件包含要运行的 Robot Framework 测试套件。</p>
+</dd>
+<dt>robot_option: &lt;Robot 选项&gt;（默认为空）</dt><dd><p>要传递给 Robot Framework 的一个或多个选项。</p>
+</dd>
+<dt>bsim_exe_name: &lt;字符串&gt;</dt><dd><p>如果指定此选项，将可执行文件复制到 BabbleSim 的 bin 目录时，文件名将采用 <code class="docutils literal notranslate"><span class="pre">bs_&lt;platform_name&gt;_&lt;bsim_exe_name&gt;</span></code>，取代根据测试路径和场景名称生成的默认文件名。</p>
+</dd>
+</dl>
+<p>以下 YAML 文件示例包含几个 harness_config 选项。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">sample</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HTS221 Temperature and Humidity Monitor</span>
+<span class="nt">common</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor</span>
+<span class="w">  </span><span class="nt">harness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">console</span>
+<span class="w">  </span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">multi_line</span>
+<span class="w">    </span><span class="nt">ordered</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">regex</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Temperature:(.*)C"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Relative</span><span class="nv"> </span><span class="s">Humidity:(.*)%"</span>
+<span class="w">    </span><span class="nt">fixture</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">i2c_hts221</span>
+<span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">tags</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensors</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">i2c</span>
+</pre></div>
+</div>
+<p>以下 YAML 文件示例展示了 pytest 的 harness_config 选项。若未指定 pytest_root，则使用默认名称 “pytest”。请参阅 samples/subsys/testsuite/pytest/ 中的示例。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">common</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">harness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest</span>
+<span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">pytest.example.directories</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">pytest_root</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest_dir1</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$ENV_VAR/samples/test/pytest_dir2</span>
+<span class="w">  </span><span class="nt">pytest.example.files_and_subtests</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">pytest_root</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytest/test_file_1.py</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test_file_2.py::test_A</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test_file_2.py::test_B[param_a]</span>
+</pre></div>
+</div>
+<p>以下是一个包含 robot 的 harness_config 选项的 YAML 文件示例。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">robot.example</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">harness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">robot</span>
+<span class="w">    </span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">robot_testsuite</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">robot file path</span><span class="p p-Indicator">]</span>
+</pre></div>
+</div>
+<p>可以使用列表指定多个测试套件。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">robot.example</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">harness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">robot</span>
+<span class="w">    </span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">robot_testsuite</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">robot file path 1</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">robot file path 2</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">robot file path n</span><span class="p p-Indicator">]</span>
+</pre></div>
+</div>
+<p>可以向 robotframework 传递一个或多个选项。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">robot.example</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">harness</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">robot</span>
+<span class="w">    </span><span class="nt">harness_config</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">robot_testsuite</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">robot file path</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">robot_option</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--exclude tag</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--stop-on-error</span>
+</pre></div>
+</div>
+</div></blockquote>
+<dl>
+<dt>filter: &lt;表达式&gt;</dt><dd><p>在包含以下值的环境中对表达式求值，以确定是否应运行该测试场景：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>{ ARCH : &lt;architecture&gt;,
+  PLATFORM : &lt;platform&gt;,
+  &lt;all CONFIG_* key/value pairs in the test's generated defconfig&gt;,
+  *&lt;env&gt;: any environment variable available
+}
+</pre></div>
+</div>
+<p>Twister 首先会对表达式求值，以确定能否执行“受限”的 CMake 调用，即使用 package_helper CMake 脚本。存在“dt_*”条目表示需要 Devicetree，存在“CONFIG*”条目表示需要 Kconfig。如果表达式中没有其他类型的条目，则无需创建完整的构建系统即可进行筛选。如果存在其他类型的条目，则需要执行完整的 CMake 配置。</p>
+<p>表达式语言的语法如下：</p>
+<div class="highlight-antlr notranslate"><div class="highlight"><pre><span></span><span class="nl">expression</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nv">expression</span><span class="w"> </span><span class="s1">'and'</span><span class="w"> </span><span class="nv">expression</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">expression</span><span class="w"> </span><span class="s1">'or'</span><span class="w"> </span><span class="nv">expression</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="s1">'not'</span><span class="w"> </span><span class="nv">expression</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="s1">'('</span><span class="w"> </span><span class="nv">expression</span><span class="w"> </span><span class="s1">')'</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'=='</span><span class="w"> </span><span class="nv">constant</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'!='</span><span class="w"> </span><span class="nv">constant</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'&lt;'</span><span class="w"> </span><span class="no">NUMBER</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'&gt;'</span><span class="w"> </span><span class="no">NUMBER</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'&gt;='</span><span class="w"> </span><span class="no">NUMBER</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'&lt;='</span><span class="w"> </span><span class="no">NUMBER</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">'in'</span><span class="w"> </span><span class="nv">list</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span><span class="w"> </span><span class="s1">':'</span><span class="w"> </span><span class="no">STRING</span>
+<span class="w">           </span><span class="o">|</span><span class="w"> </span><span class="nv">symbol</span>
+<span class="w">           </span><span class="p">;</span>
+
+<span class="nl">list</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s1">'['</span><span class="w"> </span><span class="nv">list_contents</span><span class="w"> </span><span class="s1">']'</span><span class="p">;</span>
+
+<span class="nl">list_contents</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nv">constant</span><span class="w"> </span><span class="o">(</span><span class="s1">','</span><span class="w"> </span><span class="nv">constant</span><span class="o">)*</span><span class="p">;</span>
+
+<span class="nl">constant</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="no">NUMBER</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="no">STRING</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>对于 <code class="docutils literal notranslate"><span class="pre">expression</span> <span class="pre">::=</span> <span class="pre">symbol</span></code> 的情况，如果符号被定义为非空字符串，则表达式的求值结果为 <code class="docutils literal notranslate"><span class="pre">true</span></code>。</p>
+<p>运算符优先级从低到高依次为：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>or（左结合）</p></li>
+<li><p>and（左结合）</p></li>
+<li><p>not（右结合）</p></li>
+<li><p>所有比较运算符（无结合性）</p></li>
+</ul>
+</div></blockquote>
+<p><code class="docutils literal notranslate"><span class="pre">arch_allow</span></code>、<code class="docutils literal notranslate"><span class="pre">arch_exclude</span></code>、<code class="docutils literal notranslate"><span class="pre">platform_allow</span></code>、<code class="docutils literal notranslate"><span class="pre">platform_exclude</span></code> 都是这些表达式的语法糖。例如：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>arch_exclude = x86 arc
+</pre></div>
+</div>
+<p>等价于：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>filter = not ARCH in ["x86", "arc"]
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">:</span></code> 运算符将字符串参数编译为正则表达式，仅当环境中该符号的值与正则表达式匹配时才返回真值。例如，如果 <code class="docutils literal notranslate"><span class="pre">CONFIG_SOC=&quot;stm32f107xc&quot;</span></code>，则以下表达式</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>filter = CONFIG_SOC : "stm.*"
+</pre></div>
+</div>
+<p>将与之匹配。</p>
+</dd>
+<dt>required_snippets: &lt;所需的配置片段列表&gt;</dt><dd><p>Twister 支持在需要使用 <a class="reference internal" href="../../build/snippets/index.html#snippets"><span class="std std-ref">代码片段</span></a> 的测试场景中使用代码片段。与普通应用程序一样，Twister 支持在 Zephyr 的基础代码片段目录和测试应用程序目录中查找代码片段。Twister 会根据列出的代码片段筛选开发板支持的测试（所有列出的代码片段都是必需的，且必须与开发板兼容，测试才能在该开发板上运行）。</p>
+<p>以下 YAML 文件示例指定了两个必需的代码片段。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">tests</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">snippet.example</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">required_snippets</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cdc-acm-console</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user-snippet-example</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+<p>实际运行哪些测试场景取决于测试场景字段中的指令和命令行传入的选项。如有疑问，可在运行时使用 <code class="docutils literal notranslate"><span class="pre">-v</span></code> 选项或查看排除报告（<code class="file docutils literal notranslate"><span class="pre">twister_discard.csv</span></code>），了解特定测试场景被跳过的原因。</p>
+<p>上一个代码发布版本的指标（例如通过或失败状态以及二进制文件大小）存储在 <code class="docutils literal notranslate"><span class="pre">scripts/release/twister_last_release.csv</span></code> 中。要更新这些指标，请传入 <code class="docutils literal notranslate"><span class="pre">--all</span> <span class="pre">--release</span></code> 选项。</p>
+<p>要从文件加载参数，请在文件名前添加 <code class="docutils literal notranslate"><span class="pre">+</span></code>，例如 <code class="docutils literal notranslate"><span class="pre">+file_name</span></code>。文件必须包含一个或多个有效参数，参数之间使用换行符分隔，不可使用空格分隔。</p>
+<p>大多数用户在日常使用时无需传入任何参数。</p>
+</section>
+<section id="managing-tests-timeouts">
+<h2>管理测试超时<a class="headerlink" href="#managing-tests-timeouts" title="Link to this heading"></a></h2>
+<p>以下几个参数分别在不同层级控制测试超时时间：</p>
+<ul class="simple">
+<li><p>各测试场景中的 <code class="docutils literal notranslate"><span class="pre">timeout</span></code> 选项。详情请参阅 <a class="reference internal" href="#twister-test-case-timeout"><span class="std std-ref">此处</span></a>。</p></li>
+<li><p>开发板配置中的 <code class="docutils literal notranslate"><span class="pre">timeout_multiplier</span></code> 选项。详情请参阅 <a class="reference internal" href="#twister-board-timeout-multiplier"><span class="std std-ref">此处</span></a>。</p></li>
+<li><p>Twister 的 <code class="docutils literal notranslate"><span class="pre">--timeout-multiplier</span></code> 选项可用于调整当次运行的超时时间。该选项对仿真平台尤其有用，因为仿真时间可能取决于主机的运行速度和负载，也可能因所选仿真方法而异（例如，采用精确到时钟周期但速度较慢的仿真方法）。</p></li>
+</ul>
+<p>测试场景的最终超时时间为这三个参数的乘积。</p>
+</section>
+<section id="running-in-integration-mode">
+<h2>在集成模式下运行<a class="headerlink" href="#running-in-integration-mode" title="Link to this heading"></a></h2>
+<p>此模式用于持续集成（CI）和其他自动化环境，以便开发者快速获得有关代码变更的反馈。可使用 Twister 的 <code class="docutils literal notranslate"><span class="pre">--integration</span></code> 选项启用此模式。适用时，该模式会将构建和测试范围限定在测试配置文件（<code class="docutils literal notranslate"><span class="pre">testcase.yaml</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sample.yaml</span></code>）中 integration 关键字下定义的平台。</p>
+</section>
+<section id="running-tests-on-custom-emulator">
+<h2>在自定义仿真器上运行测试<a class="headerlink" href="#running-tests-on-custom-emulator" title="Link to this heading"></a></h2>
+<p>除了已支持的 QEMU 和其他模拟环境外，Twister 还支持运行在开发板的 <code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code> 中定义的任意树外（Out-of-Tree）自定义仿真器。要使用此类仿真环境，请在 <code class="file docutils literal notranslate"><span class="pre">custom_board/custom_board.yaml</span></code> 中添加以下属性：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">simulation</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
+<span class="nt">simulation_exec</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;name_of_emu_binary&gt;</span>
+</pre></div>
+</div>
+<p>此配置告知 Twister，该开发板使用名为 <code class="docutils literal notranslate"><span class="pre">&lt;name_of_emu_binary&gt;</span></code> 的自定义仿真器。请确保能在 PATH 中找到该可执行文件。</p>
+<p>然后，在 <code class="file docutils literal notranslate"><span class="pre">custom_board/board.cmake</span></code> 中将支持的仿真平台设置为 <code class="docutils literal notranslate"><span class="pre">custom</span></code>：</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nb">set</span><span class="p">(</span><span class="s">SUPPORTED_EMU_PLATFORMS</span><span class="w"> </span><span class="s">custom</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>最后，在 <code class="file docutils literal notranslate"><span class="pre">custom_board/board.cmake</span></code> 中实现 <code class="docutils literal notranslate"><span class="pre">run_custom</span></code> 目标。其实现应类似于以下示例：</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nb">add_custom_target</span><span class="p">(</span><span class="s">run_custom</span>
+<span class="w">  </span><span class="s">COMMAND</span>
+<span class="w">  </span><span class="s">&lt;name_of_emu_binary</span><span class="w"> </span><span class="s">to</span><span class="w"> </span><span class="s">invoke</span><span class="w"> </span><span class="s">during</span><span class="w"> </span><span class="s">'run'&gt;</span>
+<span class="w">  </span><span class="s">&lt;any</span><span class="w"> </span><span class="s">args</span><span class="w"> </span><span class="s">to</span><span class="w"> </span><span class="s">be</span><span class="w"> </span><span class="s">passed</span><span class="w"> </span><span class="s">to</span><span class="w"> </span><span class="s">the</span><span class="w"> </span><span class="s">command,</span><span class="w"> </span><span class="s">i.e.</span><span class="w"> </span><span class="o">${</span><span class="nv">BOARD</span><span class="o">}</span><span class="s">,</span><span class="w"> </span><span class="o">${</span><span class="nv">APPLICATION_BINARY_DIR</span><span class="o">}</span><span class="s">/zephyr/zephyr.elf&gt;</span>
+<span class="w">  </span><span class="s">WORKING_DIRECTORY</span><span class="w"> </span><span class="o">${</span><span class="nv">APPLICATION_BINARY_DIR</span><span class="o">}</span>
+<span class="w">  </span><span class="s">DEPENDS</span><span class="w"> </span><span class="o">${</span><span class="nv">logical_target_for_zephyr_elf</span><span class="o">}</span>
+<span class="w">  </span><span class="s">USES_TERMINAL</span>
+<span class="w">  </span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="running-tests-on-hardware">
+<h2>在硬件上运行测试<a class="headerlink" href="#running-tests-on-hardware" title="Link to this heading"></a></h2>
+<p>除了在 QEMU 和其他模拟环境中运行测试外，Twister 还支持在实际设备上运行大多数测试，并为每次运行生成报告，详细列出失败（FAIL）和通过（PASS）的结果。</p>
+<section id="executing-tests-on-a-single-device">
+<h3>在单个设备上执行测试<a class="headerlink" href="#executing-tests-on-a-single-device" title="Link to this heading"></a></h3>
+<p>要在单个已连接的设备上使用此功能，请使用以下新增选项运行 Twister：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-3-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-3-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-3-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-3-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-3-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-3-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scripts/twister<span class="w"> </span>--device-testing<span class="w"> </span>--device-serial<span class="w"> </span>/dev/ttyACM0<span class="w"> </span><span class="se">\</span>
+--device-serial-baud<span class="w"> </span><span class="m">115200</span><span class="w"> </span>-p<span class="w"> </span>frdm_k64f<span class="w">  </span>-T<span class="w"> </span>tests/kernel
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-3-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-3-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python .\scripts\twister --device-testing --device-serial COM1 \
+--device-serial-baud 115200 -p frdm_k64f  -T tests/kernel
+</pre></div>
+</div>
+</div></div>
+<p><code class="docutils literal notranslate"><span class="pre">--device-serial</span></code> 选项指定开发板所连接的串口设备。运行 Twister 的用户必须具有该设备的访问权限。每次只能在一块开发板上运行，使用 <code class="docutils literal notranslate"><span class="pre">--platform</span></code> 选项指定开发板。</p>
+<p>仅当设备的波特率不是 115200 时，才需要使用 <code class="docutils literal notranslate"><span class="pre">--device-serial-baud</span></code> 选项。</p>
+<p>对于没有物理串口的设备，请使用 <code class="docutils literal notranslate"><span class="pre">--device-serial-pty</span></code> 选项。此时可以使用脚本等方式捕获日志消息。可使用以下选项运行 Twister：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-4-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-4-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-4-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-4-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-4-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-4-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scripts/twister<span class="w"> </span>--device-testing<span class="w"> </span>--device-serial-pty<span class="w"> </span><span class="s2">"script.py"</span><span class="w"> </span><span class="se">\</span>
+-p<span class="w"> </span>intel_adsp/cavs25<span class="w"> </span>-T<span class="w"> </span>tests/kernel
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-4-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-4-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Windows 操作系统不支持此功能</p>
+</div>
+</div></div>
+<p>该脚本由用户自定义，负责传递消息，供 Twister 判断测试执行状态。</p>
+<p><code class="docutils literal notranslate"><span class="pre">--device-flash-timeout</span></code> 选项允许显式设置设备烧录操作的超时时间，适用于设备烧录耗时较长等情况。</p>
+<p><code class="docutils literal notranslate"><span class="pre">--device-flash-with-test</span></code> 选项表示该平台在烧录时还会执行测试场景，因此烧录超时时间会在原有基础上加上测试场景的超时时间。</p>
+</section>
+<section id="executing-tests-on-multiple-devices">
+<h3>在多个设备上执行测试<a class="headerlink" href="#executing-tests-on-multiple-devices" title="Link to this heading"></a></h3>
+<p>要在连接到主机 PC 的多个设备上构建并执行测试，需要创建硬件映射表，列出所有已连接的设备及其详细信息，例如串口设备、波特率和设备 ID（如有）。运行以下命令生成硬件映射表：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-5-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-5-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-5-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-5-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-5-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-5-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./scripts/twister<span class="w"> </span>--generate-hardware-map<span class="w"> </span>map.yml
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-5-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-5-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python .\scripts\twister --generate-hardware-map map.yml
+</pre></div>
+</div>
+</div></div>
+<p>生成的硬件映射文件（map.yml）包含已连接设备的列表，例如：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-6-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-6-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-6-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-6-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-6-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-6-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OSHW000032254e4500128002ab98002784d1000097969900</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DAPLink CMSIS-DAP</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyocd</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/cu.usbmodem146114202</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">000683759358</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">J-Link</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/cu.usbmodem0006837593581</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-6-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-6-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OSHW000032254e4500128002ab98002784d1000097969900</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">COM1</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">000683759358</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unknown</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">COM2</span>
+</pre></div>
+</div>
+</div></div>
+<p>所有标记为 <code class="docutils literal notranslate"><span class="pre">unknown</span></code> 的选项都需要设置为正确的值。在上例中，需要根据所连接的硬件，将平台名称、产品名称和运行器替换为相应的正确值。本例使用 reel_board 和 nrf52840dk/nrf52840：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-7-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-7-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-7-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-7-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-7-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-7-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OSHW000032254e4500128002ab98002784d1000097969900</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reel_board</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DAPLink CMSIS-DAP</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyocd</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/cu.usbmodem146114202</span>
+<span class="w">  </span><span class="nt">baud</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9600</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">000683759358</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nrf52840dk/nrf52840</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">J-Link</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nrfjprog</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/cu.usbmodem0006837593581</span>
+<span class="w">  </span><span class="nt">baud</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9600</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-7-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-7-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OSHW000032254e4500128002ab98002784d1000097969900</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reel_board</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DAPLink CMSIS-DAP</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyocd</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">COM1</span>
+<span class="w">  </span><span class="nt">baud</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9600</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">000683759358</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nrf52840dk/nrf52840</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">J-Link</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nrfjprog</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">COM2</span>
+<span class="w">  </span><span class="nt">baud</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9600</span>
+</pre></div>
+</div>
+</div></div>
+<p>仅当波特率不是 115200 时，才需要指定 baud 条目。</p>
+<p>如果映射文件已存在，则会添加新条目并更新现有条目。这样，你只需维护一份主硬件映射文件，并在每次运行时更新该文件，即可获取正确的串口设备及其状态。</p>
+<p>准备好硬件映射文件后，指定该文件即可运行任意测试。</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-8-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-8-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-8-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-8-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-8-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-8-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>./scripts/twister<span class="w"> </span>--device-testing<span class="w"> </span>--hardware-map<span class="w"> </span>map.yml<span class="w"> </span>-T<span class="w"> </span>samples/hello_world/
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-8-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-8-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python .\scripts\twister --device-testing --hardware-map map.yml -T samples\hello_world
+</pre></div>
+</div>
+</div></div>
+<p>执行上述命令后，Twister 将为硬件映射文件中定义的平台构建测试，随后在这些平台上烧录并运行测试。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>目前，硬件映射功能仅支持可使用 pyocd、nrfjprog、jlink、openocd 或 dediprog 的开发板。对于需要使用其他运行器烧录 Zephyr 二进制文件的开发板，相关支持仍在开发中。</p>
+</div>
+<p>在硬件映射文件中，可以分别通过 <code class="docutils literal notranslate"><span class="pre">flash-timeout</span></code> 和 <code class="docutils literal notranslate"><span class="pre">flash-with-test</span></code> 字段设置 <code class="docutils literal notranslate"><span class="pre">--device-flash-timeout</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--device-flash-with-test</span></code> 命令行选项。对于特定平台，硬件映射文件中的这些值会覆盖相应的命令行选项。</p>
+<p>硬件映射文件也支持通过 <code class="docutils literal notranslate"><span class="pre">--device-serial-pty</span></code> 启用的串口伪终端（PTY）功能：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">intel_adsp/cavs25</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">intel_adsp</span>
+<span class="w">  </span><span class="nt">serial_pty</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">path/to/script.py</span>
+<span class="w">  </span><span class="nt">runner_params</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--remote-host=remote_host_ip_addr</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--key=/path/to/key.pem</span>
+</pre></div>
+</div>
+<p>runner_params 字段指定要传递给 West 运行器的参数。对于某些开发板，West 运行器需要额外的参数才能正常工作。该配置等效于以下 West 和 Twister 命令。</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-9-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-9-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-9-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-9-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-9-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-9-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>flash<span class="w"> </span>--remote-host<span class="w"> </span>remote_host_ip_addr<span class="w"> </span>--key<span class="w"> </span>/path/to/key.pem
+
+twister<span class="w"> </span>-p<span class="w"> </span>intel_adsp/cavs25<span class="w"> </span>--device-testing<span class="w"> </span>--device-serial-pty<span class="w"> </span>script.py
+--west-flash<span class="o">=</span><span class="s2">"--remote-host=remote_host_ip_addr,--key=/path/to/key.pem"</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-9-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-9-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Windows 操作系统不支持此功能</p>
+</div>
+</div></div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>对于串口 PTY，”–generate-hardware-map” 选项无法通过扫描自动生成正确的硬件映射文件。你必须参照上例手动编辑该文件。这是因为 PTY 的串口并不固定，由系统在运行时分配。</p>
+</div>
+<section id="fixtures">
+<h4>夹具（Fixtures）<a class="headerlink" href="#fixtures" title="Link to this heading"></a></h4>
+<p>某些测试需要额外的配置或专用接线。缺少这些配置或测试夹具可能导致测试失败。测试场景可以指定所需的夹具，然后通过命令行或硬件映射文件，将这些需求与开发板的硬件能力及其支持的夹具进行匹配。</p>
+<p>夹具在硬件映射文件中以列表形式定义：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">fixtures</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpio_loopback</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0240000026334e450015400f5e0e000b4eb1000097969900</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">frdm_k64f</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DAPLink CMSIS-DAP</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyocd</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/ttyACM9</span>
+</pre></div>
+</div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--device-testing</span></code> 选项运行 <code class="docutils literal notranslate"><span class="pre">twister</span></code> 时，Twister 会将硬件映射文件中配置的夹具与请求相同夹具的测试场景进行匹配，并在提供这些夹具的开发板上执行相应测试。</p>
+<figure class="align-center align-default">
+<img alt="../../_images/fixtures.svg" src="../../_images/fixtures.svg" />
+</figure>
+<p>也可以通过 Twister 命令选项 <code class="docutils literal notranslate"><span class="pre">--fixture</span></code> 指定夹具。该选项可多次使用，所有指定的夹具都会追加到同一个列表中，并分配给所有开发板。这意味着当前 Twister 命令指定的所有开发板都可以运行请求相同夹具的测试场景。</p>
+<p>某些夹具允许在名称后追加配置字符串，两者以 <code class="docutils literal notranslate"><span class="pre">:</span></code> 分隔。与测试场景请求的夹具进行匹配时，仅比较夹具名称。</p>
+</section>
+<section id="notes">
+<h4>注意事项<a class="headerlink" href="#notes" title="Link to this heading"></a></h4>
+<p>有时需要在硬件映射文件的开发板描述中添加补充信息。可以使用 <code class="docutils literal notranslate"><span class="pre">notes</span></code> 关键字添加这些信息。例如：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">fixtures</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpio_loopback</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">000683290670</span>
+<span class="w">  </span><span class="nt">notes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">An nrf5340dk/nrf5340 is detected as an nrf52840dk/nrf52840 with no serial</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">port, and three serial ports with an unknown platform.  The board id of the serial</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">ports is not the same as the board id of the development kit.  If you regenerate</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">this file you will need to update serial to reference the third port, and platform</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">to nrf5340dk/nrf5340/cpuapp or another supported board target.</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nrf52840dk/nrf52840</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">J-Link</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jlink</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</pre></div>
+</div>
+</section>
+<section id="overriding-board-identifier">
+<h4>覆盖开发板标识符<a class="headerlink" href="#overriding-board-identifier" title="Link to this heading"></a></h4>
+<p>生成或重新生成的硬件映射文件包含 <code class="docutils literal notranslate"><span class="pre">id</span></code> 关键字，其值在烧录时用作 <code class="docutils literal notranslate"><span class="pre">--board-id</span></code> 的参数。在某些情况下，检测到的 ID 并非烧录时应使用的 ID，例如使用外部 J-Link 探针时。此时，可以使用 <code class="docutils literal notranslate"><span class="pre">probe_id</span></code> 关键字覆盖 <code class="docutils literal notranslate"><span class="pre">id</span></code> 关键字的值。例如：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">connected</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0229000005d9ebc600000000000000000000000097969905</span>
+<span class="w">  </span><span class="nt">platform</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mimxrt1060_evk</span>
+<span class="w">  </span><span class="nt">probe_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">000609301751</span>
+<span class="w">  </span><span class="nt">product</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DAPLink CMSIS-DAP</span>
+<span class="w">  </span><span class="nt">runner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jlink</span>
+<span class="w">  </span><span class="nt">serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</pre></div>
+</div>
+</section>
+<section id="quarantine">
+<h4>测试隔离<a class="headerlink" href="#quarantine" title="Link to this heading"></a></h4>
+<p>Twister 允许用户通过配置文件指定需要隔离的测试或平台列表。Twister 会跳过这些测试，并在输出报告中作相应标记。此功能在运行大型测试套件时尤其有用，因为某项测试失败可能会影响其他测试的执行（例如使物理开发板进入异常状态）。</p>
+<p>要使用隔离功能，请在调用 Twister 时添加 <code class="docutils literal notranslate"><span class="pre">--quarantine-list</span> <span class="pre">&lt;PATH_TO_QUARANTINE_YAML&gt;</span></code> 参数。可以使用多个隔离文件。还可以在上述参数的基础上添加 <code class="docutils literal notranslate"><span class="pre">--quarantine-verify</span></code>，以验证隔离列表中各项测试的当前状态。此时，Twister 会跳过所有不在指定列表中的测试。</p>
+<p>隔离配置 YAML 文件必须由一系列字典组成。每个字典都必须包含 <code class="docutils literal notranslate"><span class="pre">scenarios</span></code> 和 <code class="docutils literal notranslate"><span class="pre">platforms</span></code> 条目，列出要隔离的测试场景与平台组合。此外，还可以使用可选的 <code class="docutils literal notranslate"><span class="pre">comment</span></code> 条目提供更多详细信息（例如已报告问题的链接）。这些注释也会添加到输出报告中。</p>
+<p>要隔离某一类测试或同一测试套件中的多个场景，或处理某个子系统中的多个问题时，可以使用正则表达式。例如，<strong>kernel.*</strong> 会隔离所有内核测试。</p>
+<p>隔离配置 YAML 文件中的条目示例：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">scenarios</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sample.basic.helloworld</span>
+<span class="w">  </span><span class="nt">comment</span><span class="p">:</span><span class="w"> </span><span class="s">"Link</span><span class="nv"> </span><span class="s">to</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">issue:</span><span class="nv"> </span><span class="s">https://github.com/zephyrproject-rtos/zephyr/pull/33287"</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">scenarios</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kernel.common</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kernel.common.(misra|tls)</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kernel.common.nano64</span>
+<span class="w">  </span><span class="nt">platforms</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.*_cortex_.*</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">native_sim</span>
+</pre></div>
+</div>
+<p>要排除某个平台，请使用以下语法：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">platforms</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qemu_x86</span>
+<span class="w">  </span><span class="nt">comment</span><span class="p">:</span><span class="w"> </span><span class="s">"broken</span><span class="nv"> </span><span class="s">qemu"</span>
+</pre></div>
+</div>
+<p>此外，还可以隔离整个架构或用于执行测试的特定模拟器。</p>
+</section>
+</section>
+</section>
+<section id="test-configuration">
+<h2>测试配置<a class="headerlink" href="#test-configuration" title="Link to this heading"></a></h2>
+<p>通过测试配置，可以自定义 Twister 的各项行为以及默认启用的选项和功能。这样就能根据环境调整筛选机制，并在面向不同平台集合时调整和提高测试覆盖率。</p>
+<p>测试配置还支持测试级别，并允许将特定测试分配到一个或多个级别。随后，可以通过 Twister 的命令行选项选择某个级别，仅执行该级别包含的测试。</p>
+<p>此外，测试配置还允许定义级别之间的依赖关系，并将自身尚未指定级别的测试额外纳入特定级别。</p>
+<p>在配置文件中，可以使用正则表达式纳入整个组件，还可以指定从同一文件中导入哪些测试级别，从而简化级别管理。</p>
+<p>为了方便在上游 CI 基础设施之外开展测试，配置文件提供了额外选项，并可存放在本地。目前支持以下选项：</p>
+<ul class="simple">
+<li><p>忽略开发板定义中指定的默认平台（这些平台大多是上游 CI 用于运行测试的仿真平台）。</p></li>
+<li><p>指定自己的默认平台列表，覆盖上游定义的列表。</p></li>
+<li><p>可以覆盖某些测试场景中使用的 <cite>build_on_all</cite> 选项。这样，这些测试或示例就会与其他测试或示例一样，仅针对配置文件或命令行中指定的默认平台进行构建。</p></li>
+<li><p>当默认平台不在测试范围内时，跳过 Twister 中用于扩大平台覆盖范围的部分逻辑。</p></li>
+</ul>
+<section id="platform-configuration">
+<h3>平台配置<a class="headerlink" href="#platform-configuration" title="Link to this heading"></a></h3>
+<p>以下选项用于控制 Twister 的平台过滤行为：</p>
+<ul class="simple">
+<li><p><cite>override_default_platforms</cite>：覆盖平台在开发板配置中设置的 default 键，改用配置文件中提供的平台列表作为默认平台列表。此选项默认为 False。</p></li>
+<li><p><cite>increased_platform_scope</cite>：此选项默认为 True。禁用后，Twister 不会自动扩大平台覆盖范围，仅在指定平台上构建和运行测试。</p></li>
+<li><p><cite>default_platforms</cite>：要添加的额外默认平台列表。根据 <cite>override_default_platforms</cite> 的值，此列表可以替换或扩充现有的默认平台列表。</p></li>
+</ul>
+<p>平台配置示例如下：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">platforms</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">override_default_platforms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">increased_platform_scope</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">default_platforms</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qemu_x86</span>
+</pre></div>
+</div>
+</section>
+<section id="test-level-configuration">
+<h3>测试级别配置<a class="headerlink" href="#test-level-configuration" title="Link to this heading"></a></h3>
+<p>测试配置允许定义测试级别及级别之间的依赖关系。如果测试本身尚未指定所属级别，还可在配置中将其添加到特定测试级别。</p>
+<p>在配置文件中，可以使用正则表达式纳入整个组件，还可以指定从同一文件中导入哪些测试级别，从而简化级别管理。</p>
+<p>测试级别配置示例如下：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">levels</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-test-level</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">      </span><span class="no">my custom test level</span>
+<span class="w">    </span><span class="nt">adds</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kernel.threads.*</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kernel.timer.behavior</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">arch.interrupt</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">boards.*</span>
+</pre></div>
+</div>
+</section>
+<section id="combined-configuration">
+<h3>组合配置<a class="headerlink" href="#combined-configuration" title="Link to this heading"></a></h3>
+<p>要组合使用平台和测试级别配置，可参考以下示例：</p>
+<p>平台与测试级别的组合配置示例：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">platforms</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">override_default_platforms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">default_platforms</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">frdm_k64f</span>
+<span class="nt">levels</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">smoke</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">A plan to be used verifying basic zephyr features.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unit</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">A plan to be used verifying unit test.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">integration</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">A plan to be used verifying integration.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acceptance</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">A plan to be used verifying acceptance.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">system</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">A plan to be used verifying system.</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
+<span class="w">        </span><span class="no">A plan to be used verifying regression.</span>
+</pre></div>
+</div>
+<p>使用上述 test_config.yaml 文件运行测试时，仅在 default_platforms 指定的平台上运行给定测试级别的测试场景。</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-10-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-10-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button></div><div aria-labelledby="tab-10-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-10-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scripts/twister<span class="w"> </span>--test-config<span class="o">=</span>&lt;path<span class="w"> </span>to&gt;/test_config.yaml
+<span class="w"> </span>-T<span class="w"> </span>tests<span class="w"> </span>--level<span class="o">=</span><span class="s2">"smoke"</span>
+</pre></div>
+</div>
+</div></div>
+</section>
+</section>
+<section id="running-in-tests-in-random-order">
+<h2>以随机顺序运行测试<a class="headerlink" href="#running-in-tests-in-random-order" title="Link to this heading"></a></h2>
+<p>启用 ZTEST 框架的 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_ZTEST_SHUFFLE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_ZTEST_SHUFFLE</span></code></a> 配置选项，即可以随机顺序运行测试。这有助于识别测试用例之间的依赖关系。对于 native_sim 平台，可以向 Twister 传递 <code class="docutils literal notranslate"><span class="pre">-seed=value</span></code> 参数，为随机数生成器指定种子。有关详细信息，请参阅 <a class="reference internal" href="ztest.html#ztest-shuffle"><span class="std std-ref">打乱测试顺序</span></a>。</p>
+</section>
+<section id="robot-framework-tests">
+<h2>Robot Framework 测试<a class="headerlink" href="#robot-framework-tests" title="Link to this heading"></a></h2>
+<p>Zephyr 支持使用 <a class="reference external" href="https://robotframework.org/">Robot Framework</a> 作为自动化测试方案之一。</p>
+<p>通过 Robot 文件，可以使用易于阅读的文本格式描述交互式测试场景，并在仿真环境或实际硬件上执行这些场景。目前，Zephyr 的集成功能支持在 <a class="reference external" href="https://renode.io/">Renode</a> 仿真框架中运行 Robot 测试。</p>
+<p>要使用 Twister 执行 Robot 测试套件，请运行以下命令：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-11-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-11-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-11-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-11-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-11-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-11-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>./scripts/twister<span class="w"> </span>--platform<span class="w"> </span>hifive1<span class="w"> </span>--test<span class="w"> </span>samples/subsys/shell/shell_module/sample.shell.shell_module.robot
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-11-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-11-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>python .\scripts\twister --platform hifive1 --test samples/subsys/shell/shell_module/sample.shell.shell_module.robot
+</pre></div>
+</div>
+</div></div>
+<section id="writing-robot-tests">
+<h3>编写 Robot 测试<a class="headerlink" href="#writing-robot-tests" title="Link to this heading"></a></h3>
+<p>有关 Robot Framework 自身提供的关键字列表，请参阅 <a class="reference external" href="https://robotframework.org/robotframework/">Robot 官方文档</a>。</p>
+<p>有关如何在 Renode 中编写和运行 Robot Framework 测试的信息，请参阅 Renode 文档的 <a class="reference external" href="https://renode.readthedocs.io/en/latest/introduction/testing.html">测试章节</a>。该章节列出了最常用的关键字，并提供了定义这些关键字的源代码链接。</p>
+<p>可以通过添加新关键字来扩展框架。可以直接在 Robot 测试套件文件中定义关键字，也可以通过外部 Python 库定义，或像 Renode 那样通过 XML-RPC 动态添加。有关详细信息，请参阅 Robot 官方文档中的 <a class="reference external" href="https://robotframework.org/robotframework/latest/RobotFrameworkUserGuide.html#extending-robot-framework">扩展 Robot Framework</a> 章节。</p>
+</section>
+<section id="running-a-single-testsuite">
+<h3>运行单个测试套件<a class="headerlink" href="#running-a-single-testsuite" title="Link to this heading"></a></h3>
+<p>若只需运行单个测试套件而非整组测试，可执行以下命令：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>twister<span class="w"> </span>-p<span class="w"> </span>qemu_riscv32<span class="w"> </span>-s<span class="w"> </span>tests/kernel/interrupt/arch.shared_interrupt
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

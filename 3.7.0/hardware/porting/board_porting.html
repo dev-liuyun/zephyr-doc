@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开发板移植指南 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/hardware/porting/board_porting.html" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="Shield" href="shields.html" />
+    <link rel="prev" title="SoC 移植指南" href="soc_porting.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/hardware/porting/board_porting.html">
+  
+  <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/hardware/porting/board_porting"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">硬件支持</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../arch/index.html">架构相关指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../barriers/index.html">屏障 API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cache/index.html">缓存接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/index.html">Zephyr 的设备仿真器与模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../emulator/bus_emulators.html">外部总线及总线外设模拟器</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../peripherals/index.html">外设</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pinctrl/index.html">引脚控制</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">移植</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="arch.html">架构移植指南</a></li>
+<li class="toctree-l3"><a class="reference internal" href="soc_porting.html">SoC 移植指南</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">开发板移植指南</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#transition-to-the-current-hardware-model">迁移到当前硬件模型</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hardware-support-hierarchy">硬件支持层次结构</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#board-terminology">开发板术语</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#make-sure-your-soc-is-supported">确认 Zephyr 支持你的 SoC</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#create-your-board-directory">创建开发板目录</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#write-your-board-yaml">编写开发板 YAML 文件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#write-your-devicetree">编写 Devicetree</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#write-kconfig-files">编写 Kconfig 文件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#build-test-and-fix">构建、测试和修复</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#general-recommendations">通用建议</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#flash-and-debug-support">烧录和调试支持</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#multiple-board-revisions">开发板的多个修订版本</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#custom-revision-cmake-files">自定义 revision.cmake 文件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#contributing-your-board">贡献开发板支持</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#board-extensions">开发板扩展</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="shields.html">Shield</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">硬件支持</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">移植</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>开发板移植指南</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/hardware/porting/board_porting.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/hardware/porting/board_porting.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20hardware/porting/board_porting&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60hardware/porting/board_porting%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="board-porting-guide">
+<span id="id1"></span><h1>开发板移植指南<a class="headerlink" href="#board-porting-guide" title="Link to this heading"></a></h1>
+<p>要让 Zephyr 支持新的 <a class="reference internal" href="../../glossary.html#term-board"><span class="xref std std-term">board</span></a>，至少需要一个包含各种文件的 <em>开发板目录</em>。开发板目录中的文件继承了对至少一个 SoC 及其全部功能的支持。因此，Zephyr 也必须支持你的 <a class="reference internal" href="../../glossary.html#term-SoC"><span class="xref std std-term">SoC</span></a>。</p>
+<section id="transition-to-the-current-hardware-model">
+<span id="hw-model-v2"></span><h2>迁移到当前硬件模型<a class="headerlink" href="#transition-to-the-current-hardware-model" title="Link to this heading"></a></h2>
+<p>Zephyr 3.6.0 发布后不久，Zephyr 引入了新的硬件模型。新模型全面调整了 SoC 和开发板的命名及定义方式，并增加了对多年来被认为十分重要的功能的支持。主要变化包括：</p>
+<ul class="simple">
+<li><p>支持多核、多架构的 AMP（非对称多处理）SoC</p></li>
+<li><p>支持多 SoC 开发板</p></li>
+<li><p>支持在 Zephyr 构建系统之外复用 SoC 和开发板的 Kconfig 树</p></li>
+<li><p>支持使用 <a class="reference internal" href="../../build/sysbuild/index.html#sysbuild"><span class="std std-ref">Sysbuild（系统构建）</span></a> 的高级应用场景</p></li>
+<li><p>消除现有 Kconfig 和目录名称使用方式中的所有随意性和不一致之处</p></li>
+</ul>
+<p>本页所有文档均针对当前硬件模型。有关已废弃的旧版硬件模型的信息，请参阅 Zephyr v3.6.0 或更早版本的文档。</p>
+<p>有关新模型的设计依据、开发过程和基本概念的更多信息，请参阅 <a class="extlink-github reference external" href="https://github.com/zephyrproject-rtos/zephyr/issues/51831">最初的议题</a> 和 <a class="extlink-github reference external" href="https://github.com/zephyrproject-rtos/zephyr/issues/50305">最初的拉取请求</a>。如需查看引入的全部变更，请参阅 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/commit/8dc3f856229ce083c956aa301c31a23e65bd8cd8">hardware model v2 commit</a>。</p>
+<p>新硬件模型的一些非关键功能、增强项和改进仍在开发中。完整列表请参阅 <a class="extlink-github reference external" href="https://github.com/zephyrproject-rtos/zephyr/issues/69546">硬件模型 v2 增强议题</a>。</p>
+<p>从旧版硬件模型迁移到当前硬件模型（通常称为“硬件模型 v2”）需要修改所有现有的开发板和 SoC 定义。由于新模型不提供对旧模型的直接向后兼容支持，使用树外（Out-of-Tree）开发板或 SoC 的用户从旧版 Zephyr 迁移到包含新模型的版本（v3.7.0 及更高版本）时，有两种选择：</p>
+<ol class="arabic simple">
+<li><p>将树外（Out-of-Tree）开发板转换为当前硬件模型（推荐）</p></li>
+<li><p>将 Zephyr v3.6.0 中的 SoC 定义复制到你的下游仓库（确保构建系统能够通过 <a class="reference internal" href="../../develop/modules.html#modules"><span class="std std-ref">Zephyr 模块</span></a> 或 <code class="docutils literal notranslate"><span class="pre">SOC_ROOT</span></code> 找到该定义）。这样，使用旧版硬件模型定义的开发板就能继续正常工作</p></li>
+</ol>
+<p>将开发板从旧版硬件模型迁移到当前硬件模型时，建议先通读本页，详细了解当前模型。然后，可以参考 <a class="reference external" href="https://github.com/zephyrproject-rtos/example-application/pull/58">example-application conversion Pull Request</a>，了解如何移植简单的开发板。此外，还可以使用 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/main/scripts/utils/board_v1_to_v2.py">conversion script</a>，该脚本在许多情况下都能可靠运行（但可能无法完全处理多核 SoC）。最后，<a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/commit/8dc3f856229ce083c956aa301c31a23e65bd8cd8">hardware model v2 commit</a> 包含将所有现有开发板从旧模型转换为当前模型的完整变更，可用作全面的转换参考。</p>
+</section>
+<section id="hardware-support-hierarchy">
+<span id="hw-support-hierarchy"></span><h2>硬件支持层次结构<a class="headerlink" href="#hardware-support-hierarchy" title="Link to this heading"></a></h2>
+<p>Zephyr 的硬件支持基于一系列分层抽象。首先，每个 <a class="reference internal" href="../../glossary.html#term-board"><span class="xref std std-term">board</span></a> 都有一个或多个 <a class="reference internal" href="../../glossary.html#term-SoC"><span class="xref std std-term">SoC</span></a>。每个 SoC 可以归入一个 <a class="reference internal" href="../../glossary.html#term-SoC-series"><span class="xref std std-term">SoC series</span></a>，而每个系列又可以归属于一个 <a class="reference internal" href="../../glossary.html#term-SoC-family"><span class="xref std std-term">SoC family</span></a>。每个 SoC 都有一个或多个 <a class="reference internal" href="../../glossary.html#term-CPU-cluster"><span class="xref std std-term">CPU cluster</span></a>，每个集群包含一个或多个采用特定 <a class="reference internal" href="../../glossary.html#term-architecture"><span class="xref std std-term">architecture</span></a> 的 <a class="reference internal" href="../../glossary.html#term-CPU-core"><span class="xref std std-term">CPU core</span></a>。</p>
+<p>下图直观地展示了这一层次结构：</p>
+<figure class="align-center" id="id6">
+<a class="reference internal image-reference" href="../../_images/hierarchy.svg"><img alt="硬件支持层次结构" src="../../_images/hierarchy.svg" style="width: 500px;" /></a>
+<figcaption>
+<p><span class="caption-text">硬件支持层次结构</span><a class="headerlink" href="#id6" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>下表列出了本节所述层次结构的一些示例，每行展示一个 <a class="reference internal" href="../../glossary.html#term-board"><span class="xref std std-term">board</span></a> 及其对应的各层级条目。请注意，并非所有示例都使用 <a class="reference internal" href="../../glossary.html#term-SoC-series"><span class="xref std std-term">SoC series</span></a> 和 <a class="reference internal" href="../../glossary.html#term-SoC-family"><span class="xref std std-term">SoC family</span></a> 这两个层级。</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><a class="reference internal" href="../../glossary.html#term-board-name"><span class="xref std std-term">board name</span></a></p></th>
+<th class="head"><p><a class="reference internal" href="../../glossary.html#term-board-qualifiers"><span class="xref std std-term">board qualifiers</span></a></p></th>
+<th class="head"><p><a class="reference internal" href="../../glossary.html#term-SoC"><span class="xref std std-term">SoC</span></a></p></th>
+<th class="head"><p><a class="reference internal" href="../../glossary.html#term-SoC-series"><span class="xref std std-term">SoC Series</span></a></p></th>
+<th class="head"><p><a class="reference internal" href="../../glossary.html#term-SoC-family"><span class="xref std std-term">SoC family</span></a></p></th>
+<th class="head"><p>CPU 核心</p></th>
+<th class="head"><p><a class="reference internal" href="../../glossary.html#term-architecture"><span class="xref std std-term">architecture</span></a></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nordic/nrf52dk/doc/index.html#nrf52dk-nrf52832"><span class="xref std std-ref">nrf52dk</span></a></p></td>
+<td><p>nrf52832</p></td>
+<td><p>nRF52832</p></td>
+<td><p>nRF52</p></td>
+<td><p>Nordic nRF</p></td>
+<td><p>Arm Cortex-M4</p></td>
+<td><p>ARMv7-M</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nxp/frdm_k64f/doc/index.html#frdm-k64f"><span class="xref std std-ref">frdm_k64f</span></a></p></td>
+<td><p>mk64f12</p></td>
+<td><p>MK64F12</p></td>
+<td><p>Kinetis K6x</p></td>
+<td><p>NXP Kinetis</p></td>
+<td><p>Arm Cortex-M4</p></td>
+<td><p>ARMv7-M</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/openisa/rv32m1_vega/doc/index.html#rv32m1-vega"><span class="xref std std-ref">rv32m1_vega</span></a></p></td>
+<td><p>openisa_rv32m1/ri5cy</p></td>
+<td><p>RV32M1</p></td>
+<td><p>（未使用）</p></td>
+<td><p>（未使用）</p></td>
+<td><p>RI5CY</p></td>
+<td><p>RISC-V RV32</p></td>
+</tr>
+<tr class="row-odd"><td rowspan="2"><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nordic/nrf5340dk/doc/index.html#nrf5340dk-nrf5340"><span class="xref std std-ref">nrf5340dk</span></a></p></td>
+<td><p>nrf5340/cpuapp</p></td>
+<td><p>nRF5340</p></td>
+<td><p>nRF53</p></td>
+<td><p>Nordic nRF</p></td>
+<td><p>Arm Cortex-M33</p></td>
+<td><p>ARMv8-M</p></td>
+</tr>
+<tr class="row-even"><td><p>nrf5340/cpunet</p></td>
+<td><p>nRF5340</p></td>
+<td><p>nRF53</p></td>
+<td><p>Nordic nRF</p></td>
+<td><p>Arm Cortex-M33</p></td>
+<td><p>ARMv8-M</p></td>
+</tr>
+<tr class="row-odd"><td rowspan="3"><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nxp/imx8mp_evk/doc/index.html#imx8mp-evk"><span class="xref std std-ref">mimx8mp_evk</span></a></p></td>
+<td><p>mimx8ml8/a53</p></td>
+<td><p>i.MX8M Plus</p></td>
+<td><p>i.MX8M</p></td>
+<td><p>NXP i.MX</p></td>
+<td><p>Arm Cortex-A53</p></td>
+<td><p>ARMv8-A</p></td>
+</tr>
+<tr class="row-even"><td><p>mimx8ml8/m7</p></td>
+<td><p>i.MX8M Plus</p></td>
+<td><p>i.MX8M</p></td>
+<td><p>NXP i.MX</p></td>
+<td><p>Arm Cortex-M7</p></td>
+<td><p>ARMv7-M</p></td>
+</tr>
+<tr class="row-odd"><td><p>mimx8ml8/adsp</p></td>
+<td><p>i.MX8M Plus</p></td>
+<td><p>i.MX8M</p></td>
+<td><p>NXP i.MX</p></td>
+<td><p>Cadence HIFI4</p></td>
+<td><p>Xtensa LX6</p></td>
+</tr>
+</tbody>
+</table>
+<p>有关术语的更多详细信息，请参阅下一节。</p>
+</section>
+<section id="board-terminology">
+<span id="id2"></span><h2>开发板术语<a class="headerlink" href="#board-terminology" title="Link to this heading"></a></h2>
+<p>上一节介绍了 Zephyr 如何以分层方式对硬件支持进行分类并加以实现。本节重点介绍硬件支持相关术语，尤其是定义和使用开发板及 SoC 时涉及的术语。</p>
+<p>下图以 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/ezurio/bl5340_dvk/doc/index.html#bl5340-dvk"><span class="xref std std-ref">bl5340_dvk</span></a> 开发板为例，展示了 Zephyr 中与开发板相关的各个术语。</p>
+<figure class="align-center" id="id7">
+<a class="reference internal image-reference" href="../../_images/board-terminology.svg"><img alt="开发板术语示意图" src="../../_images/board-terminology.svg" style="width: 500px;" /></a>
+<figcaption>
+<p><span class="caption-text">开发板术语示意图</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>图中展示了描述开发板时使用的各种术语：</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../glossary.html#term-board-name"><span class="xref std std-term">board name</span></a>：<code class="docutils literal notranslate"><span class="pre">bl5340_dvk</span></code></p></li>
+<li><p>可选的 <a class="reference internal" href="../../glossary.html#term-board-revision"><span class="xref std std-term">board revision</span></a>：<code class="docutils literal notranslate"><span class="pre">1.2.0</span></code></p></li>
+<li><p><a class="reference internal" href="../../glossary.html#term-board-qualifiers"><span class="xref std std-term">board qualifiers</span></a>，可按需描述 <a class="reference internal" href="../../glossary.html#term-SoC"><span class="xref std std-term">SoC</span></a>、<a class="reference internal" href="../../glossary.html#term-CPU-cluster"><span class="xref std std-term">CPU cluster</span></a> 和 <a class="reference internal" href="../../glossary.html#term-variant"><span class="xref std std-term">variant</span></a>：<code class="docutils literal notranslate"><span class="pre">nrf5340/cpuapp/ns</span></code></p></li>
+<li><p><a class="reference internal" href="../../glossary.html#term-board-target"><span class="xref std std-term">board target</span></a>，用于唯一标识上述各项的组合，使用 Zephyr 提供的工具时，可通过它指定构建所针对的硬件：<code class="docutils literal notranslate"><span class="pre">bl5340_dvk&#64;1.2.0/nrf5340/cpuapp/ns</span></code></p></li>
+</ul>
+<p>其形式也可表示为 <code class="samp docutils literal notranslate"><em><span class="pre">board</span> <span class="pre">name</span></em><span class="pre">[&#64;</span><em><span class="pre">revision</span></em><span class="pre">][/</span><em><span class="pre">board</span> <span class="pre">qualifiers</span></em><span class="pre">]</span></code>，进一步展开为 <code class="samp docutils literal notranslate"><em><span class="pre">board</span> <span class="pre">name</span></em><span class="pre">[&#64;</span><em><span class="pre">revision</span></em><span class="pre">][/</span><em><span class="pre">SoC</span></em><span class="pre">[/</span><em><span class="pre">CPU</span> <span class="pre">cluster</span></em><span class="pre">][/</span><em><span class="pre">variant</span></em><span class="pre">]]</span></code>。</p>
+<p>如果开发板仅包含一个单核 SoC，则可在开发板目标中省略 SoC。这意味着，如果开发板未定义任何开发板限定符，则可直接使用开发板名称作为开发板目标。反之，如果开发板定义中包含开发板限定符，则可省略 SoC，但需保留相应的正斜杠：<code class="docutils literal notranslate"><span class="pre">//</span></code>。</p>
+<p>继续以上面的示例为例，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/ezurio/bl5340_dvk/doc/index.html#bl5340-dvk"><span class="xref std std-ref">bl5340_dvk</span></a> 是一款单 SoC 开发板，其 SoC 定义了两个 CPU 集群：<code class="docutils literal notranslate"><span class="pre">cpuapp</span></code> 和 <code class="docutils literal notranslate"><span class="pre">cpunet</span></code>。其中，<code class="docutils literal notranslate"><span class="pre">cpuapp</span></code> CPU 集群还定义了一个非安全开发板变体 <code class="docutils literal notranslate"><span class="pre">ns</span></code>。</p>
+<p>开发板限定符 <code class="docutils literal notranslate"><span class="pre">nrf5340/cpuapp/ns</span></code> 可解读如下：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">nrf5340</span></code>：SoC，此处为 Nordic nRF5340 双核 SoC。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cpuapp</span></code>：CPU 簇 <code class="docutils literal notranslate"><span class="pre">cpuapp</span></code>，由一个 Cortex-M33 CPU 核组成。无法根据开发板限定符确定 CPU 簇中的核心数量。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ns</span></code>：一个变体。这里的 <code class="docutils literal notranslate"><span class="pre">ns</span></code> 是 Zephyr 中常用的变体名称，表示支持 <a class="reference internal" href="../../services/tfm/index.html#tfm"><span class="std std-ref">Trusted Firmware-M</span></a> 的开发板的非安全构建。</p></li>
+</ul>
+<p>并非所有 SoC 都定义了 CPU 集群或变体。例如，<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/nordic/thingy52/doc/index.html#thingy52-nrf52832"><span class="xref std std-ref">thingy52_nrf52832</span></a> 这类简单的开发板仅包含一个 SoC，没有 CPU 集群，也没有变体。对于 <code class="docutils literal notranslate"><span class="pre">thingy52</span></code>，开发板目标 <code class="docutils literal notranslate"><span class="pre">thingy52/nrf52832</span></code> 可解读为：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">thingy52</span></code>：开发板名称。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nrf52832</span></code>：开发板限定符，此处与 SoC 名称相同，所用的 SoC 为 Nordic nRF52832。</p></li>
+</ul>
+</section>
+<section id="make-sure-your-soc-is-supported">
+<h2>确认 Zephyr 支持你的 SoC<a class="headerlink" href="#make-sure-your-soc-is-supported" title="Link to this heading"></a></h2>
+<p>首先确认 Zephyr 是否支持你的 SoC。如果支持，即可开始 <a class="reference internal" href="#create-your-board-directory"><span class="std std-ref">创建开发板目录</span></a>。如果不确定，请尝试以下方法：</p>
+<ul class="simple">
+<li><p>在 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/boards/index.html#boards"><span class="xref std std-ref">boards</span></a> 中查找可能相关的开发板名称，并查阅各开发板的文档以确认是否支持。</p></li>
+<li><p>咨询你的 SoC 供应商。</p></li>
+</ul>
+<p>如果你需要添加对 SoC、CPU 簇甚至架构的支持，本页并不涵盖这些内容，但以下是一些通用建议。</p>
+<section id="architecture">
+<h3>架构<a class="headerlink" href="#architecture" title="Link to this heading"></a></h3>
+<p>请参阅 <a class="reference internal" href="arch.html#architecture-porting-guide"><span class="std std-ref">架构移植指南</span></a>。</p>
+</section>
+<section id="cpu-core">
+<h3>CPU 核心<a class="headerlink" href="#cpu-core" title="Link to this heading"></a></h3>
+<p>CPU 核心支持文件位于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/arch">arch</a> 下的 <code class="docutils literal notranslate"><span class="pre">core</span></code> 子目录中，例如 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/arch/x86/core">arch/x86/core</a>。</p>
+<p>有关 Zephyr 支持的工具链（编译器、链接器等）的信息，请参阅 <a class="reference internal" href="../../develop/beyond-GSG.html#gs-toolchain"><span class="std std-ref">安装工具链</span></a>。如果需要支持新的工具链，可以从 <a class="reference internal" href="../../build/index.html#build-overview"><span class="std std-ref">构建与配置系统</span></a> 开始了解构建系统。如果需要建议或希望合作开发工具链支持，请联系社区。</p>
+</section>
+<section id="soc">
+<h3>SoC<a class="headerlink" href="#soc" title="Link to this heading"></a></h3>
+<p>Zephyr 的 SoC 支持文件位于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/soc">soc</a> 下各架构对应的子目录中，通常按 SoC 家族分组。</p>
+<p>如果 Zephyr 已支持某厂商的 SoC，在为该厂商添加新的 SoC 家族或系列时，请尽量将通用功能提取到共享文件中，以避免重复。如果 Zephyr 尚未支持该厂商的 SoC，可以在新目录 <code class="docutils literal notranslate"><span class="pre">zephyr/soc/&lt;VENDOR&gt;/&lt;YOUR-SOC&gt;</span></code> 中添加支持。请使用含义明确的目录名。</p>
+</section>
+</section>
+<section id="create-your-board-directory">
+<span id="id3"></span><h2>创建开发板目录<a class="headerlink" href="#create-your-board-directory" title="Link to this heading"></a></h2>
+<p>找到使用相同 SoC 的现有开发板后，通常可以先复制其开发板目录，再根据自己的硬件修改目录内容。</p>
+<p>需要为开发板指定唯一的名称。运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">boards</span></code> 查看已使用的名称列表，然后选择一个尚未使用的名称。假设你的开发板名为 <code class="docutils literal notranslate"><span class="pre">plank</span></code>（请勿实际使用此名称）。</p>
+<p>首先创建开发板目录 <code class="docutils literal notranslate"><span class="pre">zephyr/boards/&lt;VENDOR&gt;/plank</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">&lt;VENDOR&gt;</span></code> 是厂商子目录。（开发板目录不一定要放在 Zephyr 仓库中，但这是最简单的入门方式。待开发板正常工作后，可参阅 <a class="reference internal" href="../../develop/application/index.html#custom-board-definition"><span class="std std-ref">自定义开发板、Devicetree 和 SoC 定义</span></a> 了解如何将开发板目录移至独立仓库。）</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>如果要将开发板贡献给 Zephyr，则必须使用 <code class="docutils literal notranslate"><span class="pre">&lt;VENDOR&gt;</span></code> 子目录。如果开发板位于本地仓库中，则可以在 <code class="docutils literal notranslate"><span class="pre">&lt;your-repo&gt;/boards</span></code> 下使用任意目录结构。如果 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/dts/bindings/vendor-prefixes.txt">dts/bindings/vendor-prefixes.txt</a> 的列表中已定义该厂商，则必须使用对应的厂商前缀作为 <code class="docutils literal notranslate"><span class="pre">&lt;VENDOR&gt;</span></code>。如果未定义该厂商，可以使用 <code class="docutils literal notranslate"><span class="pre">others</span></code> 作为厂商前缀。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>开发板目录名无需与开发板名称一致，甚至可以在同一目录中定义多款开发板。</p>
+</div>
+<p>开发板目录结构应如下所示：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>boards/&lt;VENDOR&gt;/plank
+├── board.yml
+├── board.cmake
+├── CMakeLists.txt
+├── doc
+│   ├── plank.png
+│   └── index.rst
+├── Kconfig.plank
+├── Kconfig.defconfig
+├── plank_defconfig
+├── plank_&lt;qualifiers&gt;_defconfig
+├── plank.dts
+├── plank_&lt;qualifiers&gt;.dts
+└── plank.yaml
+</pre></div>
+</div>
+<p>请将 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 替换为你的开发板名称。</p>
+<p>以下文件为必需文件：</p>
+<ol class="arabic simple">
+<li><p><code class="file docutils literal notranslate"><span class="pre">board.yml</span></code>：描述开发板高层元数据的 YAML 文件，包括开发板名称、所用的 SoC 和开发板变体等。多核 SoC 的 CPU 集群信息从 SoC 的 YAML 描述中继承，因此无需在此文件中描述。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">plank.dts</span></code> 或 <code class="file docutils literal notranslate"><span class="pre">plank_&lt;qualifiers&gt;.dts</span></code>：采用 <a class="reference internal" href="../../build/dts/index.html#dt-guide"><span class="std std-ref">Devicetree</span></a> 格式的硬件描述文件。该文件声明了开发板的 SoC、连接器以及其他硬件组件，例如 LED、按钮、传感器或通信外设（USB、BLE 控制器等）。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">Kconfig.plank</span></code>：基础软件配置文件，用于选择 SoC 以及其他与开发板和 SoC 相关的设置。不得选择开发板和 SoC 目录树之外的 Kconfig 配置项。要选择 Zephyr 的通用 Kconfig 配置项，必须使用 <code class="file docutils literal notranslate"><span class="pre">Kconfig</span></code> 文件。</p></li>
+</ol>
+<p>以下文件为可选文件：</p>
+<ul class="simple">
+<li><p><code class="file docutils literal notranslate"><span class="pre">Kconfig</span></code>、<code class="file docutils literal notranslate"><span class="pre">Kconfig.defconfig</span></code>：采用 <a class="reference internal" href="../../build/kconfig/index.html#kconfig"><span class="std std-ref">配置系统（Kconfig）</span></a> 格式的软件配置文件，为软件功能和外设驱动提供默认设置。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">plank_defconfig</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">plank_&lt;qualifiers&gt;_defconfig</span></code>：采用 Kconfig <code class="docutils literal notranslate"><span class="pre">.conf</span></code> 格式的软件配置文件。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code>：用于 <a class="reference internal" href="#flash-and-debug-support"><span class="std std-ref">烧录和调试支持</span></a></p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code>：在需要将额外的源文件纳入构建时使用。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">doc/index.rst</span></code>、<code class="file docutils literal notranslate"><span class="pre">doc/plank.png</span></code>：开发板文档和图片。仅在向 Zephyr <a class="reference internal" href="#contributing-your-board"><span class="std std-ref">贡献开发板支持</span></a> 时才需要这些文件。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">plank.yaml</span></code>：一个 YAML 文件，包含 <a class="reference internal" href="../../develop/test/twister.html#twister-script"><span class="std std-ref">测试运行器（Twister）</span></a> 使用的各类元数据。</p></li>
+</ul>
+<p>将 <code class="docutils literal notranslate"><span class="pre">&lt;soc&gt;/&lt;cpucluster&gt;/&lt;variant&gt;</span></code> 形式的开发板限定符用于文件名时，需要进行规范化处理，将 <code class="docutils literal notranslate"><span class="pre">/</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">_</span></code>。例如，<code class="docutils literal notranslate"><span class="pre">soc1/foo</span></code> 在文件名中变为 <code class="docutils literal notranslate"><span class="pre">soc1_foo</span></code>。</p>
+</section>
+<section id="write-your-board-yaml">
+<span id="board-description"></span><h2>编写开发板 YAML 文件<a class="headerlink" href="#write-your-board-yaml" title="Link to this heading"></a></h2>
+<p>开发板 YAML 文件从宏观上描述开发板，包括 SoC、开发板变体和开发板修订版本。</p>
+<p>硬件描述和配置等具体工作在 Devicetree 和 Kconfig 中完成。</p>
+<p>开发板 YAML 文件的基本结构如下：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">board</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;board-name&gt;</span>
+<span class="w">  </span><span class="nt">vendor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;board-vendor&gt;</span>
+<span class="w">  </span><span class="nt">revision</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;major.minor.patch|letter|number|custom&gt;</span>
+<span class="w">    </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;default-revision-value&gt;</span>
+<span class="w">    </span><span class="nt">exact</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;true|false&gt;</span>
+<span class="w">    </span><span class="nt">revisions</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;revA&gt;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;revB&gt;</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">  </span><span class="nt">socs</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;soc-1&gt;</span>
+<span class="w">    </span><span class="nt">variants</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;variant-1&gt;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;variant-2&gt;</span>
+<span class="w">      </span><span class="nt">variants</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;sub-variant-2-1&gt;</span>
+<span class="w">        </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;soc-2&gt;</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+</pre></div>
+</div>
+<p>一个开发板目录可以包含多个开发板。如果多个开发板位于同一目录中，则 <code class="file docutils literal notranslate"><span class="pre">board.yml</span></code> 文件必须以列表形式描述这些开发板，如下所示：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">boards</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;board-name-1&gt;</span>
+<span class="w">  </span><span class="nt">vendor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;board-vendor&gt;</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;board-name-2&gt;</span>
+<span class="w">  </span><span class="nt">vendor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;board-vendor&gt;</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="nn">...</span>
+</pre></div>
+</div>
+</section>
+<section id="write-your-devicetree">
+<span id="default-board-configuration"></span><h2>编写 Devicetree<a class="headerlink" href="#write-your-devicetree" title="Link to this heading"></a></h2>
+<p>Devicetree 文件 <code class="file docutils literal notranslate"><span class="pre">boards/&lt;vendor&gt;/plank/plank.dts</span></code> 或 <code class="file docutils literal notranslate"><span class="pre">boards/&lt;vendor&gt;/plank/plank_&lt;qualifiers&gt;.dts</span></code> 使用 Devicetree 源文件（DTS）格式描述开发板硬件（与往常一样，请将 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 替换为你的开发板名称）。如果你刚接触 Devicetree，请参阅 <a class="reference internal" href="../../build/dts/intro.html#devicetree-intro"><span class="std std-ref">Devicetree 简介</span></a>。</p>
+<p>一般来说，<code class="file docutils literal notranslate"><span class="pre">plank.dts</span></code> 的内容应如下所示：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="cp">/dts-v1/</span><span class="p">;</span>
+<span class="cp">#include</span><span class="cm"> </span><span class="cpf">&lt;your_soc_vendor/your_soc.dtsi&gt;</span>
+
+<span class="nf">/</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"A human readable name"</span><span class="p">;</span>
+<span class="w">        </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"yourcompany,plank"</span><span class="p">;</span>
+
+<span class="w">        </span><span class="nf">chosen</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">zephyr</span><span class="p">,</span><span class="n">console</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">your_uart_console</span><span class="p">;</span>
+<span class="w">                </span><span class="n">zephyr</span><span class="p">,</span><span class="n">sram</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">your_memory_node</span><span class="p">;</span>
+<span class="w">                </span><span class="cm">/* other chosen settings  for your hardware */</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="cm">/*</span>
+<span class="cm">         * Your board-specific hardware: buttons, LEDs, sensors, etc.</span>
+<span class="cm">         */</span>
+
+<span class="w">        </span><span class="nf">leds</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-leds"</span><span class="p">;</span>
+<span class="w">                </span><span class="nl">led0</span><span class="p">:</span><span class="w"> </span><span class="nf">led_0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">gpios</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="cm">/* GPIO your LED is hooked up to */</span><span class="w"> </span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">                        </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"LED 0"</span><span class="p">;</span>
+<span class="w">                </span><span class="p">};</span>
+<span class="w">                </span><span class="cm">/* ... other LEDs ... */</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="nf">buttons</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gpio-keys"</span><span class="p">;</span>
+<span class="w">                </span><span class="cm">/* ... your button definitions ... */</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="cm">/* These aliases are provided for compatibility with samples */</span>
+<span class="w">        </span><span class="nf">aliases</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">led0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">led0</span><span class="p">;</span><span class="w"> </span><span class="cm">/* now you support the blinky sample! */</span>
+<span class="w">                </span><span class="cm">/* other aliases go here */</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="nf">some_peripheral_you_want_to_enable</span><span class="cm"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* like a GPIO or SPI controller */</span>
+<span class="w">        </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="o">&amp;</span><span class="nf">another_peripheral_you_want</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>只会使用一个 <code class="docutils literal notranslate"><span class="pre">.dts</span></code> 文件，即现有文件中与目标最具体匹配的文件。</p>
+<p>这意味着，如果 <code class="file docutils literal notranslate"><span class="pre">plank.dts</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">plank_soc1_foo.dts</span></code> 同时存在，则为 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 或 <code class="docutils literal notranslate"><span class="pre">plank/soc1</span></code> 构建时使用 <code class="file docutils literal notranslate"><span class="pre">plank.dts</span></code>。为 <code class="docutils literal notranslate"><span class="pre">plank//foo</span></code> 或 <code class="docutils literal notranslate"><span class="pre">plank/soc1/foo</span></code> 构建时使用 <code class="file docutils literal notranslate"><span class="pre">plank_soc1_foo.dts</span></code>。</p>
+<p>这样，开发板维护者既可以为开发板编写基础 Devicetree 文件，也可以针对开发板的特定 SoC 或变体编写专用的 Devicetree 文件。</p>
+<p>如果时间紧迫，对于简单的硬件，通常可以先复制粘贴现有配置，再反复调试，直至硬件正常工作。要了解其中的细节，还需阅读 Devicetree 文档的其余部分以及 Devicetree 规范。</p>
+<section id="example-frdm-k64f-and-hexiwear-k64">
+<span id="dt-k6x-example"></span><h3>示例：FRDM-K64F 和 Hexiwear K64<a class="headerlink" href="#example-frdm-k64f-and-hexiwear-k64" title="Link to this heading"></a></h3>
+<p>本节通过具体示例说明如何编写开发板的 Devicetree。</p>
+<p>FRDM-K64F 和 Hexiwear K64 开发板的 Devicetree 分别定义在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/boards/nxp/frdm_k64f/frdm_k64f.dts">frdm_k64fs.dts </a> 和 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/boards/nxp/hexiwear/hexiwear_mk64f12.dts">hexiwear_k64.dts </a> 中。两款开发板均采用 NXP 的 SoC，且同属 Kinetis K6X SoC 家族。</p>
+<p>K6X 的通用 Devicetree 定义存储在 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/dts/arm/nxp/nxp_k6x.dtsi">nxp_k6x.dtsi </a> 中，两款开发板的 <code class="file docutils literal notranslate"><span class="pre">.dts</span></code> 文件均包含该文件。<a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/dts/arm/nxp/nxp_k6x.dtsi">nxp_k6x.dtsi</a> 又包含 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/dts/arm/armv7-m.dtsi">armv7-m.dtsi</a>，后者提供 Arm v7-M 内核的通用定义。</p>
+<p>由于 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/dts/arm/nxp/nxp_k6x.dtsi">nxp_k6x.dtsi</a> 旨在供所有基于 K6X 的开发板通用，因此它通过 <code class="docutils literal notranslate"><span class="pre">status</span></code> 属性默认禁用了许多设备。例如，其中一个 CAN 控制器的定义如下（已省略无关部分）：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="nl">can0</span><span class="p">:</span><span class="w"> </span><span class="nf">can</span><span class="o">@</span><span class="mi">40024000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="p">...</span>
+<span class="w">     </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"disabled"</span><span class="p">;</span>
+<span class="w">     </span><span class="p">...</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>可以在开发板的 <code class="file docutils literal notranslate"><span class="pre">.dts</span></code> 文件或应用程序的 Overlay 文件中设置 <code class="docutils literal notranslate"><span class="pre">status</span> <span class="pre">=</span> <span class="pre">&quot;okay&quot;</span></code>，按需启用这些设备。开发板的 <code class="file docutils literal notranslate"><span class="pre">.dts</span></code> 文件还负责设备的开发板特定配置，例如为板载传感器、LED、按键等添加节点。</p>
+<p>例如，FRDM-K64（不包括 Hexiwear K64）的 <code class="file docutils literal notranslate"><span class="pre">.dts</span></code> 文件启用了 CAN 控制器并设置了总线速率：</p>
+<div class="highlight-devicetree notranslate"><div class="highlight"><pre><span></span><span class="o">&amp;</span><span class="nf">can0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">     </span><span class="kr">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"okay"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&amp;can0</span> <span class="pre">{</span> <span class="pre">...</span> <span class="pre">};</span></code> 语法用于在标签为 <code class="docutils literal notranslate"><span class="pre">can0</span></code> 的节点上添加或覆盖属性，该节点即 <code class="file docutils literal notranslate"><span class="pre">.dtsi</span></code> 文件中定义的 <code class="docutils literal notranslate"><span class="pre">can&#64;4002400</span></code> 节点。</p>
+<p>其他针对开发板的定制示例包括将 <code class="docutils literal notranslate"><span class="pre">aliases</span></code> 和 <code class="docutils literal notranslate"><span class="pre">chosen</span></code> 中的属性指向正确的节点（参见 <a class="reference internal" href="../../build/dts/intro-syntax-structure.html#dt-alias-chosen"><span class="std std-ref">别名和 chosen 节点</span></a>），以及分配 GPIO 和配置引脚复用。</p>
+</section>
+</section>
+<section id="write-kconfig-files">
+<span id="board-kconfig-files"></span><h2>编写 Kconfig 文件<a class="headerlink" href="#write-kconfig-files" title="Link to this heading"></a></h2>
+<p>Zephyr 使用 Kconfig 语言配置软件功能。要为开发板编译 Zephyr 应用程序，必须先为该开发板提供一些 Kconfig 配置。</p>
+<p><a class="reference internal" href="../../build/kconfig/setting.html#setting-configuration-values"><span class="std std-ref">设置 Kconfig 配置值</span></a> 详细介绍了如何设置 Kconfig 配置值。</p>
+<p>对于名为 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 的开发板，其开发板目录中有一个必需的 Kconfig 文件和若干可选文件：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>boards/&lt;vendor&gt;/plank
+├── Kconfig
+├── Kconfig.plank
+├── Kconfig.defconfig
+├── plank_defconfig
+└── plank_&lt;qualifiers&gt;_defconfig
+</pre></div>
+</div>
+<dl>
+<dt><code class="file docutils literal notranslate"><span class="pre">Kconfig.plank</span></code></dt><dd><p>共享的 Kconfig 文件，可由 Zephyr 和 Sysbuild 的 Kconfig 树共同引入。</p>
+<p>此文件在 Kconfig 树中选择 SoC，还可能选择其他与 SoC 相关的 Kconfig 配置项。此文件不得选择可复用的开发板和 SoC Kconfig 树之外的任何配置项。</p>
+<p><code class="file docutils literal notranslate"><span class="pre">Kconfig.plank</span></code> 的内容示例如下：</p>
+<div class="highlight-kconfig notranslate"><div class="highlight"><pre><span></span><span class="k">config</span><span class="w"> </span>BOARD_PLANK
+<span class="w">        </span><span class="k">select</span><span class="w"> </span>SOC_SOC1
+</pre></div>
+</div>
+<p>Kconfig 符号 <code class="samp docutils literal notranslate"><span class="pre">BOARD_</span><em><span class="pre">board</span></em></code> 和 <code class="samp docutils literal notranslate"><span class="pre">BOARD_</span><em><span class="pre">normalized_board_target</span></em></code> 由构建系统生成，因此不得在上述代码片段中定义其类型。</p>
+</dd>
+<dt><code class="file docutils literal notranslate"><span class="pre">Kconfig</span></code></dt><dd><p>由 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/boards/Kconfig">boards/Kconfig</a> 引入。</p>
+<p>此文件可用于添加当前开发板特有的 Kconfig 配置项。</p>
+<p>并非所有开发板都有 <code class="file docutils literal notranslate"><span class="pre">Kconfig</span></code> 文件。</p>
+<p>开发板特有的配置项应定义为自定义配置项，通常还应提供提示文本，如下所示：</p>
+<div class="highlight-kconfig notranslate"><div class="highlight"><pre><span></span><span class="k">config</span><span class="w"> </span>BOARD_FEATURE
+<span class="w">        </span><span class="nb">bool</span><span class="w"> </span><span class="s2">"Board specific feature"</span>
+</pre></div>
+</div>
+<p>如果配置项与 Zephyr 中已有的 Kconfig 配置项同名，且仅修改该配置项的默认值，则应改用 <code class="file docutils literal notranslate"><span class="pre">Kconfig.defconfig</span></code>。</p>
+</dd>
+<dt><code class="file docutils literal notranslate"><span class="pre">Kconfig.defconfig</span></code></dt><dd><p>Kconfig 选项在特定开发板上的默认值。</p>
+<p>并非所有开发板都有 <code class="file docutils literal notranslate"><span class="pre">Kconfig.defconfig</span></code> 文件。</p>
+<p>文件的全部内容都应放在 <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">BOARD_PLANK</span></code> 和 <code class="docutils literal notranslate"><span class="pre">endif</span></code> 两行之间，如下所示：</p>
+<div class="highlight-kconfig notranslate"><div class="highlight"><pre><span></span><span class="k">if</span><span class="w"> </span>BOARD_PLANK
+
+<span class="k">config</span><span class="w"> </span>FOO
+<span class="w">        </span><span class="k">default</span><span class="w"> </span>y
+
+<span class="k">if</span><span class="w"> </span>NETWORKING
+<span class="k">config</span><span class="w"> </span>SOC_ETHERNET_DRIVER
+<span class="w">        </span><span class="k">default</span><span class="w"> </span>y
+<span class="k">endif</span><span class="w"> </span><span class="c1"># NETWORKING</span>
+
+<span class="k">endif</span><span class="w"> </span><span class="c1"># BOARD_PLANK</span>
+</pre></div>
+</div>
+</dd>
+<dt><code class="file docutils literal notranslate"><span class="pre">plank_defconfig</span></code> / <code class="file docutils literal notranslate"><span class="pre">plank_&lt;qualifiers&gt;_defconfig</span></code></dt><dd><p>一个 Kconfig 片段，每次为该开发板编译应用程序时，都会将其原样合并到构建目录中最终生成的 <code class="file docutils literal notranslate"><span class="pre">.config</span></code> 文件中。</p>
+<p>如果通用的 <code class="file docutils literal notranslate"><span class="pre">plank_defconfig</span></code> 文件与一个或多个针对特定开发板限定符的 <code class="file docutils literal notranslate"><span class="pre">plank_&lt;qualifiers&gt;_defconfig</span></code> 文件同时存在，则会使用所有匹配的文件。这样，你可以将开发板所有 SoC、CPU 集群和开发板变体共用的配置放在基础文件 <code class="file docutils literal notranslate"><span class="pre">plank_defconfig</span></code> 中，仅将针对特定 SoC 或开发板变体的调整放在 <code class="file docutils literal notranslate"><span class="pre">plank_&lt;qualifiers&gt;_defconfig</span></code> 中。</p>
+<p><code class="docutils literal notranslate"><span class="pre">_defconfig</span></code> 应包含系统时钟、控制台等所需的必要配置。具体内容因架构而异，通常如下所示：</p>
+<div class="highlight-cfg notranslate"><div class="highlight"><pre><span></span><span class="na">CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</span><span class="o">=</span><span class="s">120000000</span><span class="w">  </span><span class="c1"># set up your clock, etc</span>
+<span class="na">CONFIG_SERIAL</span><span class="o">=</span><span class="s">y</span>
+</pre></div>
+</div>
+</dd>
+<dt><code class="file docutils literal notranslate"><span class="pre">plank_x_y_z_defconfig</span></code> / <code class="file docutils literal notranslate"><span class="pre">plank_&lt;qualifiers&gt;_x_y_z_defconfig</span></code></dt><dd><p>一个 Kconfig 片段，每次为修订版本为 <code class="docutils literal notranslate"><span class="pre">x.y.z</span></code> 的开发板编译应用程序时，都会将其原样合并到构建目录中最终生成的 <code class="file docutils literal notranslate"><span class="pre">.config</span></code> 文件中。</p>
+</dd>
+</dl>
+</section>
+<section id="build-test-and-fix">
+<h2>构建、测试和修复<a class="headerlink" href="#build-test-and-fix" title="Link to this heading"></a></h2>
+<p>现在可以构建并测试要在开发板上运行的应用程序，直到结果符合预期。</p>
+<p>例如：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">west build -b plank samples/hello_world</span>
+<span class="go">west flash</span>
+</pre></div>
+</div>
+<p>要使 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 正常工作，请参见下文的 <a class="reference internal" href="#flash-and-debug-support"><span class="std std-ref">烧录和调试支持</span></a>。也可以使用其他喜欢的工具直接烧录 <code class="file docutils literal notranslate"><span class="pre">build/zephyr/zephyr.elf</span></code>、<code class="file docutils literal notranslate"><span class="pre">zephyr.hex</span></code> 或 <code class="file docutils literal notranslate"><span class="pre">zephyr.bin</span></code>。</p>
+</section>
+<section id="general-recommendations">
+<span id="porting-general-recommendations"></span><h2>通用建议<a class="headerlink" href="#general-recommendations" title="Link to this heading"></a></h2>
+<p>为保持一致性，并方便用户为你的开发板构建不依赖特定开发板的通用应用程序，请在移植过程中遵循以下准则。</p>
+<ul class="simple">
+<li><p>除非本节另有明确建议，否则默认禁用外设及其驱动。</p></li>
+<li><p>配置并启用系统时钟及其时钟节拍源。</p></li>
+<li><p>提供与开发板主要组件（如传感器、按键或 LED）和通信接口（如 USB、以太网连接器或 Bluetooth/Wi-Fi 芯片）相匹配的引脚和驱动配置。</p></li>
+<li><p>如果开发板采用常见的连接器标准（如 Arduino、Mikrobus、Grove 或 96Boards 连接器），请在 DTS 中添加连接器节点，并相应地配置引脚复用。</p></li>
+<li><p>配置使用这些引脚所需的组件，例如将某个 SPI 实例配置为使用 Arduino 常用的 SPI 引脚。</p></li>
+<li><p>如果有可用的串行输出，请通过 Devicetree 中的 <code class="docutils literal notranslate"><span class="pre">zephyr,console</span></code> chosen 节点为控制台配置并启用串行输出。</p></li>
+<li><p>如果开发板支持网络功能，请配置默认网络接口。</p></li>
+<li><p>启用所有连接到外设或扩展连接器的 GPIO 端口。</p></li>
+<li><p>如果有可用的引脚复用和中断控制器驱动，请启用它们。</p></li>
+<li><p>如果硬件支持 MPU，建议默认启用。对于内存资源有限的开发板，可以禁用 MPU。启用 MPU 时，建议同时启用硬件栈保护（CONFIG_HW_STACK_PROTECTION=y），以便内核在系统以特权模式运行时检测栈溢出。</p></li>
+</ul>
+</section>
+<section id="flash-and-debug-support">
+<span id="id4"></span><h2>烧录和调试支持<a class="headerlink" href="#flash-and-debug-support" title="Link to this heading"></a></h2>
+<p>Zephyr 通过 West 扩展命令支持 <a class="reference internal" href="../../develop/west/build-flash-debug.html#west-build-flash-debug"><span class="std std-ref">构建、烧录和调试</span></a>。</p>
+<p>要为开发板添加 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 和 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code> 支持，需要在开发板目录中创建 <code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code> 文件。该文件用于为开发板配置“运行器”（runner）。（要让开发板支持 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">build</span></code>，无需执行任何特殊操作。）</p>
+<p>“运行器”是 Zephyr 特有的 Python 类，用于封装 <a class="reference internal" href="../../develop/flash_debug/host-tools.html#flash-debug-host-tools"><span class="std std-ref">烧录和调试主机工具</span></a>，并与 West 和 Zephyr 构建系统集成，以支持 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 及相关命令。每个运行器支持烧录、调试或同时支持两者。要支持这些命令，需要在 <code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code> 中配置传递给这些 Python 脚本的参数，如以下 <code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code> 示例所示：</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span class="nb">board_runner_args</span><span class="p">(</span><span class="s">jlink</span><span class="w"> </span><span class="s2">"--device=nrf52"</span><span class="w"> </span><span class="s2">"--speed=4000"</span><span class="p">)</span>
+<span class="nb">board_runner_args</span><span class="p">(</span><span class="s">pyocd</span><span class="w"> </span><span class="s2">"--target=nrf52"</span><span class="w"> </span><span class="s2">"--frequency=4000000"</span><span class="p">)</span>
+
+<span class="nb">include</span><span class="p">(</span><span class="o">${</span><span class="nv">ZEPHYR_BASE</span><span class="o">}</span><span class="s">/boards/common/nrfjprog.board.cmake</span><span class="p">)</span>
+<span class="nb">include</span><span class="p">(</span><span class="o">${</span><span class="nv">ZEPHYR_BASE</span><span class="o">}</span><span class="s">/boards/common/jlink.board.cmake</span><span class="p">)</span>
+<span class="nb">include</span><span class="p">(</span><span class="o">${</span><span class="nv">ZEPHYR_BASE</span><span class="o">}</span><span class="s">/boards/common/pyocd.board.cmake</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>此示例配置了 <code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code>、<code class="docutils literal notranslate"><span class="pre">jlink</span></code> 和 <code class="docutils literal notranslate"><span class="pre">pyocd</span></code> 运行器。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>运行器通常与其封装的工具同名，例如 <code class="docutils literal notranslate"><span class="pre">jlink</span></code> 运行器封装了 Segger 的 J-Link 工具，其他运行器以此类推。不过，<code class="docutils literal notranslate"><span class="pre">--speed</span></code> 等运行器命令行选项由相应的 Python 脚本定义。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>如果工具支持多种操作系统，编写运行器和开发板配置时就不应仅针对某一种操作系统，也不应依赖特殊的系统设置或配置。例如，不要假定用户已具备相关知识、已完成预先配置，或已安装特殊的 udev 规则（使用 Linux 时）。不要假定所有平台都使用同一个特定的 <code class="docutils literal notranslate"><span class="pre">/dev/X</span></code> 设备，因为这种做法与 Windows 和 macOS 不兼容。还应允许用户覆盖所选设备，以便在同一系统上连接多块开发板，并自行选择要烧录或调试的开发板。</p>
+</div>
+<p>要了解更多详细信息，可执行以下操作：</p>
+<ul class="simple">
+<li><p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">--context</span></code> 查看支持烧录的可用运行器列表，运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">--context</span> <span class="pre">-r</span> <span class="pre">&lt;RUNNER&gt;</span></code> 查看指定运行器的可用选项。</p></li>
+<li><p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">--context</span></code> 和 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">--context</span> <span class="pre">&lt;RUNNER&gt;</span></code> 可获取支持调试的运行器的相同信息。</p></li>
+<li><p>运行 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span> <span class="pre">--help</span></code> 和 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span> <span class="pre">--help</span></code> 查看烧录和调试的顶层选项。</p></li>
+<li><p>有关 Python API，请参阅 <a class="reference internal" href="../../develop/west/build-flash-debug.html#west-runner"><span class="std std-ref">烧录和调试运行器</span></a>。</p></li>
+<li><p>要查看更多示例，请查阅与当前开发板类似的其他开发板的 <code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code> 文件。</p></li>
+</ul>
+<p>要查看 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">flash</span></code> 或 <code class="docutils literal notranslate"><span class="pre">west</span> <span class="pre">debug</span></code> 命令具体执行了哪些操作，请在详细输出模式下运行该命令：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>west<span class="w"> </span>--verbose<span class="w"> </span>flash
+west<span class="w"> </span>--verbose<span class="w"> </span>debug
+</pre></div>
+</div>
+<p>详细输出模式会打印运行器使用的所有主机工具命令。</p>
+<p><code class="file docutils literal notranslate"><span class="pre">board.cmake</span></code> 中 <code class="docutils literal notranslate"><span class="pre">include()</span></code> 的调用顺序很重要。如果尚未设置默认运行器，第一次调用 <code class="docutils literal notranslate"><span class="pre">include</span></code> 时就会设置默认运行器。例如，首先包含 <code class="docutils literal notranslate"><span class="pre">nrfjprog.board.cmake</span></code> 意味着 <code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code> 是该开发板的默认烧录运行器。由于 <code class="docutils literal notranslate"><span class="pre">nrfjprog</span></code> 不支持调试，因此 <code class="docutils literal notranslate"><span class="pre">jlink</span></code> 是默认调试运行器。</p>
+</section>
+<section id="multiple-board-revisions">
+<span id="porting-board-revisions"></span><h2>开发板的多个修订版本<a class="headerlink" href="#multiple-board-revisions" title="Link to this heading"></a></h2>
+<p>要从用户角度了解此功能的基础知识，请参阅 <a class="reference internal" href="../../develop/application/index.html#application-board-version"><span class="std std-ref">针对特定开发板修订版构建</span></a>。</p>
+<p>开发板修订版本在 <code class="file docutils literal notranslate"><span class="pre">board.yml</span></code> 的 <code class="docutils literal notranslate"><span class="pre">revision</span></code> 条目中描述。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">board</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">revision</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;major.minor.patch|letter|number|custom&gt;</span>
+<span class="w">    </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;default-revision-value&gt;</span>
+<span class="w">    </span><span class="nt">exact</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;true|false&gt;</span>
+<span class="w">    </span><span class="nt">revisions</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;revA&gt;</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;revB&gt;</span>
+</pre></div>
+</div>
+<p>Zephyr 原生支持以下修订版本号格式：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">major.minor.patch</span></code>：匹配由三段数字组成的修订版本号，例如 <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">number</span></code>：匹配整数修订版本号</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">letter</span></code>：仅匹配由 <code class="docutils literal notranslate"><span class="pre">A</span></code> 到 <code class="docutils literal notranslate"><span class="pre">Z</span></code> 之间的单个大写字母表示的修订版本号</p></li>
+</ul>
+<section id="fuzzy-revision-matching">
+<span id="board-fuzzy-revision-matching"></span><h3>修订版本模糊匹配<a class="headerlink" href="#fuzzy-revision-matching" title="Link to this heading"></a></h3>
+<p>默认启用修订版本模糊匹配。</p>
+<p>如果用户选择的修订版本号介于两个可用版本号之间，则使用不大于用户所选版本号且与之最接近的可用版本号。例如，如果开发板 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 定义了修订版本 <code class="docutils literal notranslate"><span class="pre">0.5.0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">1.5.0</span></code>，而用户针对 <code class="docutils literal notranslate"><span class="pre">plank&#64;0.7.0</span></code> 进行构建，则构建系统将以修订版本 <code class="docutils literal notranslate"><span class="pre">0.5.0</span></code> 为目标。</p>
+<p>构建系统会在 CMake 配置阶段输出以下信息：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">-- Board: plank, Revision: 0.7.0 (Active: 0.5.0)</span>
+</pre></div>
+</div>
+<p>这样，只需为引入不兼容变更的开发板修订版本创建相应的配置文件。</p>
+<p>对于 <code class="docutils literal notranslate"><span class="pre">letter</span></code> 格式，情况类似。假设定义了修订版 <code class="docutils literal notranslate"><span class="pre">A</span></code>、<code class="docutils literal notranslate"><span class="pre">D</span></code> 和 <code class="docutils literal notranslate"><span class="pre">F</span></code>，当用户为 <code class="docutils literal notranslate"><span class="pre">plank&#64;E</span></code> 构建时，构建系统会以修订版 <code class="docutils literal notranslate"><span class="pre">D</span></code> 为目标。</p>
+</section>
+<section id="exact-revision-matching">
+<h3>修订版本精确匹配<a class="headerlink" href="#exact-revision-matching" title="Link to this heading"></a></h3>
+<p>在 <code class="file docutils literal notranslate"><span class="pre">board.yml</span></code> 的修订版本配置部分指定 <code class="docutils literal notranslate"><span class="pre">exact:</span> <span class="pre">true</span></code> 即可启用修订版本精确匹配。</p>
+<p>在上例中，启用精确匹配后，针对 <code class="docutils literal notranslate"><span class="pre">plank&#64;0.7.0</span></code> 进行构建将出现以下错误消息：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">Board revision `0.7.0` not found.  Please specify a valid board revision.</span>
+</pre></div>
+</div>
+</section>
+<section id="board-revision-configuration-adjustment">
+<h3>按开发板修订版本调整配置<a class="headerlink" href="#board-revision-configuration-adjustment" title="Link to this heading"></a></h3>
+<p>当用户针对开发板 <code class="docutils literal notranslate"><span class="pre">plank&#64;&lt;revision&gt;</span></code> 进行构建时，可以调整开发板的常规配置。</p>
+<p>如 <a class="reference internal" href="#default-board-configuration"><span class="std std-ref">编写 Devicetree</span></a> 和 <a class="reference internal" href="#board-kconfig-files"><span class="std std-ref">编写 Kconfig 文件</span></a> 两节所述，开发板的默认配置由 <code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;.dts</span></code> / <code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;qualifiers&gt;.dts</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_defconfig</span></code> / <code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;qualifiers&gt;_defconfig</span></code> 文件生成。针对特定的开发板修订版本进行构建时，将以上述文件为基础，额外使用以下开发板文件：</p>
+<ul class="simple">
+<li><p><code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;qualifiers&gt;_&lt;revision&gt;_defconfig</span></code>：特定修订版本的 defconfig 文件，仅适用于 <code class="docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;qualifiers&gt;</span></code> 标识的开发板及其 SoC / 变体。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;revision&gt;_defconfig</span></code>：适用于开发板特定修订版的 defconfig 文件，无论使用哪种 SoC 或开发板变体，均使用此文件。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;qualifiers&gt;_&lt;revision&gt;.overlay</span></code>：特定修订版的 DTS Overlay，仅用于 <code class="docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;qualifiers&gt;</span></code> 指定的开发板及其 SoC 或变体。</p></li>
+<li><p><code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;revision&gt;.overlay</span></code>：适用于开发板特定修订版的 DTS Overlay 文件，无论使用哪种 SoC 或开发板变体，均使用此文件。</p></li>
+</ul>
+<p>通过这种划分，具有多个 SoC、多核 SoC 或多个变体的开发板可以将适用于所有 SoC 和变体的通用修订版调整集中在一个文件中，同时也可以将针对特定 SoC 或变体的调整放在专用的修订版文件中。</p>
+<p>以前几节中的 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 开发板为例，可以进行以下修订版调整：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>boards/zephyr/plank
+├── plank_0_5_0_defconfig          # Kconfig adjustment for all plank board qualifiers on revision 0.5.0
+├── plank_0_5_0.overlay            # DTS overlay for all plank board qualifiers on revision 0.5.0
+└── plank_soc1_foo_1_5_0_defconfig # Kconfig adjustment for plank board when building for soc1 variant foo on revision 1.5.0
+</pre></div>
+</div>
+</section>
+</section>
+<section id="custom-revision-cmake-files">
+<h2>自定义 revision.cmake 文件<a class="headerlink" href="#custom-revision-cmake-files" title="Link to this heading"></a></h2>
+<p>某些开发板可能采用 Zephyr 原生支持范围之外的修订版格式，例如字符串格式。</p>
+<p>Zephyr 不支持字符串形式的修订版本号，原因之一是字符串的形式多种多样，有时很难判断给定的字符串只是普通标识（如 <code class="docutils literal notranslate"><span class="pre">blue</span></code>、<code class="docutils literal notranslate"><span class="pre">green</span></code>、<code class="docutils literal notranslate"><span class="pre">red</span></code> 等），还是具有明确的先后顺序，可用于比较修订版本的高低（如 <code class="docutils literal notranslate"><span class="pre">alpha</span></code>、<code class="docutils literal notranslate"><span class="pre">beta</span></code>、<code class="docutils literal notranslate"><span class="pre">gamma</span></code>）。</p>
+<p>由于字符串的处理方式多种多样，甚至可以在内部使用正则表达式进行匹配，因此字符串修订版必须使用 <code class="docutils literal notranslate"><span class="pre">custom</span></code> 修订版类型。</p>
+<p>要告知构建系统使用 <code class="docutils literal notranslate"><span class="pre">custom</span></code> 修订版，必须将 <code class="file docutils literal notranslate"><span class="pre">board.yml</span></code> 中 <code class="docutils literal notranslate"><span class="pre">revision</span></code> 部分的 format 字段写为以下形式：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">board</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">revision</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
+</pre></div>
+</div>
+<p>使用自定义修订版时，必须在开发板目录中创建 <code class="file docutils literal notranslate"><span class="pre">revision.cmake</span></code> 文件。</p>
+<p>针对该开发板进行构建时，构建系统会包含 <code class="file docutils literal notranslate"><span class="pre">revision.cmake</span></code> 文件，该文件负责验证用户指定的修订版。</p>
+<p><strong class="makevar">BOARD_REVISION</strong> 变量保存用户指定的修订版值。</p>
+<p>要指示构建系统使用与用户指定的修订版不同的修订版，<code class="file docutils literal notranslate"><span class="pre">revision.cmake</span></code> 可将变量 <code class="docutils literal notranslate"><span class="pre">ACTIVE_BOARD_REVISION</span></code> 设置为实际要使用的修订版。相应的 Kconfig 文件和 Devicetree Overlay 文件必须分别命名为 <code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;ACTIVE_BOARD_REVISION&gt;_defconfig</span></code> 和 <code class="file docutils literal notranslate"><span class="pre">&lt;board&gt;_&lt;ACTIVE_BOARD_REVISION&gt;.overlay</span></code>。</p>
+</section>
+<section id="contributing-your-board">
+<span id="id5"></span><h2>贡献开发板支持<a class="headerlink" href="#contributing-your-board" title="Link to this heading"></a></h2>
+<p>如果你愿意向 Zephyr 贡献开发板支持，首先感谢你的贡献！</p>
+<p>你还需要完成以下几项工作：</p>
+<ol class="arabic simple">
+<li><p>确保已遵循 <a class="reference internal" href="#porting-general-recommendations"><span class="std std-ref">通用建议</span></a> 中的所有建议。Zephyr 收录的开发板必须满足这些要求。</p></li>
+<li><p>使用模板文件 <a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/blob/v3.7.0/doc/templates/board.tmpl">doc/templates/board.tmpl</a> 为开发板添加文档。有关如何在提交拉取请求之前构建文档的信息，请参阅 <a class="reference internal" href="../../contribute/documentation/generation.html#zephyr-doc"><span class="std std-ref">生成文档</span></a>。</p></li>
+<li><p>按照 <a class="reference internal" href="../../contribute/guidelines.html#contribute-guidelines"><span class="std std-ref">贡献指南</span></a> 准备一个添加开发板支持的拉取请求。</p></li>
+</ol>
+</section>
+<section id="board-extensions">
+<h2>开发板扩展<a class="headerlink" href="#board-extensions" title="Link to this heading"></a></h2>
+<p>下游用户可以在 <code class="docutils literal notranslate"><span class="pre">example-application</span></code> 或厂商 SDK 等项目中扩展 Zephyr 已支持的开发板。在某些情况下，某些硬件描述或 <a class="reference internal" href="../../build/dts/api/api.html#devicetree-chosen-nodes"><span class="std std-ref">选项</span></a> 无法添加到上游 Zephyr 仓库中，但可以添加到下游项目中。下游项目还可以创建自定义 Binding 或驱动类。在开发阶段，如果开发板的基本框架位于上游，而其他功能在下游模块中开发，此功能也可能很有用。</p>
+<p>开发板扩展是开发板配置片段，可放在树外（Out-of-Tree）开发板根目录下的 <code class="docutils literal notranslate"><span class="pre">${BOARD_ROOT}/boards/extensions</span></code> 目录中。以下是 <code class="docutils literal notranslate"><span class="pre">plank</span></code> 开发板及其各修订版的扩展目录结构示例：</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>boards/extensions/plank
+├── plank.conf                # optional
+├── plank_&lt;revision&gt;.conf     # optional
+├── plank.overlay             # optional
+└── plank_&lt;revision&gt;.overlay  # optional
+</pre></div>
+</div>
+<p>开发板扩展目录必须遵循所扩展的原开发板的目录命名结构。该目录可包含 Kconfig 片段、Devicetree Overlay 文件，或同时包含两者。默认情况下，构建系统会自动加载扩展，并在处理其他配置之前将其应用到开发板文件之上。如果存在多个扩展，则不保证其应用顺序。构建时传入 <code class="docutils literal notranslate"><span class="pre">-DBOARD_EXTENSIONS=OFF</span></code> 即可禁用此功能。</p>
+<p>请注意，开发板扩展需要遵循与常规开发板 <a class="reference internal" href="#porting-general-recommendations"><span class="std std-ref">相同的准则</span></a>。例如，不应在开发板扩展中启用额外的外设或子系统。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>Zephyr 的 <code class="docutils literal notranslate"><span class="pre">west.yml</span></code> 清单文件（manifest）所引用的任何模块中均不得包含开发板扩展。对开发板的任何更改都必须提交到 Zephyr 主仓库。</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

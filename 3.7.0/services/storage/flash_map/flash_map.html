@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>闪存映射表 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/storage/flash_map/flash_map.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="闪存环形缓冲区（FCB）" href="../fcb/fcb.html" />
+    <link rel="prev" title="NVMe" href="../disk/nvme.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/storage/flash_map/flash_map.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/storage/flash_map/flash_map"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../debugging/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../input/index.html">输入</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ipc/index.html">处理器间通信（IPC）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">存储</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../nvs/nvs.html">非易失性存储（NVS）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../disk/access.html">磁盘访问</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">闪存映射表</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#relationship-with-devicetree">与 Devicetree 的关系</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../fcb/fcb.html">闪存环形缓冲区（FCB）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../stream/stream_flash.html">流式闪存写入</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">存储</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>闪存映射表</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/storage/flash_map/flash_map.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/storage/flash_map/flash_map.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/storage/flash_map/flash_map&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/storage/flash_map/flash_map%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="flash-map">
+<span id="flash-map-api"></span><h1>闪存映射表<a class="headerlink" href="#flash-map" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;zephyr/storage/flash_map.h&gt;</span></code> API 允许通过 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 结构体访问设备的闪存分区信息。</p>
+<p>每个 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 描述一个闪存分区。该 API 提供对“闪存映射表”的访问，表中包含预定义的闪存区域，可通过全局唯一的数字 ID 访问这些区域。映射表根据 DTS 文件中 compatible 为“fixed-partition”的条目创建。用户也可以在运行时创建 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 对象，以满足应用程序的特定需求。</p>
+<p>本文档使用“闪存区域”指代单个“fixed-partition”实体。</p>
+<p><a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 包含一个指向 <a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><code class="xref c c-struct docutils literal notranslate"><span class="pre">device</span></code></a> 的指针，可借助该指针通过 <a class="reference internal" href="../../../hardware/peripherals/flash.html#flash-api"><span class="std std-ref">闪存 API</span></a> 直接访问区域所在的闪存设备。每个闪存区域由其所在的设备、相对于设备起始地址的偏移量以及在设备上占用的空间大小描述。<a class="reference internal" href="#c.flash_area_open" title="flash_area_open"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_open()</span></code></a> 函数还使用一个标识符参数在闪存映射表中查找闪存区域。</p>
+<p>flash_map.h API 提供用于操作 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 的函数，主要包括 <a class="reference internal" href="#c.flash_area_read" title="flash_area_read"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_read()</span></code></a> 和 <a class="reference internal" href="#c.flash_area_write" title="flash_area_write"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_write()</span></code></a>。这些函数本质上是对闪存 API 的封装，额外检查偏移量和大小，以将闪存操作限制在预定义区域内。</p>
+<p>大多数 <code class="docutils literal notranslate"><span class="pre">&lt;zephyr/storage/flash_map.h&gt;</span></code> API 函数都需要一个指向 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 对象的指针，该对象描述要操作的闪存区域。可通过以下两种方式获取该指针：</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>使用 <cite>flash_area_open</cite> 获取它；</p></li>
+<li><p>定义一个 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 类型的对象。为此，需要提供有效的 <a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><code class="xref c c-struct docutils literal notranslate"><span class="pre">device</span></code></a> 对象指针，以及该区域在闪存设备中的偏移量和大小。</p></li>
+</ul>
+</div></blockquote>
+<p><a class="reference internal" href="#c.flash_area_open" title="flash_area_open"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_open()</span></code></a> 使用数字标识符在闪存映射表中查找 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 对象。如果找到，则返回指向指定 ID 对应区域的对象的指针。可以使用 <a class="reference internal" href="#c.FIXED_PARTITION_ID" title="FIXED_PARTITION_ID"><code class="xref c c-macro docutils literal notranslate"><span class="pre">FIXED_PARTITION_ID()</span></code></a> 从固定分区的 DTS 节点标签获取闪存区域的数字 ID。下文介绍了如何从 Devicetree 获取这些标签。</p>
+<section id="relationship-with-devicetree">
+<h2>与 Devicetree 的关系<a class="headerlink" href="#relationship-with-devicetree" title="Link to this heading"></a></h2>
+<p>flash_map.h API 使用由 <a class="reference internal" href="../../../build/dts/api/api.html#devicetree-api"><span class="std std-ref">Devicetree API</span></a> 生成的数据，尤其是由其 <a class="reference internal" href="../../../build/dts/api/api.html#devicetree-flash-api"><span class="std std-ref">固定闪存分区</span></a> 生成的数据。Zephyr 还规定了一些分区约定，用于通过 MCUboot 引导加载程序（Bootloader）执行 <a class="reference internal" href="../../device_mgmt/dfu.html#dfu"><span class="std std-ref">设备固件升级</span></a>，以及定义可供 <a class="reference internal" href="../../file_system/index.html#file-system-api"><span class="std std-ref">文件系统</span></a> 或其他非易失性 <a class="reference internal" href="../index.html#storage-reference"><span class="std std-ref">存储</span></a> 使用的分区。</p>
+<p>以下 Devicetree 片段示例使用固定闪存分区来定义 MCUboot 所需的分区和一个存储分区。为便于理解，省略了部分细节。</p>
+<div class="highlight-DTS notranslate"><div class="highlight"><pre><span></span><span class="nf">/</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">	</span><span class="nf">soc</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nl">flashctrl</span><span class="p">:</span><span class="w"> </span><span class="nf">flash-controller</span><span class="o">@</span><span class="mi">deadbeef</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">			</span><span class="nl">flash0</span><span class="p">:</span><span class="w"> </span><span class="nf">flash</span><span class="o">@</span><span class="mi">0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">				</span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"soc-nv-flash"</span><span class="p">;</span>
+<span class="w">				</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x100000</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="w">				</span><span class="nf">partitions</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">					</span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"fixed-partitions"</span><span class="p">;</span>
+<span class="w">					</span><span class="kr">#address-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">					</span><span class="kr">#size-cells</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x1</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="w">					</span><span class="nl">boot_partition</span><span class="p">:</span><span class="w"> </span><span class="nf">partition</span><span class="o">@</span><span class="mi">0</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">						</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x10000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">						</span><span class="n">read-only</span><span class="p">;</span>
+<span class="w">					</span><span class="p">};</span>
+<span class="w">					</span><span class="nl">storage_partition</span><span class="p">:</span><span class="w"> </span><span class="nf">partition</span><span class="o">@</span><span class="mi">1e000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">						</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x1e000</span><span class="w"> </span><span class="mh">0x2000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">					</span><span class="p">};</span>
+<span class="w">					</span><span class="nl">slot0_partition</span><span class="p">:</span><span class="w"> </span><span class="nf">partition</span><span class="o">@</span><span class="mi">20000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">						</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x20000</span><span class="w"> </span><span class="mh">0x60000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">					</span><span class="p">};</span>
+<span class="w">					</span><span class="nl">slot1_partition</span><span class="p">:</span><span class="w"> </span><span class="nf">partition</span><span class="o">@</span><span class="mi">80000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">						</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x80000</span><span class="w"> </span><span class="mh">0x60000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">					</span><span class="p">};</span>
+<span class="w">					</span><span class="nl">scratch_partition</span><span class="p">:</span><span class="w"> </span><span class="nf">partition</span><span class="o">@</span><span class="mi">e0000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">						</span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0xe0000</span><span class="w"> </span><span class="mh">0x20000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">					</span><span class="p">};</span>
+<span class="w">				</span><span class="p">};</span>
+<span class="w">			</span><span class="p">};</span>
+<span class="w">		</span><span class="p">};</span>
+<span class="w">	</span><span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>分区偏移量必须相对于该分区所属闪存（Flash）的起始地址表示。</p>
+<p><code class="docutils literal notranslate"><span class="pre">boot_partition</span></code>、<code class="docutils literal notranslate"><span class="pre">slot0_partition</span></code>、<code class="docutils literal notranslate"><span class="pre">slot1_partition</span></code> 和 <code class="docutils literal notranslate"><span class="pre">scratch_partition</span></code> 节点标签是为 MCUboot 定义的，但并非所有 MCUboot 配置都要求定义全部这些标签。有关详细信息，请参阅 <a class="reference external" href="https://docs.mcuboot.com">MCUboot documentation</a>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">storage_partition</span></code> 节点供文件系统或其他非易失性存储 API 使用。</p>
+<p>将 DTS 节点标签传递给 <a class="reference internal" href="#c.FIXED_PARTITION_ID" title="FIXED_PARTITION_ID"><code class="xref c c-macro docutils literal notranslate"><span class="pre">FIXED_PARTITION_ID()</span></code></a> 即可获取闪存区域的数字 ID。例如，要获取 <code class="docutils literal notranslate"><span class="pre">slot0_partition</span></code> 的数字 ID，可调用 <code class="docutils literal notranslate"><span class="pre">FIXED_PARTITION_ID(slot0_partition)</span></code>。</p>
+<p>所有 <code class="xref c c-macro docutils literal notranslate"><span class="pre">FIXED_PARTITION_</span></code> 宏都使用 DTS 节点标签作为分区标识符。</p>
+<p>如果闪存区域已在 DTS 文件中定义，用户无需通过 <code class="xref c c-func docutils literal notranslate"><span class="pre">flash_map_open()</span></code> 获取 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 对象指针，即可获取该区域的大小、偏移量或设备信息。只要知道该区域的 DTS 节点标签，就可以使用 <a class="reference internal" href="#c.FIXED_PARTITION_OFFSET" title="FIXED_PARTITION_OFFSET"><code class="xref c c-macro docutils literal notranslate"><span class="pre">FIXED_PARTITION_OFFSET()</span></code></a>、<a class="reference internal" href="#c.FIXED_PARTITION_SIZE" title="FIXED_PARTITION_SIZE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">FIXED_PARTITION_SIZE()</span></code></a> 或 <a class="reference internal" href="#c.FIXED_PARTITION_DEVICE" title="FIXED_PARTITION_DEVICE"><code class="xref c c-macro docutils literal notranslate"><span class="pre">FIXED_PARTITION_DEVICE()</span></code></a> 直接从 DTS 节点定义中分别获取偏移量、大小或设备信息。例如，要获取 <code class="docutils literal notranslate"><span class="pre">storage_partition</span></code> 的偏移量，只需调用 <code class="docutils literal notranslate"><span class="pre">FIXED_PARTITION_OFFSET(storage_partition)</span></code>。</p>
+<p>以下示例演示如何使用 <a class="reference internal" href="#c.flash_area_open" title="flash_area_open"><code class="xref c c-func docutils literal notranslate"><span class="pre">flash_area_open()</span></code></a> 和 DTS 节点标签获取 <a class="reference internal" href="#c.flash_area" title="flash_area"><code class="xref c c-struct docutils literal notranslate"><span class="pre">flash_area</span></code></a> 对象指针：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">flash_area</span><span class="w"> </span><span class="o">*</span><span class="n">my_area</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flash_area_open</span><span class="p">(</span><span class="n">FIXED_PARTITION_ID</span><span class="p">(</span><span class="n">slot0_partition</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">my_area</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">err</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">     </span><span class="n">handle_the_error</span><span class="p">(</span><span class="n">err</span><span class="p">);</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">     </span><span class="n">flash_area_read</span><span class="p">(</span><span class="n">my_area</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="api-reference">
+<h2>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h2>
+<div class="related-code-samples dropdown toggle-shown admonition">
+<p class="admonition-title">Related code samples</p>
+<dl class="simple">
+<dt><a class="reference internal" href="../../../samples/subsys/fs/littlefs/README.html#littlefs" title="在 LittleFS 上使用文件系统 API。">LittleFS filesystem</a></dt><dd><p>在 LittleFS 上使用文件系统 API。</p>
+</dd>
+<dt><a class="reference internal" href="../../../samples/drivers/soc_flash_nrf/README.html#soc-flash-nrf" title="使用 Flash API 访问 SoC 内部闪存。">nRF SoC Internal Storage</a></dt><dd><p>使用 Flash API 访问 SoC 内部闪存。</p>
+</dd>
+</dl>
+</div>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__flash__area__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">flash</span> <span class="pre">area</span> <span class="pre">Interface</span></span></dt>
+<dd><p>Abstraction over flash partitions/areas and their drivers. </p>
+<p><dl class="simple">
+<dt><strong>Since</strong></dt><dd><p>1.11 </p>
+</dd>
+<dt><strong>Version</strong></dt><dd><p>1.0.0 </p>
+</dd>
+</dl>
+</p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SOC_FLASH_0_ID">
+<span class="target" id="group__flash__area__api_1ga3435d1517409d28c06f3bb11be4aea4c"></span><span class="sig-name descname"><span class="n"><span class="pre">SOC_FLASH_0_ID</span></span></span><a class="headerlink" href="#c.SOC_FLASH_0_ID" title="Link to this definition"></a><br /></dt>
+<dd><p>Provided for compatibility with MCUboot. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SPI_FLASH_0_ID">
+<span class="target" id="group__flash__area__api_1ga8317a2991704a09e43b17189769ac8da"></span><span class="sig-name descname"><span class="n"><span class="pre">SPI_FLASH_0_ID</span></span></span><a class="headerlink" href="#c.SPI_FLASH_0_ID" title="Link to this definition"></a><br /></dt>
+<dd><p>Provided for compatibility with MCUboot. </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_EXISTS">
+<span class="target" id="group__flash__area__api_1gabb94759e5717302724f08f90f941a945"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_EXISTS</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">label</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_EXISTS" title="Link to this definition"></a><br /></dt>
+<dd><p>Returns non-0 value if fixed-partition of given DTS node label exists. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – DTS node label</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>non-0 if fixed-partition node exists and is enabled; 0 if node does not exist, is not enabled or is not fixed-partition. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_ID">
+<span class="target" id="group__flash__area__api_1ga60d5298007e2ee261b915a110389e76a"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_ID</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">label</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_ID" title="Link to this definition"></a><br /></dt>
+<dd><p>Get flash area ID from fixed-partition DTS node label. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – DTS node label of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>flash area ID </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_OFFSET">
+<span class="target" id="group__flash__area__api_1ga9229bc06458c19baf093ced063a9494b"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_OFFSET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">label</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_OFFSET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get fixed-partition offset from DTS node label. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – DTS node label of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>fixed-partition offset, as defined for the partition in DTS. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_NODE_OFFSET">
+<span class="target" id="group__flash__area__api_1gaf26b80f089d25283c01ed54b5a27988c"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_NODE_OFFSET</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_NODE_OFFSET" title="Link to this definition"></a><br /></dt>
+<dd><p>Get fixed-partition offset from DTS node. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – DTS node of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>fixed-partition offset, as defined for the partition in DTS. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_SIZE">
+<span class="target" id="group__flash__area__api_1ga2dbc50d9f80d7f7c597c75cbd536cd50"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_SIZE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">label</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_SIZE" title="Link to this definition"></a><br /></dt>
+<dd><p>Get fixed-partition size for DTS node label. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – DTS node label</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>fixed-partition offset, as defined for the partition in DTS. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_NODE_SIZE">
+<span class="target" id="group__flash__area__api_1ga526459438c6de09abb727585d22b7004"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_NODE_SIZE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_NODE_SIZE" title="Link to this definition"></a><br /></dt>
+<dd><p>Get fixed-partition size for DTS node. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – DTS node of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>fixed-partition size, as defined for the partition in DTS. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FLASH_AREA_DEVICE">
+<span class="target" id="group__flash__area__api_1gacca3f32100a4e46cb7da21ea8bf0782c"></span><span class="sig-name descname"><span class="n"><span class="pre">FLASH_AREA_DEVICE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">label</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FLASH_AREA_DEVICE" title="Link to this definition"></a><br /></dt>
+<dd><p>Get device pointer for device the area/partition resides on. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – DTS node label of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>const struct device type pointer </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_DEVICE">
+<span class="target" id="group__flash__area__api_1ga3c92b6797feb183da38b8b57e77f2d17"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_DEVICE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">label</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_DEVICE" title="Link to this definition"></a><br /></dt>
+<dd><p>Get device pointer for device the area/partition resides on. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – DTS node label of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to a device. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.FIXED_PARTITION_NODE_DEVICE">
+<span class="target" id="group__flash__area__api_1gad64fb220f82870acce62661bfa94991a"></span><span class="sig-name descname"><span class="n"><span class="pre">FIXED_PARTITION_NODE_DEVICE</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">node</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.FIXED_PARTITION_NODE_DEVICE" title="Link to this definition"></a><br /></dt>
+<dd><p>Get device pointer for device the area/partition resides on. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – DTS node of a partition</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Pointer to a device. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.flash_area_cb_t">
+<span class="target" id="group__flash__area__api_1gab9d0b43faefa1f25805e7def82819f2c"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_cb_t</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.flash_area_cb_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Flash map iteration callback. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param fa<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flash area </p>
+</dd>
+<dt class="field-even">Param user_data<span class="colon">:</span></dt>
+<dd class="field-even"><p>User supplied data </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_open">
+<span class="target" id="group__flash__area__api_1ga6fe2593210688eb85e03bea5f96ea2f7"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_open</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="n"><span class="pre">id</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_open" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieve partitions flash area from the flash_map. </p>
+<p>Function Retrieves <a class="reference internal" href="#structflash__area"><span class="std std-ref">flash_area</span></a> from flash_map for given partition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> – <strong>[in]</strong> ID of the flash partition. </p></li>
+<li><p><strong>fa</strong> – <strong>[out]</strong> Pointer which has to reference <a class="reference internal" href="#structflash__area"><span class="std std-ref">flash_area</span></a>. If <code class="docutils literal notranslate"><span class="pre">ID</span></code> is unknown, it will be NULL on output.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, -EACCES if the flash_map is not available , -ENOENT if <code class="docutils literal notranslate"><span class="pre">ID</span></code> is unknown, -ENODEV if there is no driver attached to the area. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_close">
+<span class="target" id="group__flash__area__api_1gaff2ae50bb961846f5d5362c90e0c7a39"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_close</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_close" title="Link to this definition"></a><br /></dt>
+<dd><p>Close <a class="reference internal" href="#structflash__area"><span class="std std-ref">flash_area</span></a>. </p>
+<p>Reserved for future usage and external projects compatibility reason. Currently is NOP.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area to be closed. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_read">
+<span class="target" id="group__flash__area__api_1ga7c55704b0c0061a4715470676114b127"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_read</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span>, <span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="n"><span class="pre">off</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">dst</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_read" title="Link to this definition"></a><br /></dt>
+<dd><p>Read flash area data. </p>
+<p>Read data from flash area. Area readout boundaries are asserted before read request. API has the same limitation regard read-block alignment and size as wrapped flash driver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area </p></li>
+<li><p><strong>off</strong> – <strong>[in]</strong> Offset relative from beginning of flash area to read </p></li>
+<li><p><strong>dst</strong> – <strong>[out]</strong> Buffer to store read data </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Number of bytes to read</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_write">
+<span class="target" id="group__flash__area__api_1gaa56052f8d6bf4f6966752bc21f5cceb8"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_write</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span>, <span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="n"><span class="pre">off</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">src</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_write" title="Link to this definition"></a><br /></dt>
+<dd><p>Write data to flash area. </p>
+<p>Write data to flash area. Area write boundaries are asserted before write request. API has the same limitation regard write-block alignment and size as wrapped flash driver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area </p></li>
+<li><p><strong>off</strong> – <strong>[in]</strong> Offset relative from beginning of flash area to write </p></li>
+<li><p><strong>src</strong> – <strong>[in]</strong> Buffer with data to be written </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Number of bytes to write</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_erase">
+<span class="target" id="group__flash__area__api_1gacc5cbff19d23773115f3334f862814d2"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_erase</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span>, <span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="n"><span class="pre">off</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_erase" title="Link to this definition"></a><br /></dt>
+<dd><p>Erase flash area. </p>
+<p>Erase given flash area range. Area boundaries are asserted before erase request. API has the same limitation regard erase-block alignment and size as wrapped flash driver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area </p></li>
+<li><p><strong>off</strong> – <strong>[in]</strong> Offset relative from beginning of flash area. </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Number of bytes to be erase</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_flatten">
+<span class="target" id="group__flash__area__api_1gafd097d05f5bfe91695bc7793e82cabcd"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_flatten</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span>, <span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="n"><span class="pre">off</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_flatten" title="Link to this definition"></a><br /></dt>
+<dd><p>Erase flash area or fill with erase-value. </p>
+<p>On program-erase devices this function behaves exactly like flash_area_erase. On RAM non-volatile device it will call erase, if driver provides such callback, or will fill given range with erase-value defined by driver. This function should be only used by code that has not been written to directly support devices that do not require erase and rely on device being erased prior to some operations. Note that emulated erase, on devices that do not require, is done via write, which affects endurance of device.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__flash__area__api_1gacc5cbff19d23773115f3334f862814d2"><span class="std std-ref">flash_area_erase()</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="../../../hardware/peripherals/flash.html#group__flash__interface_1ga11eda0cdc7be12636a90d2e8c7264e4a"><span class="std std-ref">flash_flatten()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area </p></li>
+<li><p><strong>off</strong> – <strong>[in]</strong> Offset relative from beginning of flash area. </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Number of bytes to be erase</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_align">
+<span class="target" id="group__flash__area__api_1ga13b7294e84544373e97b8c0274859f6e"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_align</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_align" title="Link to this definition"></a><br /></dt>
+<dd><p>Get write block size of the flash area. </p>
+<p>Currently write block size might be treated as read block size, although most of drivers supports unaligned readout.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Alignment restriction for flash writes in [B]. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_get_sectors">
+<span class="target" id="group__flash__area__api_1ga5c89e0be6c41058beb1c3f87a0c9c94f"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_get_sectors</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="n"><span class="pre">fa_id</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">count</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_sector" title="flash_sector"><span class="n"><span class="pre">flash_sector</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">sectors</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_get_sectors" title="Link to this definition"></a><br /></dt>
+<dd><p>Retrieve info about sectors within the area. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa_id</strong> – <strong>[in]</strong> Given flash area ID </p></li>
+<li><p><strong>sectors</strong> – <strong>[out]</strong> buffer for sectors data </p></li>
+<li><p><strong>count</strong> – <strong>[inout]</strong> On input Capacity of <code class="docutils literal notranslate"><span class="pre">sectors</span></code>, on output number of sectors Retrieved.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative errno code on fail. Especially returns -ENOMEM if There are too many flash pages on the <a class="reference internal" href="#structflash__area"><span class="std std-ref">flash_area</span></a> to fit in the array. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_foreach">
+<span class="target" id="group__flash__area__api_1ga34e74955153f8576acdbff1a524f2d37"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_foreach</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.flash_area_cb_t" title="flash_area_cb_t"><span class="n"><span class="pre">flash_area_cb_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">user_cb</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">user_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_foreach" title="Link to this definition"></a><br /></dt>
+<dd><p>Iterate over flash map. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_cb</strong> – User callback </p></li>
+<li><p><strong>user_data</strong> – User supplied data </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_has_driver">
+<span class="target" id="group__flash__area__api_1ga557d5fd981b0d52d0eb483ab218c497c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_has_driver</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_has_driver" title="Link to this definition"></a><br /></dt>
+<dd><p>Check whether given flash area has supporting flash driver in the system. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>1 On success. -ENODEV if no driver match. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_get_device">
+<span class="target" id="group__flash__area__api_1gaed7d16e272d7644f556d2edaa942b308"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_get_device</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_get_device" title="Link to this definition"></a><br /></dt>
+<dd><p>Get driver for given flash area. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – <strong>[in]</strong> Flash area.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>device driver. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.flash_area_erased_val">
+<span class="target" id="group__flash__area__api_1ga1f16d59cecb25c5143c6a923b3b2f466"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area_erased_val</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.flash_area" title="flash_area"><span class="n"><span class="pre">flash_area</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">fa</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.flash_area_erased_val" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the value expected to be read when accessing any erased flash byte. </p>
+<p>This API is compatible with the MCUBoot’s porting layer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fa</strong> – Flash area.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Byte value of erase memory. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.flash_area">
+<span class="target" id="structflash__area"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_area</span></span></span><a class="headerlink" href="#c.flash_area" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;flash_map.h&gt;</em></div>
+<p>Flash partition. </p>
+<p>This structure represents a fixed-size partition on a flash device. Each partition contains one or more flash sectors. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_area.fa_id">
+<span class="target" id="structflash__area_1acfe73a1f4f00fdf58129b21e5b71f5d4"></span><span class="n"><span class="pre">uint8_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fa_id</span></span></span><a class="headerlink" href="#c.flash_area.fa_id" title="Link to this definition"></a><br /></dt>
+<dd><p>ID number. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_area.fa_off">
+<span class="target" id="structflash__area_1a3a362ad9aa44725a0b0188042a2ee257"></span><span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fa_off</span></span></span><a class="headerlink" href="#c.flash_area.fa_off" title="Link to this definition"></a><br /></dt>
+<dd><p>Start offset from the beginning of the flash device. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_area.fa_size">
+<span class="target" id="structflash__area_1a6c3c23c4c628f48c92505dddf4b24edf"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fa_size</span></span></span><a class="headerlink" href="#c.flash_area.fa_size" title="Link to this definition"></a><br /></dt>
+<dd><p>Total size. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_area.fa_dev">
+<span class="target" id="structflash__area_1a941637492ab4e321e3b08de19cd769d2"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">fa_dev</span></span></span><a class="headerlink" href="#c.flash_area.fa_dev" title="Link to this definition"></a><br /></dt>
+<dd><p>Backing flash device. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.flash_sector">
+<span class="target" id="structflash__sector"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">flash_sector</span></span></span><a class="headerlink" href="#c.flash_sector" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;flash_map.h&gt;</em></div>
+<p>Structure for transfer flash sector boundaries. </p>
+<p>This template is used for presentation of flash memory structure. It consumes much less RAM than <a class="reference internal" href="#structflash__area"><span class="std std-ref">flash_area</span></a></p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_sector.fs_off">
+<span class="target" id="structflash__sector_1a2e9899681d4ec66fac277a7a52e1830b"></span><span class="n"><span class="pre">off_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fs_off</span></span></span><a class="headerlink" href="#c.flash_sector.fs_off" title="Link to this definition"></a><br /></dt>
+<dd><p>Sector offset from the beginning of the flash device. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.flash_sector.fs_size">
+<span class="target" id="structflash__sector_1ab1fef4b1b6978d25b5f809d778888f75"></span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">fs_size</span></span></span><a class="headerlink" href="#c.flash_sector.fs_size" title="Link to this definition"></a><br /></dt>
+<dd><p>Sector size in bytes. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

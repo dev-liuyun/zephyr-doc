@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zephyr 安全概述 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/security/security-overview.html" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="安全漏洞报告" href="reporting.html" />
+    <link rel="prev" title="信息安全" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/security/security-overview.html">
+  
+  <link rel="stylesheet" href="../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/security/security-overview"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project/index.html">项目与治理</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">信息安全</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Zephyr 安全概述</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#introduction">引言</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview-and-scope">概述与范围</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#intended-audience">目标读者</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nomenclature">术语约定</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#security-document-update">安全文档更新</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#current-security-definition">当前的安全定义</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#security-functionality">安全功能</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#quality-assurance">质量保证</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#execution-protection">执行保护</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#system-level-security-ecosystem">系统级安全（生态系统等）</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#secure-development-process">安全开发流程</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#system-architecture">系统架构</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#secure-coding">安全编码</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id9">质量保证</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#release-and-lifecycle-management">发布与生命周期管理</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#secure-design">安全设计</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#security-architecture">安全架构</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#security-vulnerability-reporting">安全漏洞报告</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#threat-modeling-and-mitigation">威胁建模与缓解</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vulnerability-analyses">漏洞分析</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#security-certification">安全认证</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#generic-certification-process">通用认证流程</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#certification-options">认证选项</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="reporting.html">安全漏洞报告</a></li>
+<li class="toctree-l2"><a class="reference internal" href="secure-coding.html">安全编码</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensor-threat.html">传感器设备威胁模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hardening-tool.html">安全加固工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vulnerabilities.html">安全漏洞</a></li>
+<li class="toctree-l2"><a class="reference internal" href="standards/index.html">安全标准与 Zephyr</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">信息安全</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>Zephyr 安全概述</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/security/security-overview.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/security/security-overview.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20security/security-overview&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60security/security-overview%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="zephyr-security-overview">
+<span id="security-overview"></span><h1>Zephyr 安全概述<a class="headerlink" href="#zephyr-security-overview" title="Link to this heading"></a></h1>
+<section id="introduction">
+<h2>引言<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
+<p>本文档概述了 Zephyr 安全小组委员会为建立明确的安全流程而采取的步骤。该流程旨在帮助开发者构建更安全的软件，同时满足安全合规要求。本文档介绍了安全流程的核心理念，并概述了需要编写的文档。流程实施且所有配套文档编写完成后，本文档将作为整个安全流程的总体概述和查阅入口。</p>
+<section id="overview-and-scope">
+<h3>概述与范围<a class="headerlink" href="#overview-and-scope" title="Link to this heading"></a></h3>
+<p>首先概述 Zephyr 的开发流程，重点介绍安全功能。</p>
+<p>后续各节将详细介绍该流程的各个环节。如图 1 所示，主要步骤如下：</p>
+<ol class="arabic simple">
+<li><p><strong>安全开发：</strong> 定义系统架构和开发流程，确保遵循相关编码原则和质量保证规程。</p></li>
+<li><p><strong>安全设计：</strong> 制定安全规程并采取措施确保其执行。为系统及相关子模块设计安全架构，识别威胁并设计应对措施。通过代码审查检查应对措施是否正确实施，以及威胁模型是否有效。最后，必须明确安全问题的报告、分类和缓解流程。</p></li>
+<li><p><strong>安全认证：</strong> 界定 Zephyr RTOS 中可进行认证的部分，包括评估对象、评估对象的资产以及这些资产的保护方式。必须明确认证声明，并提供适当的证据予以支持。</p></li>
+</ol>
+<figure class="align-default" id="id18">
+<img alt="../_images/security-process-steps.svg" src="../_images/security-process-steps.svg" />
+<figcaption>
+<p><span class="caption-text">安全流程的各个步骤</span><a class="headerlink" href="#id18" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
+<section id="intended-audience">
+<h3>目标读者<a class="headerlink" href="#intended-audience" title="Link to this heading"></a></h3>
+<p>本文档为 Zephyr 安全小组委员会和 Zephyr 技术指导委员会制定安全流程提供指导，并向工程师和架构师（包括安全领域的工程师和架构师）概述 Zephyr 的安全流程。</p>
+</section>
+<section id="nomenclature">
+<h3>术语约定<a class="headerlink" href="#nomenclature" title="Link to this heading"></a></h3>
+<p>本文档中的关键词“MUST”、“MUST NOT”、“REQUIRED”、“SHALL”、“SHALL NOT”、“SHOULD”、“SHOULD NOT”、“RECOMMENDED”、“MAY”和“OPTIONAL”应按照 <a class="reference internal" href="security-citations.html#rfc2119" id="id1"><span>[RFC2119]</span></a>中的说明进行解释。</p>
+<p>这些词用于定义强制性要求（或禁止事项）、强烈建议遵循的要求以及完全可选的要求。正如 RFC-2119 所指出的，“这些术语经常用于规定涉及安全的行为。未实现规范中规定为必须（MUST）或应该（SHOULD）实现的行为，或者执行了规范中规定为禁止（MUST NOT）或不应该（SHOULD NOT）执行的行为，可能会对安全产生非常隐蔽的影响。由于大多数实现者无法从制定规范时积累的经验和开展的讨论中获益，文档作者应花时间详细说明不遵循建议或要求对安全的影响。”</p>
+</section>
+<section id="security-document-update">
+<h3>安全文档更新<a class="headerlink" href="#security-document-update" title="Link to this heading"></a></h3>
+<p>本文档将持续更新。新确定的需求、功能和变更将通过以下流程纳入本文档：</p>
+<ol class="arabic simple">
+<li><p>相关方通过拉取请求向 Zephyr 文档仓库提交变更。</p></li>
+<li><p>Zephyr 安全小组委员会将审查这些变更，并提供反馈或接受变更。</p></li>
+<li><p>变更一经接受，即成为本文档的一部分。</p></li>
+</ol>
+</section>
+</section>
+<section id="current-security-definition">
+<h2>当前的安全定义<a class="headerlink" href="#current-security-definition" title="Link to this heading"></a></h2>
+<p>本节概述 Zephyr RTOS 安全开发的现状。目前，工作重点是功能安全性和代码质量保证，其他安全功能也已纳入规划范围。</p>
+<p>目前已实施以下三项主要安全措施：</p>
+<ul class="simple">
+<li><p><strong>安全</strong> <strong>功能</strong> 主要侧重于密码算法和协议。计划在后续版本中支持密码硬件。Zephyr 运行时采用单体二进制架构，无需动态加载器，从而缩小了暴露的攻击面。</p></li>
+<li><p><strong>质量保证</strong> 依托严格的开发流程，要求所有代码在提交到公共代码仓库之前都必须经过审查。此外，复用网络协议栈等经过验证的基础组件可以提高整体质量，并确保 API 的稳定性。静态代码分析提供额外的质量检查。</p></li>
+<li><p><strong>执行保护</strong> 包括线程隔离、栈保护和内存保护。上游 Zephyr RTOS 从 1.9.0 版本开始支持执行保护，最初提供栈保护。1.10.0 版本为 X86 添加了内存保护和线程隔离功能，1.11.0 版本为 ARM 和 ARC 添加了这些功能。</p></li>
+</ul>
+<p>以下各小节将详细介绍这些主题。</p>
+<section id="security-functionality">
+<h3>安全功能<a class="headerlink" href="#security-functionality" title="Link to this heading"></a></h3>
+<p>Zephyr 的安全功能主要依赖于集成的密码算法及其单体式系统设计。</p>
+<p>密码学功能通过 PSA Crypto 提供，底层由 mbedTLS 实现。应用程序使用 PSA Crypto API，以标准化且安全的方式执行密码学操作。作为 PSA Crypto 的实现，mbedTLS 支持多种密码算法，可满足各种应用程序的需求。</p>
+<p>计划为厂商特定的硬件和软件密码 IP 提供 API，包括通过安全访问模块（SAM）、可信平台模块（TPM）和可信执行环境（TEE）实现的安全密钥存储功能。</p>
+<p>安全架构采用单体式设计，将 Zephyr 内核和所有应用程序编译为单个静态二进制文件。系统调用通过函数调用实现，无需上下文切换。静态链接消除了动态加载恶意代码的可能性。</p>
+<p>后续版本提供了更多保护功能。栈保护机制用于防止栈溢出。此外，应用程序可以利用线程隔离功能将系统划分为特权和非特权执行环境。内存保护功能可将系统资源（内存、外设地址空间等）划分为不同区域，并将资源分配给单个线程或线程组。在上下文切换时，系统会强制实施栈保护、线程执行级别和内存保护方面的约束。</p>
+</section>
+<section id="quality-assurance">
+<h3>质量保证<a class="headerlink" href="#quality-assurance" title="Link to this heading"></a></h3>
+<p>Zephyr 项目采用自动化质量保证流程。目标是建立一套涵盖强制代码审查、功能与问题管理和跟踪以及静态代码分析的流程。</p>
+<p>在相应子系统的维护者将代码提交到代码仓库之前，必须通过投票系统记录并强制执行代码审查。代码审查的主要目标如下：</p>
+<ul class="simple">
+<li><p>验证实现的功能是否正确</p></li>
+<li><p>提高所贡献源代码的可读性和可维护性</p></li>
+<li><p>确保正确使用字符串和内存操作函数</p></li>
+<li><p>验证用户输入</p></li>
+<li><p>审查安全相关代码，查找潜在问题</p></li>
+</ul>
+<p>目前的编码原则主要关注编码风格和规范。功能正确性依靠构建系统和审查人员的经验来保证。尤其对于安全相关代码，需要制定具体、详细的指南，并与开发人员达成共识（参见 <a class="reference internal" href="secure-coding.html#secure-code"><span class="std std-ref">安全编码</span></a>）。</p>
+<p>Zephyr 定期对代码树执行静态代码分析，参见 <a class="reference internal" href="../contribute/guidelines.html#static-analysis"><span class="std std-ref">静态代码分析</span></a>。</p>
+<p>使用 GitHub 跟踪和管理缺陷与问题。“生存能力”（survivability）一词用于涵盖安全问题分类和管理等主动安全工作。确认为漏洞的问题通过 GitHub 安全公告进行管理。</p>
+<p>对于静态分析发现的问题，在判定为非问题并关闭之前，应进行更严格的审查（关闭前至少还需一名受过安全流程培训的人员同意该判定）。</p>
+<p>项目已成立安全分委员会，负责制定更详细的安全流程。本文档是该流程的一部分。</p>
+</section>
+<section id="execution-protection">
+<h3>执行保护<a class="headerlink" href="#execution-protection" title="Link to this heading"></a></h3>
+<p>已支持的执行保护功能可分为以下几类：</p>
+<ul class="simple">
+<li><p><strong>内存隔离：</strong> 将内存划分为多个区域，并根据各区域的所有者设置相应属性。线程只能访问其控制的区域。</p></li>
+<li><p><strong>栈保护：</strong> 栈防护机制可检测栈溢出并触发异常。每个线程应只能访问自己的栈。</p></li>
+<li><p><strong>线程隔离：</strong> 每个线程应只能访问自己的内存资源。调度线程运行时，只有该线程拥有的内存资源可供访问。程序控制流保护及其他防篡改措施目前尚不在考虑范围内。</p></li>
+</ul>
+</section>
+<section id="system-level-security-ecosystem">
+<h3>系统级安全（生态系统等）<a class="headerlink" href="#system-level-security-ecosystem" title="Link to this heading"></a></h3>
+<p>系统级安全涵盖多个方面，例如：</p>
+<ul class="simple">
+<li><p>安全启动/可信启动</p></li>
+<li><p>空中（OTA）更新</p></li>
+<li><p>外部通信</p></li>
+<li><p>设备身份验证</p></li>
+<li><p>板载资源访问控制</p>
+<ul>
+<li><p>闪存（Flash）更新</p></li>
+<li><p>安全存储</p></li>
+<li><p>外设</p></li>
+</ul>
+</li>
+<li><p>信任根</p></li>
+<li><p>缩小攻击面</p></li>
+</ul>
+<p>其中一些方面相互关联，需要多个组件协同工作，才能为应用程序提供完整的解决方案。</p>
+</section>
+</section>
+<section id="secure-development-process">
+<h2>安全开发流程<a class="headerlink" href="#secure-development-process" title="Link to this heading"></a></h2>
+<p>安全代码的开发必须遵循一定的准则，包括编码指南和开发流程。这些准则大致可分为软件质量和软件安全两类。此外，必须编写系统架构文档，并在后续开发过程中持续更新。</p>
+<section id="system-architecture">
+<h3>系统架构<a class="headerlink" href="#system-architecture" title="Link to this heading"></a></h3>
+<figure class="align-default" id="id19">
+<img alt="../_images/security-zephyr-system-architecture.svg" src="../_images/security-zephyr-system-architecture.svg" />
+<figcaption>
+<p><span class="caption-text">Zephyr 系统架构</span><a class="headerlink" href="#id19" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>图 2 展示了 Zephyr 系统架构的总体示意图。该架构分为操作系统部分（<em>内核 + 操作系统服务</em>）和用户特定部分（<em>应用程序服务</em>）。操作系统部分包含特定于平台的底层驱动，以及 I/O API、文件系统、内核专用功能和密码库的通用实现。</p>
+<p>应编写描述系统架构和设计决策的文档，并随着后续开发持续更新。该文档应涵盖 Zephyr 操作系统的基础架构及重要子模块概述。应为每个模块编写专门的架构文档，并对照实际实现进行评估。这些文档应作为新开发者的入门指南和安全架构的基础。详细信息请参阅 <a class="reference internal" href="../services/index.html#os-services"><span class="std std-ref">Zephyr 子系统文档</span></a>。</p>
+</section>
+<section id="secure-coding">
+<h3>安全编码<a class="headerlink" href="#secure-coding" title="Link to this heading"></a></h3>
+<p>要确保 Zephyr 这类开放软件系统的设计安全，必须遵循一套明确的设计标准。这些标准收录在 Zephyr 项目文档的 <a class="reference internal" href="secure-coding.html#secure-code"><span class="std std-ref">安全编码</span></a> 一节中。<a class="reference internal" href="security-citations.html#salt75" id="id2"><span>[SALT75]</span></a> 定义了以下广泛认可的保护机制设计原则，旨在防止安全违规事件并限制其影响：</p>
+<ul class="simple">
+<li><p><strong>开放设计</strong> 原则遵循这样一条准则：任何广泛使用的系统都无法对其保护机制保密。应采用公认的密码算法和成熟的密码库，避免依赖保密的定制安全措施。</p></li>
+<li><p><strong>机制精简</strong> 原则要求系统的底层设计尽可能简单、精小。在 Zephyr 项目中，可通过模块化代码 <a class="reference internal" href="security-citations.html#paul09" id="id3"><span>[PAUL09]</span></a> 和抽象 API 等方式实现这一点。</p></li>
+<li><p><strong>完全仲裁</strong> 原则要求每次访问任何对象或进程之前都必须先进行身份验证。应尽可能避免使用存储访问条件的机制。</p></li>
+<li><p><strong>失效安全默认值</strong> 原则规定，默认情况下限制访问，仅在满足系统保护方案规定的特定条件时才允许访问，例如身份验证成功后。此外，应选择能够最大限度保障安全的服务默认设置。这符合“默认安全”范式 <a class="reference internal" href="security-citations.html#ms12" id="id4"><span>[MS12]</span></a>。</p></li>
+<li><p><strong>权限分离</strong> 原则要求至少满足两个条件才能授予访问权限。在 Zephyr 项目中，可采用密钥拆分 <a class="reference internal" href="security-citations.html#paul09" id="id5"><span>[PAUL09]</span></a> 等方式实现这一原则。</p></li>
+<li><p><strong>最小权限</strong> 原则描述了一种访问模型，其中每个用户、程序和线程都应仅拥有执行其任务所需的最小系统权限集。这种正向安全模型旨在最大限度地缩小系统的攻击面。</p></li>
+<li><p><strong>最少共享机制</strong> 原则规定，除非确有必要，否则多个用户或进程不应共享机制。<a class="reference internal" href="security-citations.html#salt75" id="id6"><span>[SALT75]</span></a> 给出的示例是，应将某个函数实现为由各用户分别执行的共享库，而非所有用户共享的特权过程。</p></li>
+<li><p><strong>心理可接受性</strong> 原则要求安全功能便于开发者使用，以确保开发者愿意使用这些功能并能正确使用。</p></li>
+</ul>
+<p>除上述通用原则外，开发安全 RTOS 还需特别考虑以下几点：</p>
+<ul class="simple">
+<li><p><strong>互补安全／纵深防御：</strong> 不要依赖单一的威胁缓解方法。采用互补安全方法时，底层平台负责实施部分威胁缓解措施。如果平台未提供此类机制，或这些机制不可信，则应采用纵深防御 <a class="reference internal" href="security-citations.html#ms12" id="id7"><span>[MS12]</span></a> 范式。</p></li>
+<li><p><strong>默认关闭不常用的服务</strong>：为降低系统遭受潜在攻击的风险，不应默认启用很少使用的功能或服务（<a class="reference internal" href="security-citations.html#ms12" id="id8"><span>[MS12]</span></a> 给出的阈值为 80%）。在 Zephyr 项目中，可通过配置管理实现这一点。每项功能和每个模块都应对应一个配置选项，并且必须显式启用。这样即可禁用特定用例不需要的所有功能、协议和驱动。如果已启用某些底层选项和 API，但应用程序未使用它们，则应通知用户。</p></li>
+<li><p><strong>变更管理：</strong> 为确保系统变更可追溯，每项变更都应遵循规定的流程，包括提出变更请求、影响分析、批准、实施和验证等阶段。每个阶段都应提供相应的文档。所有提交都应关联问题跟踪系统中的缺陷报告或变更请求。应拒绝没有有效关联的提交。</p></li>
+</ul>
+<p>应根据这些设计原则和公认的最佳实践，制定并发布安全开发指南，并将其纳入 Zephyr 开发流程。更多详细信息见 <a class="reference internal" href="#secure-design">Secure Design</a> 一节。</p>
+</section>
+<section id="id9">
+<h3>质量保证<a class="headerlink" href="#id9" title="Link to this heading"></a></h3>
+<p>质量保证涵盖以下准则：</p>
+<ul class="simple">
+<li><p><strong>遵守编码规范</strong>，包括编码风格以及模块、函数、变量等的命名规则。这有助于提高 Zephyr 代码库的可读性，便于开展代码审查。提交代码前，自动化脚本会强制检查这些编码规范的执行情况。</p></li>
+<li><p><strong>遵守部署指南</strong> 是确保各发布版本保持一致的必要条件，同时要求完整记录各版本的功能集，并维护可追踪的安全问题清单。</p></li>
+<li><p><strong>代码审查</strong> 用于确保代码库的功能正确性。每项拟议的代码变更都应在提交前接受审查。代码审查应由至少一名未参与编写该变更的独立审查者执行。子系统维护者和开发者应从功能层面开展此类审查，并将其与 <a class="reference internal" href="#secure-design">Secure Design</a> 一节所述的安全审查区分开来。更多信息请参阅 <a class="reference internal" href="../project/index.html#development-model"><span class="std std-ref">项目与治理</span></a> 文档。</p></li>
+<li><p><strong>静态代码分析</strong> 工具能够高效地检测大型代码库中的常见编码错误。所有代码在合并到主仓库之前，都应使用适当的工具进行分析。分析应在特定分支上定期运行，无需针对每次提交单独运行。每次发布前，必须解决所有发现的问题，或对可能的误报予以豁免。豁免情况应集中记录，同时以注释形式记录在源代码中。记录应包括所用工具及其版本、分析日期、分支和父修订版本号、豁免原因、相关代码的作者以及豁免批准人。至少应在主发布分支和安全分支上运行此项分析。应确保每个发布版本在计入豁免后，静态代码分析的未解决问题数为零。更多信息请参阅 <a class="reference internal" href="../project/index.html#development-model"><span class="std std-ref">项目与治理</span></a> 文档。</p></li>
+<li><p><strong>复杂度分析</strong> 应纳入开发流程，并应评估圈复杂度等指标。其主要目标是使代码尽可能简单。</p></li>
+<li><p><strong>自动化：</strong> 审查流程和编码规范符合性检查是提交前检查的必备环节。为确保执行方式一致，应将其纳入提交前流程并实现自动化。从子系统合并大段代码之前，除完成审查流程和编码规范符合性检查外，还必须完成所有静态代码分析并解决发现的问题。</p></li>
+</ul>
+</section>
+<section id="release-and-lifecycle-management">
+<h3>发布与生命周期管理<a class="headerlink" href="#release-and-lifecycle-management" title="Link to this heading"></a></h3>
+<p>生命周期管理涵盖以下几个方面：</p>
+<ul class="simple">
+<li><p><strong>设备管理</strong> 包括支持对已部署的 Zephyr 设备更新操作系统和／或安全相关子系统。</p></li>
+<li><p><strong>生命周期管理：</strong> 应在系统状态图中定义并记录系统的各个阶段及阶段之间的状态转换。出于安全考虑，其中应包括在检测到攻击时锁定设备，以及在生命周期结束时终止运行。</p></li>
+<li><p><strong>发布管理</strong> 涵盖确定发布周期、编写发布文档以及维护已知漏洞和缓解措施记录的流程。尤其是出于认证需要，必须确保发布版本的完整性，以便轻松检测后续篡改行为（例如植入后门等）。</p></li>
+<li><p><strong>权限管理与保密协议：</strong> 如果所选认证有此要求，则必须通过适当的权限管理措施（例如使用独立的源代码仓库）以及相关方之间签订的保密协议，确保系统的机密性和完整性。如果多方共享同一仓库，则应采取措施防止恶意代码被提交。</p></li>
+</ul>
+<p>应评估上述各项对 Zephyr 项目所采用的开发流程的影响。</p>
+</section>
+</section>
+<section id="secure-design">
+<h2>安全设计<a class="headerlink" href="#secure-design" title="Link to this heading"></a></h2>
+<p>要使系统或产品具备通过认证的条件，必须明确定义安全流程，并监督和推动其实施。该流程涵盖安全相关模块开发的所有阶段以及已报告安全问题的管理。此外，还需针对当前已知及未来可能出现的攻击向量建立威胁模型，研究并减轻其对系统的影响。详细信息请参阅 Zephyr 项目文档中的 <a class="reference internal" href="secure-coding.html#secure-code"><span class="std std-ref">安全编码</span></a>。</p>
+<p>软件安全流程包括以下内容：</p>
+<ul class="simple">
+<li><p><strong>遵守安全开发编码规范</strong> 是强制性要求，旨在防止单个组件破坏系统安全，并最大限度地降低各模块的脆弱性。自动化测试可以部分实现这一目标，但对于安全关键模块，仍必须人工检查防护措施等安全功能的实现是否正确。</p></li>
+<li><p><strong>安全审查</strong> 应由安全架构师在每次筹备以安全为目标的版本发布时，以及每次更改 Zephyr 项目的安全相关模块时执行。审查流程包括验证已实施的安全措施是否有效、检查是否遵循整体安全策略和架构，以及在必要时为安全认证审计做好准备。</p></li>
+<li><p><strong>安全问题管理</strong> 涵盖对系统潜在漏洞的评估与缓解，详见 <a class="reference internal" href="reporting.html#reporting"><span class="std std-ref">安全问题管理</span></a>。</p></li>
+</ul>
+<p>这些准则和任务必须纳入安全软件开发流程，并应尽可能实现自动化。应在系统层面以及 Zephyr 安全分支的每个安全相关模块中，分别指定一名直接负责的安全架构师，指导安全开发流程。</p>
+<section id="security-architecture">
+<h3>安全架构<a class="headerlink" href="#security-architecture" title="Link to this heading"></a></h3>
+<p>除上述通用指南外，还应在系统和模块层面开展安全架构设计。总体考虑因素包括</p>
+<ul class="simple">
+<li><p>确定 <strong>安全与合规要求</strong></p></li>
+<li><p><strong>功能安全性</strong>，例如在所有适用场景中使用密码函数</p></li>
+<li><p>针对已知攻击向量设计 <strong>防护措施</strong></p></li>
+<li><p>记录与安全相关的 <strong>可审计事件</strong></p></li>
+<li><p>支持 <strong>可信平台模块（TPM）</strong> 和 <strong>可信执行环境（TEE）</strong></p></li>
+<li><p>支持对采用 Zephyr 的设备进行 <strong>现场</strong> <strong>更新</strong> 的机制</p></li>
+<li><p>任务调度器与任务隔离</p></li>
+</ul>
+<p>安全架构的开发以从系统总体架构概览中识别出的资产为基础。具体步骤包括：</p>
+<ol class="arabic simple">
+<li><p><strong>识别资产</strong>，例如用户数据、身份验证密钥和加密密钥、密钥生成数据（从随机数生成器 RNG 获取）以及安全相关的状态信息。</p></li>
+<li><p><strong>识别威胁</strong>，例如破坏资产的机密性、篡改用户数据等。</p></li>
+<li><p><strong>定义需求</strong>，明确资产安全与保护方面的要求，例如应对措施或内存保护方案。</p></li>
+</ol>
+<p>安全架构必须与现有系统架构及其实现保持协调，以识别潜在偏差并缓解现有薄弱环节带来的风险。集成到 Zephyr 项目安全分支中的新开发子模块必须分别提供描述其安全架构的文档。此外，还必须考虑并记录这些子模块对系统级安全性的影响。</p>
+</section>
+<section id="security-vulnerability-reporting">
+<h3>安全漏洞报告<a class="headerlink" href="#security-vulnerability-reporting" title="Link to this heading"></a></h3>
+<p>有关如何报告安全漏洞的信息，请参阅 <a class="reference internal" href="reporting.html#reporting"><span class="std std-ref">安全漏洞报告</span></a>。</p>
+</section>
+<section id="threat-modeling-and-mitigation">
+<h3>威胁建模与缓解<a class="headerlink" href="#threat-modeling-and-mitigation" title="Link to this heading"></a></h3>
+<p>要制定准确的安全架构并满足大多数认证方案的要求，必须对 Zephyr RTOS 面临的安全威胁进行建模。第一步是明确系统需要保护的资产。下一步是对系统如何保护这些资产以及这些资产面临哪些威胁进行建模。识别出威胁后，为其创建相应的威胁模型。该模型包含资产和系统中存在的漏洞，并描述这些漏洞可能被利用的方式。此外，还需评估漏洞被利用后对资产、资产所在模块以及整个系统的影响。随后，在设计模块和系统的安全架构时纳入该威胁模型，并制定适当的应对措施，以缓解威胁或限制漏洞被利用所造成的影响。</p>
+<p>简而言之，威胁建模过程可分为以下几个步骤（改编自 <a class="reference internal" href="security-citations.html#owasp" id="id10"><span>[OWASP]</span></a>）：</p>
+<ol class="arabic simple">
+<li><p>定义资产</p></li>
+<li><p>分解应用程序并绘制相应的数据流图（DFD）</p></li>
+<li><p>使用 <a class="reference internal" href="security-citations.html#stride09" id="id11"><span>[STRIDE09]</span></a> 和 <a class="reference internal" href="security-citations.html#cvss" id="id12"><span>[CVSS]</span></a> 方法识别威胁并对其分类</p></li>
+<li><p>确定应对措施和其他缓解方法</p></li>
+</ol>
+<p>必须在模块设计阶段以及对模块或系统架构进行重大更改之前执行此流程。此外，每当发现新的漏洞或漏洞利用方式时，都必须创建新模型或更新现有模型。在安全评审期间，负责该项工作的安全架构师必须评估威胁模型和缓解技术。</p>
+<p>必须根据这些威胁模型和缓解技术设计测试，以验证应对措施的有效性。必须将这些测试集成到持续集成工作流中，确保回归问题不会损害安全性。</p>
+</section>
+<section id="vulnerability-analyses">
+<h3>漏洞分析<a class="headerlink" href="#vulnerability-analyses" title="Link to this heading"></a></h3>
+<p>为发现软件实现中的薄弱环节，必须开展漏洞分析（VA）。应重点分析密码算法、关键操作系统任务和通信连接协议。</p>
+<p>在纯软件层面，分析工作包括以下内容</p>
+<ul class="simple">
+<li><p>对特定硬件平台上的 RTOS 进行 <strong>渗透测试</strong>，即将相应的 Zephyr 操作系统配置与硬件作为一个整体进行测试。</p></li>
+<li><p>应考虑 <strong>侧信道攻击</strong>（涉及执行时间恒定性、功耗恒定性等）。例如，为缩小攻击面，必须确保密码算法和模块的 <strong>执行时间恒定</strong>。这一要求既适用于软件实现，也适用于使用密码硬件的情况。</p></li>
+<li><p>必须对外部可访问的 API 和协议进行 <strong>模糊测试</strong>。</p></li>
+</ul>
+<p>以上列表主要用于举例说明。必须为每个模块和整个 Zephyr 系统（通常在特定硬件平台上）分别制定并执行适当的漏洞分析计划。安全问题管理流程必须考虑这些分析的结果，并将经验教训整理成指导原则，纳入安全编码指南。</p>
+<p>在条件允许的情况下（如模糊测试分析），必须将这些测试纳入持续集成流程。</p>
+</section>
+</section>
+<section id="security-certification">
+<h2>安全认证<a class="headerlink" href="#security-certification" title="Link to this heading"></a></h2>
+<p>创建 Zephyr RTOS 安全分支的目标之一，是使整个系统或其子模块具备认证条件。认证范围和认证方案尚未确定。不过，许多认证方案（如通用准则 <a class="reference internal" href="security-citations.html#ccitse12" id="id13"><span>[CCITSE12]</span></a>）都要求提供证据，证明评估声明确实得到满足，因此下文概述了通用认证流程。待最终确定认证方案和评估级别后，还需细化该流程。</p>
+<section id="generic-certification-process">
+<h3>通用认证流程<a class="headerlink" href="#generic-certification-process" title="Link to this heading"></a></h3>
+<p>通常，认证或预认证的步骤如下（参见 <a class="reference internal" href="security-citations.html#micr16" id="id14"><span>[MICR16]</span></a>）：</p>
+<ol class="arabic simple">
+<li><p><strong>定义资产</strong>，明确 Zephyr RTOS 中需要保护的资产。这些资产可能包括密码密钥等机密信息、通信日志等用户数据，以及供应商或制造商的知识产权（IP）。</p></li>
+<li><p>制定 <strong>威胁模型</strong> 和 <strong>安全架构</strong>，保护资产免受利用系统漏洞发起的攻击。由于完整的威胁模型涵盖整个产品，包括硬件平台，因此可以采用拆分模型，其中包含已通过预认证的 Zephyr 安全分支，供应商可利用该分支为其采用 Zephyr 的产品进行认证。</p></li>
+<li><p>制定 <strong>评估目标</strong>，其中包括针对待评估和认证资产安全性的 <strong>认证声明</strong>，以及对运行条件的假设。</p></li>
+<li><p>提供 <strong>证据</strong>，证明各项声明均已得到满足。这包括对安全开发过程进行一致的文档记录等。</p></li>
+</ol>
+<p>前面各节也涵盖了其中的部分步骤。与前面各节不同，认证流程只需考虑认证范围内的组件。例如，安全架构从系统层面考虑资产，可能包含与认证无关的项目。</p>
+</section>
+<section id="certification-options">
+<h3>认证选项<a class="headerlink" href="#certification-options" title="Link to this heading"></a></h3>
+<p>安全认证可采用以下方案：</p>
+<ol class="arabic simple">
+<li><p><strong>将 Zephyr 作为纯软件系统进行抽象预认证：</strong> 此方案需要对底层硬件平台和运行在 Zephyr 之上的最终应用程序作出假设。如果硬件和应用程序满足这些假设条件，就更容易通过完整认证。此方案最为灵活，但产品供应商承担的工作量也最大。</p></li>
+<li><p><strong>在特定硬件平台上对 Zephyr 进行认证，不限定具体应用程序：</strong> 此方案旨在构建运行 Zephyr RTOS 的安全平台。硬件制造商在对应用程序作出明确假设的前提下对平台进行认证。如果应用程序满足这些假设条件，最终产品只需少量工作即可通过认证。</p></li>
+<li><p><strong>对实际产品进行认证：</strong> 此方案对包含特定硬件、Zephyr RTOS 和应用程序的完整产品进行认证。</p></li>
+</ol>
+<p>上述三种方案均需确定认证方案（例如 FIPS 140-2 <a class="reference internal" href="security-citations.html#nist02" id="id15"><span>[NIST02]</span></a> 或通用准则 <a class="reference internal" href="security-citations.html#ccitse12" id="id16"><span>[CCITSE12]</span></a>）、认证范围（Zephyr 主线、安全分支或特定模块）以及认证级别或保障级别。</p>
+<p>对于部分认证（选项 1 和 2），需要对硬件和/或软件作出假设。这些假设可包括以下内容 <a class="reference internal" href="security-citations.html#ghs10" id="id17"><span>[GHS10]</span></a></p>
+<ul class="simple">
+<li><p>硬件平台及其所处环境具备 <strong>适当的物理安全保障</strong>。</p></li>
+<li><p>硬件平台本身及所有连接的设备均对 <strong>存储信道和时间信道提供充分保护</strong>。（未提及远程连接。）</p></li>
+<li><p>设备上仅运行 <strong>可信或安全性有保障的应用程序</strong></p></li>
+<li><p>设备及其软件栈由 <strong>经过适当培训且值得信赖的人员</strong> 配置和操作，这些人员无恶意意图。</p></li>
+</ul>
+<p>安全声明和评估目标文档中必须包含这些假设。</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

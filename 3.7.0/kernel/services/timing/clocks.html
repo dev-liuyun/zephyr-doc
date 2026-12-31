@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内核计时 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/kernel/services/timing/clocks.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="定时器" href="timers.html" />
+    <link rel="prev" title="管道" href="../data_passing/pipes.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/kernel/services/timing/clocks.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/kernel/services/timing/clocks"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">内核</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">内核服务</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../index.html#scheduling-interrupts-and-synchronization">调度、中断与同步</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#data-passing">数据传递</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#memory-management">内存管理</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#timing">计时</a><ul class="current">
+<li class="toctree-l4 current"><a class="current reference internal" href="#">内核计时</a></li>
+<li class="toctree-l4"><a class="reference internal" href="timers.html">定时器</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#other">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../memory_management/index.html">内存管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../code-relocation.html">代码和数据重定位</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>内核计时</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/kernel/services/timing/clocks.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/kernel/services/timing/clocks.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20kernel/services/timing/clocks&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/services/timing/clocks%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="kernel-timing">
+<span id="id1"></span><h1>内核计时<a class="headerlink" href="#kernel-timing" title="Link to this heading"></a></h1>
+<p>Zephyr 提供了健壮且可扩展的计时框架，支持报告和跟踪来自任意精度硬件计时源的定时事件。</p>
+<section id="time-units">
+<h2>时间单位<a class="headerlink" href="#time-units" title="Link to this heading"></a></h2>
+<p>内核使用多种时间单位进行计时，各有不同的用途。</p>
+<p>内核默认使用实际时间值向应用程序代码表示时间，通常以毫秒或微秒为单位。这种表示方式具有跨平台可移植性，且易于理解，但其精度可能与底层硬件的精度不完全匹配。</p>
+<p>内核通过 <a class="reference internal" href="#c.k_cycle_get_32" title="k_cycle_get_32"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_cycle_get_32()</span></code></a> 和 <a class="reference internal" href="#c.k_cycle_get_64" title="k_cycle_get_64"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_cycle_get_64()</span></code></a> API 提供“周期”计数。设计目标是使用操作系统能够向用户提供的频率最高的周期计数器（例如 CPU 周期计数器），并确保读取操作非常快。对时序极为敏感的应用程序代码可以通过轮询该计数器来获得最高精度。该计数器的频率必须始终保持稳定，可通过 <code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_hw_cycles_per_sec()</span></code> 获取（在几乎所有平台上，该频率都是运行时常量，值为 CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC）。</p>
+<p>为实现异步计时，内核定义了“时钟节拍”（tick）的概念。时钟节拍是内核内部统一用于记录系统运行时间和管理超时的计数单位。应尽可能在时钟节拍边界触发中断，内核不记录不足一个节拍的时间。可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYS_CLOCK_TICKS_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_TICKS_PER_SEC</span></code></a> 配置时钟节拍频率。大多数硬件平台（支持任意设置中断超时时间的平台）的默认频率预计在 10 kHz 左右，而软件仿真平台和旧版驱动则采用较为传统的 100 Hz。</p>
+<section id="conversion">
+<h3>单位转换<a class="headerlink" href="#conversion" title="Link to this heading"></a></h3>
+<p>Zephyr 提供了涵盖各种时间单位转换组合的函数库，支持控制舍入方式。“ms”（毫秒）、“us”（微秒）、“tick”（时钟节拍）和“cyc”（时钟周期）这四种单位可相互转换。每种转换均支持三种舍入方式：“floor”（向下取整到最接近的输出单位）、“ceil”（向上取整）和“near”（舍入到最接近的整数）。此外，还可将输出精度指定为 32 位或 64 位。</p>
+<p>例如，<code class="xref c c-func docutils literal notranslate"><span class="pre">k_ms_to_ticks_ceil32()</span></code> 将输入的毫秒值转换为时钟节拍数，向上取整，并将结果截断为 32 位返回。<code class="xref c c-func docutils literal notranslate"><span class="pre">k_cyc_to_us_floor64()</span></code> 将测得的周期数转换为经过的微秒数，向下取整，并保留完整的 64 位精度。有关所有转换函数的完整列表，请参阅参考文档。</p>
+<p>在大多数平台上，如果各计数器的频率互为整数倍，且输出结果可容纳在一个机器字内，这些转换就会展开为包含 2 到 4 个操作的序列。只有在确有必要且明确要求时，才会使用全精度运算。</p>
+</section>
+</section>
+<section id="uptime">
+<span id="kernel-timing-uptime"></span><h2>系统运行时间<a class="headerlink" href="#uptime" title="Link to this heading"></a></h2>
+<p>内核为应用程序维护系统运行时间计数。应用程序可随时通过 <a class="reference internal" href="#c.k_uptime_get" title="k_uptime_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_get()</span></code></a> 获取自系统启动以来的运行时间，单位为毫秒。大多数需要跨平台移植的应用程序代码都适合使用此函数。</p>
+<p>内核内部使用 64 位整数记录时钟节拍数。对计时精度有较高要求且愿意自行转换为可移植的实际时间单位的应用程序，可通过 <a class="reference internal" href="#c.k_uptime_ticks" title="k_uptime_ticks"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_ticks()</span></code></a> 获取该计数。</p>
+</section>
+<section id="timeouts">
+<h2>超时<a class="headerlink" href="#timeouts" title="Link to this heading"></a></h2>
+<p>Zephyr 内核提供了许多带有“超时”参数的 API。从概念上讲，该参数指示事件将发生的时间。例如：</p>
+<ul class="simple">
+<li><p>内核阻塞操作（如 <a class="reference internal" href="../synchronization/semaphores.html#c.k_sem_take" title="k_sem_take"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_sem_take()</span></code></a> 或 <a class="reference internal" href="../data_passing/queues.html#c.k_queue_get" title="k_queue_get"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_queue_get()</span></code></a>）可以指定超时时间。如果超时后仍无可用数据，例程将返回错误码。</p></li>
+<li><p>内核 <code class="xref c c-struct docutils literal notranslate"><span class="pre">k_timer</span></code> 对象必须为持续时间和周期指定延时值。</p></li>
+<li><p>内核 <a class="reference internal" href="../threads/workqueue.html#c.k_work_delayable" title="k_work_delayable"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_work_delayable</span></code></a> API 提供超时参数，用于指定何时将工作项加入系统工作队列。</p></li>
+</ul>
+<p>所有这些值都使用 <a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 类型指定。这是一种不透明结构体类型，必须使用内核提供的超时宏之一进行初始化。最常用的宏 <a class="reference internal" href="#c.K_MSEC" title="K_MSEC"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_MSEC</span></code></a> 用于指定从当前时刻起经过多少毫秒后超时。</p>
+<p>对于相对超时，“当前时刻”的含义取决于上下文：</p>
+<ul class="simple">
+<li><p>在超时回调中设置相对超时时（例如，在传递给 <a class="reference internal" href="timers.html#c.k_timer_init" title="k_timer_init"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_timer_init()</span></code></a> 的到期函数或传递给 <a class="reference internal" href="../threads/workqueue.html#c.k_work_init_delayable" title="k_work_init_delayable"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_work_init_delayable()</span></code></a> 的工作处理函数中），“当前时刻”是本次触发的超时事件原定的精确到期时刻，即使“实际时刻”已经晚于该时刻。这样，在一个定时器的回调中设置另一个定时器时，始终可以相对于前一个定时器的预定触发时刻精确计算时间偏移量，从而实现等间隔触发，避免随时间推移产生系统性时钟漂移。</p></li>
+<li><p>在应用程序上下文中设置超时时，“当前时刻”指内核收到超时值时 <a class="reference internal" href="#c.k_uptime_ticks" title="k_uptime_ticks"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_uptime_ticks()</span></code></a> 返回的值。</p></li>
+</ul>
+<p>其他超时初始化方式遵循上文所述的单位约定。<a class="reference internal" href="#c.K_NSEC" title="K_NSEC"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NSEC()</span></code></a>、<a class="reference internal" href="#c.K_USEC" title="K_USEC"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_USEC</span></code></a>、<a class="reference internal" href="#c.K_TICKS" title="K_TICKS"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TICKS</span></code></a> 和 <a class="reference internal" href="#c.K_CYC" title="K_CYC"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_CYC()</span></code></a> 分别指定经过多少纳秒、微秒、时钟节拍和时钟周期后超时。</p>
+<p><a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 值的精度可配置，默认为 32 位。以时钟节拍以外的单位表示较大的系统运行时间计数时，计数回绕的处理会很复杂。因此，对于需要长时间运行且对时序敏感的应用程序，建议配置为使用 64 位超时类型。</p>
+<p>最后，还可以使用自系统启动起算的绝对时间指定超时。使用 <code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TIMEOUT_ABS_MS</span></code> 初始化的超时将在系统运行时间达到指定值时到期。该 API 也提供以纳秒、微秒、时钟周期和时钟节拍为单位的变体。</p>
+</section>
+<section id="timing-internals">
+<h2>计时内部机制<a class="headerlink" href="#timing-internals" title="Link to this heading"></a></h2>
+<section id="timeout-queue">
+<h3>超时队列<a class="headerlink" href="#timeout-queue" title="Link to this heading"></a></h3>
+<p>通过上述 API 指定的所有 Zephyr <a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 事件都由同一个全局事件队列管理。每个事件都存储在双向链表中，并附带一个以时钟节拍为单位的相对计数，表示该事件与前一个事件的时间差。请求事件的子系统通过回调函数指针指定事件发生时要执行的操作，同时还需提供一个 <code class="xref c c-struct docutils literal notranslate"><span class="pre">_timeout</span></code> 跟踪结构体。该结构体应嵌入子系统定义的数据结构中，例如 <code class="xref c c-struct docutils literal notranslate"><span class="pre">wait_q</span></code> 结构体或 <code class="xref c c-type docutils literal notranslate"><span class="pre">k_tid_t</span></code> 线程结构体。</p>
+<p>请注意，通过 <a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 传入的各种时间单位都只在插入链表时转换一次，统一换算为时钟节拍。内核内部不会进行多次转换，因此无论事件数量有多少、超时时间有多长，都能保证时钟节拍级的精度。</p>
+<p>请注意，由于采用链表结构，管理大量超时事件所需的 CPU 工作量与活动超时事件数量的平方成正比。超时队列的 API 在设计时就允许采用可扩展性更好的后端数据结构，但目前尚无此类实现。</p>
+</section>
+<section id="timer-drivers">
+<h3>定时器驱动<a class="headerlink" href="#timer-drivers" title="Link to this heading"></a></h3>
+<p>内核的时钟节拍级计时由定时器驱动负责，其 API 相对简单。</p>
+<ul class="simple">
+<li><p>驱动应能通过调用 <a class="reference internal" href="#c.sys_clock_announce" title="sys_clock_announce"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_announce()</span></code></a> 向内核“通报”新的时钟节拍。该调用以整数形式传递自上次通报（或系统启动）以来经过的时钟节拍数。驱动可以随时发起这些调用，但应在中断延迟等因素允许的范围内，尽量确保调用发生在时钟节拍边界附近，避免在一个时钟节拍的中途调用。最重要的是，驱动应确保长期计数准确，并尽量减小相对于其他计数器和实际时间的偏差。</p></li>
+<li><p>驱动应向内核提供 <a class="reference internal" href="#c.sys_clock_set_timeout" title="sys_clock_set_timeout"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_set_timeout()</span></code></a> 接口，供内核指定最多可经过多少个时钟节拍就必须收到一次通报，以触发已注册的超时事件。驱动可以提前通报新的时钟节拍（但计数必须准确），延迟通报则会导致遗漏事件。请注意，此处传入的超时值是相对于当前时刻的增量，但驱动仍须确保长期以稳定速率提供时钟节拍。简单地实现此函数容易错误地“重置”不足一个时钟节拍的时间余量，导致时钟偏差。</p></li>
+<li><p>驱动应提供 <a class="reference internal" href="#c.sys_clock_elapsed" title="sys_clock_elapsed"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_elapsed()</span></code></a> 接口，用于返回自上次调用 <a class="reference internal" href="#c.sys_clock_announce" title="sys_clock_announce"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_announce()</span></code></a> 以来按实际时间计算已过去的时钟节拍数。内核需要使用该值判断新收到的超时事件是否已到期。</p></li>
+</ul>
+<p>请注意，按此 API 的自然方式实现即可得到“无周期节拍”（tickless）内核。该内核依靠可编程硬件计数器产生非周期性中断，仅针对已注册的事件接收和处理定时器中断。也可以很容易地实现传统的“周期节拍型”（ticked）或“简单型”（dumb）计数器驱动：</p>
+<ul class="simple">
+<li><p>驱动可按操作系统的时钟节拍频率定期接收中断，每次中断时都以 1 为参数调用 <a class="reference internal" href="#c.sys_clock_announce" title="sys_clock_announce"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_announce()</span></code></a>。</p></li>
+<li><p>驱动可忽略对 <a class="reference internal" href="#c.sys_clock_set_timeout" title="sys_clock_set_timeout"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_set_timeout()</span></code></a> 的调用，因为无论超时状态如何，驱动都会报告每个时钟节拍。</p></li>
+<li><p>每次调用 <a class="reference internal" href="#c.sys_clock_elapsed" title="sys_clock_elapsed"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_elapsed()</span></code></a> 时，驱动都可返回零，因为最多只能检测到一个时钟节拍已经过去（否则早已收到中断）。</p></li>
+</ul>
+</section>
+<section id="smp-details">
+<h3>SMP 细节<a class="headerlink" href="#smp-details" title="Link to this heading"></a></h3>
+<p>通常，上述定时器 API 在多处理器环境中保持不变。内核会在内部对所有访问进行适当的同步，并确保所有临界区尽可能短小。不过，以下几点需要详细说明：</p>
+<ul class="simple">
+<li><p>Zephyr 不限定由哪个 CPU 处理定时器中断。允许由单个处理器处理所有定时器中断（尽管在某些情况下这可能并不理想）。现有 SMP 架构均采用对称式定时器驱动。</p></li>
+<li><p>驱动层应对 <a class="reference internal" href="#c.sys_clock_announce" title="sys_clock_announce"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_announce()</span></code></a> 调用进行全局同步。内核不会按 CPU 分别跟踪时钟节拍，因此，如果两个定时器中断几乎同时触发，应当只有一个中断向计时子系统报告当前的时钟节拍数。如果没有新的时钟节拍经过，另一个中断可以报告 0 个时钟节拍。由于时间片调度的要求（见下文），该中断不应跳过此次报告调用。</p></li>
+<li><p>某些 SMP 硬件使用单个全局定时器设备，另一些则为每个 CPU 配备独立的计数器。由此带来的复杂问题（例如确保各 CPU 的计数器同步）应由驱动负责处理，无需内核介入。</p></li>
+<li><p>内核通过 <a class="reference internal" href="#c.sys_clock_set_timeout" title="sys_clock_set_timeout"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_set_timeout()</span></code></a> 向驱动回传的下一次超时值对所有 CPU 都相同。因此，默认情况下，每个事件都会在所有 CPU 上同时触发定时器中断，尽管按定义只有一个 CPU 应在调用 <a class="reference internal" href="#c.sys_clock_announce" title="sys_clock_announce"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_announce()</span></code></a> 时传入非零的时钟节拍数。对于时序敏感的应用程序，这可能是合适的默认行为，因为它能最大限度地降低异常 ISR 或中断锁导致超时处理延迟的可能性，但在某些情况下也可能引发性能问题。按照当前设计，此类优化由定时器驱动负责。</p></li>
+</ul>
+</section>
+<section id="time-slicing">
+<h3>时间片轮转<a class="headerlink" href="#time-slicing" title="Link to this heading"></a></h3>
+<p>计时子系统的一项辅助任务是为调度器提供时钟节拍计数器，以实现线程时间片轮转。线程时间片不能用超时值表示，因为它没有全局统一的到期时刻，而是每个 CPU 各自维护的值，在 SMP 环境中需要在每个 CPU 上独立跟踪。</p>
+<p>由于可能没有其他硬件可用于驱动时间片轮转，Zephyr 会复用现有的定时器驱动。这意味着，当调度器正在运行采用时间片轮转的线程时，传递给 <a class="reference internal" href="#c.sys_clock_set_timeout" title="sys_clock_set_timeout"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_clock_set_timeout()</span></code></a> 的值可能会被限制为比距下一次超时的时间更小的值。</p>
+</section>
+<section id="subsystems-that-keep-millisecond-apis">
+<h3>保留毫秒级 API 的子系统<a class="headerlink" href="#subsystems-that-keep-millisecond-apis" title="Link to this heading"></a></h3>
+<p>一般而言，这类代码的移植方式与应用程序代码相同。子系统可以按需处理用户传入的毫秒值，在将其传递给内核时再使用 <a class="reference internal" href="#c.K_MSEC" title="K_MSEC"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_MSEC()</span></code></a> 转换为内核超时值。</p>
+<p>这种做法的代价是无法使用新功能，例如更高精度的超时构造宏或绝对超时。不过，对于许多需求简单的子系统，这一限制或许可以接受。</p>
+<p>一个需要特别处理的情况是 <a class="reference internal" href="#c.K_FOREVER" title="K_FOREVER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>。过去某些子系统的毫秒级 API 可以接受该值，但现在已无法接受，因为它不再是整数类型。这类代码需要改用其他整数常量表示“永久等待”。<a class="reference internal" href="#c.K_NO_WAIT" title="K_NO_WAIT"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 也存在相同的类型安全问题，不过它在数值上一直等于零，因此移植时直接使用零即可。</p>
+</section>
+<section id="subsystems-using-k-timeout-t">
+<h3>使用 <code class="docutils literal notranslate"><span class="pre">k_timeout_t</span></code> 的子系统<a class="headerlink" href="#subsystems-using-k-timeout-t" title="Link to this heading"></a></h3>
+<p>理想情况下，接受“超时”参数来指定等待时间的代码应尽可能使用内核原生的超时抽象类型。但 <a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 是不透明类型，应用程序必须先进行转换才能查看其值。</p>
+<p>有些转换很简单。如果代码需要判断超时值是否为 <a class="reference internal" href="#c.K_FOREVER" title="K_FOREVER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>，只需使用 <a class="reference internal" href="#c.K_TIMEOUT_EQ" title="K_TIMEOUT_EQ"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_TIMEOUT_EQ()</span></code></a> 宏比较这两个不透明结构体是否相等，并在相等时执行特殊处理。</p>
+<p>更复杂的情况是，子系统收到超时值后，需要在循环中等待超时，同时执行一些处理，而这些处理可能需要多次调用底层内核的阻塞操作。以下面的设计为例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">my_wait_for_event</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">my_subsys</span><span class="w"> </span><span class="o">*</span><span class="n">obj</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">timeout_in_ms</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="nb">true</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_uptime_get_32</span><span class="p">();</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">is_event_complete</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* Wait for notification of state change */</span>
+<span class="w">        </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">obj</span><span class="o">-&gt;</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="n">timeout_in_ms</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* Subtract elapsed time */</span>
+<span class="w">        </span><span class="n">timeout_in_ms</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="p">(</span><span class="n">k_uptime_get_32</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>这段代码需要直接查看超时值，而现在已无法这样做。针对这种情况，新 API 提供了两个内部例程 <a class="reference internal" href="#c.sys_timepoint_calc" title="sys_timepoint_calc"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_calc()</span></code></a> 和 <a class="reference internal" href="#c.sys_timepoint_timeout" title="sys_timepoint_timeout"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_timeout()</span></code></a>，用于在任意超时值与时间点之间进行双向转换。时间点以超时到期时的系统运行时钟节拍计数表示。因此，这类循环可以写成如下形式：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">my_wait_for_event</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">my_subsys</span><span class="w"> </span><span class="o">*</span><span class="n">obj</span><span class="p">,</span><span class="w"> </span><span class="n">k_timeout_t</span><span class="w"> </span><span class="n">timeout</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Compute the end time from the timeout */</span>
+<span class="w">    </span><span class="n">k_timepoint_t</span><span class="w"> </span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_timepoint_calc</span><span class="p">(</span><span class="n">timeout</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">do</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">is_event_complete</span><span class="p">(</span><span class="n">obj</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* Update timeout with remaining time */</span>
+<span class="w">        </span><span class="n">timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_timepoint_timeout</span><span class="p">(</span><span class="n">end</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* Wait for notification of state change */</span>
+<span class="w">        </span><span class="n">k_sem_take</span><span class="p">(</span><span class="n">obj</span><span class="o">-&gt;</span><span class="n">sem</span><span class="p">,</span><span class="w"> </span><span class="n">timeout</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">K_TIMEOUT_EQ</span><span class="p">(</span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="n">K_NO_WAIT</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>请注意，<a class="reference internal" href="#c.sys_timepoint_calc" title="sys_timepoint_calc"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_calc()</span></code></a> 接受特殊值 <a class="reference internal" href="#c.K_FOREVER" title="K_FOREVER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a> 和 <a class="reference internal" href="#c.K_NO_WAIT" title="K_NO_WAIT"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a>，对绝对超时和常规超时的处理方式相同。反过来，如果创建时间点时使用了上述特殊值，<a class="reference internal" href="#c.sys_timepoint_timeout" title="sys_timepoint_timeout"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_timeout()</span></code></a> 可能会返回相应的 <a class="reference internal" href="#c.K_FOREVER" title="K_FOREVER"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a> 或 <a class="reference internal" href="#c.K_NO_WAIT" title="K_NO_WAIT"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a>。如果该时间点已过，也会返回后者。对于简单情况，还可以使用 <a class="reference internal" href="#c.sys_timepoint_expired" title="sys_timepoint_expired"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_expired()</span></code></a>。</p>
+<p>子系统使用这些例程时仍需注意。相对超时需要以某个“当前时刻”为基准来解释，这里的基准是调用 <a class="reference internal" href="#c.sys_timepoint_calc" title="sys_timepoint_calc"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_timepoint_calc()</span></code></a> 的时刻。但用户期望的基准是将超时值传给子系统的时刻。因此，务必只调用一次此函数，并使调用时刻尽可能接近用户代码创建超时值的时刻。不应对先前保存的超时值使用此函数，也绝不能在循环中反复调用它。</p>
+<section id="api-reference">
+<h4>API 参考<a class="headerlink" href="#api-reference" title="Link to this heading"></a></h4>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__clock__apis"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">System</span> <span class="pre">Clock</span> <span class="pre">APIs</span></span></dt>
+<dd><p>System Clock APIs. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-defines">Defines</p>
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_NO_WAIT">
+<span class="target" id="group__clock__apis_1ga3d9541cfe2e8395af66d186efa77362f"></span><span class="sig-name descname"><span class="n"><span class="pre">K_NO_WAIT</span></span></span><a class="headerlink" href="#c.K_NO_WAIT" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate null timeout delay. </p>
+<p>This macro generates a timeout delay that instructs a kernel API not to wait if the requested operation cannot be performed immediately.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_NSEC">
+<span class="target" id="group__clock__apis_1gae2f3a80170afc5fbce0337cdf5a4ce4c"></span><span class="sig-name descname"><span class="n"><span class="pre">K_NSEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">t</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_NSEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from nanoseconds. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>t</em> nanoseconds to perform the requested operation. Note that timer precision is limited to the tick rate, not the requested value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> – Duration in nanoseconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_USEC">
+<span class="target" id="group__clock__apis_1ga91198e325210ec052a8308e642058c0b"></span><span class="sig-name descname"><span class="n"><span class="pre">K_USEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">t</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_USEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from microseconds. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>t</em> microseconds to perform the requested operation. Note that timer precision is limited to the tick rate, not the requested value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> – Duration in microseconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_CYC">
+<span class="target" id="group__clock__apis_1gab41f59fd2b724cb1279e4f6821154b33"></span><span class="sig-name descname"><span class="n"><span class="pre">K_CYC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">t</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_CYC" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from cycles. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>t</em> cycles to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> – Duration in cycles.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_TICKS">
+<span class="target" id="group__clock__apis_1gaeda983960bd25f1dba7a386ad720e395"></span><span class="sig-name descname"><span class="n"><span class="pre">K_TICKS</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">t</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_TICKS" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from system ticks. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>t</em> ticks to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> – Duration in system ticks.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MSEC">
+<span class="target" id="group__clock__apis_1ga302af954e87b10a9b731f1ad07775e9f"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MSEC</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">ms</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_MSEC" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from milliseconds. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>ms</em> milliseconds to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ms</strong> – Duration in milliseconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_SECONDS">
+<span class="target" id="group__clock__apis_1gadc361472aea59267f6ea38f5e7c7ca2a"></span><span class="sig-name descname"><span class="n"><span class="pre">K_SECONDS</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">s</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_SECONDS" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from seconds. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>s</em> seconds to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>s</strong> – Duration in seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_MINUTES">
+<span class="target" id="group__clock__apis_1gaef02f20d4d2ebfc9aa29acae01bd3698"></span><span class="sig-name descname"><span class="n"><span class="pre">K_MINUTES</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">m</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_MINUTES" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from minutes. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>m</em> minutes to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>m</strong> – Duration in minutes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_HOURS">
+<span class="target" id="group__clock__apis_1gaa9e0cd890db28965b66d4bc5d719a91f"></span><span class="sig-name descname"><span class="n"><span class="pre">K_HOURS</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">h</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_HOURS" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate timeout delay from hours. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait up to <em>h</em> hours to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>h</strong> – Duration in hours.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_FOREVER">
+<span class="target" id="group__clock__apis_1ga0bb4b83f0222193b21a8910311bab0ca"></span><span class="sig-name descname"><span class="n"><span class="pre">K_FOREVER</span></span></span><a class="headerlink" href="#c.K_FOREVER" title="Link to this definition"></a><br /></dt>
+<dd><p>Generate infinite timeout delay. </p>
+<p>This macro generates a timeout delay that instructs a kernel API to wait as long as necessary to perform the requested operation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Timeout delay value. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_TICKS_FOREVER">
+<span class="target" id="group__clock__apis_1ga66e180b3d8940c30786a1d972cbd6d8d"></span><span class="sig-name descname"><span class="n"><span class="pre">K_TICKS_FOREVER</span></span></span><a class="headerlink" href="#c.K_TICKS_FOREVER" title="Link to this definition"></a><br /></dt>
+<dd></dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.K_TIMEOUT_EQ">
+<span class="target" id="group__clock__apis_1ga9abf00b34e16ab7ad0883603b6778b1b"></span><span class="sig-name descname"><span class="n"><span class="pre">K_TIMEOUT_EQ</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">a</span></span>, <span class="n"><span class="pre">b</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.K_TIMEOUT_EQ" title="Link to this definition"></a><br /></dt>
+<dd><p>Compare timeouts for equality. </p>
+<p>The <a class="reference internal" href="#structk__timeout__t"><span class="std std-ref">k_timeout_t</span></a> object is an opaque struct that should not be inspected by application code. This macro exists so that users can test timeout objects for equality with known constants (e.g. K_NO_WAIT and K_FOREVER) when implementing their own APIs in terms of Zephyr timeout constants.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the timeout objects are identical </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.NSEC_PER_USEC">
+<span class="target" id="group__clock__apis_1ga2180f263d149841a7c1fde663edb84c5"></span><span class="sig-name descname"><span class="n"><span class="pre">NSEC_PER_USEC</span></span></span><a class="headerlink" href="#c.NSEC_PER_USEC" title="Link to this definition"></a><br /></dt>
+<dd><p>number of nanoseconds per micorsecond </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.NSEC_PER_MSEC">
+<span class="target" id="group__clock__apis_1gad16e9029e202d2dfb4cfae8f09131f8f"></span><span class="sig-name descname"><span class="n"><span class="pre">NSEC_PER_MSEC</span></span></span><a class="headerlink" href="#c.NSEC_PER_MSEC" title="Link to this definition"></a><br /></dt>
+<dd><p>number of nanoseconds per millisecond </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.USEC_PER_MSEC">
+<span class="target" id="group__clock__apis_1ga2d66311052e2bddf914610fb7345ff27"></span><span class="sig-name descname"><span class="n"><span class="pre">USEC_PER_MSEC</span></span></span><a class="headerlink" href="#c.USEC_PER_MSEC" title="Link to this definition"></a><br /></dt>
+<dd><p>number of microseconds per millisecond </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.MSEC_PER_SEC">
+<span class="target" id="group__clock__apis_1ga222f9dff749accf8de62bc4b52c7bdcd"></span><span class="sig-name descname"><span class="n"><span class="pre">MSEC_PER_SEC</span></span></span><a class="headerlink" href="#c.MSEC_PER_SEC" title="Link to this definition"></a><br /></dt>
+<dd><p>number of milliseconds per second </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SEC_PER_MIN">
+<span class="target" id="group__clock__apis_1gac47b302f1b8d2a7a9c035c417247be76"></span><span class="sig-name descname"><span class="n"><span class="pre">SEC_PER_MIN</span></span></span><a class="headerlink" href="#c.SEC_PER_MIN" title="Link to this definition"></a><br /></dt>
+<dd><p>number of seconds per minute </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.MIN_PER_HOUR">
+<span class="target" id="group__clock__apis_1gaa6094c8f66b81269ce912804b796d2c7"></span><span class="sig-name descname"><span class="n"><span class="pre">MIN_PER_HOUR</span></span></span><a class="headerlink" href="#c.MIN_PER_HOUR" title="Link to this definition"></a><br /></dt>
+<dd><p>number of minutes per hour </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.HOUR_PER_DAY">
+<span class="target" id="group__clock__apis_1gafcbf34dc5c48a91fe5f6efe4c1bae745"></span><span class="sig-name descname"><span class="n"><span class="pre">HOUR_PER_DAY</span></span></span><a class="headerlink" href="#c.HOUR_PER_DAY" title="Link to this definition"></a><br /></dt>
+<dd><p>number of hours per day </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.USEC_PER_SEC">
+<span class="target" id="group__clock__apis_1ga6a69d6cbdab5f24c2e66959293f210c1"></span><span class="sig-name descname"><span class="n"><span class="pre">USEC_PER_SEC</span></span></span><a class="headerlink" href="#c.USEC_PER_SEC" title="Link to this definition"></a><br /></dt>
+<dd><p>number of microseconds per second </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.NSEC_PER_SEC">
+<span class="target" id="group__clock__apis_1ga0501e82515b2bdf36453c4cc80f5e0cc"></span><span class="sig-name descname"><span class="n"><span class="pre">NSEC_PER_SEC</span></span></span><a class="headerlink" href="#c.NSEC_PER_SEC" title="Link to this definition"></a><br /></dt>
+<dd><p>number of nanoseconds per second </p>
+</dd></dl>
+
+<dl class="c macro">
+<dt class="sig sig-object c" id="c.SYS_CLOCK_HW_CYCLES_TO_NS_AVG">
+<span class="target" id="group__clock__apis_1ga59d9bd47b0caa662f0e289cf3df83a82"></span><span class="sig-name descname"><span class="n"><span class="pre">SYS_CLOCK_HW_CYCLES_TO_NS_AVG</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">X</span></span>, <span class="n"><span class="pre">NCYCLES</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.SYS_CLOCK_HW_CYCLES_TO_NS_AVG" title="Link to this definition"></a><br /></dt>
+<dd><p>SYS_CLOCK_HW_CYCLES_TO_NS_AVG converts CPU clock cycles to nanoseconds and calculates the average cycle time. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-typedefs">Typedefs</p>
+<dl class="c type">
+<dt class="sig sig-object c" id="c.k_ticks_t">
+<span class="target" id="group__clock__apis_1ga9832cb0adc2d1866420e5c370a0863e2"></span><span class="k"><span class="pre">typedef</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_ticks_t</span></span></span><a class="headerlink" href="#c.k_ticks_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Tick precision used in timeout APIs. </p>
+<p>This type defines the word size of the timeout values used in <a class="reference internal" href="#structk__timeout__t"><span class="std std-ref">k_timeout_t</span></a> objects, and thus defines an upper bound on maximum timeout length (or equivalently minimum tick duration). Note that this does not affect the size of the system uptime counter, which is always a 64 bit count of ticks. </p>
+</dd></dl>
+
+</div>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_set_timeout">
+<span class="target" id="group__clock__apis_1ga747c1f4a99a3bc48e7ec65d7bc5e4767"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_set_timeout</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">ticks</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n"><span class="pre">idle</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_set_timeout" title="Link to this definition"></a><br /></dt>
+<dd><p>Set system clock timeout. </p>
+<p>Informs the system clock driver that the next needed call to <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> will not be until the specified number of ticks from the current time have elapsed. Note that spurious calls to <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a><p>are allowed (i.e. it’s legal to announce every tick and implement this function as a noop), the requirement is that one tick announcement should occur within one tick BEFORE the specified expiration (that is, passing ticks==1 means “announce</p>
+<p>the next tick”, this convention was chosen to match legacy usage). Similarly a ticks value of zero (or even negative) is legal and treated identically: it simply indicates the kernel would like the next tick announcement as soon as possible.</p>
+</p>
+<p>Note that ticks can also be passed the special value K_TICKS_FOREVER, indicating that no future timer interrupts are expected or required and that the system is permitted to enter an indefinite sleep even if this could cause rollover of the internal counter (i.e. the system uptime counter is allowed to be wrong</p>
+<p>Note also that it is conventional for the kernel to pass INT_MAX for ticks if it wants to preserve the uptime tick count but doesn’t have a specific event to await. The intent here is that the driver will schedule any needed timeout as far into the future as possible. For the specific case of INT_MAX, the next call to <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> may occur at any point in the future, not just at INT_MAX ticks. But the correspondence between the announced ticks and real-world time must be correct.</p>
+<p>A final note about SMP: note that the call to <a class="reference internal" href="#group__clock__apis_1ga747c1f4a99a3bc48e7ec65d7bc5e4767"><span class="std std-ref">sys_clock_set_timeout()</span></a> is made on any CPU, and reflects the next timeout desired globally. The resulting calls(s) to <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> must be properly serialized by the driver such that a given tick is announced exactly once across the system. The kernel does not (cannot, really) attempt to serialize things by “assigning” timeouts to specific CPUs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ticks</strong> – Timeout in tick units </p></li>
+<li><p><strong>idle</strong> – Hint to the driver that the system is about to enter the idle state immediately after setting the timeout </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_idle_exit">
+<span class="target" id="group__clock__apis_1ga6ca2139000b8c75b1ed2c6c1f672ff79"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_idle_exit</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_idle_exit" title="Link to this definition"></a><br /></dt>
+<dd><p>Timer idle exit notification. </p>
+<p>This notifies the timer driver that the system is exiting the idle and allows it to do whatever bookkeeping is needed to restore timer operation and compute elapsed ticks.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Legacy timer drivers also use this opportunity to call back into <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> to notify the kernel of expired ticks. This is allowed for compatibility, but not recommended. The kernel will figure that out on its own. </p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_announce">
+<span class="target" id="group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_announce</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n"><span class="pre">ticks</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_announce" title="Link to this definition"></a><br /></dt>
+<dd><p>Announce time progress to the kernel. </p>
+<p>Informs the kernel that the specified number of ticks have elapsed since the last call to <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> (or system startup for the first call). The timer driver is expected to delivery these announcements as close as practical (subject to hardware and latency limitations) to tick boundaries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ticks</strong> – Elapsed time, in ticks </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_elapsed">
+<span class="target" id="group__clock__apis_1gaa9b6d8eebc69d2808beb0580d974bb84"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_elapsed</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_elapsed" title="Link to this definition"></a><br /></dt>
+<dd><p>Ticks elapsed since last <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> call. </p>
+<p>Queries the clock driver for the current time elapsed since the last call to <a class="reference internal" href="#group__clock__apis_1gaa7d3b1bdb8d15c907aaafea3b96ac2b5"><span class="std std-ref">sys_clock_announce()</span></a> was made. The kernel will call this with appropriate locking, the driver needs only provide an instantaneous answer. </p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_disable">
+<span class="target" id="group__clock__apis_1ga49c900ab49a72c347d0aefb14aecb550"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_disable</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_disable" title="Link to this definition"></a><br /></dt>
+<dd><p>Disable system timer. </p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Not all system timer drivers has the capability of being disabled. The config <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYSTEM_TIMER_HAS_DISABLE_SUPPORT"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYSTEM_TIMER_HAS_DISABLE_SUPPORT</span></code></a></span>  can be used to check if the system timer has the capability of being disabled. </p>
+</div>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_cycle_get_32">
+<span class="target" id="group__clock__apis_1ga42dcd1878309a82246dbfa26510f868a"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_cycle_get_32</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_cycle_get_32" title="Link to this definition"></a><br /></dt>
+<dd><p>Hardware cycle counter. </p>
+<p>Timer drivers are generally responsible for the system cycle counter as well as the tick announcements. This function is generally called out of the architecture layer (<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p>arch_k_cycle_get_32()) to implement the cycle counter, though the user-facing API is owned by the architecture, not the driver. The rate must match CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC.</p>
+</div>
+</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>If the counter clock is large enough for this to wrap its full range within a few seconds (i.e. CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC is greater than 50Mhz) then it is recommended to also implement <a class="reference internal" href="#group__clock__apis_1ga25328a181bd0229ef5110c15e8452fc1"><span class="std std-ref">sys_clock_cycle_get_64()</span></a>.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current cycle time. This should count up monotonically through the full 32 bit space, wrapping at 0xffffffff. Hardware with fewer bits of precision in the timer is expected to synthesize a 32 bit count. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_cycle_get_64">
+<span class="target" id="group__clock__apis_1ga25328a181bd0229ef5110c15e8452fc1"></span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_cycle_get_64</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_cycle_get_64" title="Link to this definition"></a><br /></dt>
+<dd><p>64 bit hardware cycle counter </p>
+<p>As for <a class="reference internal" href="#group__clock__apis_1ga42dcd1878309a82246dbfa26510f868a"><span class="std std-ref">sys_clock_cycle_get_32()</span></a>, but with a 64 bit return value. Not all hardware has 64 bit counters. This function need be implemented only if CONFIG_TIMER_HAS_64BIT_CYCLE_COUNTER is set.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>If the counter clock is large enough for <a class="reference internal" href="#group__clock__apis_1ga42dcd1878309a82246dbfa26510f868a"><span class="std std-ref">sys_clock_cycle_get_32()</span></a> to wrap its full range within a few seconds (i.e. CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC is greater than 50Mhz) then it is recommended to implement this API.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The current cycle time. This should count up monotonically through the full 64 bit space, wrapping at 2^64-1. Hardware with fewer bits of precision in the timer is generally not expected to implement this API. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_uptime_ticks">
+<span class="target" id="group__clock__apis_1ga8f143af2ee4ad42d9f7817ef161cbd13"></span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_uptime_ticks</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_uptime_ticks" title="Link to this definition"></a><br /></dt>
+<dd><p>Get system uptime, in system ticks. </p>
+<p>This routine returns the elapsed time since the system booted, in ticks (c.f. <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYS_CLOCK_TICKS_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_TICKS_PER_SEC</span></code></a></span> ), which is the fundamental unit of resolution of kernel timekeeping.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Current uptime in ticks. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_uptime_get">
+<span class="target" id="group__clock__apis_1gae3e992cd3257c23d5b26d765fcbb2b69"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_uptime_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_uptime_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Get system uptime. </p>
+<p>This routine returns the elapsed time since the system booted, in milliseconds.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>While this function returns time in milliseconds, it does not mean it has millisecond resolution. The actual resolution depends on <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYS_CLOCK_TICKS_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_TICKS_PER_SEC</span></code></a></span>  config option.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Current uptime in milliseconds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_uptime_get_32">
+<span class="target" id="group__clock__apis_1ga9253cfb7b46af4d8994349323ce9872b"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_uptime_get_32</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_uptime_get_32" title="Link to this definition"></a><br /></dt>
+<dd><p>Get system uptime (32-bit version). </p>
+<p>This routine returns the lower 32 bits of the system uptime in milliseconds.</p>
+<p>Because correct conversion requires full precision of the system clock there is no benefit to using this over <a class="reference internal" href="#group__clock__apis_1gae3e992cd3257c23d5b26d765fcbb2b69"><span class="std std-ref">k_uptime_get()</span></a> unless you know the application will never run long enough for the system clock to approach 2^32 ticks. Calls to this function may involve interrupt blocking and 64-bit math.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>While this function returns time in milliseconds, it does not mean it has millisecond resolution. The actual resolution depends on <span> <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/3.7.0/kconfig.html#CONFIG_SYS_CLOCK_TICKS_PER_SEC"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_CLOCK_TICKS_PER_SEC</span></code></a></span>  config option</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The low 32 bits of the current uptime, in milliseconds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_uptime_seconds">
+<span class="target" id="group__clock__apis_1gae082928ea608a8b180b4cb3a79d21a24"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_uptime_seconds</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_uptime_seconds" title="Link to this definition"></a><br /></dt>
+<dd><p>Get system uptime in seconds. </p>
+<p>This routine returns the elapsed time since the system booted, in seconds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Current uptime in seconds. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_uptime_delta">
+<span class="target" id="group__clock__apis_1gad748b2fe83b36884dc087b4af367de80"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_uptime_delta</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">reftime</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_uptime_delta" title="Link to this definition"></a><br /></dt>
+<dd><p>Get elapsed time. </p>
+<p>This routine computes the elapsed time between the current system uptime and an earlier reference time, in milliseconds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>reftime</strong> – Pointer to a reference time, which is updated to the current uptime upon return.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>Elapsed time. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_cycle_get_32">
+<span class="target" id="group__clock__apis_1ga208687de625e0036558343b4e66143d3"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_cycle_get_32</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_cycle_get_32" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the hardware clock. </p>
+<p>This routine returns the current time, as measured by the system’s hardware clock.</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Current hardware clock up-counter (in cycles). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.k_cycle_get_64">
+<span class="target" id="group__clock__apis_1gae09f509d02bf75a7b45d2800d823bb3a"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_cycle_get_64</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.k_cycle_get_64" title="Link to this definition"></a><br /></dt>
+<dd><p>Read the 64-bit hardware clock. </p>
+<p>This routine returns the current time in 64-bits, as measured by the system’s hardware clock, if available.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p>CONFIG_TIMER_HAS_64BIT_CYCLE_COUNTER</p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Current hardware clock up-counter (in cycles). </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_tick_get_32">
+<span class="target" id="group__clock__apis_1ga38f64e34c3f5b179e1f65d96911823cd"></span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_tick_get_32</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_tick_get_32" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the lower part of the current system tick count. </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the current system tick count </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_tick_get">
+<span class="target" id="group__clock__apis_1ga53e768db46e328e433848c62739c82e0"></span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_tick_get</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_tick_get" title="Link to this definition"></a><br /></dt>
+<dd><p>Return the current system tick count. </p>
+<dl class="field-list simple">
+<dt class="field-odd">返回<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the current system tick count </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_timepoint_calc">
+<span class="target" id="group__clock__apis_1ga509cf4599c1f162c97540743e8c21d33"></span><a class="reference internal" href="#c.k_timepoint_t" title="k_timepoint_t"><span class="n"><span class="pre">k_timepoint_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_timepoint_calc</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_timepoint_calc" title="Link to this definition"></a><br /></dt>
+<dd><p>Calculate a timepoint value. </p>
+<p>Returns a timepoint corresponding to the expiration (relative to an unlocked “now”!) of a timeout object. When used correctly, this should be called once, synchronously with the user passing a new timeout value. It should not be used iteratively to adjust a timeout (see <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga6f6d06ef8c13e2fa54c63831fc00ecaa"><span class="std std-ref"><span class="pre">sys_timepoint_timeout()</span></span></a></code> for that purpose).</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga6f6d06ef8c13e2fa54c63831fc00ecaa"><span class="std std-ref">sys_timepoint_timeout()</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga87d0d7a0f7bcdcc8c4909962eac12985"><span class="std std-ref">sys_timepoint_expired()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timeout</strong> – Timeout value relative to current time (may also be <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga0bb4b83f0222193b21a8910311bab0ca"><span class="std std-ref"><span class="pre">K_FOREVER</span></span></a></code> or <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga3d9541cfe2e8395af66d186efa77362f"><span class="std std-ref"><span class="pre">K_NO_WAIT</span></span></a></code>). </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Timepoint</strong> – value corresponding to given timeout</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_timepoint_timeout">
+<span class="target" id="group__clock__apis_1ga6f6d06ef8c13e2fa54c63831fc00ecaa"></span><a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_timepoint_timeout</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_timepoint_t" title="k_timepoint_t"><span class="n"><span class="pre">k_timepoint_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timepoint</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_timepoint_timeout" title="Link to this definition"></a><br /></dt>
+<dd><p>Remaining time to given timepoint. </p>
+<p>Returns the timeout interval between current time and provided timepoint. If the timepoint is now in the past or if it was created with <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga3d9541cfe2e8395af66d186efa77362f"><span class="std std-ref"><span class="pre">K_NO_WAIT</span></span></a></code> then <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga3d9541cfe2e8395af66d186efa77362f"><span class="std std-ref"><span class="pre">K_NO_WAIT</span></span></a></code> is returned. If it was created with <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga0bb4b83f0222193b21a8910311bab0ca"><span class="std std-ref"><span class="pre">K_FOREVER</span></span></a></code> then <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga0bb4b83f0222193b21a8910311bab0ca"><span class="std std-ref"><span class="pre">K_FOREVER</span></span></a></code> is returned.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga509cf4599c1f162c97540743e8c21d33"><span class="std std-ref">sys_timepoint_calc()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timepoint</strong> – Timepoint for which a timeout value is wanted. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>Corresponding</strong> – timeout value.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_clock_timeout_end_calc">
+<span class="target" id="group__clock__apis_1ga2bc4243022dba41becfd37a47aabe837"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">uint64_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_clock_timeout_end_calc</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timeout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_clock_timeout_end_calc" title="Link to this definition"></a><br /></dt>
+<dd><p>Provided for backward compatibility. </p>
+<p>This is deprecated. Consider <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga509cf4599c1f162c97540743e8c21d33"><span class="std std-ref"><span class="pre">sys_timepoint_calc()</span></span></a></code> instead.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga509cf4599c1f162c97540743e8c21d33"><span class="std std-ref">sys_timepoint_calc()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_timepoint_cmp">
+<span class="target" id="group__clock__apis_1gaba264a00149527cd70aea717f3b3a998"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_timepoint_cmp</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_timepoint_t" title="k_timepoint_t"><span class="n"><span class="pre">k_timepoint_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">a</span></span>, <a class="reference internal" href="#c.k_timepoint_t" title="k_timepoint_t"><span class="n"><span class="pre">k_timepoint_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">b</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_timepoint_cmp" title="Link to this definition"></a><br /></dt>
+<dd><p>Compare two timepoint values. </p>
+<p>This function is used to compare two timepoint values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> – Timepoint to compare </p></li>
+<li><p><strong>b</strong> – Timepoint to compare against. </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回<span class="colon">:</span></dt>
+<dd class="field-even"><p>zero if both timepoints are the same. Negative value if timepoint <em>a</em> is before timepoint <em>b</em>, positive otherwise. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.sys_timepoint_expired">
+<span class="target" id="group__clock__apis_1ga87d0d7a0f7bcdcc8c4909962eac12985"></span><span class="k"><span class="pre">static</span></span><span class="w"> </span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">sys_timepoint_expired</span></span></span><span class="sig-paren">(</span><a class="reference internal" href="#c.k_timepoint_t" title="k_timepoint_t"><span class="n"><span class="pre">k_timepoint_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">timepoint</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.sys_timepoint_expired" title="Link to this definition"></a><br /></dt>
+<dd><p>Indicates if timepoint is expired. </p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga509cf4599c1f162c97540743e8c21d33"><span class="std std-ref">sys_timepoint_calc()</span></a></p>
+</div>
+</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>timepoint</strong> – Timepoint to evaluate </p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>true</strong> – if the timepoint is in the past, false otherwise</p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_timeout_t">
+<span class="target" id="structk__timeout__t"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timeout_t</span></span></span><a class="headerlink" href="#c.k_timeout_t" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;sys_clock.h&gt;</em></div>
+<p>Kernel timeout type. </p>
+<p>Timeout arguments presented to kernel APIs are stored in this opaque type, which is capable of representing times in various formats and units. It should be constructed from application data using one of the macros defined for this purpose (e.g. <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga302af954e87b10a9b731f1ad07775e9f"><span class="std std-ref"><span class="pre">K_MSEC()</span></span></a></code>, <code class="docutils literal notranslate"><span class="pre">K_TIMEOUT_ABS_TICKS()</span></code>, etc…), or be one of the two constants K_NO_WAIT or K_FOREVER. Applications should not inspect the internal data once constructed. Timeout values may be compared for equality with the <code class="docutils literal notranslate"><a class="reference internal" href="#group__clock__apis_1ga9abf00b34e16ab7ad0883603b6778b1b"><span class="std std-ref"><span class="pre">K_TIMEOUT_EQ()</span></span></a></code> macro. </p>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.k_timepoint_t">
+<span class="target" id="structk__timepoint__t"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">k_timepoint_t</span></span></span><a class="headerlink" href="#c.k_timepoint_t" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;sys_clock.h&gt;</em></div>
+<p>Kernel timepoint type. </p>
+<p>Absolute timepoints are stored in this opaque type. It is best not to inspect its content directly.</p>
+<p><div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga509cf4599c1f162c97540743e8c21d33"><span class="std std-ref">sys_timepoint_calc()</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga6f6d06ef8c13e2fa54c63831fc00ecaa"><span class="std std-ref">sys_timepoint_timeout()</span></a></p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">参见</p>
+<p><a class="reference internal" href="#group__clock__apis_1ga87d0d7a0f7bcdcc8c4909962eac12985"><span class="std std-ref">sys_timepoint_expired()</span></a></p>
+</div>
+</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

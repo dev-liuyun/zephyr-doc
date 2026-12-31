@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安全漏洞 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/security/vulnerabilities.html" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="安全标准与 Zephyr" href="standards/index.html" />
+    <link rel="prev" title="安全加固工具" href="hardening-tool.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/security/vulnerabilities.html">
+  
+  <link rel="stylesheet" href="../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/security/vulnerabilities"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../kernel/index.html">内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../services/index.html">操作系统服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project/index.html">项目与治理</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">信息安全</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="security-overview.html">Zephyr 安全概述</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reporting.html">安全漏洞报告</a></li>
+<li class="toctree-l2"><a class="reference internal" href="secure-coding.html">安全编码</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sensor-threat.html">传感器设备威胁模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hardening-tool.html">安全加固工具</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">安全漏洞</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2017">CVE-2017</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2017-14199">CVE-2017-14199</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2017-14201">CVE-2017-14201</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2017-14202">CVE-2017-14202</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2019">CVE-2019</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2019-9506">CVE-2019-9506</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2020">CVE-2020</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10019">CVE-2020-10019</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10021">CVE-2020-10021</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10022">CVE-2020-10022</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10023">CVE-2020-10023</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10024">CVE-2020-10024</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10027">CVE-2020-10027</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10028">CVE-2020-10028</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10058">CVE-2020-10058</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10059">CVE-2020-10059</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10060">CVE-2020-10060</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10061">CVE-2020-10061</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10062">CVE-2020-10062</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10063">CVE-2020-10063</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10064">CVE-2020-10064</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10065">CVE-2020-10065</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10066">CVE-2020-10066</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10067">CVE-2020-10067</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10068">CVE-2020-10068</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10069">CVE-2020-10069</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10070">CVE-2020-10070</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10071">CVE-2020-10071</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10072">CVE-2020-10072</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-10136">CVE-2020-10136</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-13598">CVE-2020-13598</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-13599">CVE-2020-13599</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-13600">CVE-2020-13600</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-13601">CVE-2020-13601</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-13602">CVE-2020-13602</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2020-13603">CVE-2020-13603</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2021">CVE-2021</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3319">CVE-2021-3319</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3320">CVE-2021-3320</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3321">CVE-2021-3321</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3323">CVE-2021-3323</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3430">CVE-2021-3430</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3431">CVE-2021-3431</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3432">CVE-2021-3432</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3433">CVE-2021-3433</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3434">CVE-2021-3434</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3435">CVE-2021-3435</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3436">CVE-2021-3436</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3454">CVE-2021-3454</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3455">CVE-2021-3455</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3510">CVE-2021-3510</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3581">CVE-2021-3581</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3625">CVE-2021-3625</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3835">CVE-2021-3835</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3861">CVE-2021-3861</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2021-3966">CVE-2021-3966</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2022">CVE-2022</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-0553">CVE-2022-0553</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-1041">CVE-2022-1041</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-1042">CVE-2022-1042</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-1841">CVE-2022-1841</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-2741">CVE-2022-2741</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-2993">CVE-2022-2993</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2022-3806">CVE-2022-3806</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2023">CVE-2023</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-0396">CVE-2023-0396</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-0397">CVE-2023-0397</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-0779">CVE-2023-0779</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-1901">CVE-2023-1901</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-1902">CVE-2023-1902</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-3725">CVE-2023-3725</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4257">CVE-2023-4257</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4258">CVE-2023-4258</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4259">CVE-2023-4259</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4260">CVE-2023-4260</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4262">CVE-2023-4262</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4263">CVE-2023-4263</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4264">CVE-2023-4264</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4265">CVE-2023-4265</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-4424">CVE-2023-4424</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-5055">CVE-2023-5055</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-5139">CVE-2023-5139</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-5184">CVE-2023-5184</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-5563">CVE-2023-5563</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-5753">CVE-2023-5753</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-5779">CVE-2023-5779</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-6249">CVE-2023-6249</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-6749">CVE-2023-6749</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-6881">CVE-2023-6881</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2023-7060">CVE-2023-7060</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#cve-2024">CVE-2024</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-1638">CVE-2024-1638</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-3077">CVE-2024-3077</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-3332">CVE-2024-3332</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-4785">CVE-2024-4785</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-5754">CVE-2024-5754</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-5931">CVE-2024-5931</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6135">CVE-2024-6135</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6137">CVE-2024-6137</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6258">CVE-2024-6258</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6259">CVE-2024-6259</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6442">CVE-2024-6442</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6443">CVE-2024-6443</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cve-2024-6444">CVE-2024-6444</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="standards/index.html">安全标准与 Zephyr</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">信息安全</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>安全漏洞</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/security/vulnerabilities.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/security/vulnerabilities.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20security/vulnerabilities&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60security/vulnerabilities%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="vulnerabilities">
+<span id="id1"></span><h1>安全漏洞<a class="headerlink" href="#vulnerabilities" title="Link to this heading"></a></h1>
+<p>本页汇总了各版本中发现并修复的所有漏洞，通常还会提供比发布说明更详细的信息。部分漏洞被视为敏感信息，在留出充足的修复时间之前不会公开讨论。由于发布说明随版本固定，本页可在保密期结束后更新相关信息。</p>
+<section id="cve-2017">
+<h2>CVE-2017<a class="headerlink" href="#cve-2017" title="Link to this heading"></a></h2>
+<section id="cve-2017-14199">
+<h3>CVE-2017-14199<a class="headerlink" href="#cve-2017-14199" title="Link to this heading"></a></h3>
+<p><code class="code docutils literal notranslate"><span class="pre">getaddrinfo()</span></code> 中存在缓冲区溢出问题。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2017-14199">CVE-2017-14199</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-12">Zephyr 项目缺陷跟踪系统 ZEPSEC-12</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/6158">针对 1.11.0 的修复 PR6158</a></p></li>
+</ul>
+</section>
+<section id="cve-2017-14201">
+<h3>CVE-2017-14201<a class="headerlink" href="#cve-2017-14201" title="Link to this heading"></a></h3>
+<p>Shell 命令行中的 DNS 命令由于错误使用栈变量，可能产生不可预测的结果。</p>
+<p>Zephyr Shell 命令行中存在释放后使用（Use After Free）漏洞，允许通过串口或 Telnet 连接的用户造成拒绝服务，甚至可能远程执行代码。</p>
+<p>此问题已在 v1.14.0 版本中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2017-14201">CVE-2017-14201</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-17">Zephyr 项目缺陷跟踪系统 ZEPSEC-17</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/13260">针对 v1.14.0 的修复 PR13260</a></p></li>
+</ul>
+</section>
+<section id="cve-2017-14202">
+<h3>CVE-2017-14202<a class="headerlink" href="#cve-2017-14202" title="Link to this heading"></a></h3>
+<p>Shell 命令行的实现缺少缓冲区溢出防护，导致行为不可预测。</p>
+<p>Zephyr 的 Shell 命令行组件未能将操作正确限制在内存缓冲区边界内。通过串口或 Telnet 连接的用户可利用此漏洞导致系统崩溃，甚至可能执行任意代码。</p>
+<p>此问题已在 v1.14.0 版本中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2017-14202">CVE-2017-14202</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-18">Zephyr 项目缺陷跟踪系统 ZEPSEC-18</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/13048">针对 v1.14.0 的修复 PR13048</a></p></li>
+</ul>
+</section>
+</section>
+<section id="cve-2019">
+<h2>CVE-2019<a class="headerlink" href="#cve-2019" title="Link to this heading"></a></h2>
+<section id="cve-2019-9506">
+<h3>CVE-2019-9506<a class="headerlink" href="#cve-2019-9506" title="Link to this heading"></a></h3>
+<p>Bluetooth BR/EDR 5.1 及更早版本的规范允许使用过短的加密密钥，且未能防止攻击者干预密钥长度协商。这使得暴力破解攻击（又称“KNOB”攻击）在实际中可行，攻击者可在受害者毫无察觉的情况下解密通信流量并注入任意密文。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2019-9506">CVE-2019-9506</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-20">Zephyr 项目缺陷跟踪系统 ZEPSEC-20</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/18702">针对 v1.14.0 的修复 PR18702</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/18659">针对 v2.0.0 的修复 PR18659</a></p></li>
+</ul>
+</section>
+</section>
+<section id="cve-2020">
+<h2>CVE-2020<a class="headerlink" href="#cve-2020" title="Link to this heading"></a></h2>
+<section id="cve-2020-10019">
+<h3>CVE-2020-10019<a class="headerlink" href="#cve-2020-10019" title="Link to this heading"></a></h3>
+<p>Zephyr 的 USB DFU 存在缓冲区溢出漏洞，通过 USB 连接的主机可能利用此漏洞远程执行代码。</p>
+<p>此问题已在 v1.14.2、v2.2.0 和 v2.1.1 版本中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10019">CVE-2020-10019</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-25">Zephyr 项目缺陷跟踪系统 ZEPSEC-25</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23460">针对 1.14.x 的修复 PR23460</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23457">针对 2.1.x 的修复 PR23457</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23190">2.2.0 中的修复 PR23190</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10021">
+<h3>CVE-2020-10021<a class="headerlink" href="#cve-2020-10021" title="Link to this heading"></a></h3>
+<p>USB 大容量存储在数据长度未对齐时发生越界写入</p>
+<p>USB 大容量存储的 memoryWrite 处理函数在数据长度未对齐时发生越界写入。</p>
+<p>参见 NCC-ZEP-024、NCC-ZEP-025、NCC-ZEP-026</p>
+<p>此问题已在 v1.14.2 和 v2.2.0 版本中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10021">CVE-2020-10021</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-26">Zephyr 项目缺陷跟踪系统 ZEPSEC-26</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23455">针对 v1.14.2 的修复 PR23455</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23456">针对 v2.1 分支的修复 PR23456</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23240">针对 v2.2.0 的修复 PR23240</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10022">
+<h3>CVE-2020-10022<a class="headerlink" href="#cve-2020-10022" title="Link to this heading"></a></h3>
+<p>UpdateHub 模块将可变长度的哈希字符串复制到固定大小的数组中</p>
+<p>从 UpdateHub 服务器接收到的格式错误的 JSON 载荷可能导致 Zephyr 操作系统内存损坏。轻则导致拒绝服务，重则可能导致代码执行。</p>
+<p>参见 NCC-ZEP-016</p>
+<p>以下拉取请求已分别修复 main 分支、基于 v2.1.0 的分支和基于 v2.2.0 的分支中的此问题。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10022">CVE-2020-10022</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-28">Zephyr 项目缺陷跟踪系统 ZEPSEC-28</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24154">PR24154 针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24065">PR24065 针对从 v2.1.0 派生的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24066">PR24066 针对从 v2.2.0 派生的分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10023">
+<h3>CVE-2020-10023<a class="headerlink" href="#cve-2020-10023" title="Link to this heading"></a></h3>
+<p>Shell 命令行子系统的 shell_spaces_trim 函数存在缓冲区溢出漏洞</p>
+<p>Shell 命令行子系统存在缓冲区溢出漏洞，能够物理访问设备的攻击者可利用该漏洞破坏内存，导致拒绝服务，甚至可能在 Zephyr 内核中执行代码。</p>
+<p>参见 NCC-ZEP-019</p>
+<p>此问题已在 v1.14.2、v2.2.0 发行版以及从 v2.1.0 派生的分支中修复，</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10023">CVE-2020-10023</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-29">Zephyr 项目缺陷跟踪系统 ZEPSEC-29</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23646">PR23646 针对 v1.14.2 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23649">PR23649 针对从 v2.1.0 派生的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23304">PR23304 针对 v2.2.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10024">
+<h3>CVE-2020-10024<a class="headerlink" href="#cve-2020-10024" title="Link to this heading"></a></h3>
+<p>ARM 平台在验证系统调用号时使用有符号整数比较</p>
+<p>ARM 平台专用代码在验证系统调用号时使用有符号整数比较。已能在用户线程中执行代码的攻击者可将自身权限提升至内核级别。</p>
+<p>参见 NCC-ZEP-001</p>
+<p>此问题已在 v1.14.2、v2.2.0 发行版以及从 v2.1.0 派生的分支中修复，</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10024">CVE-2020-10024</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-30">Zephyr 项目缺陷跟踪系统 ZEPSEC-30</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23535">PR23535 针对 v1.14.2 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23498">PR23498 针对从 v2.1.0 派生的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23323">PR23323 针对 v2.2.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10027">
+<h3>CVE-2020-10027<a class="headerlink" href="#cve-2020-10027" title="Link to this heading"></a></h3>
+<p>ARC 平台在验证系统调用号时使用有符号整数比较</p>
+<p>已能在用户线程中执行代码的攻击者可将自身权限提升至内核级别。</p>
+<p>参见 NCC-ZEP-001</p>
+<p>此问题已在 v1.14.2、v2.2.0 发行版以及从 v2.1.0 派生的分支中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10027">CVE-2020-10027</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-35">Zephyr 项目缺陷跟踪系统 ZEPSEC-35</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23500">PR23500 针对 v1.14.2 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23499">PR23499 针对从 v2.1.0 派生的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23328">PR23328 针对 v2.2.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10028">
+<h3>CVE-2020-10028<a class="headerlink" href="#cve-2020-10028" title="Link to this heading"></a></h3>
+<p>GPIO 子系统中的多个系统调用未验证参数</p>
+<p>多个系统调用的参数验证不充分</p>
+<p>参见 NCC-ZEP-006</p>
+<p>此问题已在 v1.14.2、v2.2.0 发行版以及从 v2.1.0 派生的分支中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10028">CVE-2020-10028</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-32">Zephyr 项目缺陷跟踪系统 ZEPSEC-32</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23733">PR23733 针对 v1.14.2 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23737">PR23737 针对从 v2.1.0 派生的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23308">PR23308 针对 v2.2.0 的修复（GPIO 补丁）</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10058">
+<h3>CVE-2020-10058<a class="headerlink" href="#cve-2020-10058" title="Link to this heading"></a></h3>
+<p>kscan 子系统中的多个系统调用未验证参数</p>
+<p>Kscan 子系统中的多个系统调用对参数验证不充分，可能导致在用户空间执行的代码获得更高权限。</p>
+<p>参见 NCC-ZEP-006</p>
+<p>此问题已在从 v2.1.0 派生的分支和 v2.2.0 发行版中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10058">CVE-2020-10058</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-34">Zephyr 项目缺陷跟踪系统 ZEPSEC-34</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23748">PR23748 针对从 v2.1.0 派生的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23308">PR23308 针对 v2.2.0 的修复（kscan 补丁）</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10059">
+<h3>CVE-2020-10059<a class="headerlink" href="#cve-2020-10059" title="Link to this heading"></a></h3>
+<p>UpdateHub 模块显式禁用 TLS 验证</p>
+<p>UpdateHub 模块禁用了 DTLS 对端验证，使中间人攻击成为可能。由于固件镜像必须具有有效签名，因此可降低此类攻击的风险。然而，在不验证对端的情况下使用 DTLS 并无益处。</p>
+<p>参见 NCC-ZEP-018</p>
+<p>此问题已在针对 Zephyr main 分支的一个 PR 中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10059">CVE-2020-10059</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-36">Zephyr 项目缺陷跟踪系统 ZEPSEC-36</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24954">PR24954 在 main 分支上的修复（将在 v2.3.0 中修复）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24999">PR24954 针对 v2.1.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24997">PR24954 针对 v2.2.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10060">
+<h3>CVE-2020-10060<a class="headerlink" href="#cve-2020-10060" title="Link to this heading"></a></h3>
+<p>UpdateHub 可能解引用未初始化的指针</p>
+<p>在 updatehub_probe 中，JSON 解析完成后，代码会立即在两处访问输出结构体中的 objects[1]。如果 JSON 包含的元素少于两个，这些访问就会引用未初始化的栈内存，可能导致系统崩溃、拒绝服务或信息泄露。</p>
+<p>建议在修复补丁发布之前禁用 updatehub。</p>
+<p>参见 NCC-ZEP-030</p>
+<p>此问题已在针对 Zephyr main 分支的一个 PR 中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10060">CVE-2020-10060</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-37">Zephyr 项目缺陷跟踪系统 ZEPSEC-37</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/27865">PR27865 在 main 分支上的修复（将在 v2.4.0 中修复）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/27889">PR27865 针对 v2.3.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/27891">PR27865 针对 v2.2.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/27893">PR27865 针对 v2.1.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10061">
+<h3>CVE-2020-10061<a class="headerlink" href="#cve-2020-10061" title="Link to this heading"></a></h3>
+<p>处理无效数据包序列时出错</p>
+<p>Zephyr 的 Bluetooth 实现未能正确处理缓冲区已满的情况，可能导致内存损坏。</p>
+<p>此问题已在 v1.14.0 和 v2.2.0 分支中修复，相关修复也将包含在 v2.3.0 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10061">CVE-2020-10061</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-75">Zephyr 项目缺陷跟踪系统 ZEPSEC-75</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23516">PR23516 针对 v2.3 的修复（分离式驱动）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23517">PR23517 针对 v2.3 的修复（旧版驱动）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23091">PR23091 针对基于 v1.14.0 的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23547">PR23547 针对基于 v2.2.0 的分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10062">
+<h3>CVE-2020-10062<a class="headerlink" href="#cve-2020-10062" title="Link to this heading"></a></h3>
+<p>MQTT 报文长度解码错误</p>
+<p>CVE：Zephyr 项目的 MQTT 报文长度解码器存在差一错误（off-by-one），可能导致内存损坏，甚至远程执行代码。NCC-ZEP-031</p>
+<p>MQTT 报文头长度可为 1 至 4 字节。代码中的差一错误可能导致该长度被解析为 5 字节，进而引发整数溢出，造成内存损坏。</p>
+<p>此问题已在 main 分支中修复，相关修复将包含在 v2.3 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10062">CVE-2020-10062</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-84">Zephyr 项目缺陷跟踪系统 ZEPSEC-84</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23821/commits/11b7a37d9a0b438270421b224221d91929843de4">针对 v2.3 的提交 11b7a37d</a></p></li>
+<li><p><a class="reference external" href="https://research.nccgroup.com/2020/05/26/research-report-zephyr-and-mcuboot-security-assessment">NCC-ZEP report</a>（NCC-ZEP-031）</p></li>
+</ul>
+</section>
+<section id="cve-2020-10063">
+<h3>CVE-2020-10063<a class="headerlink" href="#cve-2020-10063" title="Link to this heading"></a></h3>
+<p>CoAP 选项解析中的整数溢出导致远程拒绝服务</p>
+<p>能够向 Zephyr 发送任意 CoAP 报文供其解析的远程攻击者可引发拒绝服务。</p>
+<p>此问题已在 main 分支中修复，相关修复将包含在 v2.3 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10063">CVE-2020-10063</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-55">Zephyr 项目缺陷跟踪系统 ZEPSEC-55</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24435">PR24435 在 main 分支中针对 v2.3 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24531">PR24531 针对基于 v2.2 的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24535">PR24535 针对基于 v2.1 的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24530">PR24530 针对基于 v1.14 的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://research.nccgroup.com/2020/05/26/research-report-zephyr-and-mcuboot-security-assessment">NCC-ZEP report</a>（NCC-ZEP-032）</p></li>
+</ul>
+</section>
+<section id="cve-2020-10064">
+<h3>CVE-2020-10064<a class="headerlink" href="#cve-2020-10064" title="Link to this heading"></a></h3>
+<p>ieee802154 处理过程中对输入帧的校验不当</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10064">CVE-2020-10064</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-65">Zephyr 项目缺陷跟踪系统 ZEPSEC-65</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24971">PR24971 针对 v2.4 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33451">PR33451 针对 v1.4 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10065">
+<h3>CVE-2020-10065<a class="headerlink" href="#cve-2020-10065" title="Link to this heading"></a></h3>
+<p>Bluetooth HCI over SPI 驱动在处理 HCI_ACL 数据包时，未校验用户提供的长度（&lt;= 0xffff），便将数据复制到固定大小的缓冲区（默认为 77 字节），导致越界写入。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10065">CVE-2020-10065</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-66">Zephyr 项目缺陷跟踪系统 ZEPSEC-66</a></p></li>
+<li><p>此问题尚未修复。</p></li>
+</ul>
+</section>
+<section id="cve-2020-10066">
+<h3>CVE-2020-10066<a class="headerlink" href="#cve-2020-10066" title="Link to this heading"></a></h3>
+<p>Bluetooth HCI 核心的错误处理不当</p>
+<p>在 hci_cmd_done 中，将 buf 参数设为 null 传入会导致空指针解引用。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10066">CVE-2020-10066</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-67">Zephyr 项目缺陷跟踪系统 ZEPSEC-67</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/24902">针对 v2.4 的修复 PR24902</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/25089">针对 v1.4 的修复 PR25089</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10067">
+<h3>CVE-2020-10067<a class="headerlink" href="#cve-2020-10067" title="Link to this heading"></a></h3>
+<p>is_in_region 中的整数溢出允许用户线程访问内核内存</p>
+<p>恶意用户空间应用程序可触发整数溢出，绕过系统调用处理程序执行的安全检查。具体影响取决于所涉及的系统调用，可能导致拒绝服务、信息泄露或内存损坏，进而在内核中执行代码。</p>
+<p>参见 NCC-ZEP-005</p>
+<p>此问题已在 v1.14.2 和 v2.2.0 版本中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10067">CVE-2020-10067</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-27">Zephyr 项目缺陷跟踪系统 ZEPSEC-27</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23653">针对 v1.14.2 的修复 PR23653</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23654">针对 v2.1 分支的修复 PR23654</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23239">针对 v2.2.0 的修复 PR23239</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10068">
+<h3>CVE-2020-10068<a class="headerlink" href="#cve-2020-10068" title="Link to this heading"></a></h3>
+<p>Zephyr Bluetooth DLE 重复请求漏洞</p>
+<p>在 Zephyr 项目的 Bluetooth 子系统中，某些重复或连续发送的数据包可能引发异常行为，导致拒绝服务。</p>
+<p>此问题已在 v1.14.0 和 v2.2.0 分支中修复，相关修复也将包含在 v2.3.0 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10068">CVE-2020-10068</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-78">Zephyr 项目缺陷跟踪系统 ZEPSEC-78</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23707">针对 v2.3 的修复 PR23707（分离式驱动）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23708">针对 v2.3 的修复 PR23708（旧版驱动）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23091">PR23091 针对基于 v1.14.0 的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23964">针对 v2.2.0 的修复 PR23964</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10069">
+<h3>CVE-2020-10069<a class="headerlink" href="#cve-2020-10069" title="Link to this heading"></a></h3>
+<p>Zephyr Bluetooth 未校验数据包内容导致拒绝服务</p>
+<p>Bluetooth 数据中未经校验的参数可能导致断言失败或除零错误，从而引发拒绝服务攻击。</p>
+<p>此问题已在 v1.14.0 和 v2.2.0 分支中修复，相关修复也将包含在 v2.3.0 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10069">CVE-2020-10069</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-81">Zephyr 项目缺陷跟踪系统 ZEPSEC-81</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23705">针对 v2.3 的修复 PR23705（分离式驱动）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23706">针对 v2.3 的修复 PR23706（旧版驱动）</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23091">PR23091 针对基于 v1.14.0 的分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23963">针对从 v2.2.0 派生的分支的修复 PR23963</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10070">
+<h3>CVE-2020-10070<a class="headerlink" href="#cve-2020-10070" title="Link to this heading"></a></h3>
+<p>MQTT 接收缓冲区溢出</p>
+<p>Zephyr 项目的 MQTT 代码中，边界检查不当可能导致内存损坏，甚至可能导致远程代码执行。NCC-ZEP-031</p>
+<p>计算数据包长度时，算术溢出可能导致系统接受超过可用缓冲区空间的接收缓冲区长度，从而将用户数据写入缓冲区边界之外。</p>
+<p>此问题已在 main 分支中修复，相关修复将包含在 v2.3 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10070">CVE-2020-10070</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-85">Zephyr 项目缺陷跟踪系统 ZEPSEC-85</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23821/commits/0b39cbf3c01d7feec9d0dd7cc7e0e374b6113542">针对 v2.3 的提交 0b39cbf3</a></p></li>
+<li><p><a class="reference external" href="https://research.nccgroup.com/2020/05/26/research-report-zephyr-and-mcuboot-security-assessment">NCC-ZEP report</a>（NCC-ZEP-031）</p></li>
+</ul>
+</section>
+<section id="cve-2020-10071">
+<h3>CVE-2020-10071<a class="headerlink" href="#cve-2020-10071" title="Link to this heading"></a></h3>
+<p>MQTT 发布消息长度校验不充分</p>
+<p>Zephyr MQTT 解析代码对发布消息的长度字段检查不充分，可能导致缓冲区溢出，甚至可能导致远程代码执行。NCC-ZEP-031</p>
+<p>此问题已在 main 分支中修复，相关修复将包含在 v2.3 中。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10071">CVE-2020-10071</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-86">Zephyr 项目缺陷跟踪系统 ZEPSEC-86</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/23821/commits/989c4713ba429aa5105fe476b4d629718f3e6082">针对 v2.3 的修复提交 989c4713</a></p></li>
+<li><p><a class="reference external" href="https://research.nccgroup.com/2020/05/26/research-report-zephyr-and-mcuboot-security-assessment">NCC-ZEP report</a>（NCC-ZEP-031）</p></li>
+</ul>
+</section>
+<section id="cve-2020-10072">
+<h3>CVE-2020-10072<a class="headerlink" href="#cve-2020-10072" title="Link to this heading"></a></h3>
+<p>所有线程均可访问所有套接字文件描述符</p>
+<p>系统未对网络套接字 API 的文件描述符实施权限管理。系统中运行的任何线程只需知道套接字文件描述符的数值，即可通过该描述符进行读写操作。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10072">CVE-2020-10072</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-87">Zephyr 项目缺陷跟踪系统 ZEPSEC-87</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/25804">针对 v2.4 的修复 PR25804</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/27176">针对 v1.4 的修复 PR27176</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-10136">
+<h3>CVE-2020-10136<a class="headerlink" href="#cve-2020-10136" title="Link to this heading"></a></h3>
+<p>zephyrproject 的 IP-in-IP 协议默认路由任意流量</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-10136">CVE-2020-10136</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-64">Zephyr 项目缺陷跟踪系统 ZEPSEC-64</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-13598">
+<h3>CVE-2020-13598<a class="headerlink" href="#cve-2020-13598" title="Link to this heading"></a></h3>
+<p>文件系统：在 FAT_FS 中启用长文件名并调用 fs_stat 时发生缓冲区溢出</p>
+<p>对文件名长度超过 12 个字符的文件调用 fs_stat 会导致缓冲区溢出。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-13598">CVE-2020-13598</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-88">Zephyr 项目缺陷跟踪系统 ZEPSEC-88</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/25852">针对 v2.4 的修复 PR25852</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/28782">针对 v2.3 的修复 PR28782</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33577">针对 v1.4 的修复 PR33577</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-13599">
+<h3>CVE-2020-13599<a class="headerlink" href="#cve-2020-13599" title="Link to this heading"></a></h3>
+<p>settings 与 littlefs 组合使用时的安全问题</p>
+<p>当 settings 与 littlefs 组合使用时，可通过 MCUmgr 从设备中提取所有安全相关信息。例如，在 bt-mesh 中，可利用此漏洞从设备中获取设备密钥、网络密钥和应用密钥。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-13599">CVE-2020-13599</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-57">Zephyr 项目缺陷跟踪系统 ZEPSEC-57</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/26083">针对 v2.4 的修复 PR26083</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-13600">
+<h3>CVE-2020-13600<a class="headerlink" href="#cve-2020-13600" title="Link to this heading"></a></h3>
+<p>eswifi 的 SPI 响应格式错误可能导致内核内存损坏</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-13600">CVE-2020-13600</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-91">Zephyr 项目缺陷跟踪系统 ZEPSEC-91</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/26712">针对 v2.4 的修复 PR26712</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-13601">
+<h3>CVE-2020-13601<a class="headerlink" href="#cve-2020-13601" title="Link to this heading"></a></h3>
+<p>读取 DNS 数据时可能发生越界读取</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-13601">CVE-2020-13601</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-92">Zephyr 项目缺陷跟踪系统 ZEPSEC-92</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/27774">针对 v2.4 的修复 PR27774</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/30503">针对 v1.4 的修复 PR30503</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-13602">
+<h3>CVE-2020-13602<a class="headerlink" href="#cve-2020-13602" title="Link to this heading"></a></h3>
+<p>LwM2M do_write_op_tlv 中的远程拒绝服务漏洞</p>
+<p>在 Zephyr 的 LwM2M 实现中，格式错误的输入可能引发死循环，从而导致拒绝服务攻击。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-13602">CVE-2020-13602</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlasssian.net/browse/ZEPSEC-56">Zephyr 项目缺陷跟踪系统 ZEPSEC-56</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/26571">针对 v2.4 的修复 PR26571</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33578">针对 v1.4 的修复 PR33578</a></p></li>
+</ul>
+</section>
+<section id="cve-2020-13603">
+<h3>CVE-2020-13603<a class="headerlink" href="#cve-2020-13603" title="Link to this heading"></a></h3>
+<p>内存池中可能发生溢出</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Zephyr 提供了预先构建的 ‘malloc’ 封装函数作为替代方案。</p></li>
+<li><p>‘malloc’ 函数是对 ‘sys_mem_pool_alloc’ 函数的封装。</p></li>
+<li><p>sys_mem_pool_alloc 在分配大小为 ‘size + WB_UP(sizeof(struct sys_mem_pool_block))’ 的内存时采用了不安全的方式。</p></li>
+<li><p>请求分配的内存大小过大会导致内部整数回绕。</p></li>
+<li><p>整数回绕会导致内存分配成功，但实际分配的内存非常小。</p></li>
+<li><p>例如，调用 malloc(0xffffffff) 会成功分配 7 字节的内存。</p></li>
+<li><p>这会导致堆溢出。</p></li>
+</ul>
+</div></blockquote>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2020-13603">CVE-2020-13603</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-111">Zephyr 项目缺陷跟踪系统 ZEPSEC-111</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/31796">针对 v2.4 的修复 PR31796</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/26571">针对 v1.4 的修复 PR32808</a></p></li>
+</ul>
+</section>
+</section>
+<section id="cve-2021">
+<h2>CVE-2021<a class="headerlink" href="#cve-2021" title="Link to this heading"></a></h2>
+<section id="cve-2021-3319">
+<h3>CVE-2021-3319<a class="headerlink" href="#cve-2021-3319" title="Link to this heading"></a></h3>
+<p>拒绝服务：省略源地址或目的地址时，802.15.4 帧验证错误</p>
+<p>IEEE 802.15.4 帧验证函数（ieee802154_validate_frame）未正确处理省略源地址和目的地址的情况。</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3319">CVE-2020-3319</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-94jg-2p6q-5364">Zephyr 项目缺陷跟踪系统 GHSA-94jg-2p6q-5364</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/31908">针对 main 分支的修复 PR31908</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3320">
+<h3>CVE-2021-3320<a class="headerlink" href="#cve-2021-3320" title="Link to this heading"></a></h3>
+<p>802.15.4 ACK 帧的验证逻辑与处理逻辑不一致。验证时考虑了 ACK 帧，但实际处理时未考虑，从而导致类型混淆。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3320">CVE-2020-3320</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/31908">针对 main 分支的修复 PR31908</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3321">
+<h3>CVE-2021-3321<a class="headerlink" href="#cve-2021-3321" title="Link to this heading"></a></h3>
+<p>对 IEEE 802.15.4 最小分片大小的检查不完整，导致整数下溢。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3321">CVE-2020-3321</a></p></li>
+<li><p><a class="reference external" href="https://zephyrprojectsec.atlassian.net/browse/ZEPSEC-114">Zephyr 项目缺陷跟踪系统 ZEPSEC-114</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33453">针对 v2.4 的修复 PR33453</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3323">
+<h3>CVE-2021-3323<a class="headerlink" href="#cve-2021-3323" title="Link to this heading"></a></h3>
+<p>6LoWPAN IPHC 首部解压缩过程中的整数下溢</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3323">CVE-2020-3323</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-89j6-qpxf-pfpc">Zephyr 项目缺陷跟踪系统 GHSA-89j6-qpxf-pfpc</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/31971">针对 main 分支的修复 PR 31971</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3430">
+<h3>CVE-2021-3430<a class="headerlink" href="#cve-2021-3430" title="Link to this heading"></a></h3>
+<p>重复发送 LL_CONNECTION_PARAM_REQ 可触发断言。</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3430">CVE-2021-3430</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-46h3-hjcq-2jjr">Zephyr 项目缺陷跟踪系统 GHSA-46h3-hjcq-2jjr</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33272">针对 main 分支的修复 PR 33272</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33369">针对 2.5 的修复 PR 33369</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33759">针对 1.14.2 的修复 PR 33759</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3431">
+<h3>CVE-2021-3431<a class="headerlink" href="#cve-2021-3431" title="Link to this heading"></a></h3>
+<p>BT：重复发送 LL_FEATURE_REQ 导致断言失败</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3431">CVE-2021-3431</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-7548-5m6f-mqv9">Zephyr 项目缺陷跟踪系统 GHSA-7548-5m6f-mqv9</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33340">针对 main 分支的修复 PR 33340</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33369">针对 2.5 的修复 PR 33369</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3432">
+<h3>CVE-2021-3432<a class="headerlink" href="#cve-2021-3432" title="Link to this heading"></a></h3>
+<p>CONNECT_IND 中的无效连接间隔导致除零错误</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3432">CVE-2021-3432</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-7364-p4wc-8mj4">Zephyr 项目缺陷跟踪系统 GHSA-7364-p4wc-8mj4</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33278">针对 main 分支的修复 PR 33278</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33369">针对 2.5 的修复 PR 33369</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3433">
+<h3>CVE-2021-3433<a class="headerlink" href="#cve-2021-3433" title="Link to this heading"></a></h3>
+<p>BT：CONNECT_IND 中的无效信道映射导致死锁</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3433">CVE-2021-3433</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-3c2f-w4v6-qxrp">Zephyr 项目缺陷跟踪系统 GHSA-3c2f-w4v6-qxrp</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33278">针对 main 分支的修复 PR 33278</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33369">针对 2.5 的修复 PR 33369</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3434">
+<h3>CVE-2021-3434<a class="headerlink" href="#cve-2021-3434" title="Link to this heading"></a></h3>
+<p>L2CAP：le_ecred_conn_req() 中的栈缓冲区溢出</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3434">CVE-2021-3434</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-8w87-6rfp-cfrm">Zephyr 项目缺陷跟踪系统 GHSA-8w87-6rfp-cfrm</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33305">针对 main 分支的修复 PR 33305</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33419">针对 2.5 分支的修复 PR 33419</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33418">针对 1.14.2 分支的修复 PR 33418</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3435">
+<h3>CVE-2021-3435<a class="headerlink" href="#cve-2021-3435" title="Link to this heading"></a></h3>
+<p>L2CAP：le_ecred_conn_req() 中的信息泄露</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3435">CVE-2021-3435</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-xhg3-gvj6-4rqh">Zephyr 项目缺陷跟踪系统 GHSA-xhg3-gvj6-4rqh</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33305">针对 main 分支的修复 PR 33305</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33419">针对 2.5 分支的修复 PR 33419</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33418">针对 1.14.2 分支的修复 PR 33418</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3436">
+<h3>CVE-2021-3436<a class="headerlink" href="#cve-2021-3436" title="Link to this heading"></a></h3>
+<p>Bluetooth：已知现有绑定的身份地址时，可在密钥分发阶段覆盖该绑定</p>
+<p>分发身份地址信息时，系统未检查是否已存在具有相同身份地址的绑定。这会导致 RAM 中创建重复条目，而持久化存储中的现有条目则会被最新条目覆盖。</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3436">CVE-2021-3436</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-j76f-35mc-4h63">Zephyr 项目缺陷跟踪系统 GHSA-j76f-35mc-4h63</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33266">针对 main 分支的修复 PR 33266</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33432">针对 2.5 分支的修复 PR 33432</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33433">针对 2.4 分支的修复 PR 33433</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33718">针对 1.14.2 分支的修复 PR 33718</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3454">
+<h3>CVE-2021-3454<a class="headerlink" href="#cve-2021-3454" title="Link to this heading"></a></h3>
+<p>截断的 L2CAP K 帧导致断言失败</p>
+<p>例如，在早期版本的 Zephyr 中，发送 SDU 长度字段被截断为仅一个字节的 L2CAP K 帧会导致断言失败。master 分支已通过提交 0ba9437 修复此问题，但该修复尚未回移至旧版本发布分支。</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3454">CVE-2021-3454</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-fx88-6c29-vrp3">Zephyr 项目缺陷跟踪系统 GHSA-fx88-6c29-vrp3</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/32588">针对 main 分支的修复 PR 32588</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33513">针对 2.5 分支的修复 PR 33513</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/33514">针对 2.4 分支的修复 PR 33514</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3455">
+<h3>CVE-2021-3455<a class="headerlink" href="#cve-2021-3455" title="Link to this heading"></a></h3>
+<p>发送无效 ATT 请求后立即断开 L2CAP 信道会导致系统无响应</p>
+<p>中央设备连接到外围设备并为增强型 ATT 建立 L2CAP 连接后，发送某些无效的 ATT 请求并立即断开连接会导致系统无响应。</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3455">CVE-2021-3455</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-7g38-3x9v-v7vp">Zephyr 项目缺陷跟踪系统 GHSA-7g38-3x9v-v7vp</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/35597">针对 main 分支的修复 PR 35597</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/36104">针对 2.5 分支的修复 PR 36104</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/36105">针对 2.4 分支的修复 PR 36105</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3510">
+<h3>CVE-2021-3510<a class="headerlink" href="#cve-2021-3510" title="Link to this heading"></a></h3>
+<p>Zephyr JSON 解码器对嵌套数组解码错误</p>
+<p>使用 JSON_OBJ_DESCR_ARRAY_ARRAY 时，子数组的标记类型为 JSON_TOK_LIST_START，但赋值时却使用了联合体的对象成员。随后，arr_parse 获取数组对象的偏移量（该偏移量与列表无关），将其视为相对于父对象的偏移量，并在该位置存储子数组的长度。</p>
+<p>此问题已在面向 v2.7.0 的 main 分支中修复。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3510">CVE-2021-3510</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-289f-7mw3-2qf4">Zephyr 项目缺陷跟踪系统 GHSA-289f-7mw3-2qf4</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/36340">针对 main 分支的修复 PR 36340</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/37816">针对 2.6 分支的修复 PR 37816</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3581">
+<h3>CVE-2021-3581<a class="headerlink" href="#cve-2021-3581" title="Link to this heading"></a></h3>
+<p>HCI 数据校验不当导致 Bluetooth 协议栈内存溢出</p>
+<p>通过 HCI 命令设置 SCAN_RSP 时，Zephyr Bluetooth 协议栈未有效检查传入的 HCI 数据长度，导致内存溢出，进而覆盖内存中的数据，甚至可能导致任意代码执行。</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3581">CVE-2021-3581</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-8q65-5gqf-fmw5">Zephyr 项目缺陷跟踪系统 GHSA-8q65-5gqf-fmw5</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/35935">针对 main 分支的修复 PR 35935</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/35984">针对 2.5 分支的修复 PR 35984</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/35985">针对 2.4 分支的修复 PR 35985</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/35985">PR 35985 针对 1.14 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3625">
+<h3>CVE-2021-3625<a class="headerlink" href="#cve-2021-3625" title="Link to this heading"></a></h3>
+<p>Zephyr USB DFU DNLOAD 中的缓冲区溢出</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v2.6.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3625">CVE-2021-3625</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-c3gr-hgvr-f363">Zephyr 项目缺陷跟踪系统 GHSA-c3gr-hgvr-f363</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/36694">PR 36694 针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3835">
+<h3>CVE-2021-3835<a class="headerlink" href="#cve-2021-3835" title="Link to this heading"></a></h3>
+<p>Zephyr USB 设备类中的缓冲区溢出</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.0.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3835">CVE-2021-3835</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-fm6v-8625-99jf">Zephyr 项目缺陷跟踪系统 GHSA-fm6v-8625-99jf</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/42093">PR 42093 针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/42167">PR 42167 针对 2.7 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3861">
+<h3>CVE-2021-3861<a class="headerlink" href="#cve-2021-3861" title="Link to this heading"></a></h3>
+<p>RNDIS USB 设备类中的缓冲区溢出</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.0.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2021-3861">CVE-2021-3861</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-hvfp-w4h8-gxvj">Zephyr 项目缺陷跟踪系统 GHSA-hvfp-w4h8-gxvj</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/39725">PR 39725 针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2021-3966">
+<h3>CVE-2021-3966<a class="headerlink" href="#cve-2021-3966" title="Link to this heading"></a></h3>
+<p>USB Bluetooth 设备 ACL 读取回调中的缓冲区溢出</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.0.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-hfxq-3w6x-fv2m">Zephyr 项目缺陷跟踪系统 GHSA-hfxq-3w6x-fv2m</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/42093">PR 42093 针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/42167">PR 42167 针对 v2.7.0 的修复</a></p></li>
+</ul>
+</section>
+</section>
+<section id="cve-2022">
+<h2>CVE-2022<a class="headerlink" href="#cve-2022" title="Link to this heading"></a></h2>
+<section id="cve-2022-0553">
+<h3>CVE-2022-0553<a class="headerlink" href="#cve-2022-0553" title="Link to this heading"></a></h3>
+<p>可能获取未加密的固件镜像</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.0.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-wrj2-9vj9-rrcp">Zephyr 项目缺陷跟踪系统 GHSA-wrj2-9vj9-rrcp</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/42424">PR 42424 针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2022-1041">
+<h3>CVE-2022-1041<a class="headerlink" href="#cve-2022-1041" title="Link to this heading"></a></h3>
+<p>配网过程中可能触发 Bluetooth Mesh 核心协议栈中的越界写入漏洞</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.1.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-p449-9hv9-pj38">Zephyr 项目缺陷跟踪系统 GHSA-p449-9hv9-pj38</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45136">PR 45136 针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45188">PR 45188 针对 v3.0.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45187">PR 45187 针对 v2.7.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2022-1042">
+<h3>CVE-2022-1042<a class="headerlink" href="#cve-2022-1042" title="Link to this heading"></a></h3>
+<p>配网过程中可能触发 Bluetooth Mesh 核心协议栈中的越界写入漏洞</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.1.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-j7v7-w73r-mm5x">Zephyr 项目缺陷跟踪系统 GHSA-j7v7-w73r-mm5x</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45066">PR 45066 针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45135">PR 45135 针对 v3.0.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45134">PR 45134 针对 v2.7.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2022-1841">
+<h3>CVE-2022-1841<a class="headerlink" href="#cve-2022-1841" title="Link to this heading"></a></h3>
+<p>tcp_flags 中的越界写入</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.1.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-5c3j-p8cr-2pgh">Zephyr 项目缺陷跟踪系统 GHSA-5c3j-p8cr-2pgh</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/45796">PR 45796 针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2022-2741">
+<h3>CVE-2022-2741<a class="headerlink" href="#cve-2022-2741" title="Link to this heading"></a></h3>
+<p>CAN：特制的 CAN 帧可触发拒绝服务</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.2.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-hx5v-j59q-c3j8">Zephyr 项目缺陷跟踪系统 GHSA-hx5v-j59q-c3j8</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/47903">PR 47903 针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/47957">PR 47957 针对 v3.1.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/47958">PR 47958 针对 v3.0.0 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/47959">PR 47959 针对 v2.7.0 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2022-2993">
+<h3>CVE-2022-2993<a class="headerlink" href="#cve-2022-2993" title="Link to this heading"></a></h3>
+<p>Bluetooth：主机端的密钥验证逻辑错误</p>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.2.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-3286-jgjx-8cvr">Zephyr 项目缺陷跟踪系统 GHSA-3286-jgjx-8cvr</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/48733">PR 48733 针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2022-3806">
+<h3>CVE-2022-3806<a class="headerlink" href="#cve-2022-3806" title="Link to this heading"></a></h3>
+<p>拒绝服务（DoS）：le_read_buffer_size_complete() 中的初始化错误</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-w525-fm68-ppq3">Zephyr 项目缺陷跟踪系统 GHSA-w525-fm68-ppq3</a></p></li>
+</ul>
+</section>
+</section>
+<section id="cve-2023">
+<h2>CVE-2023<a class="headerlink" href="#cve-2023" title="Link to this heading"></a></h2>
+<section id="cve-2023-0396">
+<h3>CVE-2023-0396<a class="headerlink" href="#cve-2023-0396" title="Link to this heading"></a></h3>
+<p>Bluetooth HCI 中的缓冲区越界读取</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-8rpp-6vxq-pqg3">Zephyr 项目缺陷跟踪系统 GHSA-8rpp-6vxq-pqg3</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-0397">
+<h3>CVE-2023-0397<a class="headerlink" href="#cve-2023-0397" title="Link to this heading"></a></h3>
+<p>拒绝服务（DoS）：le_read_buffer_size_complete() 中的初始化错误</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-wc2h-h868-q7hj">Zephyr 项目缺陷跟踪系统 GHSA-wc2h-h868-q7hj</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.3.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/54905">针对 main 分支的修复 PR 54905</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/55024">针对 v3.2.0 的修复 PR 47957</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/55023">针对 v3.1.0 的修复 PR 47958</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/55022">针对 v2.7.4 的修复 PR 47959</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-0779">
+<h3>CVE-2023-0779<a class="headerlink" href="#cve-2023-0779" title="Link to this heading"></a></h3>
+<p>网络：Shell 命令行：输入验证不当</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-9xj8-6989-r549">Zephyr 项目缺陷跟踪系统 GHSA-9xj8-6989-r549</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.3.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/54371">针对 main 分支的修复 PR 54371</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/54380">针对 v3.2.0 的修复 PR 54380</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/54381">针对 v2.7.4 的修复 PR 54381</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-1901">
+<h3>CVE-2023-1901<a class="headerlink" href="#cve-2023-1901" title="Link to this heading"></a></h3>
+<p>HCI send_sync 重用悬空的信号量引用</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-xvvm-8mcm-9cq3">Zephyr 项目缺陷跟踪系统 GHSA-xvvm-8mcm-9cq3</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.4.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/56709">针对 main 分支的修复 PR 56709</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-1902">
+<h3>CVE-2023-1902<a class="headerlink" href="#cve-2023-1902" title="Link to this heading"></a></h3>
+<p>HCI 创建连接时重用悬空的状态引用</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-fx9g-8fr2-q899">Zephyr 项目缺陷跟踪系统 GHSA-fx9g-8fr2-q899</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.4.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/56709">针对 main 分支的修复 PR 56709</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-3725">
+<h3>CVE-2023-3725<a class="headerlink" href="#cve-2023-3725" title="Link to this heading"></a></h3>
+<p>Zephyr CAN 总线子系统中存在潜在的缓冲区溢出漏洞。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-2g3m-p6c7-8rr3">Zephyr 项目缺陷跟踪系统 GHSA-2g3m-p6c7-8rr3</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61502">针对 main 分支的修复 PR 61502</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61518">针对 3.4 的修复 PR 61518</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61517">针对 3.3 的修复 PR 61517</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61516">针对 2.7 的修复 PR 61516</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4257">
+<h3>CVE-2023-4257<a class="headerlink" href="#cve-2023-4257" title="Link to this heading"></a></h3>
+<p>Zephyr WiFi Shell 命令行模块未检查用户输入的长度，可能导致缓冲区溢出。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-853q-q69w-gf5j">Zephyr 项目缺陷跟踪系统 GHSA-853q-q69w-gf5j</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/605377">针对 main 分支的修复 PR 605377</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61383">针对 3.4 的修复 PR 61383</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4258">
+<h3>CVE-2023-4258<a class="headerlink" href="#cve-2023-4258" title="Link to this heading"></a></h3>
+<p>Bluetooth Mesh：待配网设备端的配网协议实现存在漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-m34c-cp63-rwh7">Zephyr 项目缺陷跟踪系统 GHSA-m34c-cp63-rwh7</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/59467">针对 main 分支的修复 PR 59467</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/60078">针对 3.4 的修复 PR 60078</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/60079">针对 3.3 的修复 PR 60079</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4259">
+<h3>CVE-2023-4259<a class="headerlink" href="#cve-2023-4259" title="Link to this heading"></a></h3>
+<p>Zephyr eS-WiFi 驱动中的缓冲区溢出漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-gghm-c696-f4j4">Zephyr 项目缺陷跟踪系统 GHSA-gghm-c696-f4j4</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63074">针对 main 分支的修复 PR 63074</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63750">针对 main 分支的修复 PR 63750</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4260">
+<h3>CVE-2023-4260<a class="headerlink" href="#cve-2023-4260" title="Link to this heading"></a></h3>
+<p>Zephyr 文件系统（FS）子系统中由差一错误引起的缓冲区溢出漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-gj27-862r-55wh">Zephyr 项目缺陷跟踪系统 GHSA-gj27-862r-55wh</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63079">针对 main 分支的修复 PR 63079</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4262">
+<h3>CVE-2023-4262<a class="headerlink" href="#cve-2023-4262" title="Link to this heading"></a></h3>
+<p>Zephyr Mgmt 子系统中潜在的缓冲区溢出漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-56p9-5p3v-hhrc">Zephyr 项目缺陷跟踪系统 GHSA-56p9-5p3v-hhrc</a></p></li>
+<li><p>此问题尚未修复。</p></li>
+</ul>
+</section>
+<section id="cve-2023-4263">
+<h3>CVE-2023-4263<a class="headerlink" href="#cve-2023-4263" title="Link to this heading"></a></h3>
+<p>Zephyr IEEE 802.15.4 nRF 15.4 驱动中存在潜在的缓冲区溢出漏洞。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-rf6q-rhhp-pqhf">Zephyr 项目缺陷跟踪器 GHSA-rf6q-rhhp-pqhf</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/60528">针对 main 分支的修复 PR 60528</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61384">针对 3.4 分支的修复 PR 61384</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61216">针对 2.7 分支的修复 PR 61216</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4264">
+<h3>CVE-2023-4264<a class="headerlink" href="#cve-2023-4264" title="Link to this heading"></a></h3>
+<p>Zephyr Bluetooth 子系统中存在潜在的缓冲区溢出漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-rgx6-3w4j-gf5j">Zephyr 项目缺陷跟踪器 GHSA-rgx6-3w4j-gf5j</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/58834">针对 main 分支的修复 PR 58834</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/60465">针对 main 分支的修复 PR 60465</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61845">针对 main 分支的修复 PR 61845</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61385">针对 3.4 分支的修复 PR 61385</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4265">
+<h3>CVE-2023-4265<a class="headerlink" href="#cve-2023-4265" title="Link to this heading"></a></h3>
+<p>Zephyr USB 代码中存在两个潜在的缓冲区溢出漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-4vgv-5r6q-r6xh">Zephyr 项目缺陷跟踪器 GHSA-4vgv-5r6q-r6xh</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.4.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/59157">针对 main 分支的修复 PR 59157</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/59018">针对 main 分支的修复 PR 59018</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-4424">
+<h3>CVE-2023-4424<a class="headerlink" href="#cve-2023-4424" title="Link to this heading"></a></h3>
+<p>bt: hci: 拒绝服务（DoS）和潜在的远程代码执行（RCE）</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-j4qm-xgpf-qjw3">Zephyr 项目缺陷跟踪器 GHSA-j4qm-xgpf-qjw3</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61651">针对 main 分支的修复 PR 61651</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61696">针对 3.4 分支的修复 PR 61696</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61695">针对 3.3 分支的修复 PR 61695</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61694">针对 2.7 分支的修复 PR 61694</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-5055">
+<h3>CVE-2023-5055<a class="headerlink" href="#cve-2023-5055" title="Link to this heading"></a></h3>
+<p>L2CAP：le_ecred_reconf_req() 中可能发生栈缓冲区溢出</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-wr8r-7f8x-24jj">Zephyr 项目缺陷跟踪器 GHSA-wr8r-7f8x-24jj</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/62381">针对 main 分支的修复 PR 62381</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-5139">
+<h3>CVE-2023-5139<a class="headerlink" href="#cve-2023-5139" title="Link to this heading"></a></h3>
+<p>Zephyr STM32 加密驱动中存在潜在的缓冲区溢出漏洞。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-rhrc-pcxp-4453">Zephyr 项目缺陷跟踪器 GHSA-rhrc-pcxp-4453</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/61839">针对 main 分支的修复 PR 61839</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-5184">
+<h3>CVE-2023-5184<a class="headerlink" href="#cve-2023-5184" title="Link to this heading"></a></h3>
+<p>Zephyr IPM 驱动中可能存在有符号数转换为无符号数时的错误及缓冲区溢出漏洞</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-8x3p-q3r5-xh9g">Zephyr 项目缺陷跟踪器 GHSA-8x3p-q3r5-xh9g</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63069">针对 main 分支的修复 PR 63069</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-5563">
+<h3>CVE-2023-5563<a class="headerlink" href="#cve-2023-5563" title="Link to this heading"></a></h3>
+<p>使用 CONFIG_CAN_AUTO_BUS_OFF_RECOVERY=y 构建时，SJA1000 CAN 控制器驱动后端会在发生总线关闭（bus-off）事件后自动尝试恢复。这会导致在 IRQ 上下文中调用 k_sleep()，从而引发致命异常。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-98mc-rj7w-7rpv">Zephyr 项目缺陷跟踪器 GHSA-98mc-rj7w-7rpv</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63713">针对 main 分支的修复 PR 63713</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63718">针对 3.4 分支的修复 PR 63718</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63717">针对 3.3 分支的修复 PR 63717</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-5753">
+<h3>CVE-2023-5753<a class="headerlink" href="#cve-2023-5753" title="Link to this heading"></a></h3>
+<p>禁用断言时，Zephyr Bluetooth 子系统源代码中存在潜在的缓冲区溢出漏洞。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-hmpr-px56-rvww">Zephyr 项目缺陷跟踪器 GHSA-hmpr-px56-rvww</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.5.0。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/63605">针对 main 分支的修复 PR 63605</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-5779">
+<h3>CVE-2023-5779<a class="headerlink" href="#cve-2023-5779" title="Link to this heading"></a></h3>
+<p>多个 CAN 驱动的 remove_rx_filter 函数中存在越界访问问题。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-7cmj-963q-jj47">Zephyr 项目缺陷跟踪器 GHSA-7cmj-963q-jj47</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，适用于 v3.6.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/64399">针对 main 分支的修复 PR 64399</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/64416">针对 3.5 分支的修复 PR 64416</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/64415">针对 3.4 分支的修复 PR 64415</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/64427">针对 3.3 分支的修复 PR 64427</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/64431">PR 64431：针对 2.7 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-6249">
+<h3>CVE-2023-6249<a class="headerlink" href="#cve-2023-6249" title="Link to this heading"></a></h3>
+<p>esp32_ipm_send 中有符号数转换为无符号数的问题可能导致缓冲区溢出</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-32f5-3p9h-2rqc">Zephyr 项目缺陷跟踪器 GHSA-32f5-3p9h-2rqc</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，适用于 v3.6.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/65546">PR 65546：针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-6749">
+<h3>CVE-2023-6749<a class="headerlink" href="#cve-2023-6749" title="Link to this heading"></a></h3>
+<p>settings Shell 命令行未检查用户输入的数据，可能导致缓冲区溢出。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-757h-rw37-66hw">Zephyr 项目缺陷跟踪器 GHSA-757h-rw37-66hw</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，适用于 v3.6.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66451">PR 66451：针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66584">PR 66584：针对 3.5 的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-6881">
+<h3>CVE-2023-6881<a class="headerlink" href="#cve-2023-6881" title="Link to this heading"></a></h3>
+<p>Zephyr FUSE 文件系统中存在潜在的缓冲区溢出漏洞。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-mh67-4h3q-p437">Zephyr 项目缺陷跟踪器 GHSA-mh67-4h3q-p437</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，适用于 v3.6.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66592">PR 66592：针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2023-7060">
+<h3>CVE-2023-7060<a class="headerlink" href="#cve-2023-7060" title="Link to this heading"></a></h3>
+<p>Zephyr OS 在处理 IP 数据包时缺少安全控制措施</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-fjc8-223c-qgqr">Zephyr 项目缺陷跟踪器 GHSA-fjc8-223c-qgqr</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，适用于 v3.6.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66645">PR 66645：针对 main 分支的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66739">PR 66739：针对 3.5 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66738">PR 66738：针对 3.4 的修复</a></p></li>
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/66887">PR 66887：针对 2.7 的修复</a></p></li>
+</ul>
+</section>
+</section>
+<section id="cve-2024">
+<h2>CVE-2024<a class="headerlink" href="#cve-2024" title="Link to this heading"></a></h2>
+<section id="cve-2024-1638">
+<h3>CVE-2024-1638<a class="headerlink" href="#cve-2024-1638" title="Link to this heading"></a></h3>
+<p>未设置额外标志时，不会强制执行 Bluetooth 特征的 LESC 安全要求</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-p6f3-f63q-5mc2">Zephyr 项目缺陷跟踪器 GHSA-p6f3-f63q-5mc2</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，适用于 v3.6.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/69170">PR 69170：针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2024-3077">
+<h3>CVE-2024-3077<a class="headerlink" href="#cve-2024-3077" title="Link to this heading"></a></h3>
+<p>Bluetooth：gatt_find_info_rsp 中存在整数下溢漏洞。恶意 BLE 设备可通过发送格式错误的 GATT 数据包使目标 BLE 设备崩溃。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-gmfv-4vfh-2mh8">Zephyr 项目缺陷跟踪器 GHSA-gmfv-4vfh-2mh8</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.7.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/69396">PR 69396：针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2024-3332">
+<h3>CVE-2024-3332<a class="headerlink" href="#cve-2024-3332" title="Link to this heading"></a></h3>
+<p>Bluetooth：空指针解引用导致拒绝服务（DoS）。</p>
+<p>恶意 BLE 设备可通过按特定顺序发送数据包，对目标 BLE 设备发起拒绝服务（DoS）攻击。</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-jmr9-xw2v-5vf4">Zephyr 项目缺陷跟踪器 GHSA-jmr9-xw2v-5vf4</a></p></li>
+</ul>
+<p>此问题已在 main 分支中修复，修复已纳入 v3.7.0 版本</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/zephyrproject-rtos/zephyr/pull/71030">PR 71030：针对 main 分支的修复</a></p></li>
+</ul>
+</section>
+<section id="cve-2024-4785">
+<h3>CVE-2024-4785<a class="headerlink" href="#cve-2024-4785" title="Link to this heading"></a></h3>
+<p>披露禁令截至 2024-08-07</p>
+</section>
+<section id="cve-2024-5754">
+<h3>CVE-2024-5754<a class="headerlink" href="#cve-2024-5754" title="Link to this heading"></a></h3>
+<p>披露禁令截至 2024-09-04</p>
+</section>
+<section id="cve-2024-5931">
+<h3>CVE-2024-5931<a class="headerlink" href="#cve-2024-5931" title="Link to this heading"></a></h3>
+<p>披露禁令截至 2024-09-10</p>
+</section>
+<section id="cve-2024-6135">
+<h3>CVE-2024-6135<a class="headerlink" href="#cve-2024-6135" title="Link to this heading"></a></h3>
+<p>披露禁令截至 2024-09-11</p>
+</section>
+<section id="cve-2024-6137">
+<h3>CVE-2024-6137<a class="headerlink" href="#cve-2024-6137" title="Link to this heading"></a></h3>
+<p>披露禁令截至 2024-09-11</p>
+</section>
+<section id="cve-2024-6258">
+<h3>CVE-2024-6258<a class="headerlink" href="#cve-2024-6258" title="Link to this heading"></a></h3>
+<p>披露禁令截至 2024-09-05</p>
+</section>
+<section id="cve-2024-6259">
+<h3>CVE-2024-6259<a class="headerlink" href="#cve-2024-6259" title="Link to this heading"></a></h3>
+<p>在 2024-09-12 前禁止公开</p>
+</section>
+<section id="cve-2024-6442">
+<h3>CVE-2024-6442<a class="headerlink" href="#cve-2024-6442" title="Link to this heading"></a></h3>
+<p>在 2024-09-22 前禁止公开</p>
+</section>
+<section id="cve-2024-6443">
+<h3>CVE-2024-6443<a class="headerlink" href="#cve-2024-6443" title="Link to this heading"></a></h3>
+<p>在 2024-09-22 前禁止公开</p>
+</section>
+<section id="cve-2024-6444">
+<h3>CVE-2024-6444<a class="headerlink" href="#cve-2024-6444" title="Link to this heading"></a></h3>
+<p>在 2024-09-22 前禁止公开</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

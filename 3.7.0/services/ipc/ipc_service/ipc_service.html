@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPC 服务 &mdash; Zephyr 3.7.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=91bc9c10" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/3.7.0/services/ipc/ipc_service/ipc_service.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=0db82473"></script>
+        <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=761fddf6"></script>
+        <script src="../../../_static/js/custom.js?v=51dd4d41"></script>
+        <script>let toggleHintShow = '点击展开';</script>
+        <script>let toggleHintHide = '点击收起';</script>
+        <script>let toggleOpenOnPrint = 'true';</script>
+        <script src="../../../_static/togglebutton.js?v=b8b12719"></script>
+        <script src="../../../_static/translations.js?v=beaddf03"></script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+        <script defer="defer" src="../../../_static/zh_upstream.js?v=46243414"></script>
+        <script defer="defer" src="../../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../../genindex.html" />
+    <link rel="search" title="搜索" href="../../../search.html" />
+    <link rel="next" title="ICMsg 后端" href="backends/ipc_service_icmsg.html" />
+    <link rel="prev" title="处理器间通信（IPC）" href="../index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/3.7.0/services/ipc/ipc_service/ipc_service.html">
+  
+  <link rel="stylesheet" href="../../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+  <link rel="stylesheet" href="../../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  
+  <script type="module" src="../../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html">
+            
+              <img src="../../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                3.7.0
+              </div>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="true" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check">
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check">
+        </li>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. Defaults to Google when browsing "/latest" documentation,
+  // built-in Sphinx search otherwise.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if(engine === "sphinx") {
+      form.action = "../../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else {
+      form.action = "../../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    }
+
+    var selectedElement = document.getElementById("search-se-menuitem-" + engine);
+    var otherElement = document.getElementById(
+      "search-se-menuitem-" + (engine === "sphinx" ? "google" : "sphinx")
+    );
+
+    selectedElement.classList.add("selected");
+    selectedElement.setAttribute("aria-checked", "true");
+    otherElement.classList.remove("selected");
+    otherElement.setAttribute("aria-checked", "false");
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      form.submit();
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="3.7.0/services/ipc/ipc_service/ipc_service"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 3.7.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/3.7.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../kernel/index.html">内核</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">操作系统服务</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../binary_descriptors/index.html">二进制描述符</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../console.html">控制台</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../crypto/index.html">密码学</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../debugging/index.html">调试</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../device_mgmt/index.html">设备管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../dsp/index.html">数字信号处理（DSP）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../file_system/index.html">文件系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../formatted_output.html">格式化输出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../input/index.html">输入</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">处理器间通信（IPC）</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IPC 服务</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#overview">概述</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#simple-data-exchange">简单数据交换</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#data-exchange-using-the-no-copy-api">使用零拷贝 API 交换数据</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipc-service-api">IPC 服务 API</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ipc-service-backend-api">IPC 服务后端 API</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../llext/index.html">可链接可加载扩展（LLEXT）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../logging/index.html">日志</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tracing/index.html">跟踪</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../resource_management/index.html">资源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mem_mgmt/index.html">内存属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modbus/index.html">Modbus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../modem/index.html">调制解调器模块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../notify.html">异步通知</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../pm/index.html">电源管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../portability/index.html">操作系统抽象</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../poweroff.html">关机</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../shell/index.html">Shell 命令行</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../serialization/index.html">序列化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../settings/index.html">设置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../smf/index.html">状态机框架</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../storage/index.html">存储</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../sensing/index.html">感知子系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../task_wdt/index.html">任务看门狗</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tfm/index.html">Trusted Firmware-M</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../virtualization/index.html">虚拟化</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../retention/index.html">数据保留系统</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../rtio/index.html">实时 I/O（RTIO）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../zbus/index.html">Zephyr 总线（zbus）</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc.html">其他</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../connectivity/index.html">连接功能</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/3.7.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/3.7.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../../index.html">文档 / 3.7.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../../index.html">操作系统服务</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">处理器间通信（IPC）</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>IPC 服务</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/3.7.0/services/ipc/ipc_service/ipc_service.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/3.7.0/zh_CN/LC_MESSAGES/services/ipc/ipc_service/ipc_service.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B3.7.0%5D%20services/ipc/ipc_service/ipc_service&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60services/ipc/ipc_service/ipc_service%60%0A%E7%89%88%E6%9C%AC%3A%20%603.7.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 3.7.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="ipc-service">
+<span id="id1"></span><h1>IPC 服务<a class="headerlink" href="#ipc-service" title="Link to this heading"></a></h1>
+<nav class="contents local" id="id2">
+<ul class="simple">
+<li><p><a class="reference internal" href="#overview" id="id3">概述</a></p></li>
+<li><p><a class="reference internal" href="#simple-data-exchange" id="id4">简单数据交换</a></p></li>
+<li><p><a class="reference internal" href="#data-exchange-using-the-no-copy-api" id="id5">使用零拷贝 API 交换数据</a></p>
+<ul>
+<li><p><a class="reference internal" href="#backends" id="id6">后端</a></p></li>
+<li><p><a class="reference internal" href="#api-reference" id="id7">API 参考</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#ipc-service-api" id="id8">IPC 服务 API</a></p></li>
+<li><p><a class="reference internal" href="#ipc-service-backend-api" id="id9">IPC 服务后端 API</a></p></li>
+</ul>
+</nav>
+<p>IPC 服务 API 提供了在两个域或 CPU 之间交换数据的接口。</p>
+<section id="overview">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">概述</a><a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>一个 IPC 服务通信通道由一个实例以及与该实例关联的一个或多个端点组成。</p>
+<p>实例是两个域或 CPU 之间物理通信通道的外部表示。实例的具体实现和内部表示因后端而异。</p>
+<p>实例本身不用于在域或 CPU 之间发送数据。要收发数据，用户必须在实例中创建（注册）一个端点，从而连接需要通信的两个域。</p>
+<p>一个实例可以没有端点，也可以有多个端点。各端点可以具有不同的优先级，并且都可用于交换数据。端点优先级和多实例支持能力在很大程度上取决于所使用的后端。</p>
+<p>端点是用户在两个域（由实例连接）之间收发数据时必须使用的实体。每个端点始终与一个实例关联。</p>
+<p>实例由后端负责创建，通常在初始化时完成。端点由用户负责注册，通常在运行时完成。</p>
+<p>API 不强制规定后端创建实例的方式，但强烈建议使用 Devicetree 获取实例的配置参数。目前，每个后端都定义了自己的 Devicetree 兼容性配置，用于在启动时配置接口。</p>
+<p>支持以下使用场景：</p>
+<ul class="simple">
+<li><p>简单数据交换。</p></li>
+<li><p>使用零拷贝 API 交换数据。</p></li>
+</ul>
+</section>
+<section id="simple-data-exchange">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">简单数据交换</a><a class="headerlink" href="#simple-data-exchange" title="Link to this heading"></a></h2>
+<p>要在域或 CPU 之间发送数据，必须在实例上注册一个端点。</p>
+<p>请参见以下示例：</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>注册端点之前，必须使用 <a class="reference internal" href="#c.ipc_service_open_instance" title="ipc_service_open_instance"><code class="xref c c-func docutils literal notranslate"><span class="pre">ipc_service_open_instance()</span></code></a> 函数打开实例。</p>
+</div>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/ipc/ipc_service.h&gt;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">bound_cb</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">priv</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">   </span><span class="cm">/* Endpoint bounded */</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">recv_cb</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">priv</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">   </span><span class="cm">/* Data received */</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ipc_ept_cfg</span><span class="w"> </span><span class="n">ept0_cfg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ept0"</span><span class="p">,</span>
+<span class="w">   </span><span class="p">.</span><span class="n">cb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="p">.</span><span class="n">bound</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">bound_cb</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">received</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recv_cb</span><span class="p">,</span>
+<span class="w">   </span><span class="p">},</span>
+<span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">   </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">inst0</span><span class="p">;</span>
+<span class="w">   </span><span class="k">struct</span><span class="w"> </span><span class="nc">ipc_ept</span><span class="w"> </span><span class="n">ept0</span><span class="p">;</span>
+<span class="w">   </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">   </span><span class="n">inst0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DEVICE_DT_GET</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">ipc0</span><span class="p">));</span>
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_open_instance</span><span class="p">(</span><span class="n">inst0</span><span class="p">);</span>
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_register_endpoint</span><span class="p">(</span><span class="n">inst0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ept0_cfg</span><span class="p">);</span>
+
+<span class="w">   </span><span class="cm">/* Wait for endpoint bound (bound_cb called) */</span>
+
+<span class="w">   </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">message</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hello world"</span><span class="p">;</span>
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_send</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">message</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="data-exchange-using-the-no-copy-api">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">使用零拷贝 API 交换数据</a><a class="headerlink" href="#data-exchange-using-the-no-copy-api" title="Link to this heading"></a></h2>
+<p>如果后端支持零拷贝 API，则可以使用该 API 直接读写共享内存区域。</p>
+<p>请参见以下示例：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;zephyr/ipc/ipc_service.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ipc_ept</span><span class="w"> </span><span class="n">ept0</span><span class="p">;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">bound_cb</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">priv</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">   </span><span class="cm">/* Endpoint bounded */</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">recv_cb_nocopy</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">priv</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">   </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_hold_rx_buffer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">data</span><span class="p">);</span>
+<span class="w">   </span><span class="cm">/* Process directly or put the buffer somewhere else and release. */</span>
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_release_rx_buffer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">data</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ipc_ept_cfg</span><span class="w"> </span><span class="n">ept0_cfg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">   </span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ept0"</span><span class="p">,</span>
+<span class="w">   </span><span class="p">.</span><span class="n">cb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="p">.</span><span class="n">bound</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">bound_cb</span><span class="p">,</span>
+<span class="w">      </span><span class="p">.</span><span class="n">received</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">recv_cb</span><span class="p">,</span>
+<span class="w">   </span><span class="p">},</span>
+<span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">   </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">inst0</span><span class="p">;</span>
+<span class="w">   </span><span class="kt">int</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">   </span><span class="n">inst0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DEVICE_DT_GET</span><span class="p">(</span><span class="n">DT_NODELABEL</span><span class="p">(</span><span class="n">ipc0</span><span class="p">));</span>
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_open_instance</span><span class="p">(</span><span class="n">inst0</span><span class="p">);</span>
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_register_endpoint</span><span class="p">(</span><span class="n">inst0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ept0_cfg</span><span class="p">);</span>
+
+<span class="w">   </span><span class="cm">/* Wait for endpoint bound (bound_cb called) */</span>
+<span class="w">   </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">;</span>
+<span class="w">   </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">message</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hello world"</span><span class="p">;</span>
+<span class="w">   </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">message</span><span class="p">);</span>
+
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_get_tx_buffer</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">K_FOREVER</span><span class="p">);</span>
+
+<span class="w">   </span><span class="n">memcpy</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">);</span>
+
+<span class="w">   </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ipc_service_send_nocopy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ept0</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">message</span><span class="p">));</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<section id="backends">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">后端</a><a class="headerlink" href="#backends" title="Link to this heading"></a></h3>
+<p>后端实现要求为 IPC 服务提供了灵活性，允许针对特定使用场景添加仅实现部分功能的专用后端。</p>
+<p>后端至少必须支持以下功能：</p>
+<ul class="simple">
+<li><p>在初始化时创建实例。</p></li>
+<li><p>在运行时向实例注册端点。</p></li>
+</ul>
+<p>此外，后端还可以支持以下功能：</p>
+<ul class="simple">
+<li><p>在运行时从实例中注销端点。</p></li>
+<li><p>在运行时关闭实例。</p></li>
+<li><p>零拷贝 API。</p></li>
+</ul>
+<p>各后端可以有各自的限制和特性，因而各具特色，适用于特定的使用场景。IPC 服务 API 可以同时使用多个后端，综合权衡各后端的优缺点。</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="backends/ipc_service_icmsg.html">ICMsg 后端</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backends/ipc_service_icbmsg.html">采用动态分配缓冲区的 ICMsg 后端</a></li>
+</ul>
+</div>
+</section>
+<section id="api-reference">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">API 参考</a><a class="headerlink" href="#api-reference" title="Link to this heading"></a></h3>
+</section>
+</section>
+<section id="ipc-service-api">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">IPC 服务 API</a><a class="headerlink" href="#ipc-service-api" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__ipc__service__api"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">IPC</span> <span class="pre">service</span> <span class="pre">APIs</span></span></dt>
+<dd><p>IPC Service API. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_open_instance">
+<span class="target" id="group__ipc__service__api_1gafef0b817299aedc870a004ab223bd20a"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_open_instance</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_open_instance" title="Link to this definition"></a><br /></dt>
+<dd><p>Open an instance. </p>
+<p>Function to be used to open an instance before being able to register a new endpoint on it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>instance</strong> – <strong>[in]</strong> Instance to open.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EINVAL</strong> – when instance configuration is invalid. </p></li>
+<li><p><strong>-EIO</strong> – when no backend is registered. </p></li>
+<li><p><strong>-EALREADY</strong> – when the instance is already opened (or being opened).</p></li>
+<li><p><strong>0</strong> – on success or when not implemented on the backend (not needed). </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_close_instance">
+<span class="target" id="group__ipc__service__api_1ga78c837d30cfd8989efe63e0a397148a7"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_close_instance</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_close_instance" title="Link to this definition"></a><br /></dt>
+<dd><p>Close an instance. </p>
+<p>Function to be used to close an instance. All bounded endpoints must be deregistered using ipc_service_deregister_endpoint before this is called.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>instance</strong> – <strong>[in]</strong> Instance to close.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EINVAL</strong> – when instance configuration is invalid. </p></li>
+<li><p><strong>-EIO</strong> – when no backend is registered. </p></li>
+<li><p><strong>-EALREADY</strong> – when the instance is not already opened. </p></li>
+<li><p><strong>-EBUSY</strong> – when an endpoint exists that hasn’t been deregistered</p></li>
+<li><p><strong>0</strong> – on success or when not implemented on the backend (not needed). </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_register_endpoint">
+<span class="target" id="group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_register_endpoint</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span>, <span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept_cfg" title="ipc_ept_cfg"><span class="n"><span class="pre">ipc_ept_cfg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cfg</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_register_endpoint" title="Link to this definition"></a><br /></dt>
+<dd><p>Register IPC endpoint onto an instance. </p>
+<p>Registers IPC endpoint onto an instance to enable communication with a remote device.</p>
+<p>The same function registers endpoints for both host and remote devices.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>Keep the variable pointed by <code class="docutils literal notranslate"><span class="pre">cfg</span></code> alive when endpoint is in use.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>instance</strong> – <strong>[in]</strong> Instance to register the endpoint onto. </p></li>
+<li><p><strong>ept</strong> – <strong>[in]</strong> Endpoint object. </p></li>
+<li><p><strong>cfg</strong> – <strong>[in]</strong> Endpoint configuration.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance, endpoint or configuration is invalid. </p></li>
+<li><p><strong>-EBUSY</strong> – when the instance is busy.</p></li>
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_deregister_endpoint">
+<span class="target" id="group__ipc__service__api_1ga35c788240922fbca7b49af265100b68b"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_deregister_endpoint</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_deregister_endpoint" title="Link to this definition"></a><br /></dt>
+<dd><p>Deregister an IPC endpoint from its instance. </p>
+<p>Deregisters an IPC endpoint from its instance.</p>
+<p>The same function deregisters endpoints for both host and remote devices.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Endpoint object.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance, endpoint or configuration is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-EBUSY</strong> – when the instance is busy.</p></li>
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_send">
+<span class="target" id="group__ipc__service__api_1gac002253b7436902c6a3e0c93933d23fc"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_send</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_send" title="Link to this definition"></a><br /></dt>
+<dd><p>Send data using given IPC endpoint. </p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>. </p></li>
+<li><p><strong>data</strong> – <strong>[in]</strong> Pointer to the buffer to send. </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Number of bytes to send.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or send hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-EBADMSG</strong> – when the data is invalid (i.e. invalid data format, invalid length, …) </p></li>
+<li><p><strong>-EBUSY</strong> – when the instance is busy. </p></li>
+<li><p><strong>-ENOMEM</strong> – when no memory / buffers are available.</p></li>
+<li><p><strong>bytes</strong> – number of bytes sent. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_get_tx_buffer_size">
+<span class="target" id="group__ipc__service__api_1ga5bcce96a208b4282e3eceb6e0ff451e4"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_get_tx_buffer_size</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_get_tx_buffer_size" title="Link to this definition"></a><br /></dt>
+<dd><p>Get the TX buffer size. </p>
+<p>Get the maximal size of a buffer which can be obtained by <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a></p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or send hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-ENOTSUP</strong> – when the operation is not supported by backend.</p></li>
+<li><p><strong>size</strong> – TX buffer size on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_get_tx_buffer">
+<span class="target" id="group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_get_tx_buffer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">size</span></span>, <a class="reference internal" href="../../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">wait</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_get_tx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Get an empty TX buffer to be sent using <a class="reference internal" href="#group__ipc__service__api_1ga72aa5da1530908230478c49b5a012dc1"><span class="std std-ref">ipc_service_send_nocopy</span></a>. </p>
+<p>This function can be called to get an empty TX buffer so that the application can directly put its data into the sending buffer without copy from an application buffer.</p>
+<p>It is the application responsibility to correctly fill the allocated TX buffer with data and passing correct parameters to <a class="reference internal" href="#group__ipc__service__api_1ga72aa5da1530908230478c49b5a012dc1"><span class="std std-ref">ipc_service_send_nocopy</span></a> function to perform data no-copy-send mechanism.</p>
+<p>The size parameter can be used to request a buffer with a certain size:<ul class="simple">
+<li><p>if the size can be accommodated the function returns no errors and the buffer is allocated</p></li>
+<li><p>if the requested size is too big, the function returns -ENOMEM and the the buffer is not allocated.</p></li>
+<li><p>if the requested size is ‘0’ the buffer is allocated with the maximum allowed size.</p></li>
+</ul>
+</p>
+<p>In all the cases on return the size parameter contains the maximum size for the returned buffer.</p>
+<p>When the function returns no errors, the buffer is intended as allocated and it is released under two conditions: (1) when sending the buffer using <a class="reference internal" href="#group__ipc__service__api_1ga72aa5da1530908230478c49b5a012dc1"><span class="std std-ref">ipc_service_send_nocopy</span></a> (and in this case the buffer is automatically released by the backend), (2) when using <a class="reference internal" href="#group__ipc__service__api_1ga3eb7168f73f5bc45fdced3af6d374860"><span class="std std-ref">ipc_service_drop_tx_buffer</span></a> on a buffer not sent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>. </p></li>
+<li><p><strong>data</strong> – <strong>[out]</strong> Pointer to the empty TX buffer. </p></li>
+<li><p><strong>size</strong> – <strong>[inout]</strong> Pointer to store the requested TX buffer size. If the function returns -ENOMEM, this parameter returns the maximum allowed size. </p></li>
+<li><p><strong>wait</strong> – <strong>[in]</strong> Timeout waiting for an available TX buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or send hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-ENOTSUP</strong> – when the operation or the timeout is not supported by backend. </p></li>
+<li><p><strong>-ENOBUFS</strong> – when there are no TX buffers available. </p></li>
+<li><p><strong>-EALREADY</strong> – when a buffer was already claimed and not yet released. </p></li>
+<li><p><strong>-ENOMEM</strong> – when the requested size is too big (and the size parameter contains the maximum allowed size).</p></li>
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_drop_tx_buffer">
+<span class="target" id="group__ipc__service__api_1ga3eb7168f73f5bc45fdced3af6d374860"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_drop_tx_buffer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_drop_tx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Drop and release a TX buffer. </p>
+<p>Drop and release a TX buffer. It is possible to drop only TX buffers obtained by using <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>. </p></li>
+<li><p><strong>data</strong> – <strong>[in]</strong> Pointer to the TX buffer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or send hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-ENOTSUP</strong> – when this is not supported by backend. </p></li>
+<li><p><strong>-EALREADY</strong> – when the buffer was already dropped. </p></li>
+<li><p><strong>-ENXIO</strong> – when the buffer was not obtained using <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a></p></li>
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_send_nocopy">
+<span class="target" id="group__ipc__service__api_1ga72aa5da1530908230478c49b5a012dc1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_send_nocopy</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span>, <span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_send_nocopy" title="Link to this definition"></a><br /></dt>
+<dd><p>Send data in a TX buffer reserved by <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a> using the given IPC endpoint. </p>
+<p>This is equivalent to <a class="reference internal" href="#group__ipc__service__api_1gac002253b7436902c6a3e0c93933d23fc"><span class="std std-ref">ipc_service_send</span></a> but in this case the TX buffer has been obtained by using <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a>.</p>
+<p>The application has to take the responsibility for getting the TX buffer using <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a> and filling the TX buffer with the data.</p>
+<p>After the <a class="reference internal" href="#group__ipc__service__api_1ga72aa5da1530908230478c49b5a012dc1"><span class="std std-ref">ipc_service_send_nocopy</span></a> function is issued the TX buffer is no more owned by the sending task and must not be touched anymore unless the function fails and returns an error.</p>
+<p>If this function returns an error, <a class="reference internal" href="#group__ipc__service__api_1ga3eb7168f73f5bc45fdced3af6d374860"><span class="std std-ref">ipc_service_drop_tx_buffer</span></a> can be used to drop the TX buffer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>. </p></li>
+<li><p><strong>data</strong> – <strong>[in]</strong> Pointer to the buffer to send obtained by <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a>. </p></li>
+<li><p><strong>len</strong> – <strong>[in]</strong> Number of bytes to send.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or send hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-EBADMSG</strong> – when the data is invalid (i.e. invalid data format, invalid length, …) </p></li>
+<li><p><strong>-EBUSY</strong> – when the instance is busy.</p></li>
+<li><p><strong>bytes</strong> – number of bytes sent. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_hold_rx_buffer">
+<span class="target" id="group__ipc__service__api_1gadd957653c3e2bc32c494a9d643c0a0bd"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_hold_rx_buffer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_hold_rx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Holds the RX buffer for usage outside the receive callback. </p>
+<p>Calling this function prevents the receive buffer from being released back to the pool of shmem buffers. This function can be called in the receive callback when the user does not want to copy the message out in the callback itself.</p>
+<p>After the message is processed, the application must release the buffer using the <a class="reference internal" href="#group__ipc__service__api_1gaf4fd99716e7c83006a76f7f1bc85f228"><span class="std std-ref">ipc_service_release_rx_buffer</span></a> function.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>. </p></li>
+<li><p><strong>data</strong> – <strong>[in]</strong> Pointer to the RX buffer to hold.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or release hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-EALREADY</strong> – when the buffer data has been hold already. </p></li>
+<li><p><strong>-ENOTSUP</strong> – when this is not supported by backend.</p></li>
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c function">
+<dt class="sig sig-object c" id="c.ipc_service_release_rx_buffer">
+<span class="target" id="group__ipc__service__api_1gaf4fd99716e7c83006a76f7f1bc85f228"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_release_rx_buffer</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept" title="ipc_ept"><span class="n"><span class="pre">ipc_ept</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">ept</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.ipc_service_release_rx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Release the RX buffer for future reuse. </p>
+<p>When supported by the backend, this function can be called after the received message has been processed and the buffer can be marked as reusable again.</p>
+<p>It is possible to release only RX buffers on which <a class="reference internal" href="#group__ipc__service__api_1gadd957653c3e2bc32c494a9d643c0a0bd"><span class="std std-ref">ipc_service_hold_rx_buffer</span></a> was previously used.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ept</strong> – <strong>[in]</strong> Registered endpoint by <a class="reference internal" href="#group__ipc__service__api_1gabfb8bab2e2e8cfe8908a050d4844666b"><span class="std std-ref">ipc_service_register_endpoint</span></a>. </p></li>
+<li><p><strong>data</strong> – <strong>[in]</strong> Pointer to the RX buffer to release.</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>-EIO</strong> – when no backend is registered or release hook is missing from backend. </p></li>
+<li><p><strong>-EINVAL</strong> – when instance or endpoint is invalid. </p></li>
+<li><p><strong>-ENOENT</strong> – when the endpoint is not registered with the instance. </p></li>
+<li><p><strong>-EALREADY</strong> – when the buffer data has been already released. </p></li>
+<li><p><strong>-ENOTSUP</strong> – when this is not supported by backend. </p></li>
+<li><p><strong>-ENXIO</strong> – when the buffer was not hold before using <a class="reference internal" href="#group__ipc__service__api_1gadd957653c3e2bc32c494a9d643c0a0bd"><span class="std std-ref">ipc_service_hold_rx_buffer</span></a></p></li>
+<li><p><strong>0</strong> – on success. </p></li>
+<li><p><strong>other</strong> – errno codes depending on the implementation of the backend. </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.ipc_service_cb">
+<span class="target" id="structipc__service__cb"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_cb</span></span></span><a class="headerlink" href="#c.ipc_service_cb" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;ipc_service.h&gt;</em></div>
+<p>Event callback structure. </p>
+<p>It is registered during endpoint registration. This structure is part of the endpoint configuration. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_cb.bound">
+<span class="target" id="structipc__service__cb_1a76be12bf8a7964977b5d7512dd010110"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">bound</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">priv</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_cb.bound" title="Link to this definition"></a><br /></dt>
+<dd><p>Bind was successful. </p>
+<p>This callback is called when the endpoint binding is successful.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Param priv<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Private user data. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_cb.received">
+<span class="target" id="structipc__service__cb_1a7b67edec6902fd6d8254ebfec4ee9fb5"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">received</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">priv</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_cb.received" title="Link to this definition"></a><br /></dt>
+<dd><p>New packet arrived. </p>
+<p>This callback is called when new data is received.</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>When <a class="reference internal" href="#group__ipc__service__api_1gadd957653c3e2bc32c494a9d643c0a0bd"><span class="std std-ref">ipc_service_hold_rx_buffer</span></a> is not used, the data buffer is to be considered released and available again only when this callback returns.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Pointer to data buffer. </p>
+</dd>
+<dt class="field-even">Param len<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Length of <em>data</em>. </p>
+</dd>
+<dt class="field-odd">Param priv<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Private user data. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_cb.error">
+<span class="target" id="structipc__service__cb_1ac40fd19ae5263f1880df1fe3dca55647"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">error</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">priv</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_cb.error" title="Link to this definition"></a><br /></dt>
+<dd><p>An error occurred. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param message<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Error message. </p>
+</dd>
+<dt class="field-even">Param priv<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Private user data. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.ipc_ept">
+<span class="target" id="structipc__ept"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_ept</span></span></span><a class="headerlink" href="#c.ipc_ept" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;ipc_service.h&gt;</em></div>
+<p>Endpoint instance. </p>
+<p>Token is not important for user of the API. It is implemented in a specific backend. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_ept.instance">
+<span class="target" id="structipc__ept_1a4f043fd1ed7df3e1774ba7639c2caf1d"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">instance</span></span></span><a class="headerlink" href="#c.ipc_ept.instance" title="Link to this definition"></a><br /></dt>
+<dd><p>Instance this endpoint belongs to. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_ept.token">
+<span class="target" id="structipc__ept_1a234002020af2b8a2f31ff3727ecf0964"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">token</span></span></span><a class="headerlink" href="#c.ipc_ept.token" title="Link to this definition"></a><br /></dt>
+<dd><p>Backend-specific token used to identify an endpoint in an instance. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.ipc_ept_cfg">
+<span class="target" id="structipc__ept__cfg"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_ept_cfg</span></span></span><a class="headerlink" href="#c.ipc_ept_cfg" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;ipc_service.h&gt;</em></div>
+<p>Endpoint configuration structure. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_ept_cfg.name">
+<span class="target" id="structipc__ept__cfg_1a6008673337256dc8a71052e121d2d0c6"></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">name</span></span></span><a class="headerlink" href="#c.ipc_ept_cfg.name" title="Link to this definition"></a><br /></dt>
+<dd><p>Name of the endpoint. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_ept_cfg.prio">
+<span class="target" id="structipc__ept__cfg_1a8a85a116e7c0069121d4ef5dc9b55a4d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">prio</span></span></span><a class="headerlink" href="#c.ipc_ept_cfg.prio" title="Link to this definition"></a><br /></dt>
+<dd><p>Endpoint priority. </p>
+<p>If the backend supports priorities. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_ept_cfg.cb">
+<span class="target" id="structipc__ept__cfg_1a0cd24dc49dbfe7f8cda02ee37d36529c"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_service_cb" title="ipc_service_cb"><span class="n"><span class="pre">ipc_service_cb</span></span></a><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cb</span></span></span><a class="headerlink" href="#c.ipc_ept_cfg.cb" title="Link to this definition"></a><br /></dt>
+<dd><p>Event callback structure. </p>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_ept_cfg.priv">
+<span class="target" id="structipc__ept__cfg_1a4b14515e74e5429d62e13c0478070893"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">priv</span></span></span><a class="headerlink" href="#c.ipc_ept_cfg.priv" title="Link to this definition"></a><br /></dt>
+<dd><p>Private user data. </p>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="ipc-service-backend-api">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">IPC 服务后端 API</a><a class="headerlink" href="#ipc-service-backend-api" title="Link to this heading"></a></h2>
+<dl>
+<dt class="sig sig-object cpp">
+<span class="target" id="group__ipc__service__backend"></span><em><span class="pre">group</span></em> <span class="sig-name descname"><span class="pre">IPC</span> <span class="pre">service</span> <span class="pre">backend</span></span></dt>
+<dd><p>IPC service backend. </p>
+<dl class="c struct">
+<dt class="sig sig-object c" id="c.ipc_service_backend">
+<span class="target" id="structipc__service__backend"></span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">ipc_service_backend</span></span></span><a class="headerlink" href="#c.ipc_service_backend" title="Link to this definition"></a><br /></dt>
+<dd><div class="docutils container">
+<em>#include &lt;ipc_service_backend.h&gt;</em></div>
+<p>IPC backend configuration structure. </p>
+<p>This structure is used for configuration backend during registration. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-public-members">Public Members</p>
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.open_instance">
+<span class="target" id="structipc__service__backend_1ab8e9231fcff8f695af8ba396556af130"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">open_instance</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.open_instance" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will be used to open an instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer.</p>
+</dd>
+<dt class="field-even">Retval -EALREADY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the instance is already opened.</p>
+</dd>
+<dt class="field-odd">Retval 0<span class="colon">:</span></dt>
+<dd class="field-odd"><p>on success </p>
+</dd>
+<dt class="field-even">Retval other<span class="colon">:</span></dt>
+<dd class="field-even"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.close_instance">
+<span class="target" id="structipc__service__backend_1a1368ba1e7e6f77650ef000688e79391f"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">close_instance</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.close_instance" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will be used to close an instance. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer.</p>
+</dd>
+<dt class="field-even">Retval -EALREADY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the instance is not already inited.</p>
+</dd>
+<dt class="field-odd">Retval 0<span class="colon">:</span></dt>
+<dd class="field-odd"><p>on success </p>
+</dd>
+<dt class="field-even">Retval other<span class="colon">:</span></dt>
+<dd class="field-even"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.send">
+<span class="target" id="structipc__service__backend_1a67d72d3331319fb966e31814c6bdec36"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">send</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.send" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will be used to send data to the endpoint. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Pointer to the buffer to send. </p>
+</dd>
+<dt class="field-even">Param len<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Number of bytes to send.</p>
+</dd>
+<dt class="field-odd">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-even">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-odd">Retval -EBADMSG<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the message is invalid. </p>
+</dd>
+<dt class="field-even">Retval -EBUSY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the instance is busy or not ready. </p>
+</dd>
+<dt class="field-odd">Retval -ENOMEM<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when no memory / buffers are available.</p>
+</dd>
+<dt class="field-even">Retval bytes<span class="colon">:</span></dt>
+<dd class="field-even"><p>number of bytes sent. </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.register_endpoint">
+<span class="target" id="structipc__service__backend_1ada6207ad7e97e415eeb7518b7163dc7e"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">register_endpoint</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="#c.ipc_ept_cfg" title="ipc_ept_cfg"><span class="n"><span class="pre">ipc_ept_cfg</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">cfg</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.register_endpoint" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will be used to register endpoints. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance to register the endpoint onto. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[out]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param cfg<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Endpoint configuration.</p>
+</dd>
+<dt class="field-even">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the endpoint configuration or instance is invalid. </p>
+</dd>
+<dt class="field-odd">Retval -EBUSY<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the instance is busy or not ready.</p>
+</dd>
+<dt class="field-even">Retval 0<span class="colon">:</span></dt>
+<dd class="field-even"><p>on success </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.deregister_endpoint">
+<span class="target" id="structipc__service__backend_1a275ede93b1a9f43da01fe40cfab5842c"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">deregister_endpoint</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.deregister_endpoint" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will be used to deregister endpoints. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance from which to deregister the endpoint. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token.</p>
+</dd>
+<dt class="field-odd">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the endpoint configuration or instance is invalid. </p>
+</dd>
+<dt class="field-even">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-odd">Retval -EBUSY<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the instance is busy or not ready.</p>
+</dd>
+<dt class="field-even">Retval 0<span class="colon">:</span></dt>
+<dd class="field-even"><p>on success </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.get_tx_buffer_size">
+<span class="target" id="structipc__service__backend_1a9d0a1aa2226a3370f1e0472aa2b0da3f"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">get_tx_buffer_size</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.get_tx_buffer_size" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will return the TX buffer size. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token.</p>
+</dd>
+<dt class="field-odd">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-even">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-odd">Retval -ENOTSUP<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the operation is not supported.</p>
+</dd>
+<dt class="field-even">Retval size<span class="colon">:</span></dt>
+<dd class="field-even"><p>TX buffer size on success. </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.get_tx_buffer">
+<span class="target" id="structipc__service__backend_1a915ae94af5acfd7c5dd9e9b9ac041970"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">get_tx_buffer</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">len</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/services/timing/clocks.html#c.k_timeout_t" title="k_timeout_t"><span class="n"><span class="pre">k_timeout_t</span></span></a><span class="w"> </span><span class="n"><span class="pre">wait</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.get_tx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will return an empty TX buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[out]</strong> Pointer to the empty TX buffer. </p>
+</dd>
+<dt class="field-even">Param len<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[inout]</strong> Pointer to store the TX buffer size. </p>
+</dd>
+<dt class="field-odd">Param wait<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Timeout waiting for an available TX buffer.</p>
+</dd>
+<dt class="field-even">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-even"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-odd">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-even">Retval -ENOTSUP<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the operation or the timeout is not supported. </p>
+</dd>
+<dt class="field-odd">Retval -ENOBUFS<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when there are no TX buffers available. </p>
+</dd>
+<dt class="field-even">Retval -EALREADY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when a buffer was already claimed and not yet released. </p>
+</dd>
+<dt class="field-odd">Retval -ENOMEM<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the requested size is too big (and the size parameter contains the maximum allowed size).</p>
+</dd>
+<dt class="field-even">Retval 0<span class="colon">:</span></dt>
+<dd class="field-even"><p>on success </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.drop_tx_buffer">
+<span class="target" id="structipc__service__backend_1ac05bbe12196b2d2de86b560770fad511"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">drop_tx_buffer</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.drop_tx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will drop a TX buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Pointer to the TX buffer.</p>
+</dd>
+<dt class="field-even">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-even"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-odd">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-even">Retval -ENOTSUP<span class="colon">:</span></dt>
+<dd class="field-even"><p>when this function is not supported. </p>
+</dd>
+<dt class="field-odd">Retval -EALREADY<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the buffer was already dropped.</p>
+</dd>
+<dt class="field-even">Retval 0<span class="colon">:</span></dt>
+<dd class="field-even"><p>on success </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.send_nocopy">
+<span class="target" id="structipc__service__backend_1a840aa60a50cfb6a3aae3b9f6c18c956d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">send_nocopy</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">size_t</span></span><span class="w"> </span><span class="n"><span class="pre">len</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.send_nocopy" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will be used to send data to the endpoint when the TX buffer has been obtained using <a class="reference internal" href="#group__ipc__service__api_1gab2371bd26ad85b5dffac3b4000e51191"><span class="std std-ref">ipc_service_get_tx_buffer</span></a>. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Pointer to the buffer to send. </p>
+</dd>
+<dt class="field-even">Param len<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Number of bytes to send.</p>
+</dd>
+<dt class="field-odd">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-even">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-odd">Retval -EBADMSG<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the data is invalid (i.e. invalid data format, invalid length, …) </p>
+</dd>
+<dt class="field-even">Retval -EBUSY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the instance is busy or not ready.</p>
+</dd>
+<dt class="field-odd">Retval bytes<span class="colon">:</span></dt>
+<dd class="field-odd"><p>number of bytes sent. </p>
+</dd>
+<dt class="field-even">Retval other<span class="colon">:</span></dt>
+<dd class="field-even"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.hold_rx_buffer">
+<span class="target" id="structipc__service__backend_1a7a5e38fcadf2cc1b6ba9a30f8eed87e9"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">hold_rx_buffer</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.hold_rx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will hold the RX buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Pointer to the RX buffer to hold.</p>
+</dd>
+<dt class="field-even">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-even"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-odd">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-even">Retval -EALREADY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the buffer data has been already hold. </p>
+</dd>
+<dt class="field-odd">Retval -ENOTSUP<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when this function is not supported.</p>
+</dd>
+<dt class="field-even">Retval 0<span class="colon">:</span></dt>
+<dd class="field-even"><p>on success </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="c var">
+<dt class="sig sig-object c" id="c.ipc_service_backend.release_rx_buffer">
+<span class="target" id="structipc__service__backend_1a9397c0497ef289c96701db8d0e3bdf26"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="p"><span class="pre">(</span></span><span class="p"><span class="pre">*</span></span><span class="sig-name descname"><span class="n"><span class="pre">release_rx_buffer</span></span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">(</span></span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><a class="reference internal" href="../../../kernel/drivers/index.html#c.device" title="device"><span class="n"><span class="pre">device</span></span></a><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">instance</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">)</span></span><a class="headerlink" href="#c.ipc_service_backend.release_rx_buffer" title="Link to this definition"></a><br /></dt>
+<dd><p>Pointer to the function that will release the RX buffer. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Param instance<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Instance pointer. </p>
+</dd>
+<dt class="field-even">Param token<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>[in]</strong> Backend-specific token. </p>
+</dd>
+<dt class="field-odd">Param data<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>[in]</strong> Pointer to the RX buffer to release.</p>
+</dd>
+<dt class="field-even">Retval -EINVAL<span class="colon">:</span></dt>
+<dd class="field-even"><p>when instance is invalid. </p>
+</dd>
+<dt class="field-odd">Retval -ENOENT<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when the endpoint is not registered with the instance. </p>
+</dd>
+<dt class="field-even">Retval -EALREADY<span class="colon">:</span></dt>
+<dd class="field-even"><p>when the buffer data has been already released. </p>
+</dd>
+<dt class="field-odd">Retval -ENOTSUP<span class="colon">:</span></dt>
+<dd class="field-odd"><p>when this function is not supported.</p>
+</dd>
+<dt class="field-even">Retval 0<span class="colon">:</span></dt>
+<dd class="field-even"><p>on success </p>
+</dd>
+<dt class="field-odd">Retval other<span class="colon">:</span></dt>
+<dd class="field-odd"><p>errno codes depending on the implementation of the backend. </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2024 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

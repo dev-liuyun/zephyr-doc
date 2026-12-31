@@ -1,0 +1,720 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内存堆 &mdash; Zephyr 4.5.0 中文文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/doxytooltip.css?v=07852572" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css?v=9c3e77be" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=1679f004" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/zh_custom.css?v=52b8b2f8" />
+
+  
+    <link rel="shortcut icon" href="../../_static/favicon.png"/>
+    <link rel="canonical" href="https://zephyr.lyiot.cn/4.5.0/kernel/memory_management/heap.html" />
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8423edef"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/tippy/popper.min.js?v=f051b558"></script>
+      <script src="../../_static/tippy/tippy-bundle.umd.min.js?v=873d6056"></script>
+      <script src="../../_static/doxytooltip.js?v=ab77ca7a"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=761fddf6"></script>
+      <script src="../../_static/js/custom.js?v=4daa9211"></script>
+      <script>let toggleHintShow = '点击展开';</script>
+      <script>let toggleHintHide = '点击收起';</script>
+      <script>let toggleOpenOnPrint = 'true';</script>
+      <script src="../../_static/togglebutton.js?v=b8b12719"></script>
+      <script src="../../_static/translations.js?v=540d3cec"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+      <script defer="defer" src="../../_static/zh_upstream.js?v=46243414"></script>
+      <script defer="defer" src="../../_static/zh_readers.js?v=e0240cf1"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="共享多堆" href="shared_multi_heap.html" />
+    <link rel="prev" title="内存管理" href="index.html" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="zh-upstream-page" content="https://docs.zephyrproject.org/4.5.0/kernel/memory_management/heap.html">
+  
+  <noscript id="dark-mode-toggle-stylesheets">
+    <link rel="stylesheet" href="../../_static/css/light.css" type="text/css" media="(prefers-color-scheme: light)"/>
+    <link rel="stylesheet" href="../../_static/css/dark.css" type="text/css" media="(prefers-color-scheme: dark)"/>
+  </noscript>
+  <script src="../../_static/js/dark-mode-toggle-stylesheets-loader.min.js"></script>
+  
+  <script type="module" src="../../_static/js/dark-mode-toggle.min.js"></script>
+  <style>
+    dark-mode-toggle {
+      --dark-mode-toggle-light-icon: url("../../_static/icons/sun.png");
+      --dark-mode-toggle-system-icon: url("../../_static/icons/system.png");
+      --dark-mode-toggle-dark-icon: url("../../_static/icons/moon.png");
+    }
+  </style>
+  
+  <link rel="stylesheet" href="../../_pagefind/pagefind-ui.css">
+  
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo.svg" class="logo" alt="Logo"/>
+          </a>
+<div class="search-container" role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="search" name="q" placeholder="搜索文档"
+           aria-label="搜索文档" />
+    <span id="search-se-settings-icon" class="fa fa-gear" role="button" tabindex="0"
+          title="Search settings" aria-label="Search settings"
+          aria-haspopup="menu" aria-controls="search-se-menu" aria-expanded="false"
+          onclick="toggleSearchEngineSettingsMenu()">
+    </span>
+    <div id="search-se-menu" role="menu" aria-labelledby="search-se-settings-icon">
+      <ul>
+        <li id="search-se-menuitem-sphinx" role="menuitemradio" tabindex="-1"
+            aria-label="Built-in search" onclick="switchSearchEngine('sphinx')">
+          Built-in search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-google" role="menuitemradio" tabindex="-1"
+            aria-label="Google search" onclick="switchSearchEngine('google')">
+          Google search <span class="fa fa-check"></span>
+        </li>
+        <li id="search-se-menuitem-kapa" role="menuitemradio" tabindex="-1"
+            aria-label="Kapa AI search" onclick="switchSearchEngine('kapa')">
+          Kapa AI search <span class="fa fa-check"></span>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+<script>
+(function () {
+  var hasGoogleSearch = true;
+  var hasKapaSearch = true;
+
+  var form = document.getElementById("rtd-search-form");
+  var searchMenu = document.getElementById("search-se-menu");
+  var isBrowsingLatest = window.location.pathname.startsWith("/latest");
+  var preferenceKey = "search-se-" + (isBrowsingLatest ? "latest" : "default");
+  var query = new URLSearchParams(window.location.search).get("q");
+  var searchEngines = ["sphinx"];
+  if (hasGoogleSearch) {
+    searchEngines.push("google");
+  }
+  if (hasKapaSearch) {
+    searchEngines.push("kapa");
+  }
+
+  if (query !== null) {
+    form.q.value = query;
+    form.q.focus();
+  }
+
+  // Load the saved search preference. On "/latest", default to Google when enabled in this build;
+  // otherwise default to built-in Sphinx search.
+  var engine = localStorage.getItem(preferenceKey);
+  if (engine === null) {
+    engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+  }
+  setActiveSearchEngine(engine);
+
+  setSearchEngineSettingsMenuVisibility = function (visible) {
+    searchMenu.style.display = visible ? "block" : "none";
+    document
+      .getElementById("search-se-settings-icon")
+      .setAttribute("aria-expanded", visible ? "true" : "false");
+  };
+  setSearchEngineSettingsMenuVisibility(false);
+
+  window.toggleSearchEngineSettingsMenu = function () {
+    isVisible = searchMenu.style.display === "block";
+    setSearchEngineSettingsMenuVisibility(!isVisible);
+  };
+
+  function setActiveSearchEngine(engine) {
+    if (searchEngines.indexOf(engine) === -1) {
+      engine = isBrowsingLatest && hasGoogleSearch ? "google" : "sphinx";
+    }
+
+    if (engine === "sphinx") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (built-in search)";
+    } else if (hasGoogleSearch && engine === "google") {
+      form.action = "../../gsearch.html";
+      form.q.placeholder = "Search docs (powered by Google)";
+    } else if (hasKapaSearch && engine === "kapa") {
+      form.action = "../../search.html";
+      form.q.placeholder = "Search docs (Kapa AI)";
+    }
+
+    searchEngines.forEach(function (searchEngine) {
+      var menuItem = document.getElementById("search-se-menuitem-" + searchEngine);
+      if (!menuItem) {
+        return;
+      }
+      var isSelected = searchEngine === engine;
+      menuItem.classList.toggle("selected", isSelected);
+      menuItem.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+
+  var openKapaSearch;
+  var openKapaSearchWhenReady;
+
+  if (hasKapaSearch) {
+    openKapaSearch = function (q) {
+      if (!window.Kapa || typeof window.Kapa.open !== "function") {
+        return false;
+      }
+      var text = (q != null && q !== "" ? String(q) : "").trim();
+      if (text !== "") {
+        window.Kapa.open({ mode: "search", query: text, submit: true });
+      } else {
+        window.Kapa.open({ mode: "search" });
+      }
+      return true;
+    };
+
+    openKapaSearchWhenReady = function (q, remainingAttempts) {
+      if (openKapaSearch(q) || remainingAttempts <= 0) {
+        return;
+      }
+      window.setTimeout(function () {
+        openKapaSearchWhenReady(q, remainingAttempts - 1);
+      }, 250);
+    };
+
+    form.addEventListener("submit", function (event) {
+      if (localStorage.getItem(preferenceKey) !== "kapa") {
+        return;
+      }
+      event.preventDefault();
+      openKapaSearchWhenReady(form.q.value, 40);
+    });
+  }
+
+  window.switchSearchEngine = function (engine) {
+    setActiveSearchEngine(engine);
+    localStorage.setItem(preferenceKey, engine);
+    setSearchEngineSettingsMenuVisibility(false);
+    form.q.focus();
+    if (form.q.value !== "") {
+      if (hasKapaSearch && engine === "kapa") {
+        openKapaSearchWhenReady(form.q.value, 40);
+      } else {
+        form.submit();
+      }
+    }
+  };
+
+  // Close the dropdown if the user clicks outside of it
+  window.onclick = function (event) {
+    if (!event.target.matches("#search-se-settings-icon")) {
+      if (searchMenu.style.display === "block") {
+        setSearchEngineSettingsMenuVisibility(false);
+      }
+    }
+  };
+
+  document.addEventListener("keydown", function (event) {
+    if(searchMenu.style.display === "none") return;
+
+    let menuItems = document.querySelectorAll('[role="menuitemradio"]');
+    let currentIndex = Array.from(menuItems).findIndex((item) => item === document.activeElement);
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      let nextIndex = event.key === "ArrowDown" ? currentIndex + 1 : currentIndex - 1;
+
+      if (nextIndex >= menuItems.length) nextIndex = 0;
+      if (nextIndex < 0) nextIndex = menuItems.length - 1;
+
+      menuItems[nextIndex].focus();
+      event.preventDefault();
+    } else if (event.key === "Enter") {
+      let activeItem = document.activeElement;
+      if (activeItem && activeItem.getAttribute("role") === "menuitemradio") {
+        activeItem.click();
+        event.preventDefault();
+      }
+    }
+  });
+})();
+</script>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+  <div data-nosnippet>
+    <span class="zh-readers" data-nosnippet hidden data-page="4.5.0/kernel/memory_management/heap"
+          title="近 90 秒活跃的浏览器数 · 全站累计浏览量。匿名统计页面访问和小节阅读热度，支持 DNT 和 GPC。">
+      <span class="zh-online"></span><span class="zh-visits"></span>
+    </span>
+    
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+    <span class="rst-current-version" data-toggle="rst-current-version">
+      <span class="fa fa-book"> Zephyr Project</span>
+      v: 4.5.0
+      <span class="fa fa-caret-down"></span>
+    </span>
+    <div class="rst-other-versions">
+      <dl>
+        <dt>文档版本</dt>
+        
+          <dd><a href="/4.5.0/">4.5.0</a></dd>
+        
+          <dd><a href="/3.7.0/">3.7.0 (LTS)</a></dd>
+        
+      </dl>
+      <dl>
+        <dt>下载</dt>
+        <dd><a href="/4.5.0/zephyr.pdf">PDF</a></dd>
+      </dl>
+      <dl>
+        <dt>zephyrproject.org 链接</dt>
+        <dd>
+          <a href="https://www.zephyrproject.org/" target="_blank" rel="noopener noreferrer">Project Home</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/sdk-ng/releases" target="_blank" rel="noopener noreferrer">SDK</a>
+        </dd>
+        <dd>
+          <a href="https://github.com/zephyrproject-rtos/zephyr/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </dd>
+      </dl>
+    </div>
+  </div>
+    
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction/index.html">简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../develop/index.html">使用 Zephyr 开发</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">内核</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../services/index.html">内核服务</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../drivers/index.html">设备驱动模型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../usermode/index.html">用户模式</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">内存管理</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">内存堆</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#synchronized-heap-allocator">支持同步的堆分配器</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#creating-a-heap">创建堆</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#allocating-memory">分配内存</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#releasing-memory">释放内存</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#enumerating-heaps">枚举堆</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#low-level-heap-allocator">底层堆分配器</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#implementation">实现</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#multi-heap-wrapper-utility">多堆封装工具</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#system-heap">系统堆</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#defining-the-heap-memory-pool">定义堆内存池</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id1">分配内存</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#id2">释放内存</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#suggested-uses">建议用法</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#configuration-options">配置选项</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#api-reference">API 参考</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="#heap-listener">堆监听器</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="shared_multi_heap.html">共享多堆</a></li>
+<li class="toctree-l3"><a class="reference internal" href="slabs.html">内存块（Memory Slab）</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sys_mem_blocks.html">内存块分配器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="demand_paging.html">按需分页</a></li>
+<li class="toctree-l3"><a class="reference internal" href="virtual_memory.html">虚拟内存</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../data_structures/index.html">数据结构</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timing_functions/index.html">执行时间测量函数</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../object_cores/index.html">对象核心</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../timeutil.html">时间工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../precision_timing.html">精密计时</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../util/index.html">实用工具</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../iterable_sections/index.html">可迭代段</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../code-relocation.html">代码和数据重定位</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cleanup.html">基于作用域的清理辅助工具</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../services/index.html">服务</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../build/index.html">构建与配置系统</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../hardware/index.html">硬件支持</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../contribute/index.html">为 Zephyr 做贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project/index.html">项目与治理</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../security/index.html">信息安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../safety/index.html">功能安全</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../samples/index.html">示例与演示</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../releases/index.html">发布版本</a></li>
+</ul>
+
+    
+    <div class="toctree-wrapper compound">
+      <p class="caption"><span class="caption-text">参考资料</span></p>
+      <ul>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/index.html" target="_blank" rel="noopener noreferrer">API 参考手册 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/kconfig.html" target="_blank" rel="noopener noreferrer">Kconfig 配置选项 ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/build/dts/api/bindings.html" target="_blank" rel="noopener noreferrer">Devicetree Bindings ↗</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/build/cmake-ref/index.html">CMake 模块参考</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/develop/manifest/index.html">West 项目清单</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="/4.5.0/glossary.html">术语表</a>
+        </li>
+        
+        <li class="toctree-l1">
+          <a class="reference internal" href="https://docs.zephyrproject.org/4.5.0/boards/index.html" target="_blank" rel="noopener noreferrer">支持的开发板 ↗</a>
+        </li>
+        
+      </ul>
+    </div>
+    
+  </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="移动版导航菜单" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Zephyr Project</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="页面导航">
+  <ul class="wy-breadcrumbs">
+  <li><a href="../../index.html">文档 / 4.5.0</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="../index.html">内核</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+    <li><a href="index.html">内存管理</a><span class="zh-bc-sep">&raquo;</span></li>
+  
+  <li>内存堆</li>
+
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-links">
+    <a href="https://docs.zephyrproject.org/4.5.0/kernel/memory_management/heap.html"
+       class="fa fa-globe"
+       data-zh-upstream-link="1"
+       title="查看当前小节英文原版 (Alt+E)"
+       target="_blank"
+       rel="noopener noreferrer"> 英文原版</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/blob/main/locale/4.5.0/zh_CN/LC_MESSAGES/kernel/memory_management/heap.po"
+       class="fa fa-github"
+       target="_blank"
+       rel="noopener noreferrer"> 改进译文</a>
+    
+    <a href="https://github.com/lyiot/zephyr-docs-zh/issues/new?title=%5B%E8%AF%91%E6%96%87%E5%8F%8D%E9%A6%88%5D%5B4.5.0%5D%20kernel/memory_management/heap&amp;body=%E9%A1%B5%E9%9D%A2%E8%B7%AF%E5%BE%84%3A%20%60kernel/memory_management/heap%60%0A%E7%89%88%E6%9C%AC%3A%20%604.5.0%60%0A%0A%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%EF%BC%9A%0A"
+       class="fa fa-exclamation-circle"
+       target="_blank"
+       rel="noopener noreferrer"> 反馈问题</a>
+  </li>
+  <li class="wy-breadcrumbs-aside zh-breadcrumbs-toggle">
+    <dark-mode-toggle id="dark-mode-toggle" appearance="three-way" permanent="true"></dark-mode-toggle>
+  </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+  
+  <div id="zh-pagefind-modal" class="zh-pagefind-modal" hidden data-nosnippet>
+    <div class="zh-pagefind-backdrop" data-close-search></div>
+    <div class="zh-pagefind-dialog" role="dialog" aria-modal="true" aria-label="站内中文搜索">
+      <div class="zh-pagefind-header">
+        <span>站内中文搜索（Zephyr 4.5.0）</span>
+        <button type="button" class="zh-pagefind-close" data-close-search aria-label="关闭">✕</button>
+      </div>
+      <div id="zh-pagefind-container"></div>
+    </div>
+  </div>
+  
+
+  
+           <div itemprop="articleBody">
+             
+  <section id="memory-heaps">
+<span id="heap-v2"></span><h1>内存堆<a class="headerlink" href="#memory-heaps" title="链接到此标题。"></a></h1>
+<p>Zephyr 提供了一组工具，供线程动态分配内存。</p>
+<section id="synchronized-heap-allocator">
+<h2>支持同步的堆分配器<a class="headerlink" href="#synchronized-heap-allocator" title="链接到此标题。"></a></h2>
+<section id="creating-a-heap">
+<h3>创建堆<a class="headerlink" href="#creating-a-heap" title="链接到此标题。"></a></h3>
+<p>定义堆最简单的方法是使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga795d7f1e6d5b7b19a7a50198d7829a0f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_HEAP_DEFINE</span></code></a> 宏进行静态定义。该宏会创建一个具有给定名称的静态 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__heap.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_heap</span></code></a> 变量，用于管理指定大小的内存区域。</p>
+<p>也可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga9273e06dc8d6a351499f2f5abfdcb39f"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_init()</span></code></a> 创建堆，以管理由应用程序控制的任意内存区域。</p>
+</section>
+<section id="allocating-memory">
+<h3>分配内存<a class="headerlink" href="#allocating-memory" title="链接到此标题。"></a></h3>
+<p>调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga22b83564e50ae6177388dfe63e32a512"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_alloc()</span></code></a> 并传入堆对象的地址和所需的字节数，即可从堆中分配内存。该函数的行为类似于标准 C 的 <code class="docutils literal notranslate"><span class="pre">malloc()</span></code>，分配失败时返回 NULL 指针。</p>
+<p>堆支持阻塞操作，允许线程休眠直到有可用内存。最后一个参数是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__timeout__t.html"><code class="xref c c-type docutils literal notranslate"><span class="pre">k_timeout_t</span></code></a> 类型的超时值，表示函数返回前线程最长可休眠的时间，也可以是超时常量 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga3d9541cfe2e8395af66d186efa77362f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_NO_WAIT</span></code></a> 或 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__clock__apis.html#ga0bb4b83f0222193b21a8910311bab0ca"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_FOREVER</span></code></a>。</p>
+<p>需要按特定边界对齐的内存块时，可使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#gaf77211a72441de389857bc13e10be4e6"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_aligned_alloc()</span></code></a> 分配。分配的内存块起始地址是调用者指定的对齐值的整数倍，该对齐值必须是 2 的幂。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga53de68a83567cff1cff3eab5d8572449"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_calloc()</span></code></a> 用于分配数组并将其初始化为零。</p>
+<p>可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#gabea4b2beae8ab138f2796fbeaa95d262"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_realloc()</span></code></a> 调整已分配内存块的大小。该函数返回所请求大小的内存块，并保留原有内容，保留的字节数为新旧大小中的较小值。与标准 C 的 <code class="docutils literal notranslate"><span class="pre">realloc()</span></code> 一样，返回的指针可能与原指针不同。</p>
+</section>
+<section id="releasing-memory">
+<h3>释放内存<a class="headerlink" href="#releasing-memory" title="链接到此标题。"></a></h3>
+<p>使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga22b83564e50ae6177388dfe63e32a512"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_alloc()</span></code></a> 分配的内存必须使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga6cf917a0b3d91a0101192bd4808ada9c"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_free()</span></code></a> 释放。与标准 C 的 <code class="docutils literal notranslate"><span class="pre">free()</span></code> 类似，传入的指针必须为 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 或此前由 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga22b83564e50ae6177388dfe63e32a512"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_alloc()</span></code></a> 从同一个堆分配内存时返回的指针。按规定，释放 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 不会产生任何效果。</p>
+</section>
+<section id="enumerating-heaps">
+<h3>枚举堆<a class="headerlink" href="#enumerating-heaps" title="链接到此标题。"></a></h3>
+<p>所有使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga795d7f1e6d5b7b19a7a50198d7829a0f"><code class="xref c c-macro docutils literal notranslate"><span class="pre">K_HEAP_DEFINE</span></code></a> 静态定义的堆都放在专用的链接器段中，因此可以在运行时枚举这些堆。<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga3aa215396381e1513edf50bd9563dee5"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_heap_array_get()</span></code></a> 返回静态定义的堆组成的数组的地址及其元素数量。这主要用于需要检查系统中每个堆的检测和诊断工作。</p>
+</section>
+</section>
+<section id="low-level-heap-allocator">
+<h2>底层堆分配器<a class="headerlink" href="#low-level-heap-allocator" title="链接到此标题。"></a></h2>
+<p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structk__heap.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">k_heap</span></code></a> 抽象的底层实现由名为 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structsys__heap.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">sys_heap</span></code></a> 的数据结构提供。它实现了完全相同的内存分配语义，但不提供内核同步机制。在无法使用同步机制或同步操作较为复杂的环境（例如用户空间）中，应用程序可以使用它自行管理内存块。与 <code class="docutils literal notranslate"><span class="pre">k_heap</span></code> 不同，调用者必须确保对同一个堆的所有 <code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 函数调用均串行执行。不允许多个线程同时操作同一个堆。</p>
+<section id="implementation">
+<h3>实现<a class="headerlink" href="#implementation" title="链接到此标题。"></a></h3>
+<p>在内部，<code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 将内存块划分为大小为 8 字节的“区块”（chunk）。每次分配都从一段连续的区块中划出内存。每个已分配块或空闲块的首个区块开头都有一个区块头，其中存储区块长度、物理内存中相邻低地址（“左侧”）区块的长度、指示区块是否正在使用的标志位，以及以区块索引表示的链表指针，分别指向“空闲链表”中的前一个和后一个区块。未使用的区块会加入该链表。</p>
+<p>堆管理代码采取了多种措施来减少内存碎片。空闲块链表按块大小分“桶”存储，每个桶内的块大小范围按 2 的幂划分（例如，一个桶存放包含 3～4 个区块的块，另一个桶存放包含 5～8 个区块的块，接下来是 9～16 个区块，以此类推）。这样，新分配请求就可以优先使用最小、最零散的可用块。此外，已分配块释放并归还到堆时，会自动与相邻的空闲块合并，以防止产生碎片。</p>
+<p>所有元数据都存储在连续堆内存块的起始位置，包括长度可变的各桶链表头列表（其长度取决于堆大小）。唯一需要的外部内存是 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/structsys__heap.html"><code class="xref c c-struct docutils literal notranslate"><span class="pre">sys_heap</span></code></a> 结构体本身占用的内存。</p>
+<p><code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 函数不提供同步机制。调用者必须自行防止并发访问。同一时刻，只允许一个执行上下文在任一 API 函数中执行。</p>
+<p>堆管理代码注重高性能和可预测的延迟。所有 <code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> API 函数都保证在常数时间内完成。在典型架构上，这些函数均可在 1～200 个时钟周期内完成。有一点需要注意，搜索可能满足分配请求的最小桶（即包含“可能合适”的空闲块的桶）时，迭代次数设有编译时上限，以避免无限制地搜索链表，代价是降低了一定的抗碎片能力。用户可在构建时通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_SYS_HEAP_ALLOC_LOOPS"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_SYS_HEAP_ALLOC_LOOPS</span></code></a> 设置此上限，默认值为 3。</p>
+</section>
+</section>
+<section id="multi-heap-wrapper-utility">
+<h2>多堆封装工具<a class="headerlink" href="#multi-heap-wrapper-utility" title="链接到此标题。"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 工具要求其管理的所有内存位于单个连续内存块中。复杂的微控制器应用程序通常采用更复杂的内存布局，但仍希望将这些内存作为一个“堆”进行动态管理。例如，内存可能分布在多个互不连续的区域中，不同区域可能具有不同的缓存特性、性能或功耗特性，外设可能只能对某些区域执行 DMA 传输等。</p>
+<p>针对这些情况，Zephyr 提供了 <code class="docutils literal notranslate"><span class="pre">sys_multi_heap</span></code> 工具。它实质上是对一个或多个 <code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 对象的简单封装。应先初始化各个子堆，再调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#ga50ded513b50c7aed7d89386bb8f425cc"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_init()</span></code></a> 初始化多堆，随后即可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#gacd6b92e8090a56e1eb59a18166d659d1"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_add_heap()</span></code></a> 将各个堆加入管理集合。该工具未提供销毁函数。与 <code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 一样，应用程序要销毁多堆，只需确保所有已分配块均已释放（或至少不会再使用），然后将底层内存改作他用。</p>
+<p>多堆仅提供两个分配入口，即 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#ga050d7499b982ed62f85d5fc15f79548b"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_alloc()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#ga9f958dbfa86e12236b8e356375b8d04c"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_aligned_alloc()</span></code></a>。它们的行为与 <code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 中名称相近的函数相同，但还接受一个不透明的“配置”参数。多堆代码本身不会检查该指针，而是将其传递给初始化时指定的回调函数。该回调函数由应用程序提供，负责从某个受管理的堆中实际分配内存，并可自行决定如何使用配置参数来选择堆。</p>
+<p>要调整已分配缓冲区的大小（缩小或扩大），可以使用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#ga68c2739931487c6b1235c187d563f5f8"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_realloc()</span></code></a> 和 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#ga603800e6e2ae8c6e058fff18c891c3f0"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_aligned_realloc()</span></code></a> API。如果无法在缓冲区当前所在的堆中扩大缓冲区，则可以使用配置参数指定的任何符合条件的堆。</p>
+<p>不再使用从多堆分配的内存时，可通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html#gac6f913a3bbf247807ba80408a242db73"><code class="xref c c-func docutils literal notranslate"><span class="pre">sys_multi_heap_free()</span></code></a> 释放。应用程序无需传入配置参数。从任一受管理的 <code class="docutils literal notranslate"><span class="pre">sys_heap</span></code> 对象分配的内存都可以用相同的方式释放。</p>
+</section>
+<section id="system-heap">
+<h2>系统堆<a class="headerlink" href="#system-heap" title="链接到此标题。"></a></h2>
+<p>系统堆（<em class="dfn">system heap</em>）是一种预定义的内存分配器，允许线程以类似于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/stdlib_8h.html#a9c36d0fe3ec4675cbffdc9b52f5fb399"><code class="xref c c-func docutils literal notranslate"><span class="pre">malloc()</span></code></a> 的方式从公共内存区域动态分配内存。</p>
+<p>系统中仅定义一个系统堆。与其他堆或内存池不同，系统堆无法通过其内存地址直接引用。</p>
+<p>在可用空间允许的范围内，系统堆可配置为任意大小。</p>
+<p>线程可以调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#gaa8edf1e63e5d5dd78d7adcfd787394ee"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_malloc()</span></code></a> 动态分配一块堆内存。分配所得内存块的地址保证为指针大小的整数倍。如果找不到合适的堆内存块，则返回 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>。</p>
+<p>线程使用完一块堆内存后，可以调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga79b63cc93b3358cf82d74f40e73b69d5"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_free()</span></code></a> 将其归还给系统堆。</p>
+<section id="defining-the-heap-memory-pool">
+<h3>定义堆内存池<a class="headerlink" href="#defining-the-heap-memory-pool" title="链接到此标题。"></a></h3>
+<p>堆内存池的大小通过 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HEAP_MEM_POOL_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HEAP_MEM_POOL_SIZE</span></code></a> 配置选项指定。</p>
+<p>默认情况下，堆内存池的大小为 0 字节。该值指示内核不定义堆内存池对象。最大大小受系统可用内存量的限制。如果可用内存不足以支持指定的大小，项目构建将在链接阶段失败。</p>
+<p>此外，各子系统（开发板、驱动、库等）可以通过定义以 <code class="docutils literal notranslate"><span class="pre">HEAP_MEM_POOL_ADD_SIZE_</span></code> 为前缀的 Kconfig 选项来指定各自的内存需求（单位为字节）。如果多个子系统指定了自定义值，则以这些值的总和作为最低需求。如果应用程序尝试设置小于该最小值的值，该设置将被忽略，系统将使用最小值。</p>
+<p>要强制使用低于最小值的配置值，应用程序可以启用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HEAP_MEM_POOL_IGNORE_MIN"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HEAP_MEM_POOL_IGNORE_MIN</span></code></a> 选项。在优化堆大小时，如果能够更准确地确定特定应用程序的最低内存需求，此选项就很有用。</p>
+</section>
+<section id="id1">
+<h3>分配内存<a class="headerlink" href="#id1" title="链接到此标题。"></a></h3>
+<p>调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#gaa8edf1e63e5d5dd78d7adcfd787394ee"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_malloc()</span></code></a> 可分配一块堆内存。</p>
+<p>以下代码分配一块 200 字节的堆内存，然后将其清零。如果未能获得合适的内存块，则发出警告。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">mem_ptr</span><span class="p">;</span>
+
+<span class="n">mem_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_malloc</span><span class="p">(</span><span class="mi">200</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mem_ptr</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">mem_ptr</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Memory not allocated"</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<h3>释放内存<a class="headerlink" href="#id2" title="链接到此标题。"></a></h3>
+<p>调用 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html#ga79b63cc93b3358cf82d74f40e73b69d5"><code class="xref c c-func docutils literal notranslate"><span class="pre">k_free()</span></code></a> 可释放一块堆内存。</p>
+<p>以下代码分配一块 75 字节的内存，并在不再需要时将其释放。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">mem_ptr</span><span class="p">;</span>
+
+<span class="n">mem_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k_malloc</span><span class="p">(</span><span class="mi">75</span><span class="p">);</span>
+<span class="p">...</span><span class="w"> </span><span class="cm">/* use memory block */</span>
+<span class="n">k_free</span><span class="p">(</span><span class="n">mem_ptr</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+<section id="suggested-uses">
+<h3>建议用法<a class="headerlink" href="#suggested-uses" title="链接到此标题。"></a></h3>
+<p>使用堆内存池以类似于 <a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/stdlib_8h.html#a9c36d0fe3ec4675cbffdc9b52f5fb399"><code class="xref c c-func docutils literal notranslate"><span class="pre">malloc()</span></code></a> 的方式动态分配内存。</p>
+</section>
+<section id="configuration-options">
+<h3>配置选项<a class="headerlink" href="#configuration-options" title="链接到此标题。"></a></h3>
+<p>相关配置选项：</p>
+<ul class="simple">
+<li><p><a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/kconfig.html#CONFIG_HEAP_MEM_POOL_SIZE"><code class="xref kconfig kconfig-option docutils literal notranslate"><span class="pre">CONFIG_HEAP_MEM_POOL_SIZE</span></code></a></p></li>
+</ul>
+</section>
+<section id="api-reference">
+<h3>API 参考<a class="headerlink" href="#api-reference" title="链接到此标题。"></a></h3>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__apis.html"><span class="pre">heap_apis</span></a></dt>
+</dl>
+
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__low__level__heap__allocator.html"><span class="pre">low_level_heap_allocator</span></a></dt>
+</dl>
+
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__multi__heap__wrapper.html"><span class="pre">multi_heap_wrapper</span></a></dt>
+</dl>
+
+</section>
+</section>
+<section id="heap-listener">
+<h2>堆监听器<a class="headerlink" href="#heap-listener" title="链接到此标题。"></a></h2>
+<dl>
+<dt class="sig sig-object c">
+<a class="zh-upstream-xref reference external" href="https://docs.zephyrproject.org/4.5.0/doxygen/html/group__heap__listener__apis.html"><span class="pre">heap_listener_apis</span></a></dt>
+</dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+
+  
+  <script src="../../_pagefind/pagefind-ui.js"></script>
+  <script>
+  (function () {
+    var modal = document.getElementById("zh-pagefind-modal");
+    var container = document.getElementById("zh-pagefind-container");
+    if (!modal || !container || typeof PagefindUI === "undefined") return;
+
+    var pagefindScriptPath = new URL("../../_pagefind/pagefind-ui.js", window.location.href).pathname;
+    var versionBase = pagefindScriptPath.replace(/_pagefind\/pagefind-ui\.js$/, "");
+    var bundlePath = versionBase + "_pagefind/";
+
+    var initialized = false;
+    var lastFocusedEl = null;
+    function openSearch(initialQuery) {
+      lastFocusedEl = document.activeElement;
+      modal.hidden = false;
+      if (!initialized) {
+        new PagefindUI({
+          element: "#zh-pagefind-container",
+          baseUrl: versionBase,
+          bundlePath: bundlePath,
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: "搜索 Zephyr 中文/英文文档（支持 Kconfig、API、关键字）...",
+            clear_search: "清空",
+            load_more: "加载更多结果",
+            search_label: "搜索文档",
+            zero_results: "未找到与 [SEARCH_TERM] 相关的结果",
+            many_results: "找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果",
+            one_result: "找到 1 条与 [SEARCH_TERM] 相关的结果",
+            searching: "正在搜索 [SEARCH_TERM]..."
+          }
+        });
+        initialized = true;
+      }
+      setTimeout(function () {
+        var input = container.querySelector("input");
+        if (input) {
+          if (initialQuery) {
+            input.value = initialQuery;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          input.focus();
+        }
+      }, 30);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.hasAttribute("data-close-search")) closeSearch();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeSearch();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch("");
+      }
+    });
+
+    var sphinxSearchInput = document.querySelector("#rtd-search-form input[name='q']");
+    var sphinxSearchForm = document.querySelector("#rtd-search-form");
+    if (sphinxSearchInput) {
+      sphinxSearchInput.setAttribute("placeholder", "搜索中文文档 (Ctrl+K)");
+      sphinxSearchInput.addEventListener("focus", function (e) {
+        e.preventDefault();
+        sphinxSearchInput.blur();
+        openSearch(sphinxSearchInput.value || "");
+      });
+    }
+    if (sphinxSearchForm) {
+      sphinxSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openSearch(sphinxSearchInput ? sphinxSearchInput.value : "");
+      });
+    }
+  })();
+  </script>
+  
+
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+<div class="zh-footer-meta" data-nosnippet>
+  <div>
+    非官方中文译本 · <a href="https://github.com/lyiot/zephyr-docs-zh" target="_blank" rel="noopener noreferrer">翻译仓库</a> · Apache-2.0
+    
+  </div>
+  
+  <div>&#169; 2015-2026 Zephyr Project members and individual contributors</div>
+  
+</div>
+
+  </div>
+
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
